@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# archive source du logo (contenu extrait dans brand/)
+/logo-bsa.zip
+
+# outils locaux
+/.playwright-mcp/
+/lighthouse/

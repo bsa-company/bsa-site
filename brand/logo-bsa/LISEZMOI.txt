@@ -1,0 +1,27 @@
+LOGO BSA - quel fichier pour quoi
+
+Reconstruction vectorielle faite a partir d'une capture basse definition.
+Si le fichier d'origine (ou le nom de la police) est retrouve, il faudra le preferer.
+
+svg/  (vectoriel, net a toutes les tailles - a utiliser sur le site)
+  logo-bsa.svg              logo principal : cadre + lettres en degrade, fond transparent
+  logo-bsa-fond-blanc.svg   idem avec l'interieur du cadre blanc
+  logo-bsa-lettres.svg      lettres seules, sans cadre (en-tete du site, petits espaces)
+  logo-bsa-blanc.svg        tout blanc : sur fond sombre, photo ou video (camions, conteneurs...)
+  logo-bsa-noir.svg         une seule couleur foncee : documents, impressions noir et blanc
+
+png/  (les memes en image, fond transparent, largeurs 512 / 1024 / 2048 px)
+  pour les mails, les reseaux sociaux, et comme reference pour la generation d'images IA
+
+favicon/  (a placer a la racine du site)
+  favicon.ico, favicon.svg, favicon-16x16.png, favicon-32x32.png
+  apple-touch-icon.png      icone iPhone / iPad (180 px)
+  android-chrome-*.png      icones Android (192 et 512 px)
+  site.webmanifest          fichier de description pour Android
+
+partage/
+  og-image.png              image affichee quand on partage un lien du site (LinkedIn, WhatsApp...) 1200x630
+
+Couleurs
+  Degrade lettres : #34259E -> #A86DC9
+  Degrade cadre   : #3A2AB0 -> #B06CD6
