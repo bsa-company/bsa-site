@@ -301,7 +301,10 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   3 lignes au plus, « 48 h » ≤ 3 par page (FR et EN), zones tactiles ≥ 44 px, méga-menus (120 / 200 ms, clavier),
   en-tête condensé (72 → 64 px), pré-sélection du formulaire par l'URL, changement de langue des pages rayons.
 - Captures : `docs/captures/session-2/` (accueil, /sourcing, page rayon ; 1440 et 390 px ; vue et pleine page).
-- Lighthouse : voir ci-dessous (mesures sur l'URL Vercel, mobile).
+- Lighthouse (URL Vercel, 3 décembre 2026, mobile) — performance / accessibilité / bonnes pratiques / SEO :
+  accueil **96** / 100 / 100 / 69 · /sourcing **95** / 100 / 100 / 69 · page rayon **97** / 100 / 100 / 69
+  (EN : 96) · /en/business **98** / 100 / 100 / 69. Desktop (accueil) : 100 / 100 / 100 / 69. CLS 0 partout.
+  SEO 69 = uniquement le `noindex` volontaire de la prévisualisation (`is-crawlable`).
 
 ## 11. Plan des prochaines sessions
 
