@@ -188,6 +188,11 @@
   animation-delay: calc(0.35s + var(--i, 0) * 90ms);
 }
 
+.riseSoft {
+  animation: rise-soft 0.9s var(--ease-sortie) backwards;
+  animation-delay: calc(0.2s + var(--i, 0) * 90ms);
+}
+
 /* Charnière : la pastille suit la jonction des deux panneaux */
 .hinge {
   position: absolute;
@@ -324,6 +329,12 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes rise-soft {
+  from {
+    transform: translateY(12px);
   }
 }
 

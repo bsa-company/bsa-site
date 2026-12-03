@@ -26,7 +26,7 @@ function SplitLabel({ label }: { label: string }) {
   return (
     <>
       <span className="sr-only">{label}</span>
-      <span aria-hidden="true" className="relative inline-block overflow-hidden align-bottom leading-[1.08]">
+      <span aria-hidden="true" className="relative inline-block overflow-hidden whitespace-nowrap align-bottom leading-[1.08]">
         {[...label].map((char, index) => (
           <span
             key={index}
@@ -88,7 +88,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             {/* Lames du rideau : rappel discret des nervures de conteneur */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-[0.07]"
+              className="pointer-events-none absolute inset-0 opacity-[0.035]"
               style={{
                 backgroundImage:
                   "repeating-linear-gradient(180deg, transparent 0 46px, rgb(255 255 255 / 0.9) 46px 47px)",
@@ -115,10 +115,10 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
                         aria-current={pathname === universe.href ? "page" : undefined}
                         className="group/item flex items-end justify-between gap-4 py-5"
                       >
-                        <span className="font-display text-[clamp(2.5rem,11vw,4rem)] leading-none">
+                        <span className="shrink-0 font-display text-[clamp(2.25rem,10vw,4rem)] leading-none">
                           <SplitLabel label={universe.label} />
                         </span>
-                        <span className="pb-1.5 type-small text-fg-muted">{universe.audience}</span>
+                        <span className="pb-1.5 text-right type-small text-fg-muted">{universe.audience}</span>
                       </Link>
                     </m.li>
                   ))}

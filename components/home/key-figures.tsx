@@ -35,11 +35,13 @@ export async function KeyFigures() {
               key={figure.key}
               className="relative flex min-h-44 flex-col justify-between gap-6 border-b border-r border-line p-6 lg:min-h-60 lg:p-8"
             >
-              <span className="tag-mark absolute right-4 top-4 text-tint-ink lg:right-6 lg:top-6">
-                {t(`items.${figure.key}.scope`)}
-              </span>
               <dt className="order-2 max-w-[24ch] type-small text-fg-muted lg:type-body">
                 {t(`items.${figure.key}.label`)}
+                <span className="tag-mark absolute right-4 top-4 text-tint-ink lg:right-6 lg:top-6">
+                  <span className="sr-only"> (</span>
+                  {t(`items.${figure.key}.scope`)}
+                  <span className="sr-only">)</span>
+                </span>
               </dt>
               <dd className="order-1 whitespace-nowrap pt-6 font-display text-[clamp(2.5rem,1.45rem+2.3vw,3.5rem)] leading-none">
                 {figure.kind === "number" ? (

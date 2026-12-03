@@ -32,10 +32,10 @@ export function LocaleSwitch({ className }: { className?: string }) {
               href={getPathname({ locale: code, href: pathname })}
               hrefLang={code}
               lang={code}
-              aria-label={t("switchLocale")}
               className="tag-mark px-1 text-fg-muted transition-colors hover:text-fg"
             >
               {code.toUpperCase()}
+              <span className="sr-only"> ({t("switchLocale")})</span>
             </a>
           )}
         </span>

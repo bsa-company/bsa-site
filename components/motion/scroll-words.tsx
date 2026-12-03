@@ -30,11 +30,15 @@ export function ScrollWords({
       const element = ref.current;
       if (cancelled || !element) return;
       const ctx = gsap.context(() => {
+        // On anime la couleur (et non l'opacité) : même « éteint », chaque mot garde
+        // un contraste d'au moins 3:1 (texte de grande taille, WCAG AA).
+        const dim = getComputedStyle(element).getPropertyValue("--words-dim").trim() || "#857f9f";
+        const full = getComputedStyle(element).color;
         gsap.fromTo(
           element.querySelectorAll("[data-word]"),
-          { opacity: 0.16 },
+          { color: dim },
           {
-            opacity: 1,
+            color: full,
             ease: "none",
             stagger: 0.1,
             scrollTrigger: {

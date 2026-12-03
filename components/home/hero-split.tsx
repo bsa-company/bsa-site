@@ -36,7 +36,7 @@ export async function HeroSplit() {
             <h2 id="panneau-sourcing" className={cn(styles.name, "stencil")}>
               {t("common.sourcing")}
             </h2>
-            <p className={cn(styles.pitch, styles.rise)} style={i(1)}>
+            <p className={cn(styles.pitch, styles.riseSoft)} style={i(1)}>
               {t("hero.sourcing.pitch")}
             </p>
             <ul className={cn(styles.tags, styles.rise, "tag-mark")} style={i(2)}>
@@ -76,7 +76,7 @@ export async function HeroSplit() {
             <h2 id="panneau-entreprises" className={cn(styles.name, "stencil")}>
               {t("common.entreprises")}
             </h2>
-            <p className={cn(styles.pitch, styles.rise)} style={i(2)}>
+            <p className={cn(styles.pitch, styles.riseSoft)} style={i(2)}>
               {t("hero.entreprises.pitch")}
             </p>
             <ul className={cn(styles.tags, styles.rise, "tag-mark")} style={i(3)}>
