@@ -202,6 +202,9 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   image de partage en noir et blanc. Corrections : « Des dizaines de pays de production », marquage « BSAU » supprimé
   (avec l'ancien visuel de conteneur), plus aucun chiffre déduit.
 - Captures : `docs/captures/` (accueil) ; comparaison avec la référence : `docs/captures/comparaison/` (local).
+- Lighthouse (URL Vercel, mobile, accueil, 3 mesures) : **performance 97**, accessibilité 100, bonnes pratiques 100,
+  SEO 69 (uniquement le `noindex` volontaire de la prévisualisation ; 100 avec `SITE_INDEXABLE=true`).
+  `/sourcing` 98, `/en/business` 99. Desktop : 100 / 100 / 100.
 
 ## 11. Plan des prochaines sessions
 
