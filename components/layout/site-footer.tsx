@@ -1,9 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { LinkedInIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
-import { site, whatsappHref } from "@/lib/site";
+import { phoneDisplay, site, whatsappHref } from "@/lib/site";
 
 async function buildYear() {
   "use cache";
@@ -12,6 +12,7 @@ async function buildYear() {
 
 export async function SiteFooter() {
   const t = await getTranslations();
+  const locale = await getLocale();
   const year = await buildYear();
   const whatsapp = whatsappHref();
 
@@ -71,7 +72,7 @@ export async function SiteFooter() {
               <h2 className="font-sans type-small font-semibold text-fg">{t("footer.contact")}</h2>
               <address className="mt-4 grid gap-2.5 type-small not-italic text-fg-muted">
                 <a href={site.phone.href} className="w-fit transition-colors hover:text-fg">
-                  {site.phone.display}
+                  {phoneDisplay(locale)}
                 </a>
                 <a href={`mailto:${site.email}`} className="w-fit transition-colors hover:text-fg">
                   {site.email}

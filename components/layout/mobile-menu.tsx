@@ -2,13 +2,13 @@
 
 import NextLink from "next/link";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { LinkedInIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
-import { site } from "@/lib/site";
+import { phoneDisplay, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /*
@@ -43,6 +43,7 @@ function SplitLabel({ label }: { label: string }) {
 
 export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useTranslations();
+  const locale = useLocale();
   const reduce = useReducedMotion();
   const pathname = usePathname();
   const homeAnchor = useHomeAnchor();
@@ -170,7 +171,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
               >
                 <p className="mb-1 text-fg">{t("menu.reach")}</p>
                 <a href={site.phone.href} className="w-fit text-fg">
-                  {site.phone.display}
+                  {phoneDisplay(locale)}
                 </a>
                 <a href={`mailto:${site.email}`} className="w-fit text-fg">
                   {site.email}

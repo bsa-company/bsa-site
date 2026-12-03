@@ -6,6 +6,7 @@ export const site = {
   name: "BSA Company",
   phone: {
     display: "09 70 70 95 26",
+    international: "+33 9 70 70 95 26",
     href: "tel:+33970709526",
   },
   email: "contact@bsa-company.com",
@@ -20,6 +21,11 @@ export const site = {
    */
   whatsapp: "TODO-RAPHY",
 } as const;
+
+/** Numéro affiché : format français en FR, format international en EN. */
+export function phoneDisplay(locale: string): string {
+  return locale === "fr" ? site.phone.display : site.phone.international;
+}
 
 export function whatsappHref(): string | null {
   return /^\d{8,15}$/.test(site.whatsapp) ? `https://wa.me/${site.whatsapp}` : null;

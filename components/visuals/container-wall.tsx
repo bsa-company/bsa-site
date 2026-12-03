@@ -12,14 +12,18 @@ export function ContainerWall({
   slot,
   className,
   idPrefix,
+  layout = "panneau",
 }: {
   slot: string;
   className?: string;
   /** Préfixe unique des identifiants SVG (plusieurs instances par page). */
   idPrefix: string;
+  /** `panneau` : marquage en haut à gauche (premier écran de l'accueil). `large` : marquage à droite, à mi-hauteur. */
+  layout?: "panneau" | "large";
 }) {
   const id = (name: string) => `${idPrefix}-${name}`;
-  const rods = [862, 948, 1062, 1148];
+  const wide = layout === "large";
+  const rods = wide ? [1078, 1158] : [862, 948, 1062, 1148];
 
   return (
     <div data-image-slot={slot} aria-hidden="true" className={cn("absolute inset-0 overflow-hidden", className)}>
@@ -80,7 +84,12 @@ export function ContainerWall({
         </g>
 
         {/* Marquage peint au pochoir : le logo BSA et son cadre */}
-        <g className="container-wall__mark" color="#e6cfac" opacity="0.92">
+        <g
+          className="container-wall__mark"
+          color="#e6cfac"
+          opacity="0.92"
+          transform={wide ? "translate(500 330) scale(0.82)" : undefined}
+        >
           <rect x="128" y="130" width="560" height="262" fill="none" stroke="currentColor" strokeWidth="5" />
           <use href="/brand/sprite.svg#bsa-lettres" x="184" y="176" width="448" height="170" />
           <text
