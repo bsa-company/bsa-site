@@ -1,12 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import NextLink from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Logo } from "@/components/layout/logo";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
-import { MobileMenu } from "@/components/layout/mobile-menu";
 import { UniverseSwitch } from "@/components/layout/universe-switch";
 import { useFocusTrap } from "@/components/layout/use-focus-trap";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
@@ -14,6 +14,11 @@ import { useLenis } from "@/components/motion/smooth-scroll";
 import { buttonVariants } from "@/components/ui/button";
 import { universeOf, universeTheme } from "@/lib/universe";
 import { cn } from "@/lib/utils";
+
+/* Le menu plein écran (et Motion) n'est chargé qu'à la première ouverture :
+   rien de tout cela dans le JavaScript initial de la page. */
+const loadMobileMenu = () => import("@/components/layout/mobile-menu");
+const MobileMenu = dynamic(() => loadMobileMenu().then((module) => module.MobileMenu), { ssr: false });
 
 export function SiteHeader() {
   const t = useTranslations();
@@ -23,6 +28,7 @@ export function SiteHeader() {
   const lenis = useLenis();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuMounted, setMenuMounted] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -109,7 +115,13 @@ export function SiteHeader() {
             <button
               ref={toggleRef}
               type="button"
-              onClick={() => setMenuOpen((open) => !open)}
+              onClick={() => {
+                setMenuMounted(true);
+                setMenuOpen((open) => !open);
+              }}
+              onPointerEnter={() => void loadMobileMenu()}
+              onTouchStart={() => void loadMobileMenu()}
+              onFocus={() => void loadMobileMenu()}
               aria-expanded={menuOpen}
               aria-controls="menu-plein-ecran"
               aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}
@@ -134,7 +146,7 @@ export function SiteHeader() {
         </div>
       </header>
 
-      <MobileMenu open={menuOpen} onClose={closeMenu} />
+      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} />}
     </div>
   );
 }
