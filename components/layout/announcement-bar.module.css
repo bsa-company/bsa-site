@@ -1,5 +1,5 @@
 .bar {
-  height: 2.375rem; /* 38 px */
+  height: var(--announce-h); /* 36 px */
   overflow: hidden;
 }
 
@@ -9,17 +9,17 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  gap: 1.625rem;
+  gap: 32px;
 }
 
 .item {
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
-  font-size: 0.84375rem; /* 13,5 px */
+  gap: 8px;
+  font-size: 0.8125rem; /* 13 px */
   font-weight: 600;
   white-space: nowrap;
-  color: rgb(255 255 255 / 0.96);
+  color: var(--color-blanc);
 }
 
 /* Mobile : un seul message à la fois, en fondu enchaîné */

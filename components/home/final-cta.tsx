@@ -1,37 +1,47 @@
 import { Phone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
+import { devisHref } from "@/lib/rayons";
 import { mailtoHref, phoneDisplay, site, whatsappHref } from "@/lib/site";
-import { cn } from "@/lib/utils";
 
 /**
- * Appel à l'action final : grand bloc sombre arrondi.
- * Le devis part par e-mail pré-rempli, sans compte.
- * TODO (session « formulaires de devis + Supabase ») : remplacer les liens mailto par les formulaires.
+ * Appel à l'action final : bloc noir arrondi (16 px).
+ * - Accueil (`cta`) : le devis part par e-mail pré-rempli.
+ * - Sourcing (`sourcingPage.cta`) : le bouton mène au formulaire de devis de la page.
+ * TODO (session « formulaires de devis + Supabase ») : remplacer les liens mailto restants.
  */
-export async function FinalCta() {
+export async function FinalCta({ namespace = "cta" }: { namespace?: "cta" | "sourcingPage.cta" }) {
   const t = await getTranslations();
   const locale = await getLocale();
   const whatsapp = whatsappHref();
+  const sourcing = namespace === "sourcingPage.cta";
 
   return (
-    <section id="contact" data-theme="clair" aria-labelledby="contact-titre" className="pb-(--section-y) scroll-mt-(--sticky-h)">
+    <section id="contact" data-theme="clair" aria-labelledby="contact-titre" className="pb-(--section-y)">
       <div className="container-bsa">
         <div
           data-theme="sombre"
-          className="flex flex-col items-center rounded-3xl px-6 py-14 text-center sm:px-10 md:py-16"
+          data-reveal
+          className="grain relative flex flex-col items-center overflow-hidden rounded-card px-5 py-16 text-center md:px-16 md:py-20"
         >
-          <p className="eyebrow">{t("cta.eyebrow")}</p>
-          <h2 id="contact-titre" className="title-xl mt-4 max-w-[18ch] text-[clamp(2rem,1.3rem+2.6vw,3.25rem)]">
-            {t("cta.title")}
+          <p className="eyebrow">{t(`${namespace}.eyebrow`)}</p>
+          <h2 id="contact-titre" className="type-h2 mt-4 max-w-[20ch]">
+            {t(`${namespace}.title`)}
           </h2>
-          <p className="mt-4 max-w-[34rem] type-lead text-white/70">{t("cta.lead")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href={mailtoHref(t("common.quoteSubject"))} className={buttonVariants({ variant: "blanc" })}>
-              {t("common.quote")}
-            </a>
-            <a href={site.phone.href} className={buttonVariants({ variant: "contourBlanc" })}>
+          <p className="mx-auto mt-4 type-lead text-gris-400">{t(`${namespace}.lead`)}</p>
+          <div className="mt-8 flex w-full flex-col justify-center gap-3 md:w-auto md:flex-row md:flex-wrap">
+            {sourcing ? (
+              <Link href={devisHref()} className={buttonVariants({ variant: "principalSombre" })}>
+                {t("common.quote")}
+              </Link>
+            ) : (
+              <a href={mailtoHref(t("common.quoteSubject"))} className={buttonVariants({ variant: "principalSombre" })}>
+                {t("common.quote")}
+              </a>
+            )}
+            <a href={site.phone.href} className={buttonVariants({ variant: "secondaireSombre" })}>
               <Phone aria-hidden="true" />
               {t("common.callNumber", { phone: phoneDisplay(locale) })}
             </a>
@@ -40,15 +50,15 @@ export async function FinalCta() {
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "contourBlanc" }))}
+                className={buttonVariants({ variant: "secondaireSombre" })}
               >
                 <WhatsAppIcon className="size-4" />
                 {t("common.whatsappLabel")}
               </a>
             )}
           </div>
-          <p className="mt-6 type-small text-white/60">
-            <a href={`mailto:${site.email}`} className="underline-offset-4 hover:text-white hover:underline">
+          <p className="mx-auto mt-6 type-small text-gris-400">
+            <a href={`mailto:${site.email}`} className="-my-[13px] inline-block py-[13px] underline-offset-4 hover:text-white hover:underline">
               {site.email}
             </a>
             <span aria-hidden="true"> · </span>

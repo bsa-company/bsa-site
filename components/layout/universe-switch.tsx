@@ -7,9 +7,8 @@ import type { Universe } from "@/lib/universe";
 import { cn } from "@/lib/utils";
 
 /**
- * Sélecteur d'univers [ Sourcing | Entreprises ], toujours visible.
- * Il occupe la place de la grande barre de recherche des sites de distribution :
- * même champ bordé, deux moitiés ; l'univers actif passe en noir.
+ * Sélecteur d'univers [ Sourcing | Entreprises ], à la place de la barre de recherche des sites
+ * de distribution : champ bordé (gris 300, 10 px), deux moitiés ; l'univers actif passe en noir.
  */
 export function UniverseSwitch({
   current,
@@ -28,7 +27,7 @@ export function UniverseSwitch({
 
   return (
     <nav aria-label={t("header.universes")} className={cn("min-w-0", className)}>
-      <ul className="grid h-[2.625rem] grid-cols-2 gap-1 rounded-md bg-white p-1 shadow-[inset_0_0_0_1.5px_var(--color-trait-fort)]">
+      <ul className="grid h-12 grid-cols-2 gap-1 rounded-field border border-gris-300 bg-white p-1">
         {items.map(({ key, href, label, sub, Icon }) => {
           const active = current === key;
           return (
@@ -38,18 +37,13 @@ export function UniverseSwitch({
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex w-full min-w-0 items-center justify-center gap-2 rounded-[7px] px-3 text-[0.84375rem] font-semibold transition-colors duration-200",
-                  active ? "bg-encre text-white" : "text-encre hover:bg-gris",
+                  "flex w-full min-w-0 items-center justify-center gap-2 rounded-[7px] px-3 text-[0.875rem] font-semibold transition-colors duration-200",
+                  active ? "bg-noir text-white" : "text-noir hover:bg-gris-100",
                 )}
               >
-                <Icon aria-hidden="true" className={cn("size-4 shrink-0", active ? "text-white" : "text-encre-2")} />
+                <Icon aria-hidden="true" className={cn("size-4 shrink-0", active ? "text-white" : "text-gris-600")} />
                 <span className="truncate">{label}</span>
-                <span
-                  className={cn(
-                    "hidden truncate font-normal xl:inline",
-                    active ? "text-white/70" : "text-encre-2",
-                  )}
-                >
+                <span className={cn("hidden shrink-0 font-normal xl:inline", active ? "text-gris-400" : "text-gris-600")}>
                   · {sub}
                 </span>
               </Link>

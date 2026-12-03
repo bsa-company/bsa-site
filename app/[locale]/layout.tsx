@@ -7,6 +7,7 @@ import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { RevealObserver } from "@/components/motion/reveal";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { display, text } from "@/lib/fonts";
 import { isIndexable, site, siteUrl } from "@/lib/site";
@@ -33,12 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#fcfcfb",
+  themeColor: "#fafaf8",
   colorScheme: "light",
 };
 
 /** Messages nécessaires aux composants client (en-tête, méga-menus, menu mobile). Le reste reste côté serveur. */
-const CLIENT_NAMESPACES = ["common", "header", "menu", "rayons", "poles"] as const;
+const CLIENT_NAMESPACES = ["common", "header", "menu", "rayons", "poles", "devis"] as const;
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -56,13 +57,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider messages={clientMessages}>
           <a
             href="#contenu"
-            className="sr-only-focusable fixed left-4 top-4 z-[60] rounded-md bg-encre px-4 py-3 type-small text-white"
+            className="sr-only-focusable fixed left-4 top-4 z-[60] rounded-field bg-noir px-4 py-3 type-small text-white"
           >
             {t("skip")}
           </a>
           <SmoothScroll />
-          <AnnouncementBar />
-          <SiteHeader />
+          <RevealObserver />
+          <SiteHeader announcement={<AnnouncementBar />} />
           <main id="contenu" tabIndex={-1} className="outline-none">
             {children}
           </main>

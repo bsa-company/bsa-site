@@ -2,10 +2,12 @@
 
 import dynamic from "next/dynamic";
 import NextLink from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Menu, Phone, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { MegaPanel } from "@/components/layout/mega-menu";
@@ -14,6 +16,7 @@ import { useFocusTrap } from "@/components/layout/use-focus-trap";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { useLenis } from "@/components/motion/smooth-scroll";
 import { buttonVariants } from "@/components/ui/button";
+import { devisHref, rayonBySlug } from "@/lib/rayons";
 import { phoneDisplay, site } from "@/lib/site";
 import { universeOf } from "@/lib/universe";
 import { cn } from "@/lib/utils";
@@ -24,10 +27,26 @@ const MobileMenu = dynamic(() => loadMobileMenu().then((module) => module.Mobile
 
 type MegaId = "sourcing" | "entreprises";
 
-export function SiteHeader() {
+/** A7 : ouverture au survol après 120 ms, fermeture 200 ms après la sortie de la souris. */
+const OPEN_DELAY = 120;
+const CLOSE_DELAY = 200;
+/** A7 : au-delà de 120 px de défilement vers le bas, l'en-tête se condense. */
+const CONDENSE_AFTER = 120;
+
+const navItemClass =
+  "inline-flex h-11 items-center gap-1.5 font-display text-[1.0625rem] font-bold decoration-2 underline-offset-[10px] transition-colors duration-200 hover:text-gris-600";
+
+/**
+ * En-tête (règle A7) : barre d'annonce 36 px, en-tête 72 px (60 px en mobile), 2e ligne de menu 52 px.
+ * Tout le bloc est fixe ; un espaceur de même hauteur réserve sa place (aucun saut de page).
+ * Au défilement vers le bas (> 120 px) : barre d'annonce et 2e ligne masquées (250 ms), en-tête à 64 px,
+ * fond translucide flouté et bordure basse. Au défilement vers le haut : tout réapparaît.
+ */
+export function SiteHeader({ announcement }: { announcement: ReactNode }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const pathname = usePathname();
+  const params = useParams<{ rayon?: string }>();
   const universe = universeOf(pathname);
   const homeAnchor = useHomeAnchor();
   const lenis = useLenis();
@@ -40,6 +59,21 @@ export function SiteHeader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+  /* Lien « Demander un devis » : le formulaire Sourcing dans l'univers Sourcing (rayon pré-sélectionné
+     sur une page rayon), le bloc contact de l'accueil ailleurs. */
+  const currentRayon = params.rayon ? rayonBySlug(locale, params.rayon) : undefined;
+  const quoteLink = (className: string, children: ReactNode) =>
+    universe === "sourcing" ? (
+      <Link href={devisHref(currentRayon?.key)} onClick={closeMenu} className={className}>
+        {children}
+      </Link>
+    ) : (
+      <AnchorLink href={homeAnchor("contact")} onClick={closeMenu} className={className}>
+        {children}
+      </AnchorLink>
+    );
+
 
   useFocusTrap({ active: menuOpen, containerRef: rootRef, onEscape: closeMenu });
 
@@ -70,24 +104,35 @@ export function SiteHeader() {
     setMenuOpen((open) => !open);
   };
 
-  /* ---------- Méga-menus (desktop) : survol avec temporisation, clic, Échap ---------- */
+  /* ---------- Méga-menus (desktop) : survol temporisé, clic, Entrée, Échap ---------- */
   const [mega, setMega] = useState<MegaId | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const navRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Partial<Record<MegaId, HTMLButtonElement | null>>>({});
   const closeMega = useCallback(() => setMega(null), []);
 
   const openSoon = (id: MegaId) => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMega(id), 90);
+    timer.current = window.setTimeout(() => setMega(id), OPEN_DELAY);
   };
   const closeSoon = () => {
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMega(null), 160);
+    timer.current = window.setTimeout(() => setMega(null), CLOSE_DELAY);
+  };
+  const toggleMega = (id: MegaId) => {
+    window.clearTimeout(timer.current);
+    setMega((current) => (current === id ? null : id));
   };
 
   useEffect(() => {
     if (!mega) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMega(null);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const button = buttonRefs.current[mega];
+      setMega(null);
+      // Rend le focus au bouton s'il était dans le panneau.
+      if (button && navRef.current?.contains(document.activeElement)) button.focus();
+    };
     const onDown = (event: PointerEvent) => {
       if (!navRef.current?.contains(event.target as Node)) setMega(null);
     };
@@ -101,9 +146,35 @@ export function SiteHeader() {
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const megaItems: { id: MegaId; href: "/sourcing" | "/entreprises"; label: string }[] = [
-    { id: "sourcing", href: "/sourcing", label: t("common.sourcing") },
-    { id: "entreprises", href: "/entreprises", label: t("common.entreprises") },
+  /* ---------- Condensation au défilement ---------- */
+  const [condensed, setCondensed] = useState(false);
+  const frozen = menuOpen || mega !== null;
+
+  useEffect(() => {
+    if (frozen) return;
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (y <= CONDENSE_AFTER) setCondensed(false);
+      else if (y > lastY + 2) setCondensed(true);
+      else if (y < lastY - 2) setCondensed(false);
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [frozen]);
+
+  const megaItems: { id: MegaId; label: string }[] = [
+    { id: "sourcing", label: t("common.sourcing") },
+    { id: "entreprises", label: t("common.entreprises") },
   ];
   const anchors = [
     { id: "etapes", label: t("header.how") },
@@ -113,120 +184,144 @@ export function SiteHeader() {
   ];
 
   return (
-    <div ref={rootRef} className="contents">
-      {/* ---------- Rangée collante ---------- */}
-      <header ref={headerRef} data-theme="clair" className="sticky top-0 z-50 border-b border-line bg-papier">
-        <div className="container-bsa flex h-(--header-h) items-center gap-3 lg:gap-5">
-          <button
-            type="button"
-            onClick={toggleMenu}
-            onPointerEnter={() => void loadMobileMenu()}
-            onTouchStart={() => void loadMobileMenu()}
-            onFocus={() => void loadMobileMenu()}
-            aria-expanded={menuOpen}
-            aria-controls="menu-mobile"
-            aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}
-            className="-ml-2 flex size-10 items-center justify-center rounded-md text-encre lg:hidden"
-          >
-            {menuOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
-          </button>
+    <div ref={rootRef}>
+      {/* Réserve la hauteur de l'en-tête déplié : le bloc fixe ne décale jamais la page. */}
+      <div aria-hidden="true" className="h-(--header-total)" />
 
-          <Link href="/" onClick={closeMenu} aria-label={t("common.homeLink")} className="shrink-0">
-            <Logo priority alt="" className="w-[4.5rem] lg:w-[5.5rem]" />
-          </Link>
+      <div className="fixed inset-x-0 top-0 z-50" data-condensed={condensed || undefined}>
+        {/* ---------- Barre d'annonce (36 px) ---------- */}
+        <div
+          inert={condensed}
+          className={cn(
+            "overflow-hidden transition-[height] duration-250 ease-(--ease-bsa)",
+            condensed ? "h-0" : "h-(--announce-h)",
+          )}
+        >
+          {announcement}
+        </div>
 
-          <UniverseSwitch current={universe} onNavigate={closeMenu} className="hidden flex-1 lg:block lg:max-w-[35rem]" />
-
-          <div className="ml-auto flex items-center gap-2 lg:gap-3">
-            <a
-              href={site.phone.href}
-              aria-label={`${t("common.call")} : ${phoneDisplay(locale)}`}
-              className={cn(buttonVariants({ variant: "contour", size: "md" }), "w-10 px-0 xl:w-auto xl:px-4")}
+        {/* ---------- En-tête : 60 px (mobile), 72 px, puis 64 px condensé ---------- */}
+        <header
+          ref={headerRef}
+          data-theme="clair"
+          className={cn(
+            "border-b border-gris-200 transition-[height,background-color] duration-250 ease-(--ease-bsa)",
+            condensed
+              ? "h-(--header-condensed-h) bg-[rgb(250_250_248/0.85)] backdrop-blur-[12px]"
+              : "h-(--header-h) bg-blanc-casse",
+          )}
+        >
+          <div className="container-bsa flex h-full items-center gap-2 lg:gap-6">
+            <button
+              type="button"
+              onClick={toggleMenu}
+              onPointerEnter={() => void loadMobileMenu()}
+              onTouchStart={() => void loadMobileMenu()}
+              onFocus={() => void loadMobileMenu()}
+              aria-expanded={menuOpen}
+              aria-controls="menu-mobile"
+              aria-label={menuOpen ? t("header.closeMenu") : t("header.openMenu")}
+              className="-ml-2.5 flex size-11 items-center justify-center rounded-field text-noir lg:hidden"
             >
-              <Phone aria-hidden="true" />
-              <span className="hidden xl:inline">{phoneDisplay(locale)}</span>
-            </a>
-            <AnchorLink
-              href={homeAnchor("contact")}
-              onClick={closeMenu}
-              className={cn(buttonVariants({ variant: "noir", size: "md" }), "px-3.5 lg:px-5")}
-            >
-              <span className="sm:hidden">{t("header.quoteShort")}</span>
-              <span className="hidden sm:inline">{t("common.quote")}</span>
-            </AnchorLink>
+              {menuOpen ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+            </button>
+
+            <Link href="/" onClick={closeMenu} aria-label={t("common.homeLink")} className="flex min-h-11 shrink-0 items-center rounded-field">
+              <Logo priority alt="" className="w-[4.25rem] lg:w-[5.25rem]" />
+            </Link>
+
+            <UniverseSwitch current={universe} onNavigate={closeMenu} className="hidden flex-1 lg:block lg:max-w-[38rem]" />
+
+            <div className="ml-auto flex items-center gap-3">
+              <a
+                href={site.phone.href}
+                aria-label={`${t("common.call")} : ${phoneDisplay(locale)}`}
+                className={cn(buttonVariants({ variant: "secondaire", size: "icone" }), "hidden lg:inline-flex xl:w-auto xl:px-[22px]")}
+              >
+                <Phone aria-hidden="true" />
+                <span className="hidden xl:inline">{phoneDisplay(locale)}</span>
+              </a>
+              {quoteLink(
+                cn(buttonVariants({ variant: "principal", size: "compact" }), "lg:h-12 lg:px-[22px]"),
+                <>
+                  <span className="md:hidden">{t("header.quoteShort")}</span>
+                  <span className="hidden md:inline">{t("common.quote")}</span>
+                </>,
+              )}
+            </div>
           </div>
-        </div>
+        </header>
 
-        {/* Mobile : le sélecteur d'univers occupe la 2e ligne collante */}
-        <div className="container-bsa pb-2.5 lg:hidden">
-          <UniverseSwitch current={universe} onNavigate={closeMenu} />
-        </div>
-      </header>
+        {/* ---------- 2e ligne de menu (desktop, 52 px). `overflow-hidden` ne rogne pas les panneaux :
+            leur bloc conteneur est le bloc fixe, pas cette ligne. ---------- */}
+        <div
+          ref={navRef}
+          inert={condensed}
+          data-theme="clair"
+          className={cn(
+            "hidden overflow-hidden border-gris-200 bg-blanc-casse transition-[height] duration-250 ease-(--ease-bsa) lg:block",
+            condensed ? "h-0" : "h-(--subnav-h) border-b",
+          )}
+        >
+          <div className="container-bsa flex h-(--subnav-h) items-center justify-between gap-6">
+            <nav aria-label={t("header.nav")} className="h-full">
+              <ul className="flex h-full items-center gap-7 xl:gap-8">
+                {megaItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex h-full items-center"
+                    onPointerEnter={(event) => event.pointerType === "mouse" && openSoon(item.id)}
+                    onPointerLeave={(event) => event.pointerType === "mouse" && closeSoon()}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                        setMega((current) => (current === item.id ? null : current));
+                      }
+                    }}
+                  >
+                    <button
+                      ref={(node) => {
+                        buttonRefs.current[item.id] = node;
+                      }}
+                      type="button"
+                      aria-expanded={mega === item.id}
+                      aria-controls={`mega-${item.id}`}
+                      onClick={() => toggleMega(item.id)}
+                      className={cn(navItemClass, universe === item.id && "underline")}
+                    >
+                      {item.label}
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn("size-4 transition-transform duration-200", mega === item.id && "rotate-180")}
+                        strokeWidth={2.4}
+                      />
+                    </button>
+                    <MegaPanel id={`mega-${item.id}`} which={item.id} open={mega === item.id} onNavigate={closeMega} />
+                  </li>
+                ))}
+                {anchors.map((anchor) => (
+                  <li key={anchor.id} className="flex h-full items-center">
+                    <AnchorLink href={homeAnchor(anchor.id)} className={navItemClass}>
+                      {anchor.label}
+                    </AnchorLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-      {/* ---------- 2e ligne de menu (desktop, non collante) ---------- */}
-      <div
-        ref={navRef}
-        data-theme="clair"
-        className="relative z-40 hidden border-b border-line bg-papier lg:block"
-        onPointerLeave={closeSoon}
-      >
-        <div className="container-bsa flex h-[3.9375rem] items-center justify-between gap-6">
-          <nav aria-label={t("header.nav")}>
-            <ul className="flex items-center gap-6 xl:gap-7">
-              {megaItems.map((item) => (
-                <li key={item.id} className="flex items-center" onPointerEnter={() => openSoon(item.id)}>
-                  <Link
-                    href={item.href}
-                    onClick={closeMega}
-                    aria-current={universe === item.id ? "page" : undefined}
-                    className="font-display text-[1.1875rem] font-extrabold tracking-[-0.015em] transition-colors hover:text-encre-2"
-                  >
-                    {item.label}
-                  </Link>
-                  <button
-                    type="button"
-                    aria-expanded={mega === item.id}
-                    aria-controls={`mega-${item.id}`}
-                    aria-label={t("header.openMega", { name: item.label })}
-                    onClick={() => setMega((current) => (current === item.id ? null : item.id))}
-                    className="ml-1 flex size-7 items-center justify-center rounded-[6px] hover:bg-gris"
-                  >
-                    <ChevronDown
-                      aria-hidden="true"
-                      className={cn("size-4 transition-transform duration-200", mega === item.id && "rotate-180")}
-                      strokeWidth={2.6}
-                    />
-                  </button>
-                </li>
-              ))}
-              {anchors.map((anchor) => (
-                <li key={anchor.id} onPointerEnter={closeSoon}>
-                  <AnchorLink
-                    href={homeAnchor(anchor.id)}
-                    className="font-display text-[1.1875rem] font-extrabold tracking-[-0.015em] transition-colors hover:text-encre-2"
-                  >
-                    {anchor.label}
-                  </AnchorLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <AnchorLink href={homeAnchor("contact")} className="pill">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-encre" />
-              {t("header.quick")}
-            </AnchorLink>
             <LocaleSwitch />
           </div>
         </div>
-
-        {megaItems.map((item) => (
-          <MegaPanel key={item.id} id={`mega-${item.id}`} which={item.id} open={mega === item.id} onNavigate={closeMega} />
-        ))}
       </div>
 
-      {menuMounted && <MobileMenu open={menuOpen} onClose={closeMenu} top={menuTop} />}
+      {menuMounted && (
+        <MobileMenu
+          open={menuOpen}
+          onClose={closeMenu}
+          top={menuTop}
+          universe={universe}
+          quote={quoteLink(cn(buttonVariants({ variant: "principal" }), "w-full"), t("common.quote"))}
+        />
+      )}
     </div>
   );
 }

@@ -20,6 +20,8 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/sourcing": "/sourcing",
+    // Pages rayons : le segment est localisé par lib/rayons.ts (`/sourcing/epicerie-salee`, `/en/sourcing/savoury-grocery`).
+    "/sourcing/[rayon]": "/sourcing/[rayon]",
     "/entreprises": { fr: "/entreprises", en: "/business" },
     "/mentions-legales": { fr: "/mentions-legales", en: "/legal-notice" },
   },
@@ -27,3 +29,5 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number];
 export type AppPathname = keyof typeof routing.pathnames;
+/** Chemins sans paramètre (utilisables directement comme `href`). */
+export type StaticPathname = Exclude<AppPathname, `${string}[${string}]${string}`>;

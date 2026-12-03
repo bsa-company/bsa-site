@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Sourcing pour la grande distribution et équipement des entreprises",
-      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : votre logo sur tout, fournitures, Apple et Samsung. Devis sous 48 h."
+      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : votre logo sur tout, fournitures, Apple et Samsung."
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, surtout en France, en Espagne et au Portugal. Devis sous 48 h."
+      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, surtout en France, en Espagne et au Portugal. Devis sans compte."
     },
     "entreprises": {
       "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
@@ -64,19 +64,22 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "menu": "Menu",
-    "quick": "Devis sous 48 h",
     "openMega": "Afficher le menu {name}",
     "megaSourcing": {
       "sup": "10 rayons",
-      "all": "Voir l'univers Sourcing",
-      "footLeft": "Devis sous 48 h, sans créer de compte",
-      "footRight": "France · Espagne · Portugal"
+      "all": "Tout le sourcing",
+      "featuredEyebrow": "Marques de distributeur",
+      "featuredTitle": "Développez vos MDD.",
+      "featuredText": "Du cahier des charges à la production, avec les usines de notre réseau.",
+      "featuredCta": "Découvrir"
     },
     "megaEntreprises": {
       "sup": "3 pôles",
-      "all": "Voir l'univers Entreprises",
-      "footLeft": "Votre logo sur tout le matériel",
-      "footRight": "Revendeur Apple et Samsung"
+      "all": "Tout l'univers Entreprises",
+      "featuredEyebrow": "Entreprises",
+      "featuredTitle": "Votre logo partout.",
+      "featuredText": "Gourdes, mugs, doudounes, textile : le matériel de vos équipes, à vos couleurs.",
+      "featuredCta": "Découvrir l'offre"
     },
     "quoteShort": "Devis"
   },
@@ -125,16 +128,6 @@
       "checks": [
         "Devis sous 48 h, sans créer de compte",
         "Production surtout en France, en Espagne et au Portugal"
-      ],
-      "stats": [
-        {
-          "value": "20+",
-          "label": "ans d'expérience"
-        },
-        {
-          "value": "48 h",
-          "label": "pour votre devis"
-        }
       ]
     },
     "entreprises": {
@@ -145,31 +138,8 @@
       "checks": [
         "Votre logo sur des dizaines de produits",
         "Fournitures livrées selon votre consommation"
-      ],
-      "stats": [
-        {
-          "value": "Des milliers",
-          "label": "de salariés équipés"
-        },
-        {
-          "value": "Des dizaines",
-          "label": "de produits à votre logo"
-        }
       ]
     }
-  },
-  "facts": {
-    "label": "BSA en bref",
-    "items": [
-      "Devis sous 48 h",
-      "Plus de 20 ans d'expérience",
-      "Des centaines d'usines partenaires",
-      "Production en France, en Espagne et au Portugal",
-      "Marques de distributeur",
-      "Opportunités One Shot",
-      "Votre logo sur tout",
-      "Revendeur Apple et Samsung"
-    ]
   },
   "rayonsSection": {
     "eyebrow": "Sourcing",
@@ -201,7 +171,7 @@
       {
         "title": "Vous recevez votre devis",
         "text": "Une proposition chiffrée, adaptée à votre demande, sous 48 h.",
-        "chip": "Sous 48 h"
+        "chip": "Proposition chiffrée"
       },
       {
         "title": "Vous validez, nous lançons",
@@ -246,8 +216,8 @@
         "label": "de salariés déjà équipés"
       },
       {
-        "value": "48 h",
-        "label": "pour recevoir votre devis"
+        "value": "Un seul",
+        "label": "interlocuteur, du début à la fin"
       }
     ]
   },
@@ -265,8 +235,8 @@
         "text": "Nous développons vos produits à marque de distributeur et nous posons votre logo sur le matériel de vos équipes."
       },
       {
-        "title": "Un devis sous 48 h.",
-        "text": "Décrivez votre besoin, recevez une proposition chiffrée sous 48 h. Sans créer de compte."
+        "title": "Un seul interlocuteur.",
+        "text": "Du premier échange à la commande, vous gardez le même contact. Sans créer de compte."
       },
       {
         "title": "Plus de 20 ans de terrain.",
@@ -280,7 +250,7 @@
     "items": [
       {
         "q": "Faut-il créer un compte pour demander un devis ?",
-        "a": "Non. Décrivez votre besoin par téléphone, par e-mail ou sur WhatsApp : vous recevez une proposition chiffrée sous 48 h, sans créer de compte."
+        "a": "Non. Décrivez votre besoin par téléphone, par e-mail ou sur WhatsApp : nous revenons vers vous avec une proposition chiffrée, sans que vous ayez à créer de compte."
       },
       {
         "q": "Où sont fabriqués les produits ?",
@@ -302,7 +272,7 @@
   },
   "cta": {
     "eyebrow": "Contact",
-    "title": "Un besoin ? Votre devis sous 48 h.",
+    "title": "Un besoin ? Parlons-en.",
     "lead": "Appelez-nous ou écrivez-nous : nous revenons vers vous avec une proposition chiffrée, sans que vous ayez à créer de compte."
   },
   "footer": {
@@ -318,11 +288,6 @@
     "badge": "Bientôt",
     "note": "La page complète arrive bientôt. En attendant, notre équipe vous répond du lundi au vendredi, de 9 h à 19 h.",
     "back": "Retour à l'accueil",
-    "sourcing": {
-      "title": "Sourcing pour la grande distribution.",
-      "lead": "Trouvez vos produits et développez vos MDD, en épicerie comme en DPH. Opportunités One Shot.",
-      "other": "Voir l'univers Entreprises"
-    },
     "entreprises": {
       "title": "Équipement des entreprises.",
       "lead": "Votre logo sur tout le matériel, les fournitures du bureau, et le matériel Apple et Samsung.",
@@ -344,5 +309,357 @@
     "title": "Cette page n'existe pas.",
     "text": "Elle a peut-être été déplacée. Repartez de l'accueil ou choisissez votre univers.",
     "back": "Retour à l'accueil"
+  },
+  "brands": {
+    "label": "Les marques que nous proposons",
+    "more": "Et des centaines d'autres marques.",
+    "alt": "Logo {name}"
+  },
+  "sourcingPage": {
+    "hero": {
+      "eyebrow": "Sourcing · Pour les enseignes",
+      "title": "Des produits compétitifs pour tous vos rayons.",
+      "lead": "Épicerie, DPH, MDD et One Shot : nous trouvons vos produits dans notre réseau d'usines partenaires.",
+      "cta": "Voir les rayons",
+      "checks": [
+        "Devis sous 48 h, sans créer de compte",
+        "Production surtout en France, en Espagne et au Portugal"
+      ],
+      "statsLabel": "BSA en chiffres",
+      "stats": [
+        {
+          "value": "20+",
+          "label": "ans d'expérience"
+        },
+        {
+          "value": "Des centaines",
+          "label": "d'usines partenaires"
+        },
+        {
+          "value": "Des centaines",
+          "label": "d'enseignes servies"
+        }
+      ]
+    },
+    "rayons": {
+      "eyebrow": "Nos rayons",
+      "title": "Vos produits, rayon par rayon.",
+      "lead": "Épicerie, boissons, DPH : choisissez un rayon, ou décrivez-nous directement ce que vous cherchez.",
+      "more": "Et aussi"
+    },
+    "mdd": {
+      "eyebrow": "Marques de distributeur",
+      "title": "Votre MDD, de l'idée au linéaire.",
+      "text": "Nous développons vos produits à marque de distributeur, en épicerie comme en DPH. Vous définissez le produit ; nous trouvons l'usine qui sait le fabriquer et nous suivons le projet jusqu'à la production.",
+      "cta": "Développer ma MDD",
+      "stepsLabel": "Les étapes d'un projet MDD",
+      "steps": [
+        {
+          "title": "Cahier des charges",
+          "text": "Vous nous décrivez le produit : recette ou formule, format, emballage, volumes."
+        },
+        {
+          "title": "Sélection de l'usine",
+          "text": "Nous consultons notre réseau d'usines partenaires et retenons celles qui savent le fabriquer."
+        },
+        {
+          "title": "Échantillons",
+          "text": "Vous testez les échantillons et validez le produit."
+        },
+        {
+          "title": "Production",
+          "text": "Une fois les échantillons validés, l'usine lance la production de votre MDD."
+        }
+      ]
+    },
+    "oneshot": {
+      "eyebrow": "Opportunités One Shot",
+      "title": "Des lots ponctuels, à saisir vite.",
+      "text": "Des lots en quantités limitées, qui partent vite. Recevez nos opportunités One Shot par e-mail dès qu'elles sont disponibles.",
+      "cta": "Recevoir nos One Shot par e-mail",
+      "mailSubject": "Inscription aux opportunités One Shot",
+      "mailBody": "Bonjour,\n\nJe souhaite recevoir les opportunités One Shot de BSA.\n\nNom :\nSociété :\nEnseigne :\nRayons qui m'intéressent :\n"
+    },
+    "steps": {
+      "eyebrow": "Comment ça marche",
+      "title": "De votre besoin à votre devis. Quatre étapes simples.",
+      "lead": "Sans créer de compte. Un seul interlocuteur du début à la fin.",
+      "items": [
+        {
+          "title": "Dites-nous ce qu'il vous faut",
+          "text": "Un produit, une MDD, un lot One Shot : décrivez votre rayon, votre produit et vos volumes, par le formulaire, par téléphone ou par e-mail.",
+          "chip": "Sans créer de compte"
+        },
+        {
+          "title": "Nous cherchons pour vous",
+          "text": "Nous consultons notre réseau de centaines d'usines partenaires, surtout en France, en Espagne et au Portugal.",
+          "chip": "Des centaines d'usines"
+        },
+        {
+          "title": "Vous recevez votre devis",
+          "text": "Une proposition chiffrée, adaptée à votre enseigne et à vos volumes, sous 48 h.",
+          "chip": "Proposition chiffrée"
+        },
+        {
+          "title": "Vous validez, nous lançons",
+          "text": "Vous validez le devis, nous lançons la commande ou la production. Vous gardez le même interlocuteur jusqu'au bout.",
+          "chip": "Un seul interlocuteur"
+        }
+      ]
+    },
+    "origin": {
+      "eyebrow": "Notre réseau",
+      "title": "Où nous produisons.",
+      "text": "Des dizaines de pays de production, surtout en France, en Espagne et au Portugal."
+    },
+    "devis": {
+      "eyebrow": "Devis rapide",
+      "title": "Votre devis, sans créer de compte.",
+      "lead": "Décrivez votre besoin : nous revenons vers vous avec une proposition chiffrée.",
+      "guarantees": [
+        "Sans créer de compte",
+        "Un seul interlocuteur, du devis à la commande",
+        "Un réseau de centaines d'usines partenaires"
+      ],
+      "contact": "Vous préférez parler à quelqu'un ? Appelez-nous au <link>{phone}</link>."
+    },
+    "faq": {
+      "eyebrow": "FAQ Sourcing",
+      "title": "Vos questions sur le sourcing.",
+      "items": [
+        {
+          "q": "Quelles sont les quantités minimales de commande ?",
+          "a": "TODO-RAPHY — quantités minimales de commande à préciser par BSA."
+        },
+        {
+          "q": "Quels sont les délais ?",
+          "a": "TODO-RAPHY — délais de production et de livraison à préciser par BSA."
+        },
+        {
+          "q": "Quels documents fournissez-vous ?",
+          "a": "TODO-RAPHY — documents fournis avec les produits à préciser par BSA."
+        },
+        {
+          "q": "Comment se passe la logistique ?",
+          "a": "TODO-RAPHY — organisation du transport et de la livraison à préciser par BSA."
+        },
+        {
+          "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
+          "a": "Oui. C'est notre métier historique : nous développons des MDD en épicerie et en DPH (droguerie, parfumerie, hygiène) pour les enseignes de la grande distribution."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "Un produit à trouver ? Parlons-en.",
+      "lead": "Appelez-nous ou écrivez-nous : un seul interlocuteur vous répond, du devis à la commande."
+    }
+  },
+  "devis": {
+    "required": "obligatoire",
+    "requiredNote": "Les champs marqués d'un * sont obligatoires.",
+    "optional": "facultatif",
+    "fields": {
+      "name": "Nom",
+      "company": "Société",
+      "retailer": "Enseigne",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "rayon": "Rayon",
+      "type": "Type de demande",
+      "volumes": "Volumes estimés",
+      "message": "Message"
+    },
+    "placeholders": {
+      "rayon": "Choisissez un rayon",
+      "volumes": "Ex. : 2 palettes par mois",
+      "message": "Décrivez le produit recherché : format, conditionnement, cahier des charges…"
+    },
+    "types": {
+      "produit": "Produit",
+      "mdd": "MDD",
+      "oneshot": "One Shot"
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "email": "Saisissez une adresse e-mail valide (ex. : nom@enseigne.fr).",
+      "phone": "Saisissez un numéro de téléphone valide.",
+      "rayon": "Choisissez un rayon.",
+      "type": "Choisissez un type de demande.",
+      "message": "Décrivez votre besoin en quelques mots (10 caractères au minimum).",
+      "tooLong": "Ce texte est trop long.",
+      "summary": "Vérifiez les champs signalés."
+    },
+    "submit": "Envoyer ma demande",
+    "note": "En envoyant ce formulaire, vous ouvrez un e-mail pré-rempli dans votre messagerie, à envoyer à BSA.",
+    "success": {
+      "title": "Votre e-mail est prêt.",
+      "text": "Votre messagerie vient de s'ouvrir avec votre demande, adressée à {email}. Il ne vous reste qu'à l'envoyer.",
+      "fallback": "Rien ne s'est ouvert ? Écrivez-nous à {email} ou appelez le {phone}.",
+      "again": "Faire une autre demande"
+    },
+    "mail": {
+      "subject": "Demande de devis Sourcing — {rayon}",
+      "intro": "Bonjour,\n\nVoici ma demande de devis :"
+    }
+  },
+  "rayonPage": {
+    "breadcrumb": "Fil d'Ariane",
+    "home": "Accueil",
+    "sourcing": "Sourcing",
+    "products": "Les produits de ce rayon",
+    "brands": "Les marques que nous proposons dans ce rayon",
+    "brandsMore": "Et bien d'autres marques, sur demande.",
+    "mddTitle": "Développer votre MDD dans ce rayon",
+    "mddText": "Votre propre marque sur ces produits ? Nous développons vos MDD avec les usines de notre réseau, du cahier des charges à la production.",
+    "mddCta": "Développer ma MDD",
+    "ctaTitle": "Un produit à trouver dans ce rayon ?",
+    "ctaText": "Décrivez votre besoin : nous revenons vers vous avec une proposition chiffrée, sans que vous ayez à créer de compte.",
+    "ctaButton": "Demander un devis",
+    "others": "Les autres rayons"
+  },
+  "rayonPages": {
+    "salee": {
+      "title": "Épicerie salée",
+      "lead": "Pâtes, sauces, conserves, condiments : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Pâtes",
+        "Riz et céréales",
+        "Sauces et condiments",
+        "Conserves de légumes",
+        "Conserves de poisson",
+        "Huiles et vinaigres",
+        "Plats cuisinés",
+        "Épices et aides culinaires"
+      ],
+      "metaTitle": "Sourcing épicerie salée et MDD",
+      "metaDescription": "Pâtes, sauces, conserves, condiments : BSA trouve des produits d'épicerie salée compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "sucree": {
+      "title": "Épicerie sucrée",
+      "lead": "Biscuits, chocolat, confiseries, petit-déjeuner : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Biscuits et gâteaux",
+        "Chocolat",
+        "Confiseries",
+        "Céréales du petit-déjeuner",
+        "Pâtes à tartiner",
+        "Confitures et miel",
+        "Desserts"
+      ],
+      "metaTitle": "Sourcing épicerie sucrée et MDD",
+      "metaDescription": "Biscuits, chocolat, confiseries, céréales : BSA trouve des produits d'épicerie sucrée compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "boissons": {
+      "title": "Boissons",
+      "lead": "Eaux, sodas, jus, boissons énergisantes : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Eaux",
+        "Sodas",
+        "Jus de fruits",
+        "Boissons énergisantes",
+        "Thés glacés",
+        "Sirops"
+      ],
+      "metaTitle": "Sourcing boissons et MDD",
+      "metaDescription": "Eaux, sodas, jus, boissons énergisantes : BSA trouve des boissons compétitives et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "aperitif": {
+      "title": "Apéritif",
+      "lead": "Chips, biscuits apéritifs, fruits secs : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Chips",
+        "Biscuits apéritifs",
+        "Fruits secs et graines",
+        "Olives",
+        "Crackers",
+        "Tartinables"
+      ],
+      "metaTitle": "Sourcing apéritif et MDD",
+      "metaDescription": "Chips, biscuits apéritifs, fruits secs, olives : BSA trouve des produits apéritif compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "cafe": {
+      "title": "Café et thé",
+      "lead": "Café moulu, en grains, en capsules, thés et infusions : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Café moulu",
+        "Café en grains",
+        "Capsules et dosettes",
+        "Café soluble",
+        "Thés",
+        "Infusions"
+      ],
+      "metaTitle": "Sourcing café, thé et MDD",
+      "metaDescription": "Café moulu, en grains, en capsules, thés et infusions : BSA trouve des produits compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "hygiene": {
+      "title": "Hygiène",
+      "lead": "Gels douche, shampooings, soins dentaires, rasage : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Gels douche",
+        "Shampooings",
+        "Savons",
+        "Soins dentaires",
+        "Déodorants",
+        "Rasage"
+      ],
+      "metaTitle": "Sourcing hygiène et MDD",
+      "metaDescription": "Gels douche, shampooings, soins dentaires, rasage : BSA trouve des produits d'hygiène compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "beaute": {
+      "title": "Beauté",
+      "lead": "Soins du visage, du corps et des cheveux, maquillage : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Soins du visage",
+        "Soins du corps",
+        "Soins des cheveux",
+        "Maquillage",
+        "Démaquillants",
+        "Solaires"
+      ],
+      "metaTitle": "Sourcing beauté et MDD",
+      "metaDescription": "Soins du visage, du corps, des cheveux, maquillage : BSA trouve des produits de beauté compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "entretien": {
+      "title": "Entretien",
+      "lead": "Lessives, liquides vaisselle, nettoyants ménagers : des produits compétitifs et vos MDD, trouvés dans notre réseau d'usines partenaires.",
+      "products": [
+        "Lessives",
+        "Adoucissants",
+        "Liquides vaisselle",
+        "Nettoyants ménagers",
+        "Éponges et accessoires",
+        "Sacs poubelle"
+      ],
+      "metaTitle": "Sourcing entretien et MDD",
+      "metaDescription": "Lessives, liquides vaisselle, nettoyants ménagers : BSA trouve des produits d'entretien compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+    },
+    "mdd": {
+      "title": "MDD, marques de distributeur",
+      "lead": "Nous développons vos produits à marque de distributeur, en épicerie comme en DPH, avec les usines de notre réseau.",
+      "products": [
+        "Épicerie salée",
+        "Épicerie sucrée",
+        "Boissons",
+        "Apéritif",
+        "Café et thé",
+        "Hygiène",
+        "Beauté",
+        "Entretien"
+      ],
+      "metaTitle": "Développement de MDD pour la grande distribution",
+      "metaDescription": "BSA développe les produits à marque de distributeur des enseignes, en épicerie et en DPH : cahier des charges, sélection de l'usine, échantillons, production."
+    },
+    "oneshot": {
+      "title": "Opportunités One Shot",
+      "lead": "Des lots ponctuels, en quantités limitées, qui partent vite : recevez-les dès qu'ils sont disponibles.",
+      "products": [
+        "Lots ponctuels",
+        "Quantités limitées",
+        "À saisir vite"
+      ],
+      "metaTitle": "Opportunités One Shot pour les enseignes",
+      "metaDescription": "Lots ponctuels en quantités limitées, à saisir vite : recevez les opportunités One Shot de BSA par e-mail dès qu'elles sont disponibles."
+    }
   }
 }

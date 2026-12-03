@@ -1,19 +1,22 @@
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { BrandsBand } from "@/components/brands/brands-band";
 import { EntreprisesPoles } from "@/components/home/entreprises-poles";
-import { FactsBand } from "@/components/home/facts-band";
 import { FaqSection } from "@/components/home/faq-section";
 import { FinalCta } from "@/components/home/final-cta";
 import { GroupSection } from "@/components/home/group-section";
 import { HeroSplit } from "@/components/home/hero-split";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { RayonsGrid } from "@/components/home/rayons-grid";
 import { WhyBsa } from "@/components/home/why-bsa";
+import { RayonsGrid } from "@/components/sourcing/rayons-grid";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
-  const locale = await getLocale();
+  const locale = (await getLocale()) as Locale;
   return pageMetadata({
     locale,
     href: "/",
@@ -24,12 +27,23 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("rayonsSection");
   return (
     <>
       <HeroSplit />
-      <FactsBand />
-      <RayonsGrid />
+      <BrandsBand />
+      <RayonsGrid
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        lead={t("lead")}
+        action={
+          <Link href="/sourcing" className="link-all">
+            {t("all")}
+            <ArrowRight aria-hidden="true" className="arrow-slide size-4" />
+          </Link>
+        }
+      />
       <EntreprisesPoles />
       <HowItWorks />
       <GroupSection />

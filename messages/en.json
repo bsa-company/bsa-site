@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Sourcing for retail chains and equipment for companies",
-      "description": "For more than 20 years, BSA has sourced competitive products and developed private labels for retailers, in grocery and household & personal care. We also equip companies: your logo on everything, office supplies, Apple and Samsung. Quote within 48 hours."
+      "description": "For more than 20 years, BSA has been sourcing competitive products and developing private labels for retail chains, in grocery and household & personal care. And equipping companies: your logo on everything, office supplies, Apple and Samsung."
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, mostly in France, Spain and Portugal. Quote within 48 hours."
+      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, mostly in France, Spain and Portugal. No account required."
     },
     "entreprises": {
       "title": "Equipment for companies: your logo everywhere, supplies and tech",
@@ -34,7 +34,7 @@
     "forCompanies": "For companies",
     "phone": "Phone",
     "email": "Email",
-    "hours": "Monday to Friday, 9 am – 7 pm (Paris time)",
+    "hours": "Monday to Friday, 9 am – 7 pm (Paris time)",
     "whatsapp": "WhatsApp",
     "whatsappLabel": "Message us on WhatsApp",
     "linkedin": "LinkedIn",
@@ -64,19 +64,22 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "menu": "Menu",
-    "quick": "Quote within 48 h",
     "openMega": "Show the {name} menu",
     "megaSourcing": {
       "sup": "10 aisles",
-      "all": "See our sourcing offer",
-      "footLeft": "Quote within 48 hours, no account required",
-      "footRight": "France · Spain · Portugal"
+      "all": "All of our sourcing",
+      "featuredEyebrow": "Private labels",
+      "featuredTitle": "Develop your private labels.",
+      "featuredText": "From the specification to production, with the factories in our network.",
+      "featuredCta": "Find out more"
     },
     "megaEntreprises": {
       "sup": "3 offers",
-      "all": "See our business offer",
-      "footLeft": "Your logo on every item",
-      "footRight": "Apple and Samsung reseller"
+      "all": "Our business offer",
+      "featuredEyebrow": "Business",
+      "featuredTitle": "Your logo everywhere.",
+      "featuredText": "Bottles, mugs, puffer jackets, clothing: your teams' equipment, in your colours.",
+      "featuredCta": "See the offer"
     },
     "quoteShort": "Quote"
   },
@@ -125,16 +128,6 @@
       "checks": [
         "Quote within 48 hours, no account required",
         "Made mostly in France, Spain and Portugal"
-      ],
-      "stats": [
-        {
-          "value": "20+",
-          "label": "years of experience"
-        },
-        {
-          "value": "48 h",
-          "label": "to get your quote"
-        }
       ]
     },
     "entreprises": {
@@ -145,31 +138,8 @@
       "checks": [
         "Your logo on dozens of products",
         "Supplies delivered as you use them"
-      ],
-      "stats": [
-        {
-          "value": "Thousands",
-          "label": "of employees equipped"
-        },
-        {
-          "value": "Dozens",
-          "label": "of products with your logo"
-        }
       ]
     }
-  },
-  "facts": {
-    "label": "BSA at a glance",
-    "items": [
-      "Quote within 48 hours",
-      "More than 20 years of experience",
-      "Hundreds of partner factories",
-      "Made in France, Spain and Portugal",
-      "Private labels",
-      "One Shot deals",
-      "Your logo on everything",
-      "Apple and Samsung reseller"
-    ]
   },
   "rayonsSection": {
     "eyebrow": "Sourcing",
@@ -201,7 +171,7 @@
       {
         "title": "You get your quote",
         "text": "A priced proposal, tailored to your request, within 48 hours.",
-        "chip": "Within 48 hours"
+        "chip": "Priced proposal"
       },
       {
         "title": "You approve, we launch",
@@ -246,8 +216,8 @@
         "label": "of employees already equipped"
       },
       {
-        "value": "48 h",
-        "label": "to receive your quote"
+        "value": "One",
+        "label": "point of contact, from start to finish"
       }
     ]
   },
@@ -265,8 +235,8 @@
         "text": "We develop your private-label products and put your logo on your teams' equipment."
       },
       {
-        "title": "A quote within 48 hours.",
-        "text": "Describe what you need and get a priced proposal within 48 hours. No account required."
+        "title": "One point of contact.",
+        "text": "From the first conversation to the order, you keep the same contact. No account required."
       },
       {
         "title": "More than 20 years in the field.",
@@ -280,7 +250,7 @@
     "items": [
       {
         "q": "Do I need an account to get a quote?",
-        "a": "No. Describe what you need by phone, email or WhatsApp: you get a priced proposal within 48 hours, without creating an account."
+        "a": "No. Describe what you need by phone, email or WhatsApp: we come back to you with a priced proposal, without you having to create an account."
       },
       {
         "q": "Where are the products made?",
@@ -302,7 +272,7 @@
   },
   "cta": {
     "eyebrow": "Contact",
-    "title": "A need? Your quote within 48 hours.",
+    "title": "A need? Let's talk.",
     "lead": "Call or write to us: we come back to you with a priced proposal, without you having to create an account."
   },
   "footer": {
@@ -318,11 +288,6 @@
     "badge": "Coming soon",
     "note": "The full page is coming soon. In the meantime, our team is available Monday to Friday, 9 am to 7 pm (Paris time).",
     "back": "Back to home",
-    "sourcing": {
-      "title": "Sourcing for retail chains.",
-      "lead": "Find your products and develop your private labels, in grocery and household & personal care. One Shot deals.",
-      "other": "See our business offer"
-    },
     "entreprises": {
       "title": "Equipment for companies.",
       "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
@@ -344,5 +309,357 @@
     "title": "This page does not exist.",
     "text": "It may have moved. Start again from the home page or choose your division.",
     "back": "Back to home"
+  },
+  "brands": {
+    "label": "Brands we supply",
+    "more": "And hundreds of other brands.",
+    "alt": "{name} logo"
+  },
+  "sourcingPage": {
+    "hero": {
+      "eyebrow": "Sourcing · For retailers",
+      "title": "Competitive products for every aisle.",
+      "lead": "Grocery, household & personal care, private labels and One Shot deals: we find your products in our network of partner factories.",
+      "cta": "See the aisles",
+      "checks": [
+        "Quote within 48 hours, no account required",
+        "Made mostly in France, Spain and Portugal"
+      ],
+      "statsLabel": "BSA in figures",
+      "stats": [
+        {
+          "value": "20+",
+          "label": "years of experience"
+        },
+        {
+          "value": "Hundreds",
+          "label": "of partner factories"
+        },
+        {
+          "value": "Hundreds",
+          "label": "of retailers served"
+        }
+      ]
+    },
+    "rayons": {
+      "eyebrow": "Our aisles",
+      "title": "Your products, aisle by aisle.",
+      "lead": "Grocery, drinks, household & personal care: pick an aisle, or simply tell us what you are looking for.",
+      "more": "Also"
+    },
+    "mdd": {
+      "eyebrow": "Private labels",
+      "title": "Your private label, from idea to shelf.",
+      "text": "We develop your private-label products, in grocery as well as household & personal care. You define the product; we find the factory that knows how to make it and follow the project through to production.",
+      "cta": "Develop my private label",
+      "stepsLabel": "The steps of a private-label project",
+      "steps": [
+        {
+          "title": "Specification",
+          "text": "You describe the product: recipe or formula, format, packaging, volumes."
+        },
+        {
+          "title": "Choosing the factory",
+          "text": "We consult our network of partner factories and shortlist those able to make it."
+        },
+        {
+          "title": "Samples",
+          "text": "You test the samples and approve the product."
+        },
+        {
+          "title": "Production",
+          "text": "Once the samples are approved, the factory starts producing your private label."
+        }
+      ]
+    },
+    "oneshot": {
+      "eyebrow": "One Shot deals",
+      "title": "One-off lots, gone fast.",
+      "text": "Lots in limited quantities that go fast. Get our One Shot deals by email as soon as they are available.",
+      "cta": "Get our One Shot deals by email",
+      "mailSubject": "Sign-up for One Shot deals",
+      "mailBody": "Hello,\n\nI would like to receive BSA's One Shot deals.\n\nName:\nCompany:\nRetailer:\nAisles of interest:\n"
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "From your need to your quote. Four simple steps.",
+      "lead": "No account required. One point of contact from start to finish.",
+      "items": [
+        {
+          "title": "Tell us what you need",
+          "text": "A product, a private label, a One Shot lot: describe your aisle, your product and your volumes, through the form, by phone or by email.",
+          "chip": "No account required"
+        },
+        {
+          "title": "We search for you",
+          "text": "We consult our network of hundreds of partner factories, mostly in France, Spain and Portugal.",
+          "chip": "Hundreds of factories"
+        },
+        {
+          "title": "You get your quote",
+          "text": "A priced proposal, tailored to your chain and your volumes, within 48 hours.",
+          "chip": "Priced proposal"
+        },
+        {
+          "title": "You approve, we launch",
+          "text": "You approve the quote, we place the order or start production. You keep the same contact all the way through.",
+          "chip": "One point of contact"
+        }
+      ]
+    },
+    "origin": {
+      "eyebrow": "Our network",
+      "title": "Where we produce.",
+      "text": "Dozens of production countries, mostly France, Spain and Portugal."
+    },
+    "devis": {
+      "eyebrow": "Quick quote",
+      "title": "Your quote, no account required.",
+      "lead": "Describe what you need: we come back to you with a priced proposal.",
+      "guarantees": [
+        "No account required",
+        "One point of contact, from quote to order",
+        "A network of hundreds of partner factories"
+      ],
+      "contact": "Rather talk to someone? Call us on <link>{phone}</link>."
+    },
+    "faq": {
+      "eyebrow": "Sourcing FAQ",
+      "title": "Your questions about sourcing.",
+      "items": [
+        {
+          "q": "What are the minimum order quantities?",
+          "a": "TODO-RAPHY — minimum order quantities to be confirmed by BSA."
+        },
+        {
+          "q": "What are the lead times?",
+          "a": "TODO-RAPHY — production and delivery lead times to be confirmed by BSA."
+        },
+        {
+          "q": "Which documents do you provide?",
+          "a": "TODO-RAPHY — documents supplied with the products to be confirmed by BSA."
+        },
+        {
+          "q": "How is logistics handled?",
+          "a": "TODO-RAPHY — transport and delivery arrangements to be confirmed by BSA."
+        },
+        {
+          "q": "Can you develop our private-label products?",
+          "a": "Yes. It is our original business: we develop private labels in grocery and household & personal care for retail chains."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "A product to find? Let's talk.",
+      "lead": "Call or write to us: one point of contact answers you, from quote to order."
+    }
+  },
+  "devis": {
+    "required": "required",
+    "requiredNote": "Fields marked with * are required.",
+    "optional": "optional",
+    "fields": {
+      "name": "Name",
+      "company": "Company",
+      "retailer": "Retail chain",
+      "email": "Email",
+      "phone": "Phone",
+      "rayon": "Aisle",
+      "type": "Type of request",
+      "volumes": "Estimated volumes",
+      "message": "Message"
+    },
+    "placeholders": {
+      "rayon": "Choose an aisle",
+      "volumes": "E.g. 2 pallets a month",
+      "message": "Describe the product you are looking for: format, packaging, specification…"
+    },
+    "types": {
+      "produit": "Product",
+      "mdd": "Private label",
+      "oneshot": "One Shot"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address (e.g. name@retailer.com).",
+      "phone": "Enter a valid phone number.",
+      "rayon": "Choose an aisle.",
+      "type": "Choose a type of request.",
+      "message": "Describe your need in a few words (at least 10 characters).",
+      "tooLong": "This text is too long.",
+      "summary": "Please check the highlighted fields."
+    },
+    "submit": "Send my request",
+    "note": "Sending this form opens a pre-filled email in your mail app, ready to send to BSA.",
+    "success": {
+      "title": "Your email is ready.",
+      "text": "Your mail app has just opened with your request, addressed to {email}. All you need to do is send it.",
+      "fallback": "Nothing opened? Write to us at {email} or call {phone}.",
+      "again": "Make another request"
+    },
+    "mail": {
+      "subject": "Sourcing quote request — {rayon}",
+      "intro": "Hello,\n\nHere is my quote request:"
+    }
+  },
+  "rayonPage": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "sourcing": "Sourcing",
+    "products": "Products in this aisle",
+    "brands": "Brands we supply in this aisle",
+    "brandsMore": "And many other brands, on request.",
+    "mddTitle": "Develop your private label in this aisle",
+    "mddText": "Your own brand on these products? We develop your private labels with the factories in our network, from the specification to production.",
+    "mddCta": "Develop my private label",
+    "ctaTitle": "A product to find in this aisle?",
+    "ctaText": "Describe what you need: we come back to you with a priced proposal, without you having to create an account.",
+    "ctaButton": "Request a quote",
+    "others": "Other aisles"
+  },
+  "rayonPages": {
+    "salee": {
+      "title": "Savoury grocery",
+      "lead": "Pasta, sauces, canned goods, condiments: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Pasta",
+        "Rice and grains",
+        "Sauces and condiments",
+        "Canned vegetables",
+        "Canned fish",
+        "Oils and vinegars",
+        "Ready meals",
+        "Spices and cooking aids"
+      ],
+      "metaTitle": "Savoury grocery sourcing and private labels",
+      "metaDescription": "Pasta, sauces, canned goods, condiments: BSA sources competitive savoury grocery products and develops your private labels, with hundreds of partner factories."
+    },
+    "sucree": {
+      "title": "Sweet grocery",
+      "lead": "Biscuits, chocolate, confectionery, breakfast: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Biscuits and cakes",
+        "Chocolate",
+        "Confectionery",
+        "Breakfast cereals",
+        "Spreads",
+        "Jams and honey",
+        "Desserts"
+      ],
+      "metaTitle": "Sweet grocery sourcing and private labels",
+      "metaDescription": "Biscuits, chocolate, confectionery, cereals: BSA sources competitive sweet grocery products and develops your private labels, with hundreds of partner factories."
+    },
+    "boissons": {
+      "title": "Drinks",
+      "lead": "Water, soft drinks, juices, energy drinks: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Water",
+        "Soft drinks",
+        "Fruit juices",
+        "Energy drinks",
+        "Iced teas",
+        "Syrups"
+      ],
+      "metaTitle": "Drinks sourcing and private labels",
+      "metaDescription": "Water, soft drinks, juices, energy drinks: BSA sources competitive drinks and develops your private labels, with hundreds of partner factories."
+    },
+    "aperitif": {
+      "title": "Snacks & aperitif",
+      "lead": "Crisps, savoury biscuits, nuts: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Crisps",
+        "Savoury biscuits",
+        "Nuts and seeds",
+        "Olives",
+        "Crackers",
+        "Dips and spreads"
+      ],
+      "metaTitle": "Snacks sourcing and private labels",
+      "metaDescription": "Crisps, savoury biscuits, nuts, olives: BSA sources competitive snacks and develops your private labels, with hundreds of partner factories."
+    },
+    "cafe": {
+      "title": "Coffee & tea",
+      "lead": "Ground coffee, beans, capsules, teas and infusions: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Ground coffee",
+        "Coffee beans",
+        "Capsules and pods",
+        "Instant coffee",
+        "Teas",
+        "Infusions"
+      ],
+      "metaTitle": "Coffee and tea sourcing and private labels",
+      "metaDescription": "Ground coffee, beans, capsules, teas and infusions: BSA sources competitive products and develops your private labels, with hundreds of partner factories."
+    },
+    "hygiene": {
+      "title": "Hygiene",
+      "lead": "Shower gels, shampoos, oral care, shaving: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Shower gels",
+        "Shampoos",
+        "Soaps",
+        "Oral care",
+        "Deodorants",
+        "Shaving"
+      ],
+      "metaTitle": "Hygiene sourcing and private labels",
+      "metaDescription": "Shower gels, shampoos, oral care, shaving: BSA sources competitive hygiene products and develops your private labels, with hundreds of partner factories."
+    },
+    "beaute": {
+      "title": "Beauty",
+      "lead": "Face, body and hair care, make-up: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Face care",
+        "Body care",
+        "Hair care",
+        "Make-up",
+        "Make-up removers",
+        "Sun care"
+      ],
+      "metaTitle": "Beauty sourcing and private labels",
+      "metaDescription": "Face, body and hair care, make-up: BSA sources competitive beauty products and develops your private labels, with hundreds of partner factories."
+    },
+    "entretien": {
+      "title": "Household cleaning",
+      "lead": "Laundry, washing-up liquids, household cleaners: competitive products and your private labels, found in our network of partner factories.",
+      "products": [
+        "Laundry detergents",
+        "Fabric softeners",
+        "Washing-up liquids",
+        "Household cleaners",
+        "Sponges and accessories",
+        "Bin bags"
+      ],
+      "metaTitle": "Household cleaning sourcing and private labels",
+      "metaDescription": "Laundry, washing-up liquids, household cleaners: BSA sources competitive cleaning products and develops your private labels, with hundreds of partner factories."
+    },
+    "mdd": {
+      "title": "Private labels",
+      "lead": "We develop your private-label products, in grocery as well as household & personal care, with the factories in our network.",
+      "products": [
+        "Savoury grocery",
+        "Sweet grocery",
+        "Drinks",
+        "Snacks & aperitif",
+        "Coffee & tea",
+        "Hygiene",
+        "Beauty",
+        "Household cleaning"
+      ],
+      "metaTitle": "Private-label development for retail chains",
+      "metaDescription": "BSA develops private-label products for retail chains, in grocery and household & personal care: specification, choice of factory, samples, production."
+    },
+    "oneshot": {
+      "title": "One Shot deals",
+      "lead": "One-off lots in limited quantities that go fast: get them as soon as they are available.",
+      "products": [
+        "One-off lots",
+        "Limited quantities",
+        "Gone fast"
+      ],
+      "metaTitle": "One Shot deals for retailers",
+      "metaDescription": "One-off lots in limited quantities, gone fast: get BSA's One Shot deals by email as soon as they are available."
+    }
   }
 }

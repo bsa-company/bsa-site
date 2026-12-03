@@ -2,7 +2,7 @@ import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import styles from "./announcement-bar.module.css";
 
-/** Barre d'annonce noire tout en haut : 3 arguments cochés (un seul à la fois en mobile). */
+/** Barre d'annonce (règle A7) : 36 px, fond noir, texte blanc 13 px, 3 arguments cochés (un à la fois en mobile). */
 export async function AnnouncementBar() {
   const t = await getTranslations("announcement");
   const items = t.raw("items") as string[];
@@ -12,7 +12,7 @@ export async function AnnouncementBar() {
       <ul className={styles.list}>
         {items.map((item, index) => (
           <li key={item} className={styles.item} style={{ "--i": index } as React.CSSProperties}>
-            <Check aria-hidden="true" className="size-4 text-white/80" strokeWidth={2.4} />
+            <Check aria-hidden="true" className="size-3.5 text-white" strokeWidth={2.5} />
             {item}
           </li>
         ))}

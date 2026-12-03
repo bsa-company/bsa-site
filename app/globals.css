@@ -3,54 +3,59 @@
 @import "shadcn/tailwind.css";
 
 /* ==========================================================================
-   BSA Company — design system (session 1 bis)
-   Langage visuel des grands sites de distribution B2B : blanc cassé, gris chauds,
-   encre noire, titres en grotesque épaisse, boutons noirs, cartes arrondies,
-   et une place énorme pour les photos. AUCUN violet ni indigo : la couleur
-   vient uniquement des photos (et, en attendant, de leurs emplacements colorés).
+   BSA Company — design system (session 2)
+   Règles OBLIGATOIRES, détaillées dans CLAUDE.md § 3 « Design system ».
+   Noir, blancs et gris uniquement : la seule couleur viendra des photos et des
+   logos de marques. La palette Tailwind par défaut est supprimée (--color-*:
+   initial) : une classe comme `text-blue-500` ne produit plus rien.
+   Seuils : « mobile » < 768 px ≤ « desktop » (en-tête : bascule à 1024 px).
    ========================================================================== */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  /* --- Neutres ---------------------------------------------------------- */
-  --color-encre: #0e0f12; /* texte, boutons noirs, sections sombres */
-  --color-encre-2: #4e5460; /* texte secondaire (7,3:1 sur papier) */
-  --color-encre-3: #6b707b; /* texte tertiaire (4,9:1 sur papier) */
-  --color-papier: #fcfcfb; /* fond de page */
-  --color-blanc: #ffffff;
-  --color-gris: #efefea; /* sections grises, pastilles */
-  --color-gris-2: #e6e5df;
-  --color-trait: #dcdbd3; /* filets, bordures de cartes */
-  --color-trait-fort: #c6c5bc; /* bordures des boutons contour */
-  --color-nuit: #0b0c0f; /* pied de page */
-  --color-nuit-2: #17181d; /* surfaces sombres surélevées */
+  /* --- A1. Couleurs (aucune autre couleur autorisée) -------------------- */
+  --color-*: initial;
+  --color-noir: #0a0a0a; /* textes principaux, boutons principaux, fonds sombres */
+  --color-anthracite: #161616; /* second fond sombre (cartes sur fond noir) */
+  --color-gris-800: #262626; /* survol des boutons noirs */
+  --color-gris-600: #525252; /* textes secondaires sur fond clair */
+  --color-gris-400: #a3a3a3; /* textes secondaires sur fond sombre, icônes inactives */
+  --color-gris-300: #d4d4d4; /* bordures des champs */
+  --color-gris-200: #e5e5e5; /* séparateurs, bordures de cartes */
+  --color-gris-100: #f2f2f0; /* sections alternées, emplacements de photos clairs */
+  --color-blanc-casse: #fafaf8; /* fond de page */
+  --color-blanc: #ffffff; /* cartes, boutons sur fond sombre */
+  --color-white: #ffffff; /* alias de `blanc` (text-white, bg-white/10…) */
+  --color-erreur: #b42318; /* états de formulaire uniquement */
+  --color-succes: #1f7a4d; /* états de formulaire uniquement */
 
-  /* --- Typographie ------------------------------------------------------ */
+  /* --- A3. Typographie --------------------------------------------------- */
   --font-display: var(--font-bricolage), Arial, Helvetica, sans-serif;
   --font-sans: var(--font-plex), Arial, Helvetica, sans-serif;
   --font-heading: var(--font-display);
 
-  /* --- Arrondis --------------------------------------------------------- */
-  --radius-xs: 6px;
-  --radius-sm: 8px; /* pastilles */
-  --radius-md: 10px; /* boutons, champs */
-  --radius-lg: 14px; /* carte de chiffres */
-  --radius-xl: 16px; /* vignettes de rayon, cartes photo */
-  --radius-2xl: 20px; /* cartes d'étapes */
-  --radius-3xl: 24px; /* grands blocs */
+  /* --- A4. Points de rupture (390 = mobile de référence) ----------------- */
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 80rem; /* 1280 */
+  --breakpoint-2xl: 90rem; /* 1440 */
 
-  /* --- Ombres ----------------------------------------------------------- */
-  --shadow-menu: 0 1px 2px rgb(14 15 18 / 0.05), 0 34px 60px -28px rgb(14 15 18 / 0.42);
-  --shadow-carte: 0 22px 44px -26px rgb(14 15 18 / 0.45);
-  --shadow-flottant: 0 12px 28px -10px rgb(14 15 18 / 0.45);
+  /* --- A5. Arrondis ------------------------------------------------------ */
+  --radius-*: initial;
+  --radius-field: 10px; /* boutons et champs */
+  --radius-box: 12px; /* encadrés cochés du premier écran de l'accueil */
+  --radius-card: 16px; /* cartes et blocs */
+  --radius-pill: 999px; /* pastilles */
+  --radius-full: 9999px;
 
-  /* --- Mouvements ------------------------------------------------------- */
-  --ease-carte: cubic-bezier(0.33, 0, 0.1, 1);
-  --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-panneau: cubic-bezier(0.65, 0, 0.25, 1);
+  /* --- A5. Ombres : aucune par défaut ------------------------------------ */
+  --shadow-*: initial;
+  --shadow-carte: 0 12px 32px rgb(0 0 0 / 0.08); /* survol des cartes */
 
-  --breakpoint-xs: 26rem;
+  /* --- Mouvements -------------------------------------------------------- */
+  --ease-bsa: cubic-bezier(0.2, 0.8, 0.2, 1); /* boutons, cartes, menus */
 }
 
 /* Variables shadcn/ui branchées sur la palette */
@@ -69,14 +74,13 @@
   --color-muted-foreground: var(--fg-muted);
   --color-accent: var(--surface);
   --color-accent-foreground: var(--fg);
-  --color-destructive: #b42318;
+  --color-destructive: var(--color-erreur);
   --color-border: var(--line);
-  --color-input: var(--line-strong);
+  --color-input: var(--color-gris-300);
   --color-ring: var(--focus);
   --color-fg: var(--fg);
   --color-fg-muted: var(--fg-muted);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
   --color-surface: var(--surface);
 }
 
@@ -85,67 +89,76 @@
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="clair"] {
-  --bg: var(--color-papier);
+  --bg: var(--color-blanc-casse);
   --surface: var(--color-blanc);
-  --fg: var(--color-encre);
-  --fg-muted: var(--color-encre-2);
-  --line: var(--color-trait);
-  --line-strong: var(--color-trait-fort);
-  --focus: var(--color-encre);
+  --fg: var(--color-noir);
+  --fg-muted: var(--color-gris-600);
+  --line: var(--color-gris-200);
+  --focus: var(--color-noir);
   color-scheme: light;
 }
 
 [data-theme="gris"] {
-  --bg: var(--color-gris);
+  --bg: var(--color-gris-100);
   --surface: var(--color-blanc);
-  --fg: var(--color-encre);
-  --fg-muted: var(--color-encre-2);
-  --line: var(--color-trait);
-  --line-strong: var(--color-trait-fort);
-  --focus: var(--color-encre);
+  --fg: var(--color-noir);
+  --fg-muted: var(--color-gris-600);
+  --line: var(--color-gris-200);
+  --focus: var(--color-noir);
+  color-scheme: light;
+}
+
+[data-theme="blanc"] {
+  --bg: var(--color-blanc);
+  --surface: var(--color-blanc);
+  --fg: var(--color-noir);
+  --fg-muted: var(--color-gris-600);
+  --line: var(--color-gris-200);
+  --focus: var(--color-noir);
   color-scheme: light;
 }
 
 [data-theme="sombre"] {
-  --bg: var(--color-encre);
-  --surface: var(--color-nuit-2);
-  --fg: #ffffff;
-  --fg-muted: rgb(255 255 255 / 0.7);
-  --line: rgb(255 255 255 / 0.14);
-  --line-strong: rgb(255 255 255 / 0.5);
-  --focus: #ffffff;
+  --bg: var(--color-noir);
+  --surface: var(--color-anthracite);
+  --fg: var(--color-blanc);
+  --fg-muted: var(--color-gris-400);
+  --line: var(--color-gris-800);
+  --focus: var(--color-blanc);
   color-scheme: dark;
 }
 
 :root {
-  /* Échelle typographique (utilitaires type-*) */
-  --text-micro: 0.78125rem; /* 12,5 px */
-  --text-micro--line-height: 1.5;
-  --text-small: 0.90625rem; /* 14,5 px */
-  --text-small--line-height: 1.5;
-  --text-body: 1rem; /* 16 px */
-  --text-body--line-height: 1.55;
-  --text-lead: 1.125rem; /* 18 px */
-  --text-lead--line-height: 1.55;
-  --text-h3: 1.1875rem; /* 19 px */
-  --text-h3--line-height: 1.4;
-  --text-display-s: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); /* 22 → 30 px */
-  --text-display-s--line-height: 1.1;
-  --text-display-m: clamp(1.625rem, 1.2rem + 1.5vw, 2.375rem); /* 26 → 38 px */
-  --text-display-m--line-height: 1.06;
-  --text-display-l: clamp(2.625rem, 1.5rem + 3.9vw, 4.875rem); /* 42 → 78 px */
-  --text-display-l--line-height: 1;
+  /* A4. Grille et espacements (base 8 px) */
+  --gutter: 20px; /* marges latérales mobile */
+  --section-y: 72px; /* entre deux sections, mobile */
+  --head-gap: 28px; /* titre de section → contenu, mobile */
 
-  --gutter: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem); /* 22 → 28 px */
-  --section-y: clamp(3.5rem, 2.6rem + 3vw, 5.5rem);
-  --header-h: 3.5rem; /* rangée collante (mobile : logo) */
-  --sticky-h: 6.75rem; /* hauteur collante totale (mobile : + sélecteur) */
+  /* A7. En-tête : hauteurs */
+  --announce-h: 36px;
+  --header-h: 60px; /* mobile */
+  --subnav-h: 0px; /* 2e ligne de menu : desktop seulement */
+  --header-condensed-h: 60px;
+  --header-total: calc(var(--announce-h) + var(--header-h) + var(--subnav-h));
+  --scroll-offset: calc(var(--header-condensed-h) + 16px);
+
+  /* A9. Barre fixe de devis (mobile, Sourcing) */
+  --quote-bar-h: 64px;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: 32px;
+    --section-y: 120px;
+    --head-gap: 40px;
+  }
 }
 
 @media (min-width: 64rem) {
   :root {
-    --header-h: 4.0625rem; /* 65 px */
-    --sticky-h: 4.0625rem;
+    --header-h: 72px;
+    --subnav-h: 52px;
+    --header-condensed-h: 64px;
   }
 }
 
@@ -161,15 +174,15 @@
 
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: calc(var(--sticky-h) + 1rem);
+    scroll-padding-top: var(--scroll-offset);
   }
 
   body {
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
+    font-size: 1rem;
+    line-height: 1.625rem; /* 16 / 26 */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -184,33 +197,83 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 800;
     text-wrap: balance;
   }
 
+  /* A3. Longueur de ligne des paragraphes : 60 à 70 caractères au maximum */
   p {
+    max-width: 65ch;
     text-wrap: pretty;
   }
 
   ::selection {
-    background: var(--color-encre);
-    color: #ffffff;
+    background: var(--color-noir);
+    color: var(--color-blanc);
   }
 
+  /* A6. Focus clavier : anneau 2 px décalé de 2 px (noir sur clair, blanc sur sombre) */
   :focus-visible {
     outline: 2px solid var(--focus);
-    outline-offset: 3px;
-    border-radius: var(--radius-xs);
+    outline-offset: 2px;
   }
+}
+
+/* --------------------------------------------------------------------------
+   A3. Échelle typographique (mobile, puis desktop ≥ 768 px)
+   -------------------------------------------------------------------------- */
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2.5rem; /* 40 */
+  line-height: 2.75rem; /* 44 */
+  letter-spacing: -0.03em;
+  @media (min-width: 48rem) {
+    font-size: 4.5rem; /* 72 */
+    line-height: 4.75rem; /* 76 */
+  }
+}
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.875rem; /* 30 */
+  line-height: 2.125rem; /* 34 */
+  letter-spacing: -0.02em;
+  @media (min-width: 48rem) {
+    font-size: 2.75rem; /* 44 */
+    line-height: 3rem; /* 48 */
+  }
+}
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem; /* 19 */
+  line-height: 1.5rem; /* 24 */
+  @media (min-width: 48rem) {
+    font-size: 1.375rem; /* 22 */
+    line-height: 1.75rem; /* 28 */
+  }
+}
+@utility type-lead {
+  font-size: 1.125rem; /* 18 */
+  line-height: 1.75rem; /* 28 */
+}
+@utility type-body {
+  font-size: 1rem; /* 16 */
+  line-height: 1.625rem; /* 26 */
+}
+@utility type-small {
+  font-size: 0.875rem; /* 14 */
+  line-height: 1.25rem; /* 20 */
 }
 
 /* --------------------------------------------------------------------------
    Composants
    -------------------------------------------------------------------------- */
 @layer components {
+  /* A4. Conteneur : contenu de 1280 px au maximum, marges 20 px (mobile) / 32 px */
   .container-bsa {
     width: 100%;
-    max-width: 90rem;
+    max-width: calc(80rem + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
@@ -219,89 +282,110 @@
     padding-block: var(--section-y);
   }
 
-  /* Sur-titre : petites capitales espacées, précédées d'un trait */
+  /* A3. Sur-titre : 12 px, 600, capitales, +0,12 em, trait de 24 × 1 px */
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 12px;
+    max-width: none;
     font-family: var(--font-sans);
     font-weight: 600;
     font-size: 0.75rem;
-    line-height: 1.55;
-    letter-spacing: 0.1em;
+    line-height: 1rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--fg);
+    color: var(--fg-muted);
   }
   .eyebrow::before {
     content: "";
-    width: 1.625rem;
-    height: 2px;
+    width: 24px;
+    height: 1px;
     flex: none;
     background: currentColor;
-    opacity: 0.55;
   }
 
-  /* Titres */
-  .title-xl {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--text-display-l);
-    line-height: var(--text-display-l--line-height);
-    letter-spacing: -0.025em;
-  }
-  .title-l {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--text-display-m);
-    line-height: var(--text-display-m--line-height);
-    letter-spacing: -0.022em;
-  }
-  .title-m {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: var(--text-display-s);
-    line-height: var(--text-display-s--line-height);
-    letter-spacing: -0.02em;
-  }
-  .title-s {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: var(--text-h3);
-    line-height: var(--text-h3--line-height);
-    letter-spacing: -0.015em;
-  }
-
-  /* Pastille (rayons secondaires, infos d'en-tête) */
+  /* Pastille (999 px) */
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    border: 1.5px solid var(--color-trait);
+    gap: 8px;
+    min-height: 44px; /* A9 : zone tactile */
+    padding: 0 18px;
+    border: 1px solid var(--color-gris-200);
+    border-radius: var(--radius-pill);
     background: var(--color-blanc);
-    color: var(--color-encre-2);
-    border-radius: var(--radius-sm);
-    padding: 0.5rem 0.8125rem;
-    font-size: var(--text-micro);
+    color: var(--color-noir);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     font-weight: 600;
-    line-height: 1.5;
     transition:
-      color 0.2s var(--ease-carte),
-      border-color 0.2s var(--ease-carte);
+      border-color 200ms var(--ease-bsa),
+      background-color 200ms var(--ease-bsa),
+      color 200ms var(--ease-bsa);
   }
   a.pill:hover {
-    color: var(--color-encre);
-    border-color: var(--color-encre);
+    border-color: var(--color-noir);
+  }
+  .pill-static {
+    min-height: 36px;
+    padding: 0 14px;
+    font-weight: 400;
+  }
+
+  /* A5. Cartes : bordure 1 px gris 200, aucune ombre ; au survol, montée de 4 px + ombre,
+     et zoom de l'image à 1,04 en 600 ms */
+  .card-lift {
+    transition:
+      transform 300ms var(--ease-bsa),
+      box-shadow 300ms var(--ease-bsa);
+  }
+  .card-zoom {
+    transition: transform 600ms var(--ease-bsa);
+  }
+  @media (hover: hover) {
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-carte);
+    }
+    .card-lift:hover .card-zoom {
+      transform: scale(1.04);
+    }
+  }
+
+  /* A2. Grain très léger (bruit SVG à 3 %) sur les emplacements photo et les panneaux */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* Flèche des boutons et des cartes : glisse de 4 px vers la droite au survol */
+  .arrow-slide {
+    transition: transform 200ms var(--ease-bsa);
+  }
+  @media (hover: hover) {
+    :is(a, button):hover > .arrow-slide,
+    :is(a, button):hover .arrow-slide {
+      transform: translateX(4px);
+    }
   }
 
   /* Lien « Voir tout → » */
   .link-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--fg-muted);
-    transition: color 0.2s;
-  }
-  .link-all:hover {
     color: var(--fg);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
   }
 
   .sr-only-focusable:not(:focus):not(:focus-within) {
@@ -317,22 +401,39 @@
   }
 }
 
-/* Utilitaires typographiques (préfixe type- : pas de conflit avec text-couleur) */
-@utility type-micro {
-  font-size: var(--text-micro);
-  line-height: var(--text-micro--line-height);
+/* --------------------------------------------------------------------------
+   A8. Apparition des sections au défilement : fondu + montée de 16 px, 500 ms,
+   éléments décalés de 60 ms, une seule fois (components/motion/reveal.tsx).
+   Sans JavaScript (ou navigateur ancien), rien n'est masqué.
+   -------------------------------------------------------------------------- */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal] > * {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 500ms var(--ease-bsa),
+      transform 500ms var(--ease-bsa);
+  }
+  [data-reveal].is-revealed > * {
+    opacity: 1;
+    transform: none;
+  }
+  [data-reveal] > :nth-child(2) { transition-delay: 60ms; }
+  [data-reveal] > :nth-child(3) { transition-delay: 120ms; }
+  [data-reveal] > :nth-child(4) { transition-delay: 180ms; }
+  [data-reveal] > :nth-child(5) { transition-delay: 240ms; }
+  [data-reveal] > :nth-child(6) { transition-delay: 300ms; }
+  [data-reveal] > :nth-child(7) { transition-delay: 360ms; }
+  [data-reveal] > :nth-child(8) { transition-delay: 420ms; }
+  [data-reveal] > :nth-child(9) { transition-delay: 480ms; }
+  [data-reveal] > :nth-child(n + 10) { transition-delay: 540ms; }
 }
-@utility type-small {
-  font-size: var(--text-small);
-  line-height: var(--text-small--line-height);
-}
-@utility type-body {
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-}
-@utility type-lead {
-  font-size: var(--text-lead);
-  line-height: var(--text-lead--line-height);
+
+/* A9. Barre fixe de devis (mobile) : la page réserve sa hauteur en bas, rien n'est masqué dessous */
+@media (max-width: 47.99rem) {
+  html[data-quote-bar-page] body {
+    padding-bottom: var(--quote-bar-h);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -350,7 +451,7 @@ html.lenis body {
 }
 
 /* --------------------------------------------------------------------------
-   Mouvement réduit
+   A8. Mouvement réduit : aucune animation de déplacement
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,

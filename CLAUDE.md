@@ -47,13 +47,18 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   |---|---|---|
   | Accueil groupe | `/` | `/en` |
   | Sourcing | `/sourcing` | `/en/sourcing` |
+  | Pages rayons (×10) | `/sourcing/epicerie-salee`… | `/en/sourcing/savoury-grocery`… |
   | Entreprises | `/entreprises` | `/en/business` |
   | Mentions légales | `/mentions-legales` | `/en/legal-notice` |
 
   La langue est lue via `next/root-params` dans `i18n/request.ts`. Pas de détection de langue ni de cookie.
-  Les clés de `pathnames` sont les dossiers de `app/[locale]/`.
-- **Animations** : CSS pour l'essentiel (survol des vignettes, panneaux du premier écran, bandeau défilant,
-  méga-menus) ; Motion pour le menu mobile (chargé à la demande) ; Lenis pour le défilement fluide ;
+  Les clés de `pathnames` sont les dossiers de `app/[locale]/`. Le segment des pages rayons est traduit par
+  `lib/rayon-slugs.ts` (`rayonHref(rayon, locale)` pour les liens, `equivalentHref()` pour le changement de langue).
+  Un rayon inconnu est renvoyé par `proxy.ts` vers la route attrape-tout (vraie 404 : avec Cache Components, la page
+  rayon diffuserait sa coquille avant `notFound()` et répondrait 200 à la première visite).
+- **Animations** : CSS pour l'essentiel (survol des cartes, panneaux du premier écran, bandeau des marques,
+  apparition des sections `[data-reveal]` + `components/motion/reveal.tsx`, méga-menus) ; Motion pour le menu mobile
+  (chargé à la demande) ; Lenis pour le défilement fluide ;
   GSAP + ScrollTrigger restent disponibles (`components/motion/gsap.ts`, import dynamique) pour la narration au
   défilement des pages univers. `prefers-reduced-motion` toujours respecté.
 - **Globe** : cobe 2 (WebGL, noir et gris), chargé seulement quand il entre dans l'écran.
@@ -63,81 +68,157 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   FR/EN/x-default. **Indexation coupée** tant que le site n'est pas servi depuis `bsa-company.com`
   (`isIndexable` dans `lib/site.ts`) ; forçable avec `SITE_INDEXABLE=true`.
 
-## 3. Direction artistique (session 1 bis — remplace la DA « pochoir » de la session 1)
+## 3. Design system (session 2 — règles OBLIGATOIRES, à appliquer partout)
 
-**Pourquoi ce changement** : le patron de BSA veut un site visuellement aligné sur les grands sites de
-distribution B2B, et en particulier sur le site de référence étudié en session 1 bis (fiche détaillée,
-captures et mesures : `docs/reference-all-aboutbrands.md` et `docs/captures/reference/`, **non versionnés**, car
-le dépôt est public). La DA éditoriale précédente (didone « pochoir », fonds indigo, violet) est abandonnée.
+Historique : la DA « pochoir » (session 1) puis la DA « distribution B2B » (session 1 bis, inspirée du site de référence
+étudié dans `docs/reference-all-aboutbrands.md` et `docs/captures/reference/`, **non versionnés**) sont validées dans
+l'esprit. En session 2, le patron a refusé les fonds de couleur provisoires (marron, vert, dégradés colorés des cartes) :
+les règles ci-dessous sont **précises et obligatoires**. Ne pas les réinterpréter ; si une règle pose problème, le
+signaler. Elles sont codées dans `app/globals.css` (jetons `@theme`, utilitaires `type-*`, classes de composants).
 
-**Principes**
-- Fonds **blanc cassé** et **gris chauds très clairs**, encre **noire**, titres en **grotesque épaisse**,
-  boutons principaux **noirs**, cartes **arrondies**, et une place énorme pour les **photos**.
-- **Aucun violet, aucun indigo.** Palette noir / blanc / gris. **La couleur vient uniquement des photos**
-  (et, en attendant les images IA, des aplats colorés des emplacements photo).
-- Structure « site de distribution » : barre d'annonce noire, en-tête collant (logo, sélecteur d'univers à la
-  place d'une barre de recherche, bouton contour + bouton noir), 2e ligne de menu avec méga-menus et pastilles,
-  premiers écrans photo avec voile sombre, sur-titre à trait, très gros titre, deux boutons (blanc plein + contour),
-  lignes cochées, carte de chiffres ; grilles de vignettes photo ; étapes ; FAQ ; bloc d'appel final sombre ;
-  pied de page sombre.
-- Le **système à deux univers** reste : sélecteur [Sourcing | Entreprises] dans l'en-tête (toujours visible,
-  2e ligne collante en mobile) et premier écran de l'accueil en **deux panneaux photo** (le panneau survolé
-  s'élargit et révèle sa carte de chiffres).
-- **Logo** : `public/brand/logo-bsa-noir.svg` sur fond clair, `logo-bsa-blanc.svg` sur fond sombre.
-  Ne jamais modifier les fichiers du logo (`brand/logo-bsa/` = sources). Favicon, icônes et image de partage
-  ont été régénérés en noir et blanc à partir du logo noir (mêmes noms de fichiers).
-- Pas de recherche factice : BSA n'a pas de catalogue en ligne, d'où le sélecteur d'univers à la place.
+**Seuils** : « mobile » = moins de 768 px ; « desktop » = à partir de 768 px (`md`) pour la typographie, les marges,
+les espacements et les boutons. L'en-tête et le premier écran de l'accueil basculent en version desktop à 1024 px (`lg`).
 
-### Palette (`app/globals.css`, `@theme`)
+### A1. Couleurs — aucune autre couleur autorisée
 
-| Jeton | Valeur | Usage |
+La palette Tailwind par défaut est supprimée (`--color-*: initial`) : `text-blue-500` ne produit plus rien.
+
+| Jeton (`bg-…`, `text-…`) | Valeur | Usage |
 |---|---|---|
-| `encre` | `#0E0F12` | texte, boutons noirs, barre d'annonce, sections et blocs sombres |
-| `encre-2` | `#4E5460` | texte secondaire (7,4:1 sur papier) |
-| `encre-3` | `#6B707B` | texte tertiaire, **jamais sur fond gris** (4,3:1) |
-| `papier` | `#FCFCFB` | fond de page |
-| `blanc` | `#FFFFFF` | cartes |
-| `gris` | `#EFEFEA` | sections grises, pastilles, bandes |
-| `trait` / `trait-fort` | `#DCDBD3` / `#C6C5BC` | filets et bordures / bordures des boutons contour |
-| `nuit` / `nuit-2` | `#0B0C0F` / `#17181D` | pied de page / surfaces sombres |
+| `noir` | `#0A0A0A` | textes principaux, boutons principaux, fonds sombres |
+| `anthracite` | `#161616` | second fond sombre (cartes sur fond noir, emplacements photo sombres) |
+| `gris-800` | `#262626` | survol des boutons noirs, filets sur fond sombre |
+| `gris-600` | `#525252` | textes secondaires sur fond clair ; icônes des emplacements sombres |
+| `gris-400` | `#A3A3A3` | textes secondaires sur fond sombre, icônes inactives (et des emplacements clairs) |
+| `gris-300` | `#D4D4D4` | bordures des champs |
+| `gris-200` | `#E5E5E5` | séparateurs, bordures de cartes |
+| `gris-100` | `#F2F2F0` | sections alternées, emplacements photo clairs |
+| `blanc-casse` | `#FAFAF8` | fond de page |
+| `blanc` (alias `white`) | `#FFFFFF` | cartes, boutons sur fond sombre |
+| `erreur` / `succes` | `#B42318` / `#1F7A4D` | **uniquement** les états de formulaire |
 
-Ambiances par section : `data-theme="clair" | "gris" | "sombre"` (variables `--bg`, `--fg`, `--fg-muted`,
-`--line`, `--line-strong`, `--focus` ; utilitaires `text-fg`, `text-fg-muted`, `border-line`…).
-Couleurs des emplacements photo : `lib/rayons.ts` (`tone`), vives, jamais violettes.
+INTERDIT : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. Seuls dégradés permis : le voile
+noir des photos (0 → 65 %). Transparences dérivées autorisées quand la règle les prévoit (blanc à 6 %, noir à 4 %,
+blanc à 40 %, blanc à 92 %, `rgba(250,250,248,.85)`).
+Ambiances de section : `data-theme="clair" | "gris" | "blanc" | "sombre"` (variables `--bg`, `--fg`, `--fg-muted`,
+`--line`, `--focus` ; utilitaires `text-fg`, `text-fg-muted`, `border-line`).
 
-### Typographies (`lib/fonts.ts`)
+### A2. Emplacements photo — `components/visuals/media.tsx` + `lib/media.ts`
 
-- **Bricolage Grotesque** (titres, 800 ; 700 pour les titres de carte), variable avec axe optique `opsz`.
-- **IBM Plex Sans** (texte, boutons, étiquettes ; 400 et 600 seulement, pour la performance).
-- Classes : `title-xl` (42 → 78 px, −0,025 em), `title-l` (26 → 38 px), `title-m` (22 → 30 px), `title-s` (19 px),
-  `eyebrow` (12 px, capitales, +0,1 em, trait de 26 px). Tailles de texte : `type-micro` 12,5 · `type-small` 14,5 ·
-  `type-body` 16 · `type-lead` 18 px. Ne pas utiliser `text-small`, etc. (conflit avec la fusion de classes).
-- Typographie française : espace insécable avant `? ! ; :` et dans « 9 h », « 48 h », « 20 ans »
-  (U+00A0 : l'espace fine U+202F n'existe pas dans ces polices).
+- Clair : fond `gris-100`, grain SVG à 3 % (classe `.grain`), icône `gris-400`. Sombre : fond `anthracite`, même
+  grain, icône `gris-600`. **Aucun texte** « photo à venir ».
+- Icônes (lucide) : épicerie salée `ShoppingBasket`, épicerie sucrée `Cookie`, boissons `CupSoda`, apéritif `Popcorn`,
+  café et thé `Coffee`, hygiène `Droplets`, beauté `Sparkles`, entretien `SprayCan`, MDD `Tag`, One Shot `Zap`,
+  camion `Truck` (premier écran Sourcing), pôles : `Stamp`, `PackageOpen`, `Laptop`.
+- Le **parent** porte le ratio exact de la future photo ; `<Media>` le remplit. Dès que le fichier existe dans
+  `public/images/` (nom donné par `docs/images-a-generer.md`), il est affiché par `next/image` (`sizes`,
+  `placeholder="blur"` avec miniature générée au build par sharp) — sans toucher au code.
+- Sur une photo : voile noir dégradé 0 % (haut) → 65 % (bas) (`veil`), texte blanc.
 
-### Formes, ombres, grille
+### A3. Typographie — Bricolage Grotesque (titres) + IBM Plex Sans (texte), aucune autre police
 
-- Conteneur `.container-bsa` : max 1440 px, marges 22 → 28 px. Sections : `--section-y`.
-- Arrondis : boutons `rounded-md` 10 px · pastilles `rounded-sm` 8 px · carte de chiffres `rounded-lg` 14 px ·
-  vignettes `rounded-xl` 16 px · cartes d'étapes `rounded-2xl` 20 px · grands blocs `rounded-3xl` 24 px.
-- Ombres : `shadow-menu` (méga-menus), `shadow-carte` (survol des cartes), `shadow-flottant` (WhatsApp).
-- Survol des cartes : montée de 4 px + ombre + zoom de la photo (`--ease-carte`).
+| Utilitaire | Graisse | Mobile | Desktop | Approche |
+|---|---|---|---|---|
+| `type-h1` (premiers écrans, 3 lignes max) | 800 | 40 / 44 px | 72 / 76 px | −0,03 em |
+| `type-h2` (titres de section) | 700 | 30 / 34 px | 44 / 48 px | −0,02 em |
+| `type-h3` (cartes) | 600 | 19 / 24 px | 22 / 28 px | — |
+| `type-lead` / `type-body` / `type-small` | 400 | 18 / 28 · 16 / 26 · 14 / 20 px | idem | — |
+| `.eyebrow` (sur-titre) | 600 | 12 px, capitales, +0,12 em, trait 24 × 1 px | idem | gris 600 (gris 400 sur sombre) |
+
+Paragraphes : 65 ch au maximum (règle de base sur `p`). Typographie française : espace insécable (U+00A0) avant
+`? ! ; :`, dans « 48 h », « 9 h – 19 h », « 20 ans » (l'espace fine U+202F n'existe pas dans ces polices).
+Ne pas utiliser `text-small`, etc. (conflit avec la fusion de classes) : toujours `type-*`.
+
+### A4. Grille et espacements (base 8 px)
+
+Conteneur `.container-bsa` : contenu de **1280 px** au maximum, marges latérales **20 px** (mobile) / **32 px**.
+Entre deux sections : `--section-y` = 72 / 120 px (`.section-y`). Titre de section → contenu : `--head-gap` = 28 / 40 px
+(`mt-(--head-gap)`). Points de rupture : 390 (référence mobile), 768 `md`, 1024 `lg`, 1280 `xl`, 1440 `2xl`.
+
+### A5. Formes et effets
+
+Arrondis : cartes **16 px** (`rounded-card`), boutons et champs **10 px** (`rounded-field`), pastilles **999 px**
+(`rounded-pill`) ; encadrés cochés du premier écran de l'accueil 12 px (`rounded-box`). **Aucune ombre** par défaut.
+Survol d'une carte (`.card-lift`) : `translateY(-4px)` + ombre `0 12px 32px rgba(0,0,0,.08)` ; l'image (`.card-zoom`)
+passe à 1,04 en 600 ms. Bordure des cartes sur fond clair : 1 px `gris-200`.
+
+### A6. Boutons — `components/ui/button.tsx`
+
+Hauteur **52 px** (mobile) / **48 px**, padding horizontal 22 px, texte 15 px 600, icône flèche 16 px (`arrow-slide`,
+glisse de 4 px au survol). Variantes : `principal` (noir, survol gris 800), `secondaire` (contour noir 1 px, survol
+fond noir), `principalSombre` (blanc, survol gris 200), `secondaireSombre` (contour blanc 40 %, survol 100 %).
+Focus : anneau 2 px décalé de 2 px, couleur `--focus` de l'ambiance. Transitions 200 ms `cubic-bezier(0.2,0.8,0.2,1)`
+(`ease-(--ease-bsa)`). Mobile : boutons des premiers écrans en pleine largeur, empilés, 12 px d'écart.
+Tailles : `standard`, `compact` (44 px, bouton devis de l'en-tête mobile), `icone` (48 × 48).
+
+### A7. En-tête et navigation — `components/layout/site-header.tsx`
+
+Barre d'annonce 36 px (noir, 13 px, 3 arguments cochés) · en-tête 72 px (`blanc-casse`) · 2e ligne de menu 52 px.
+Tout le bloc est **fixe**, avec un espaceur de même hauteur (`--header-total`) : condenser l'en-tête ne décale jamais
+la page. Au-delà de 120 px de défilement vers le bas : barre d'annonce et 2e ligne masquées (250 ms), en-tête à
+64 px, fond `rgba(250,250,248,.85)`, flou 12 px, bordure basse gris 200. Vers le haut : tout réapparaît.
+Méga-menus : survol 120 ms, clic ou Entrée ; Échap ou 200 ms après la sortie de la souris ; panneau pleine largeur,
+liens en 2 colonnes + carte mise en avant ; `aria-expanded`. Le panneau est dans le `li` (ordre du clavier) mais
+positionné par rapport au bloc fixe : l'`overflow: hidden` de la 2e ligne ne le rogne pas. Lien de l'univers en cours
+souligné (2 px, noir). Mobile : en-tête 60 px (menu, logo, bouton devis compact) ; menu plein écran en accordéon,
+sélecteur [Sourcing | Entreprises] et FR/EN en haut, téléphone et « Demander un devis » en bas.
+« Demander un devis » mène au formulaire de `/sourcing` dans l'univers Sourcing (rayon pré-sélectionné sur une page
+rayon), au bloc contact de l'accueil ailleurs.
+
+### A8. Animations
+
+Apparition des sections : fondu + montée de 16 px, 500 ms, enfants décalés de 60 ms, une seule fois (attribut
+`data-reveal` sur le parent ; rien n'est masqué sans JavaScript, `@media (scripting: enabled)`). Pas de parallaxe,
+pas de gadget. `prefers-reduced-motion` : aucun déplacement, bandeau des marques en grille statique.
+
+### A9. Mobile (390 px)
+
+Zones tactiles ≥ 44 × 44 px (vérifié par script sur les 3 types de page). Sur `/sourcing` et les pages rayons : barre
+fixe de devis (`components/sourcing/mobile-quote-bar.tsx`, 64 px, fond blanc, bordure haute gris 200, « Demander un
+devis » + WhatsApp), visible après le premier écran (`#premier-ecran`) ; elle masque alors la bulle WhatsApp
+(`html[data-quote-bar]`) et la page réserve 64 px en bas. Aucun débordement horizontal (vérifié par script).
+
+### A10. Rédaction
+
+« 48 h » : **3 fois au maximum par page** — barre d'annonce, une mention dans le premier écran, étape 3 de « Comment
+ça marche » (vérifié par script, menus masqués compris). Ailleurs : réseau d'usines, plus de 20 ans, MDD, un seul
+interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
+
+### Bandeau « Les marques que nous proposons » (partie C) — `components/brands/`
+
+Fond blanc, bordures haute et basse gris 200, 112 px, sur-titre centré ; logos ≤ 32 px de haut et ≤ 120 px de large,
+**équilibrés optiquement** (`logoSize()` de `lib/brands.ts` : surface visuelle constante + correction `weight` à la
+main), espacés de 64 px, en niveaux de gris à 55 %, couleur à 100 % au survol (200 ms, souris uniquement) ; boucle
+de 40 s, pause au survol, fondu de 80 px sur les bords ; dessous « Et des centaines d'autres marques. » (14 px).
+`alt` « Logo Barilla », copie de boucle en `aria-hidden`. Sources : `docs/marques.md`.
+Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « partenaires », « distributeur officiel », « agréé ».
+
+### Logo BSA
+
+`public/brand/logo-bsa-noir.svg` sur fond clair, `logo-bsa-blanc.svg` sur fond sombre. Ne jamais modifier les
+fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le sélecteur d'univers la remplace.
 
 ## 4. Composants
 
 | Composant | Rôle |
 |---|---|
-| `components/ui/button.tsx` | Variantes `noir`, `contour`, `blanc`, `contourBlanc` ; tailles `sm` `md` `lg` |
-| `components/ui/section-head.tsx` | Sur-titre + titre + chapeau + lien « Voir tout → » |
-| `components/visuals/photo-slot.tsx` | Emplacement photo (aplat coloré ou `next/image` dès que `src` existe) |
-| `components/layout/announcement-bar.tsx` | Barre d'annonce noire (3 arguments ; un à la fois en mobile) |
-| `components/layout/site-header.tsx` | En-tête collant + 2e ligne de menu + méga-menus (`mega-menu.tsx`) |
-| `components/layout/universe-switch.tsx` | Sélecteur [Sourcing \| Entreprises] |
-| `components/layout/mobile-menu.tsx` | Menu mobile, chargé à la demande |
-| `components/layout/site-footer.tsx`, `whatsapp-button.tsx`, `locale-switch.tsx`, `logo.tsx` | Pied, WhatsApp, FR/EN, logo |
-| `components/home/*` | Accueil : `hero-split`, `facts-band`, `rayons-grid`, `entreprises-poles`, `how-it-works`, `group-section`, `why-bsa`, `faq-section`, `final-cta` |
-| `components/universe/coming-soon-hero.tsx` | Premier écran des pages univers |
-| `components/visuals/production-globe.tsx` | Globe (adapté du composant 21st.dev « COBE Globe ») |
+| `components/ui/button.tsx` | Boutons (A6) |
+| `components/ui/section-head.tsx` | Sur-titre + H2 + chapeau + lien « Voir tout → » (`data-reveal`) |
+| `components/ui/accordion.tsx` | FAQ : une question ouverte à la fois, + → ×, hauteur en 250 ms, réponses `inert` fermées |
+| `components/visuals/media.tsx` | Emplacement photo (A2) ; `lib/media.ts` détecte le fichier au build |
+| `components/visuals/production-globe.tsx` | Globe noir et gris (adapté du composant 21st.dev « COBE Globe ») |
+| `components/brands/*` | Bandeau des marques, logo d'une marque (règle C) |
+| `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
+| `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
+| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` + `devis-form`, `mobile-quote-bar`, `rayon-page` (partie E) |
+| `components/universe/coming-soon-hero.tsx` | Premier écran provisoire de l'univers Entreprises |
+| `components/motion/*` | Lenis (`smooth-scroll`), apparitions (`reveal`), GSAP à la demande (`gsap`) |
+
+**Formulaire de devis** (`/sourcing#devis`) : schéma zod partagé `lib/devis/schema.ts` (validation au moment où l'on
+quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts` (`submitDevis`) — aujourd'hui un e-mail
+pré-rempli (mailto) avec toutes les réponses. **Session 4** : remplacer seulement le corps de `submitDevis` (route ou
+action serveur qui revalide avec `devisSchema`, enregistre dans Supabase, prévient BSA). Pré-sélection par l'URL :
+`/sourcing?rayon=boissons&type=mdd#devis` (`devisHref(rayon, type)`), lue dans un `Suspense` (page statique).
 
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (globe COBE et menu plein écran
 récupérés en session 1).
@@ -146,26 +227,27 @@ récupérés en session 1).
 
 ```
 app/
-  [locale]/            layout racine, accueil, sourcing/, entreprises/, mentions-legales/, not-found, [...rest]/
+  [locale]/            layout racine, accueil, sourcing/ (+ [rayon]/), entreprises/, mentions-legales/, not-found, [...rest]/
   global-not-found.tsx globals.css sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
 brand/logo-bsa/        sources du logo (ne pas modifier)
-components/            ui/, layout/, home/, universe/, visuals/, motion/
-docs/                  images-a-generer.md, captures/ (+ reference*, non versionné)
+components/            ui/, layout/, home/, sourcing/, brands/, universe/, visuals/, motion/
+docs/                  images-a-generer.md, marques.md, captures/ (+ reference*, non versionné)
 i18n/                  routing.ts, navigation.ts, request.ts
-lib/                   site.ts, seo.ts, fonts.ts, rayons.ts, universe.ts, utils.ts
+lib/                   site.ts, seo.ts, fonts.ts, rayons.ts, rayon-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/
 messages/              fr.json, en.json (tous les textes)
-proxy.ts
+public/brands/         logos des marques (sources : docs/marques.md)
+proxy.ts               langue (next-intl) + 404 des rayons inconnus
 ```
 
 ## 6. Conventions de code
 
-- TypeScript strict, zéro erreur `tsc`, `eslint` et console : `npx tsc --noEmit && npm run lint`.
+- TypeScript strict, zéro erreur `tsc`, `eslint` et console : `npx tsc --noEmit && npm run lint`
+  (après l'ajout d'une route : `npx next typegen` pour régénérer les types de routes).
 - **Tous les textes dans `messages/fr.json` et `messages/en.json`**. Composants client : namespaces
-  `common`, `header`, `menu`, `rayons`, `poles` (voir `CLIENT_NAMESPACES` dans le layout).
+  `common`, `header`, `menu`, `rayons`, `poles`, `devis` (voir `CLIENT_NAMESPACES` dans le layout).
 - Composants serveur par défaut. Liens internes via `@/i18n/navigation` avec les chemins internes.
-- Chaque section déclare son ambiance (`data-theme`). Pas de couleur en dur hors palette, sauf les `tone`
-  des emplacements photo.
-- Accessibilité : AA minimum, clavier, `aria-*`, lien d'évitement, focus visible, FAQ en `details/summary`.
+- Chaque section déclare son ambiance (`data-theme`). **Aucune couleur hors palette** (§ 3, A1).
+- Accessibilité : AA minimum, clavier, `aria-*`, lien d'évitement, focus visible, zones tactiles ≥ 44 px.
 - Images : chaque emplacement a un `data-image-slot` documenté dans `docs/images-a-generer.md`.
 - Commits en français (`feat:`, `fix:`, `docs:`, `chore:`), identité git locale
   `bscompp <364440106+bscompp@users.noreply.github.com>`.
@@ -185,35 +267,49 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 ## 9. TODO-RAPHY (informations à fournir)
 
-- [ ] Numéro **WhatsApp** (`lib/site.ts`). En attendant, le bouton mène au contact.
+- [ ] Numéro **WhatsApp** (`lib/site.ts`). En attendant, les boutons WhatsApp mènent au bloc contact.
 - [ ] URL exacte de la page **LinkedIn** « BSA Company » (`lib/site.ts`).
-- [ ] **Logos officiels des marques distribuées** pour le bandeau sous le premier écran (`facts-band.tsx`) :
-      la liste sera fournie dans le prompt de la session 2.
+- [ ] **Logo Pringles** actuel (SVG officiel, avec la moustache) — non affiché faute de source utilisable (`docs/marques.md`).
+- [ ] **Logo Lindt** en SVG (le site officiel ne publie qu'un PNG de 143 × 40 px, affiché en attendant).
+- [ ] Validation du **classement des marques par rayon** (`lib/brands.ts`, `docs/marques.md`).
+- [ ] **FAQ Sourcing** : quantités minimales, délais (production, livraison), documents fournis, logistique
+      (réponses affichées « TODO-RAPHY » et exclues du JSON-LD FAQPage).
+- [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
+      « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
+- [ ] Confirmer l'abandon des **photos du premier écran de l'accueil** (panneaux unis imposés par la partie B1).
 - [ ] **Logos officiels Apple et Samsung**.
 - [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
 - [ ] **Politique de confidentialité / RGPD**.
 - [ ] Entreprises : **délai de livraison** et **quantités minimales** ; nom de marque éventuel.
-- [ ] Images IA (`docs/images-a-generer.md`).
+- [ ] Images IA (`docs/images-a-generer.md`) : premier écran Sourcing + une image par rayon (prioritaires).
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
 
-## 10. État à la fin de la session 1 bis (3 décembre 2026)
+## 10. État à la fin de la session 2 (3 décembre 2026)
 
-- Les 4 étapes « Comment ça marche » sont **validées** par BSA (3 décembre 2026).
-- Toute la DA refaite (accueil, pages univers, mentions légales, 404, en-tête, menus, pied de page), icônes et
-  image de partage en noir et blanc. Corrections : « Des dizaines de pays de production », marquage « BSAU » supprimé
-  (avec l'ancien visuel de conteneur), plus aucun chiffre déduit.
-- Captures : `docs/captures/` (accueil) ; comparaison avec la référence : `docs/captures/comparaison/` (local).
-- Lighthouse (URL Vercel, mobile, accueil, 3 mesures) : **performance 97**, accessibilité 100, bonnes pratiques 100,
-  SEO 69 (uniquement le `noindex` volontaire de la prévisualisation ; 100 avec `SITE_INDEXABLE=true`).
-  `/sourcing` 98, `/en/business` 99. Desktop : 100 / 100 / 100.
+- **Design system strict** (§ 3) appliqué partout : palette noir/blanc/gris uniquement (palette Tailwind supprimée),
+  échelle typographique exacte, grille 1280 px, boutons, en-tête fixe qui se condense, méga-menus, menu mobile en
+  accordéon, apparitions au défilement, mouvement réduit.
+- **Accueil corrigé** (partie B) : premier écran en deux panneaux unis (noir / gris 100, grain), grille des rayons et
+  pôles Entreprises en emplacements clairs avec icônes, bandeau des marques à la place de « BSA en bref », « 48 h »
+  limité à 3 mentions.
+- **Bandeau des marques** (partie C) : 21 logos officiels sur 22 (Pringles manquant), sources dans `docs/marques.md`.
+- **/sourcing complet** (partie D) dans l'ordre demandé, formulaire de devis sans compte (zod + `submitDevis`, envoi
+  par e-mail pré-rempli), FAQ Sourcing + JSON-LD FAQPage, barre fixe de devis en mobile.
+- **10 pages rayons** FR + EN aux URL localisées (partie E), fil d'Ariane + JSON-LD BreadcrumbList, métadonnées
+  propres, sitemap (28 URL au total), méga-menu, pied de page ; rayon inconnu → 404.
+- Vérifications (scripts Playwright, 1440 et 390 px) : aucune erreur console, aucun débordement horizontal, H1 en
+  3 lignes au plus, « 48 h » ≤ 3 par page (FR et EN), zones tactiles ≥ 44 px, méga-menus (120 / 200 ms, clavier),
+  en-tête condensé (72 → 64 px), pré-sélection du formulaire par l'URL, changement de langue des pages rayons.
+- Captures : `docs/captures/session-2/` (accueil, /sourcing, page rayon ; 1440 et 390 px ; vue et pleine page).
+- Lighthouse : voir ci-dessous (mesures sur l'URL Vercel, mobile).
 
 ## 11. Plan des prochaines sessions
 
-1. **Univers Sourcing** — pages rayons (une par rayon de `lib/rayons.ts`), MDD, One Shot, « comment ça marche »,
-   devis sans compte, FAQ dédiée, salons et actualités (si contenus fournis), photos IA intégrées.
-2. **Univers Entreprises** — les trois pôles, configurateur 3D **« Votre logo partout »** (react-three-fiber),
+1. **Univers Entreprises** — les trois pôles, configurateur 3D **« Votre logo partout »** (react-three-fiber),
    Apple et Samsung (logos officiels).
-3. **Formulaires de devis + Supabase** — remplacer les liens `mailto:` (accueil, pages univers), anti-spam.
-4. **Mentions légales et RGPD**.
-5. **Migration du domaine** — `bsa-company.com` sur Vercel, `NEXT_PUBLIC_SITE_URL`, indexation ouverte,
+2. **Formulaires + Supabase** (session 4) — brancher `submitDevis` (lib/devis/submit.ts) sur Supabase, vrai formulaire
+   d'inscription aux One Shot (aujourd'hui un mailto), remplacer les derniers liens `mailto:`, anti-spam.
+3. **Mentions légales et RGPD**.
+4. **Migration du domaine** — `bsa-company.com` sur Vercel, `NEXT_PUBLIC_SITE_URL`, indexation ouverte,
    **redirections 301** des anciennes URL, Search Console.
+5. Intégrer les **images IA** dès qu'elles sont livrées (dépôt dans `public/images/`, rien à coder).

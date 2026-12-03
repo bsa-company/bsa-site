@@ -1,15 +1,21 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { ArrowRight, Store, Building2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { PhotoSlot } from "@/components/visuals/photo-slot";
-import { POLES, RAYONS } from "@/lib/rayons";
+import type { Locale } from "@/i18n/routing";
+import { buttonVariants } from "@/components/ui/button";
+import { POLES, RAYONS, rayonByKey, rayonHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
+const linkClass =
+  "group flex min-h-14 items-center gap-3 border-b border-gris-200 py-2 text-[0.9375rem] font-semibold transition-colors duration-200 hover:text-gris-600";
+const iconBoxClass = "flex size-9 shrink-0 items-center justify-center rounded-field bg-gris-100 text-noir";
+
 /**
- * Panneaux des méga-menus (pleine largeur, sous la 2e ligne de menu).
- * Sourcing : les 10 rayons en vignettes photo. Entreprises : les 3 pôles.
+ * Panneau de méga-menu (règle A7) : pleine largeur sous la 2e ligne de menu,
+ * liens en 2 colonnes à gauche, une carte mise en avant à droite.
+ * Positionné par rapport au bloc fixe de l'en-tête (voir site-header.tsx).
  */
 export function MegaPanel({
   id,
@@ -23,99 +29,76 @@ export function MegaPanel({
   onNavigate: () => void;
 }) {
   const t = useTranslations();
+  const locale = useLocale() as Locale;
   const isSourcing = which === "sourcing";
   const mega = isSourcing ? "header.megaSourcing" : "header.megaEntreprises";
+  const mdd = rayonByKey("mdd");
 
   return (
     <div
       id={id}
       hidden={!open}
-      className={cn(
-        "absolute inset-x-0 top-full z-40 border-t border-line bg-papier shadow-menu",
-        "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-200",
-      )}
+      data-theme="clair"
+      className="absolute inset-x-0 top-full z-40 border-b border-gris-200 bg-blanc-casse motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
     >
-      <div className="container-bsa flex items-baseline justify-between pb-4 pt-6">
-        <p className="font-display text-[2rem] font-extrabold leading-none tracking-[-0.03em]">
-          {t(isSourcing ? "common.sourcing" : "common.entreprises")}
-          <sup className="ml-1.5 align-super text-[0.625rem] font-semibold uppercase tracking-[0.1em] text-encre-2">
-            {t(`${mega}.sup`)}
-          </sup>
-        </p>
-        <Link
-          href={isSourcing ? "/sourcing" : "/entreprises"}
-          onClick={onNavigate}
-          className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold hover:underline"
-        >
-          {t(`${mega}.all`)}
-          <ArrowRight aria-hidden="true" className="size-3.5" />
-        </Link>
-      </div>
-
-      <div className="container-bsa pb-6">
-        <ul
-          className={cn(
-            "grid overflow-hidden rounded-xl",
-            isSourcing ? "grid-cols-5 gap-px bg-trait" : "grid-cols-3 gap-px bg-trait",
-          )}
-        >
-          {isSourcing
-            ? RAYONS.map((rayon, index) => (
-                <li key={rayon.key}>
-                  <Link
-                    href="/sourcing"
-                    onClick={onNavigate}
-                    className="group relative flex h-[7.5rem] flex-col justify-between overflow-hidden p-4 text-white"
-                  >
-                    <PhotoSlot
-                      slot={`rayon-${rayon.key}`}
-                      tone={rayon.tone}
-                      imageClassName="transition-transform duration-500 ease-(--ease-carte) group-hover:scale-105"
-                    />
-                    <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                    <span className="relative text-[0.6875rem] font-semibold tracking-[0.12em] text-white/85">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="relative font-display text-[1.1875rem] font-extrabold leading-tight tracking-[-0.015em]">
+      <div className="container-bsa grid grid-cols-12 gap-8 py-10">
+        <div className="col-span-8">
+          <p className="eyebrow">{t(`${mega}.sup`)}</p>
+          <ul className="mt-5 grid grid-cols-2 gap-x-8 border-t border-gris-200">
+            <li>
+              <Link href={isSourcing ? "/sourcing" : "/entreprises"} onClick={onNavigate} className={linkClass}>
+                <span aria-hidden="true" className={cn(iconBoxClass, "bg-noir text-white")}>
+                  {isSourcing ? <Store className="size-4" /> : <Building2 className="size-4" />}
+                </span>
+                {t(`${mega}.all`)}
+                <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
+              </Link>
+            </li>
+            {isSourcing
+              ? RAYONS.map((rayon) => (
+                  <li key={rayon.key}>
+                    <Link href={rayonHref(rayon, locale)} onClick={onNavigate} className={linkClass}>
+                      <span aria-hidden="true" className={iconBoxClass}>
+                        <rayon.icon className="size-4" strokeWidth={1.75} />
+                      </span>
                       {t(`rayons.${rayon.key}`)}
-                    </span>
-                  </Link>
-                </li>
-              ))
-            : POLES.map((pole) => (
-                <li key={pole.key}>
-                  <Link
-                    href="/entreprises"
-                    onClick={onNavigate}
-                    className="group relative flex h-[10rem] flex-col justify-between overflow-hidden p-5 text-white"
-                  >
-                    <PhotoSlot
-                      slot={`entreprises-${pole.key}`}
-                      tone={pole.tone}
-                      imageClassName="transition-transform duration-500 ease-(--ease-carte) group-hover:scale-105"
-                    />
-                    <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                    <span className="relative w-fit rounded-[6px] bg-white px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-encre">
-                      {t(`poles.${pole.key}.tag`)}
-                    </span>
-                    <span className="relative">
-                      <span className="block font-display text-[1.375rem] font-extrabold leading-tight tracking-[-0.02em]">
-                        {t(`poles.${pole.key}.title`)}
+                      <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
+                    </Link>
+                  </li>
+                ))
+              : POLES.map((pole) => (
+                  <li key={pole.key}>
+                    <Link href="/entreprises" onClick={onNavigate} className={linkClass}>
+                      <span aria-hidden="true" className={iconBoxClass}>
+                        <pole.icon className="size-4" strokeWidth={1.75} />
                       </span>
-                      <span className="mt-1 block max-w-[40ch] text-[0.8125rem] text-white/85">
-                        {t(`poles.${pole.key}.text`)}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-        </ul>
-      </div>
+                      {t(`poles.${pole.key}.title`)}
+                      <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
+                    </Link>
+                  </li>
+                ))}
+          </ul>
+        </div>
 
-      <div className="bg-gris">
-        <div className="container-bsa flex justify-between gap-6 py-3 text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-encre-2">
-          <span>{t(`${mega}.footLeft`)}</span>
-          <span>{t(`${mega}.footRight`)}</span>
+        {/* Carte mise en avant */}
+        <div className="col-span-4">
+          <div data-theme="sombre" className="grain relative flex h-full flex-col overflow-hidden rounded-card p-8">
+            <p className="eyebrow">{t(`${mega}.featuredEyebrow`)}</p>
+            <p className="mt-4 font-display text-[1.75rem] font-bold leading-[2.125rem] tracking-[-0.02em]">
+              {t(`${mega}.featuredTitle`)}
+            </p>
+            <p className="mt-3 type-small text-gris-400">{t(`${mega}.featuredText`)}</p>
+            <div className="mt-auto pt-6">
+              <Link
+                href={isSourcing && mdd ? rayonHref(mdd, locale) : "/entreprises"}
+                onClick={onNavigate}
+                className={buttonVariants({ variant: "principalSombre" })}
+              >
+                {t(`${mega}.featuredCta`)}
+                <ArrowRight aria-hidden="true" className="arrow-slide" />
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </div>

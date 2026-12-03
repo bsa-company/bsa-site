@@ -15,15 +15,15 @@ export default function GlobalNotFound() {
       <body data-theme="clair" className="flex min-h-svh items-center">
         <main className="container-bsa py-20">
           <p className="font-display text-[clamp(5rem,3rem+10vw,11rem)] font-extrabold leading-none tracking-[-0.04em]">404</p>
-          <h1 className="title-l mt-4">Cette page n&apos;existe pas.</h1>
-          <p lang="en" className="mt-2 text-encre-2">
+          <h1 className="type-h2 mt-4">Cette page n&apos;existe pas.</h1>
+          <p lang="en" className="mt-2 text-gris-600">
             This page does not exist.
           </p>
           <p className="mt-8 flex gap-6 font-semibold">
-            <Link href="/" className="underline underline-offset-4">
+            <Link href="/" className="inline-flex min-h-11 items-center underline underline-offset-4">
               Accueil
             </Link>
-            <Link href="/en" lang="en" className="underline underline-offset-4">
+            <Link href="/en" lang="en" className="inline-flex min-h-11 items-center underline underline-offset-4">
               Home
             </Link>
           </p>

@@ -1,216 +1,125 @@
 /* ==========================================================================
-   Premier écran : deux panneaux photo pleine hauteur, Sourcing | Entreprises.
-   Survol / focus (écrans larges) : le panneau visé s'élargit, l'autre se replie.
-   100 % CSS.
+   Premier écran de l'accueil (partie B1) : deux panneaux, Sourcing | Entreprises.
+   - Hauteur : 100svh moins l'en-tête, min 640 px, max 880 px (desktop).
+   - Mobile : panneaux empilés, 560 px de haut au minimum chacun, boutons pleine largeur.
+   - Survol (desktop) : flex 1 → 1.25 en 500 ms ; texte de l'autre panneau à 70 %.
    ========================================================================== */
 
 .panels {
   display: flex;
   flex-direction: column;
-  background: var(--color-encre);
-}
-
-@media (min-width: 48rem) {
-  .panels {
-    flex-direction: row;
-    height: clamp(36rem, calc(100svh - 10.4rem), 50rem);
-  }
 }
 
 .panel {
   position: relative;
-  flex: none;
+  display: flex;
   min-width: 0;
+  min-height: 560px;
   overflow: hidden;
-  container-type: inline-size;
-  color: #fff;
-  transition: flex-grow 0.9s var(--ease-panneau);
-}
-
-.panel + .panel {
-  border-top: 1px solid rgb(255 255 255 / 0.12);
-}
-
-@media (min-width: 48rem) {
-  .panel {
-    flex: 1 1 0;
-  }
-
-  .panel + .panel {
-    border-top: 0;
-    border-left: 1px solid rgb(255 255 255 / 0.12);
-  }
-}
-
-.photo {
-  transition: scale 1.4s var(--ease-panneau);
-}
-
-/* Voile sombre : lisibilité du texte sur la photo */
-.veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgb(8 9 14 / 0.78) 0%, rgb(8 9 14 / 0.5) 55%, rgb(8 9 14 / 0.2) 100%),
-    linear-gradient(0deg, rgb(8 9 14 / 0.55) 0%, rgb(8 9 14 / 0) 45%);
-  transition: background-color 0.6s var(--ease-carte);
 }
 
 .content {
-  position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding: 1.75rem var(--gutter) 1.75rem;
-}
-
-@media (min-width: 48rem) {
-  .content {
-    padding-block: clamp(2rem, 5cqi, 2.75rem) clamp(1.5rem, 4cqi, 2rem);
-  }
+  width: 100%;
+  padding: 48px var(--gutter) 32px;
+  transition: opacity 500ms var(--ease-bsa);
 }
 
 .title {
-  margin-top: 1rem;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.125rem, 9.6cqi, 4.875rem);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  max-width: 13ch;
+  margin-top: 20px;
+  max-width: 12em;
 }
 
 .lead {
-  margin-top: 1rem;
-  max-width: 34ch;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: rgb(255 255 255 / 0.86);
-}
-
-@media (min-width: 48rem) {
-  .lead {
-    font-size: 1.125rem;
-  }
+  margin-top: 20px;
+  max-width: 34rem;
 }
 
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  margin-top: 1.5rem;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  margin-bottom: 32px; /* écart minimal avant l'encadré coché, poussé en bas du panneau */
 }
 
-/* Bas du panneau : lignes cochées + carte de chiffres */
-.bottom {
-  display: none;
+/* Mobile : boutons du premier écran en pleine largeur, empilés, 12 px d'écart (A6) */
+.button {
+  width: 100%;
 }
 
-@media (min-width: 48rem) {
-  .bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-top: auto;
-    padding-top: 1.5rem;
-  }
-}
-
-.glass {
-  border-radius: var(--radius-lg);
-  background: rgb(8 9 14 / 0.44);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
+/* Encadré à cases cochées : blanc à 6 % (panneau noir) ou noir à 4 % (panneau clair),
+   bordure 1 px, arrondi 12 px */
 .checks {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.85rem 1.1rem;
-  font-size: 0.90625rem;
-  line-height: 1.45;
-  color: rgb(255 255 255 / 0.95);
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: auto;
+  padding: 16px 20px;
+  border: 1px solid rgb(10 10 10 / 0.1);
+  border-radius: var(--radius-box);
+  background: rgb(10 10 10 / 0.04);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 .checks li {
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
+  gap: 10px;
 }
 
-.stats {
-  gap: 1.75rem;
-  padding: 0.8rem 1.375rem 0.9rem;
+[data-theme="sombre"] .checks {
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.06);
 }
 
-.statValue {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.875rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-
-.statLabel {
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 0.78125rem;
-  font-weight: 600;
-  color: rgb(255 255 255 / 0.8);
-}
-
-/* La carte de chiffres n'apparaît que lorsque le panneau est large (élargi au survol) */
-.stats {
-  display: none;
-}
-
-@container (min-width: 54rem) {
-  .stats {
-    display: flex;
-    animation: stats-in 0.5s var(--ease-sortie) both;
+@media (min-width: 48rem) {
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
-}
-
-@keyframes stats-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+  .button {
+    width: auto;
+  }
+  .content {
+    padding-block: 64px 48px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Interaction (souris et clavier) — écrans larges
+   Desktop (≥ 1024 px) : panneaux côte à côte
    -------------------------------------------------------------------------- */
-@media (min-width: 48rem) {
-  .panels:has(.panel:is(:hover, :focus-within)) .panel {
-    flex-grow: 0.72;
+@media (min-width: 64rem) {
+  .panels {
+    flex-direction: row;
+    height: clamp(640px, calc(100svh - var(--header-total)), 880px);
   }
 
-  .panels:has(.panel:is(:hover, :focus-within)) .panel:is(:hover, :focus-within) {
-    flex-grow: 1.4;
+  .panel {
+    flex: 1 1 0;
+    min-height: 0;
+    transition: flex-grow 500ms var(--ease-bsa);
   }
 
-  .panels:has(.panel:is(:hover, :focus-within)) .panel:not(:is(:hover, :focus-within)) .veil {
-    background-color: rgb(8 9 14 / 0.35);
+  /* Le texte s'aligne sur le conteneur de la page (1280 px) côté extérieur */
+  .panel:first-child .content {
+    padding-left: max(var(--gutter), calc((100vw - 80rem) / 2));
+    padding-right: 48px;
   }
-
-  .panel:is(:hover, :focus-within) .photo {
-    scale: 1.04;
+  .panel:last-child .content {
+    padding-left: 48px;
+    padding-right: max(var(--gutter), calc((100vw - 80rem) / 2));
   }
 }
 
-/* Lien étiré : tout le panneau mène à l'univers ; les autres éléments restent cliquables */
-.stretch::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.raised {
-  position: relative;
-  z-index: 1;
+@media (min-width: 64rem) and (hover: hover) {
+  .panels:has(.panel:hover) .panel:hover {
+    flex-grow: 1.25;
+  }
+  .panels:has(.panel:hover) .panel:not(:hover) .content {
+    opacity: 0.7;
+  }
 }

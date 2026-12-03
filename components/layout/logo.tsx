@@ -28,7 +28,8 @@ export function Logo({
       height={840}
       alt={alt}
       unoptimized
-      priority={priority}
+      preload={priority}
+      loading={priority ? "eager" : undefined}
       draggable={false}
       className={cn("h-auto select-none", className)}
     />

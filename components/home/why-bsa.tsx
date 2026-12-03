@@ -12,11 +12,11 @@ export async function WhyBsa() {
     <section data-theme="gris" aria-labelledby="pourquoi-titre" className="section-y">
       <div className="container-bsa">
         <SectionHead id="pourquoi-titre" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
-        <ul className="mt-8 grid gap-3 md:grid-cols-2">
+        <ul data-reveal className="mt-(--head-gap) grid gap-4 md:grid-cols-2">
           {items.map((item) => (
-            <li key={item.title} className="rounded-xl border border-line bg-white p-6 md:p-7">
-              <h3 className="title-m">{item.title}</h3>
-              <p className="mt-3 max-w-[56ch] type-small text-encre-2 md:type-body">{item.text}</p>
+            <li key={item.title} className="rounded-card border border-gris-200 bg-white p-6 md:p-8">
+              <h3 className="type-h3">{item.title}</h3>
+              <p className="mt-3 text-gris-600">{item.text}</p>
             </li>
           ))}
         </ul>

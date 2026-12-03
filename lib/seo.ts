@@ -1,11 +1,21 @@
 import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
-import { routing, type AppPathname, type Locale } from "@/i18n/routing";
-import { isIndexable, site } from "@/lib/site";
+import { routing, type Locale, type StaticPathname } from "@/i18n/routing";
+import { isIndexable, site, siteUrl } from "@/lib/site";
+
+/** Lien interne typé : chemin fixe, ou page rayon avec son segment localisé. */
+export type LocalizedHref = StaticPathname | { pathname: "/sourcing/[rayon]"; params: { rayon: string } };
+
+/** Le lien d'une page peut dépendre de la langue (segment localisé des pages rayons). */
+export type HrefForLocale = LocalizedHref | ((locale: Locale) => LocalizedHref);
+
+function resolve(href: HrefForLocale, locale: Locale): LocalizedHref {
+  return typeof href === "function" ? href(locale) : href;
+}
 
 type PageMetaInput = {
   locale: Locale;
-  href: AppPathname;
+  href: HrefForLocale;
   title: string;
   description: string;
   ogAlt: string;
@@ -14,12 +24,17 @@ type PageMetaInput = {
   noindex?: boolean;
 };
 
-export function localizedPath(locale: Locale, href: AppPathname): string {
-  return getPathname({ locale, href });
+export function localizedPath(locale: Locale, href: HrefForLocale): string {
+  return getPathname({ locale, href: resolve(href, locale) });
+}
+
+/** URL absolue d'une page (données structurées). */
+export function absoluteUrl(locale: Locale, href: HrefForLocale): string {
+  return `${siteUrl}${localizedPath(locale, href)}`;
 }
 
 /** hreflang FR/EN + x-default (FR), en chemins relatifs à metadataBase. */
-export function languageAlternates(href: AppPathname): Record<string, string> {
+export function languageAlternates(href: HrefForLocale): Record<string, string> {
   const languages: Record<string, string> = {};
   for (const locale of routing.locales) {
     languages[locale] = localizedPath(locale, href);
@@ -67,4 +82,9 @@ export function pageMetadata({
       ? { index: true, follow: true }
       : { index: false, follow: false, googleBot: { index: false, follow: false } },
   };
+}
+
+/** Balise <script type="application/ld+json"> sûre (échappe « < » pour éviter toute injection). */
+export function jsonLd(data: unknown): { __html: string } {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }

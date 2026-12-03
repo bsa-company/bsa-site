@@ -45,8 +45,12 @@ export function SmoothScroll() {
 
     import("lenis").then(({ default: LenisCtor }) => {
       if (cancelled) return;
-      const headerHeight =
-        parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) * 16 || 72;
+      // Décalage des ancres = hauteur de l'en-tête condensé + 16 px (variable --scroll-offset).
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;height:var(--scroll-offset)";
+      document.body.append(probe);
+      const headerHeight = probe.offsetHeight || 80;
+      probe.remove();
       lenis = new LenisCtor({
         autoRaf: true,
         lerp: 0.11,

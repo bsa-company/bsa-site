@@ -1,28 +1,66 @@
+import {
+  Coffee,
+  Cookie,
+  CupSoda,
+  Droplets,
+  Laptop,
+  type LucideIcon,
+  PackageOpen,
+  Popcorn,
+  ShoppingBasket,
+  Sparkles,
+  SprayCan,
+  Stamp,
+  Tag,
+  Zap,
+} from "lucide-react";
+import type { Locale } from "@/i18n/routing";
+import { RAYON_SLUGS } from "@/lib/rayon-slugs";
+
 /**
- * Rayons du Sourcing et pôles de l'univers Entreprises.
- * `tone` : couleurs de l'emplacement photo en attendant l'image (aplat vif + léger dégradé,
- * jamais de violet ni d'indigo). `image` : chemin prévu dans docs/images-a-generer.md.
+ * Rayons du Sourcing (validés) et pôles de l'univers Entreprises.
+ * - `slug` : URL localisée de la page rayon (lib/rayon-slugs.ts : `/sourcing/epicerie-salee`, `/en/sourcing/savoury-grocery`).
+ * - `icon` : icône de l'emplacement photo en attendant l'image (règle A2).
+ * - `image` : fichier attendu par <Media> dans /public (voir docs/images-a-generer.md).
  */
-
-export type Tone = readonly [string, string];
-
 export const RAYONS = [
-  { key: "salee", tone: ["#e8442e", "#f47a45"], image: "/images/rayons/epicerie-salee.webp" },
-  { key: "sucree", tone: ["#ef4f86", "#f7a6c3"], image: "/images/rayons/epicerie-sucree.webp" },
-  { key: "boissons", tone: ["#0b9fdc", "#5fd2f4"], image: "/images/rayons/boissons.webp" },
-  { key: "aperitif", tone: ["#f08a12", "#f8c34a"], image: "/images/rayons/aperitif.webp" },
-  { key: "cafe", tone: ["#6e4024", "#b47a4b"], image: "/images/rayons/cafe-the.webp" },
-  { key: "hygiene", tone: ["#0e9f91", "#5fd3c4"], image: "/images/rayons/hygiene.webp" },
-  { key: "beaute", tone: ["#e2708f", "#f6c4d0"], image: "/images/rayons/beaute.webp" },
-  { key: "entretien", tone: ["#1f9a48", "#7fd06c"], image: "/images/rayons/entretien.webp" },
-  { key: "mdd", tone: ["#e9b416", "#f8dc6a"], image: "/images/rayons/mdd.webp" },
-  { key: "oneshot", tone: ["#e0262b", "#ff7a45"], image: "/images/rayons/one-shot.webp" },
-] as const satisfies readonly { key: string; tone: Tone; image: string }[];
+  {
+    key: "salee",
+    slug: RAYON_SLUGS.salee,
+    icon: ShoppingBasket,
+    image: "/images/rayons/epicerie-salee.webp",
+  },
+  {
+    key: "sucree",
+    slug: RAYON_SLUGS.sucree,
+    icon: Cookie,
+    image: "/images/rayons/epicerie-sucree.webp",
+  },
+  { key: "boissons", slug: RAYON_SLUGS.boissons, icon: CupSoda, image: "/images/rayons/boissons.webp" },
+  { key: "aperitif", slug: RAYON_SLUGS.aperitif, icon: Popcorn, image: "/images/rayons/aperitif.webp" },
+  { key: "cafe", slug: RAYON_SLUGS.cafe, icon: Coffee, image: "/images/rayons/cafe-the.webp" },
+  { key: "hygiene", slug: RAYON_SLUGS.hygiene, icon: Droplets, image: "/images/rayons/hygiene.webp" },
+  { key: "beaute", slug: RAYON_SLUGS.beaute, icon: Sparkles, image: "/images/rayons/beaute.webp" },
+  {
+    key: "entretien",
+    slug: RAYON_SLUGS.entretien,
+    icon: SprayCan,
+    image: "/images/rayons/entretien.webp",
+  },
+  { key: "mdd", slug: RAYON_SLUGS.mdd, icon: Tag, image: "/images/rayons/mdd.webp" },
+  { key: "oneshot", slug: RAYON_SLUGS.oneshot, icon: Zap, image: "/images/rayons/one-shot.webp" },
+] as const satisfies readonly {
+  key: string;
+  slug: Record<Locale, string>;
+  icon: LucideIcon;
+  image: string;
+}[];
 
-export type RayonKey = (typeof RAYONS)[number]["key"];
+export type Rayon = (typeof RAYONS)[number];
+export type RayonKey = Rayon["key"];
 
-/** Les 8 rayons affichés en grande vignette sur l'accueil ; les autres en pastilles. */
-export const RAYONS_VIGNETTES: RayonKey[] = [
+/** Les 8 rayons affichés en grande carte ; MDD et One Shot en pastilles. */
+export const RAYONS_CARTES: RayonKey[] = [
   "salee",
   "sucree",
   "boissons",
@@ -34,16 +72,41 @@ export const RAYONS_VIGNETTES: RayonKey[] = [
 ];
 export const RAYONS_PASTILLES: RayonKey[] = ["mdd", "oneshot"];
 
+export const RAYON_KEYS = RAYONS.map((rayon) => rayon.key) as RayonKey[];
+
+export function rayonByKey(key: string): Rayon | undefined {
+  return RAYONS.find((rayon) => rayon.key === key);
+}
+
+/** Rayon correspondant à un segment d'URL, dans la langue donnée. */
+export function rayonBySlug(locale: Locale, slug: string): Rayon | undefined {
+  return RAYONS.find((rayon) => rayon.slug[locale] === slug);
+}
+
+/** Lien typé vers la page d'un rayon (next-intl), dans la langue donnée. */
+export function rayonHref(rayon: Rayon, locale: Locale) {
+  return { pathname: "/sourcing/[rayon]", params: { rayon: rayon.slug[locale] } } as const;
+}
+
+/** Types de demande du formulaire de devis. */
+export const DEMANDE_TYPES = ["produit", "mdd", "oneshot"] as const;
+export type DemandeType = (typeof DEMANDE_TYPES)[number];
+
+/**
+ * Lien vers le formulaire de devis de /sourcing, rayon et type pré-sélectionnés
+ * (`/sourcing?rayon=boissons&type=mdd#devis`).
+ */
+export function devisHref(rayon?: RayonKey, type?: DemandeType) {
+  const query: Record<string, string> = {};
+  if (rayon) query.rayon = rayon;
+  if (type) query.type = type;
+  return { pathname: "/sourcing" as const, query, hash: "devis" };
+}
+
 export const POLES = [
-  { key: "logo", tone: ["#ef7d2d", "#f9b866"], image: "/images/entreprises/pole-logo.webp" },
-  { key: "supplies", tone: ["#7a4a2a", "#c08a57"], image: "/images/entreprises/pole-fournitures.webp" },
-  { key: "tech", tone: ["#2b3038", "#69727f"], image: "/images/entreprises/pole-tech.webp" },
-] as const satisfies readonly { key: string; tone: Tone; image: string }[];
+  { key: "logo", icon: Stamp, image: "/images/entreprises/pole-logo.webp" },
+  { key: "supplies", icon: PackageOpen, image: "/images/entreprises/pole-fournitures.webp" },
+  { key: "tech", icon: Laptop, image: "/images/entreprises/pole-tech.webp" },
+] as const satisfies readonly { key: string; icon: LucideIcon; image: string }[];
 
 export type PoleKey = (typeof POLES)[number]["key"];
-
-/** Premiers écrans (photos sombres : conteneur ouvert, bureau). */
-export const HERO_TONES = {
-  sourcing: ["#c8571f", "#3a1d0f"],
-  entreprises: ["#2f8f80", "#12302c"],
-} as const satisfies Record<string, Tone>;

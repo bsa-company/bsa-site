@@ -1,7 +1,9 @@
-import { routing, type AppPathname } from "@/i18n/routing";
+import type { Locale } from "@/i18n/routing";
+import { rayonBySlug, rayonHref } from "@/lib/rayons";
+import type { LocalizedHref } from "@/lib/seo";
 
 export type Universe = "groupe" | "sourcing" | "entreprises";
-export type SurfaceTheme = "clair" | "gris" | "sombre";
+export type SurfaceTheme = "clair" | "gris" | "blanc" | "sombre";
 
 export function universeOf(pathname: string): Universe {
   if (pathname.startsWith("/sourcing")) return "sourcing";
@@ -9,10 +11,22 @@ export function universeOf(pathname: string): Universe {
   return "groupe";
 }
 
+const STATIC_PATHS = ["/", "/sourcing", "/entreprises", "/mentions-legales"] as const;
 
-/** Ramène un chemin quelconque à une route connue (pour le changement de langue). */
-export function knownPathname(pathname: string): AppPathname {
-  return (Object.keys(routing.pathnames) as AppPathname[]).includes(pathname as AppPathname)
-    ? (pathname as AppPathname)
-    : "/";
+/**
+ * Lien vers la même page dans une autre langue (changement de langue).
+ * `pathname` est le chemin interne renvoyé par next-intl (`/sourcing/[rayon]` pour une page rayon),
+ * `rayonSlug` le segment de l'URL courante, dans la langue courante.
+ */
+export function equivalentHref(
+  pathname: string,
+  from: Locale,
+  to: Locale,
+  rayonSlug?: string,
+): LocalizedHref {
+  if (pathname.startsWith("/sourcing/") && rayonSlug) {
+    const rayon = rayonBySlug(from, rayonSlug);
+    return rayon ? rayonHref(rayon, to) : "/sourcing";
+  }
+  return (STATIC_PATHS as readonly string[]).includes(pathname) ? (pathname as LocalizedHref) : "/";
 }
