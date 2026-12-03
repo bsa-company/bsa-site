@@ -8,7 +8,7 @@ type Step = { title: string; text: string; chip: string };
 
 /**
  * « Comment ça marche » en 4 étapes — une vraie séquence, d'où la numérotation.
- * TODO-RAPHY : faire valider le libellé des étapes par BSA.
+ * Libellés validés par BSA (session 1 bis).
  */
 export async function HowItWorks() {
   const t = await getTranslations("steps");

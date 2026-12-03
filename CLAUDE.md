@@ -187,9 +187,9 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 - [ ] Numéro **WhatsApp** (`lib/site.ts`). En attendant, le bouton mène au contact.
 - [ ] URL exacte de la page **LinkedIn** « BSA Company » (`lib/site.ts`).
-- [ ] **Logos officiels des marques distribuées** pour le bandeau sous le premier écran (`facts-band.tsx`).
+- [ ] **Logos officiels des marques distribuées** pour le bandeau sous le premier écran (`facts-band.tsx`) :
+      la liste sera fournie dans le prompt de la session 2.
 - [ ] **Logos officiels Apple et Samsung**.
-- [ ] Valider le libellé des **4 étapes** « Comment ça marche » (`messages/*.json` → `steps`).
 - [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
 - [ ] **Politique de confidentialité / RGPD**.
 - [ ] Entreprises : **délai de livraison** et **quantités minimales** ; nom de marque éventuel.
@@ -198,6 +198,7 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 ## 10. État à la fin de la session 1 bis (3 décembre 2026)
 
+- Les 4 étapes « Comment ça marche » sont **validées** par BSA (3 décembre 2026).
 - Toute la DA refaite (accueil, pages univers, mentions légales, 404, en-tête, menus, pied de page), icônes et
   image de partage en noir et blanc. Corrections : « Des dizaines de pays de production », marquage « BSAU » supprimé
   (avec l'ancien visuel de conteneur), plus aucun chiffre déduit.
