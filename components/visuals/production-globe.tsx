@@ -133,10 +133,10 @@ export function ProductionGlobe({
         mapSamples: 14000,
         mapBrightness: 7,
         mapBaseBrightness: 0.02,
-        baseColor: [0.95, 0.94, 0.99],
-        markerColor: [0.2, 0.15, 0.62],
-        glowColor: [0.93, 0.91, 0.98],
-        arcColor: [0.66, 0.43, 0.79],
+        baseColor: [0.94, 0.94, 0.93],
+        markerColor: [0.05, 0.06, 0.07],
+        glowColor: [0.93, 0.93, 0.91],
+        arcColor: [0.35, 0.36, 0.38],
         arcWidth: 0.6,
         arcHeight: 0.18,
         markerElevation: 0.01,
@@ -197,7 +197,7 @@ export function ProductionGlobe({
           <span
             key={marker.id}
             aria-hidden="true"
-            className="tag-mark pointer-events-none absolute whitespace-nowrap rounded-xs bg-nuit px-2 py-1 text-white transition-opacity duration-700"
+            className="pointer-events-none absolute whitespace-nowrap rounded-[6px] bg-encre px-2 py-1 text-[0.75rem] font-semibold text-white transition-opacity duration-700"
             style={
               {
                 positionAnchor: `--cobe-${marker.id}`,

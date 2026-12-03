@@ -46,3 +46,8 @@ next-env.d.ts
 # outils locaux
 /.playwright-mcp/
 /lighthouse/
+
+# Étude du site de référence : usage interne, ne pas publier (photos et design de tiers)
+/docs/reference-all-aboutbrands.md
+/docs/captures/reference/
+/docs/captures/comparaison/

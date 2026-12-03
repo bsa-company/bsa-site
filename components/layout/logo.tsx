@@ -1,45 +1,36 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-type LogoProps = {
-  /** `couleur` : lettres en dégradé ; `blanc` : sur fond sombre. */
-  tone?: "couleur" | "blanc";
-  /** `lettres` : lettres seules (en-tête) ; `cadre` : logo complet avec le cadre. */
-  variant?: "lettres" | "cadre";
-  className?: string;
-  priority?: boolean;
-  alt?: string;
-};
-
+/**
+ * Logo BSA (fichiers d'origine, non modifiés) :
+ * version noire sur fond clair, version blanche sur fond sombre.
+ */
 const sources = {
-  lettres: {
-    couleur: { src: "/brand/logo-bsa-lettres.svg", width: 1409, height: 595 },
-    blanc: { src: "/brand/logo-bsa-lettres-blanc.svg", width: 1409, height: 595 },
-  },
-  cadre: {
-    couleur: { src: "/brand/logo-bsa.svg", width: 1860, height: 840 },
-    blanc: { src: "/brand/logo-bsa-blanc.svg", width: 1860, height: 840 },
-  },
+  noir: "/brand/logo-bsa-noir.svg",
+  blanc: "/brand/logo-bsa-blanc.svg",
 } as const;
 
 export function Logo({
-  tone = "couleur",
-  variant = "lettres",
+  tone = "noir",
   className,
   priority = false,
   alt = "BSA Company",
-}: LogoProps) {
-  const file = sources[variant][tone];
+}: {
+  tone?: "noir" | "blanc";
+  className?: string;
+  priority?: boolean;
+  alt?: string;
+}) {
   return (
     <Image
-      src={file.src}
-      width={file.width}
-      height={file.height}
+      src={sources[tone]}
+      width={1860}
+      height={840}
       alt={alt}
       unoptimized
       priority={priority}
-      className={cn("h-auto select-none", className)}
       draggable={false}
+      className={cn("h-auto select-none", className)}
     />
   );
 }

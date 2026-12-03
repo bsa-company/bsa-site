@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Sourcing for retail chains and equipment for companies",
-      "description": "For more than 20 years, BSA has sourced competitive products and developed private labels for retailers, in grocery and household & personal care. We also equip large companies: your logo on everything, office supplies, Apple and Samsung."
+      "description": "For more than 20 years, BSA has sourced competitive products and developed private labels for retailers, in grocery and household & personal care. We also equip companies: your logo on everything, office supplies, Apple and Samsung. Quote within 48 hours."
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private-label development in grocery and household & personal care, One Shot deals. Hundreds of partner factories in France, Spain and Portugal. Quote within 48 hours."
+      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, mostly in France, Spain and Portugal. Quote within 48 hours."
     },
     "entreprises": {
       "title": "Equipment for companies: your logo everywhere, supplies and tech",
@@ -26,6 +26,8 @@
     "skip": "Skip to content",
     "homeLink": "BSA Company, back to home",
     "quote": "Request a quote",
+    "call": "Call us",
+    "callNumber": "Call {phone}",
     "sourcing": "Sourcing",
     "entreprises": "Business",
     "forRetailers": "For retailers",
@@ -37,21 +39,46 @@
     "whatsappLabel": "Message us on WhatsApp",
     "linkedin": "LinkedIn",
     "linkedinLabel": "BSA Company on LinkedIn",
-    "yourLogo": "Your logo",
     "quoteSubjectSourcing": "Sourcing quote request",
     "quoteSubjectEntreprises": "Business quote request",
-    "quoteSubject": "Quote request"
+    "quoteSubject": "Quote request",
+    "seeAll": "See all"
+  },
+  "announcement": {
+    "label": "BSA at a glance",
+    "items": [
+      "Quote within 48 hours",
+      "More than 20 years of experience",
+      "Hundreds of partner factories"
+    ]
   },
   "header": {
     "universes": "Choose a division",
     "nav": "Main navigation",
     "group": "About us",
+    "how": "How it works",
+    "faq": "FAQ",
     "contact": "Contact",
     "language": "Language",
     "switchLocale": "Lire en français",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "quick": "Quote within 48 h",
+    "openMega": "Show the {name} menu",
+    "megaSourcing": {
+      "sup": "10 aisles",
+      "all": "See our sourcing offer",
+      "footLeft": "Quote within 48 hours, no account required",
+      "footRight": "France · Spain · Portugal"
+    },
+    "megaEntreprises": {
+      "sup": "3 offers",
+      "all": "See our business offer",
+      "footLeft": "Your logo on every item",
+      "footRight": "Apple and Samsung reseller"
+    },
+    "quoteShort": "Quote"
   },
   "menu": {
     "home": "Home",
@@ -59,166 +86,246 @@
     "more": "BSA Company",
     "reach": "Get in touch"
   },
-  "hero": {
-    "title": "BSA Company: sourcing for retail chains and equipment for companies",
-    "hint": "Two businesses, one point of contact",
-    "sourcing": {
-      "audience": "Are you a retailer?",
-      "pitch": "Find your products and develop your private labels, in grocery and in household & personal care.",
-      "cta": "Explore sourcing",
-      "tags": ["Competitive products", "Private labels", "One Shot"]
+  "rayons": {
+    "salee": "Savoury grocery",
+    "sucree": "Sweet grocery",
+    "boissons": "Drinks",
+    "aperitif": "Snacks & aperitif",
+    "cafe": "Coffee & tea",
+    "hygiene": "Hygiene",
+    "beaute": "Beauty",
+    "entretien": "Household cleaning",
+    "mdd": "Private labels",
+    "oneshot": "One Shot"
+  },
+  "poles": {
+    "logo": {
+      "tag": "Branding",
+      "title": "Your logo everywhere",
+      "text": "Bottles, mugs, puffer jackets, laptop sleeves, mouse mats, clothing: every item with your logo."
     },
-    "entreprises": {
-      "audience": "Are you a company?",
-      "pitch": "Equip your people and make them happy: your logo on everything, office supplies, Apple and Samsung.",
-      "cta": "Explore our business offer",
-      "tags": ["Your logo everywhere", "Supplies", "Apple and Samsung"]
+    "supplies": {
+      "tag": "Supplies",
+      "title": "Office supplies",
+      "text": "Coffee and every office consumable, delivered as you use them."
+    },
+    "tech": {
+      "tag": "Tech",
+      "title": "Apple and Samsung",
+      "text": "Apple and Samsung reseller: iPhone, Mac, computers, cables, chargers and accessories."
     }
   },
+  "hero": {
+    "title": "BSA Company: sourcing for retail chains and equipment for companies",
+    "sourcing": {
+      "eyebrow": "For retailers",
+      "title": "Your products and private labels, sourced for you.",
+      "lead": "Competitive products, private labels in grocery and household & personal care, One Shot deals.",
+      "cta": "Explore sourcing",
+      "checks": [
+        "Quote within 48 hours, no account required",
+        "Made mostly in France, Spain and Portugal"
+      ],
+      "stats": [
+        {
+          "value": "20+",
+          "label": "years of experience"
+        },
+        {
+          "value": "48 h",
+          "label": "to get your quote"
+        }
+      ]
+    },
+    "entreprises": {
+      "eyebrow": "For companies",
+      "title": "Equip your people and make them happy.",
+      "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
+      "cta": "Explore the offer",
+      "checks": [
+        "Your logo on dozens of products",
+        "Supplies delivered as you use them"
+      ],
+      "stats": [
+        {
+          "value": "Thousands",
+          "label": "of employees equipped"
+        },
+        {
+          "value": "Dozens",
+          "label": "of products with your logo"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "label": "BSA at a glance",
+    "items": [
+      "Quote within 48 hours",
+      "More than 20 years of experience",
+      "Hundreds of partner factories",
+      "Made in France, Spain and Portugal",
+      "Private labels",
+      "One Shot deals",
+      "Your logo on everything",
+      "Apple and Samsung reseller"
+    ]
+  },
+  "rayonsSection": {
+    "eyebrow": "Sourcing",
+    "title": "Your products, aisle by aisle.",
+    "lead": "Grocery, household & personal care, private labels and One Shot: tell us what you need, we find it in our network of partner factories.",
+    "all": "All sourcing"
+  },
+  "entreprisesSection": {
+    "eyebrow": "Business",
+    "title": "Equip your teams, in your colours.",
+    "lead": "Dozens of products with your logo, office supplies and tech: one supplier for all your employees.",
+    "all": "Our whole business offer"
+  },
+  "steps": {
+    "eyebrow": "How it works",
+    "title": "From your need to your quote. Four simple steps.",
+    "lead": "No account required. One point of contact from start to finish.",
+    "items": [
+      {
+        "title": "Tell us what you need",
+        "text": "A product, a private label, items with your logo: describe your need by phone, email or WhatsApp.",
+        "chip": "No account required"
+      },
+      {
+        "title": "We search for you",
+        "text": "We consult our network of hundreds of partner factories, mostly in France, Spain and Portugal.",
+        "chip": "Hundreds of factories"
+      },
+      {
+        "title": "You get your quote",
+        "text": "A priced proposal, tailored to your request, within 48 hours.",
+        "chip": "Within 48 hours"
+      },
+      {
+        "title": "You approve, we launch",
+        "text": "You approve the quote, we place the order. You keep the same contact all the way through.",
+        "chip": "One point of contact"
+      }
+    ]
+  },
   "group": {
-    "label": "About us",
-    "manifesto": "BSA puts brands on products. Retailers' brands, on supermarket shelves. Companies' brands, on everything their teams use.",
+    "eyebrow": "About us",
+    "title": "Two businesses, one point of contact.",
     "p1": "For more than 20 years, we have worked for retail buyers. We find competitive products, we develop their private labels and we bring them One Shot deals.",
-    "p2": "Today we put the same network and the same standards to work for large companies: their logo on all their equipment, office supplies delivered as they use them, and Apple and Samsung hardware.",
+    "p2": "Today we put the same network and the same standards to work for companies: their logo on all their equipment, office supplies delivered as they use them, and Apple and Samsung hardware.",
     "globeTitle": "Where we manufacture",
-    "globeCaption": "Mostly in France, as well as in Spain and Portugal.",
+    "globeCaption": "Mostly in France, Spain and Portugal.",
     "globeAlt": "Globe centred on Western Europe, with three markers: France, Spain and Portugal.",
     "countries": {
       "fr": "France",
       "es": "Spain",
       "pt": "Portugal"
-    }
-  },
-  "figures": {
-    "title": "BSA in figures",
-    "lead": "Simple figures we can stand behind.",
-    "items": {
-      "years": {
-        "label": "years of experience with retail chains",
-        "scope": "Group"
+    },
+    "stats": [
+      {
+        "value": "20+",
+        "label": "years of experience"
       },
-      "factories": {
+      {
         "value": "Hundreds",
-        "label": "of partner factories",
-        "scope": "Sourcing"
+        "label": "of partner factories"
       },
-      "countries": {
-        "label": "manufacturing countries: France, Spain, Portugal",
-        "scope": "Sourcing"
+      {
+        "value": "Dozens",
+        "label": "of manufacturing countries",
+        "sub": "mostly France, Spain and Portugal"
       },
-      "clients": {
+      {
         "value": "Hundreds",
-        "label": "of retailers and clients served",
-        "scope": "Group"
+        "label": "of retailers and clients served"
       },
-      "quote": {
-        "label": "to receive your quote",
-        "scope": "Group"
-      },
-      "employees": {
+      {
         "value": "Thousands",
-        "label": "of employees already equipped",
-        "scope": "Business"
+        "label": "of employees already equipped"
+      },
+      {
+        "value": "48 h",
+        "label": "to receive your quote"
       }
-    }
+    ]
   },
   "why": {
-    "title": "Why work with BSA",
+    "eyebrow": "Why BSA",
+    "title": "One network, one method, a fast answer.",
     "lead": "Four reasons, whether you are a retailer or a company.",
-    "items": {
-      "network": {
-        "title": "A factory network that makes it for you",
-        "text": "Hundreds of partner factories, mostly in France, also in Spain and Portugal. We know who makes what, and at what price.",
-        "proof": "France, Spain, Portugal"
+    "items": [
+      {
+        "title": "A factory network that makes it for you.",
+        "text": "Hundreds of partner factories, mostly in France, also in Spain and Portugal. We know who makes what, and at what price."
       },
-      "brand": {
-        "title": "Your brand comes first",
-        "text": "We develop your private-label products and put your logo on your teams' equipment. BSA stays behind the scenes.",
-        "proof": "Private labels and branding"
+      {
+        "title": "Your brand comes first.",
+        "text": "We develop your private-label products and put your logo on your teams' equipment."
       },
-      "speed": {
-        "title": "A quote within 48 hours",
-        "text": "Describe what you need and get a priced proposal within 48 hours. No account required.",
-        "proof": "48 h"
+      {
+        "title": "A quote within 48 hours.",
+        "text": "Describe what you need and get a priced proposal within 48 hours. No account required."
       },
-      "experience": {
-        "title": "More than 20 years in the field",
-        "text": "Prices, volumes, schedules: we have understood the constraints of retail buyers for more than twenty years.",
-        "proof": "20+ years"
+      {
+        "title": "More than 20 years in the field.",
+        "text": "Prices, volumes, schedules: we have understood the constraints of retail buyers for more than twenty years."
       }
-    }
+    ]
   },
-  "universes": {
-    "title": "Two divisions, one expertise",
-    "lead": "Choose yours. You can switch from one to the other at any time from the header.",
-    "sourcing": {
-      "lead": "Competitive products for your shelves, and private labels developed with our partner factories.",
-      "offers": {
-        "products": {
-          "title": "Competitive products",
-          "text": "We find the products that hold your price points, in grocery and in household & personal care."
-        },
-        "mdd": {
-          "title": "Private-label development",
-          "text": "We develop your private-label products with our network of partner factories."
-        },
-        "oneshot": {
-          "title": "One Shot deals",
-          "text": "One-off lots, to grab quickly, to liven up your aisles."
-        }
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Your questions, answered.",
+    "items": [
+      {
+        "q": "Do I need an account to get a quote?",
+        "a": "No. Describe what you need by phone, email or WhatsApp: you get a priced proposal within 48 hours, without creating an account."
       },
-      "cta": "Explore sourcing",
-      "marquee": ["Grocery", "Household", "Fragrance", "Personal care", "Private labels", "One Shot", "Partner factories", "Quote within 48 h"]
-    },
-    "entreprises": {
-      "lead": "Everything your teams need, in one place, in your colours.",
-      "offers": {
-        "logo": {
-          "title": "Your logo everywhere",
-          "text": "Bottles, mugs, mouse mats, laptop sleeves, puffer jackets, clothing: we put your logo on all of it."
-        },
-        "supplies": {
-          "title": "Office supplies",
-          "text": "Coffee and every office consumable, delivered as you use them."
-        },
-        "tech": {
-          "title": "Apple and Samsung tech",
-          "text": "Apple and Samsung reseller: iPhone, Mac, computers, cables, chargers and accessories."
-        }
+      {
+        "q": "Where are the products made?",
+        "a": "In dozens of countries, and mostly in France, Spain and Portugal, through our network of hundreds of partner factories."
       },
-      "cta": "Explore our business offer",
-      "marquee": ["Bottles", "Mugs", "Mouse mats", "Laptop sleeves", "Puffer jackets", "Clothing", "Coffee", "Supplies", "iPhone", "Mac", "Chargers", "Accessories"]
-    }
+      {
+        "q": "Can you develop our private-label products?",
+        "a": "Yes. It is our original business: we develop private labels in grocery and household & personal care for retail chains."
+      },
+      {
+        "q": "What do you offer companies?",
+        "a": "Your logo on every item (bottles, mugs, puffer jackets, laptop sleeves, clothing…), office supplies delivered as you use them, and Apple and Samsung hardware."
+      },
+      {
+        "q": "How can I reach you?",
+        "a": "By phone on {phone}, Monday to Friday from 9 am to 7 pm (Paris time), or by email at {email}."
+      }
+    ]
   },
-  "contact": {
-    "title": "Let's talk about your project",
-    "lead": "A need, a question, a tender? Call or write to us: you get a quote within 48 hours, no account required.",
-    "quoteSourcing": "Sourcing quote",
-    "quoteEntreprises": "Business quote",
-    "or": "or"
+  "cta": {
+    "eyebrow": "Contact",
+    "title": "A need? Your quote within 48 hours.",
+    "lead": "Call or write to us: we come back to you with a priced proposal, without you having to create an account."
   },
   "footer": {
     "tagline": "Sourcing for retail chains and equipment for companies, for more than 20 years.",
-    "sourcingLinks": ["Competitive products", "Private-label development", "One Shot deals"],
-    "entreprisesLinks": ["Your logo everywhere", "Office supplies", "Apple and Samsung tech"],
+    "explore": "Explore",
     "contact": "Contact",
-    "follow": "Follow BSA",
     "legal": "Legal notice",
     "privacy": "Privacy",
     "rights": "All rights reserved.",
-    "language": "Langue"
+    "strip": "Retailers and companies · France, Spain, Portugal"
   },
   "soon": {
     "badge": "Coming soon",
-    "title": "This page is coming soon.",
-    "text": "In the meantime, our team is available Monday to Friday, 9 am to 7 pm (Paris time).",
+    "note": "The full page is coming soon. In the meantime, our team is available Monday to Friday, 9 am to 7 pm (Paris time).",
     "back": "Back to home",
     "sourcing": {
-      "pitch": "Find your products and develop your private labels, in grocery and in household & personal care.",
+      "title": "Sourcing for retail chains.",
+      "lead": "Find your products and develop your private labels, in grocery and household & personal care. One Shot deals.",
       "other": "See our business offer"
     },
     "entreprises": {
-      "pitch": "Equip your people and make them happy: your logo on everything, office supplies, Apple and Samsung.",
+      "title": "Equipment for companies.",
+      "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
       "other": "See our sourcing offer"
     }
   },

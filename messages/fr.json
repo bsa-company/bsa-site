@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Sourcing pour la grande distribution et équipement des entreprises",
-      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les grandes entreprises : votre logo sur tout, fournitures, Apple et Samsung."
+      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : votre logo sur tout, fournitures, Apple et Samsung. Devis sous 48 h."
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires en France, en Espagne et au Portugal. Devis sous 48 h."
+      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, surtout en France, en Espagne et au Portugal. Devis sous 48 h."
     },
     "entreprises": {
       "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
@@ -26,32 +26,59 @@
     "skip": "Aller au contenu",
     "homeLink": "BSA Company, retour à l'accueil",
     "quote": "Demander un devis",
+    "call": "Nous appeler",
+    "callNumber": "Appeler le {phone}",
     "sourcing": "Sourcing",
     "entreprises": "Entreprises",
     "forRetailers": "Pour les enseignes",
     "forCompanies": "Pour les entreprises",
     "phone": "Téléphone",
     "email": "E-mail",
-    "hours": "Du lundi au vendredi, 9 h – 19 h",
+    "hours": "Du lundi au vendredi, 9 h – 19 h",
     "whatsapp": "WhatsApp",
     "whatsappLabel": "Nous écrire sur WhatsApp",
     "linkedin": "LinkedIn",
     "linkedinLabel": "BSA Company sur LinkedIn",
-    "yourLogo": "Votre logo",
     "quoteSubjectSourcing": "Demande de devis Sourcing",
     "quoteSubjectEntreprises": "Demande de devis Entreprises",
-    "quoteSubject": "Demande de devis"
+    "quoteSubject": "Demande de devis",
+    "seeAll": "Voir tout"
+  },
+  "announcement": {
+    "label": "BSA en bref",
+    "items": [
+      "Devis sous 48 h",
+      "Plus de 20 ans d'expérience",
+      "Des centaines d'usines partenaires"
+    ]
   },
   "header": {
     "universes": "Choisir un univers",
     "nav": "Navigation principale",
     "group": "Le groupe",
+    "how": "Comment ça marche",
+    "faq": "FAQ",
     "contact": "Contact",
     "language": "Langue",
     "switchLocale": "Read in English",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "quick": "Devis sous 48 h",
+    "openMega": "Afficher le menu {name}",
+    "megaSourcing": {
+      "sup": "10 rayons",
+      "all": "Voir l'univers Sourcing",
+      "footLeft": "Devis sous 48 h, sans créer de compte",
+      "footRight": "France · Espagne · Portugal"
+    },
+    "megaEntreprises": {
+      "sup": "3 pôles",
+      "all": "Voir l'univers Entreprises",
+      "footLeft": "Votre logo sur tout le matériel",
+      "footRight": "Revendeur Apple et Samsung"
+    },
+    "quoteShort": "Devis"
   },
   "menu": {
     "home": "Accueil",
@@ -59,166 +86,246 @@
     "more": "BSA Company",
     "reach": "Nous joindre"
   },
-  "hero": {
-    "title": "BSA Company : sourcing pour la grande distribution et équipement des entreprises",
-    "hint": "Deux métiers, un seul interlocuteur",
-    "sourcing": {
-      "audience": "Vous êtes une enseigne ?",
-      "pitch": "Trouvez vos produits et développez vos MDD, en épicerie comme en DPH.",
-      "cta": "Découvrir le sourcing",
-      "tags": ["Produits compétitifs", "MDD", "One Shot"]
+  "rayons": {
+    "salee": "Épicerie salée",
+    "sucree": "Épicerie sucrée",
+    "boissons": "Boissons",
+    "aperitif": "Apéritif",
+    "cafe": "Café et thé",
+    "hygiene": "Hygiène",
+    "beaute": "Beauté",
+    "entretien": "Entretien",
+    "mdd": "MDD",
+    "oneshot": "One Shot"
+  },
+  "poles": {
+    "logo": {
+      "tag": "Personnalisation",
+      "title": "Votre logo partout",
+      "text": "Gourdes, mugs, doudounes, housses d'ordinateur, tapis de souris, textile : tout le matériel à votre logo."
     },
-    "entreprises": {
-      "audience": "Vous êtes une entreprise ?",
-      "pitch": "Équipez vos salariés et faites-leur plaisir : votre logo sur tout, les fournitures, Apple et Samsung.",
-      "cta": "Découvrir l'offre Entreprises",
-      "tags": ["Votre logo partout", "Fournitures", "Apple et Samsung"]
+    "supplies": {
+      "tag": "Fournitures",
+      "title": "Fournitures et consommables",
+      "text": "Le café et tous les consommables du bureau, livrés selon votre consommation."
+    },
+    "tech": {
+      "tag": "Tech",
+      "title": "Apple et Samsung",
+      "text": "Revendeur Apple et Samsung : iPhone, Mac, ordinateurs, câbles, chargeurs et accessoires."
     }
   },
+  "hero": {
+    "title": "BSA Company : sourcing pour la grande distribution et équipement des entreprises",
+    "sourcing": {
+      "eyebrow": "Pour les enseignes",
+      "title": "Vos produits et vos MDD, trouvés pour vous.",
+      "lead": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot.",
+      "cta": "Découvrir le sourcing",
+      "checks": [
+        "Devis sous 48 h, sans créer de compte",
+        "Production surtout en France, en Espagne et au Portugal"
+      ],
+      "stats": [
+        {
+          "value": "20+",
+          "label": "ans d'expérience"
+        },
+        {
+          "value": "48 h",
+          "label": "pour votre devis"
+        }
+      ]
+    },
+    "entreprises": {
+      "eyebrow": "Pour les entreprises",
+      "title": "Équipez et faites plaisir à vos salariés.",
+      "lead": "Votre logo sur tout le matériel, les fournitures du bureau, et le matériel Apple et Samsung.",
+      "cta": "Découvrir l'offre",
+      "checks": [
+        "Votre logo sur des dizaines de produits",
+        "Fournitures livrées selon votre consommation"
+      ],
+      "stats": [
+        {
+          "value": "Des milliers",
+          "label": "de salariés équipés"
+        },
+        {
+          "value": "Des dizaines",
+          "label": "de produits à votre logo"
+        }
+      ]
+    }
+  },
+  "facts": {
+    "label": "BSA en bref",
+    "items": [
+      "Devis sous 48 h",
+      "Plus de 20 ans d'expérience",
+      "Des centaines d'usines partenaires",
+      "Production en France, en Espagne et au Portugal",
+      "Marques de distributeur",
+      "Opportunités One Shot",
+      "Votre logo sur tout",
+      "Revendeur Apple et Samsung"
+    ]
+  },
+  "rayonsSection": {
+    "eyebrow": "Sourcing",
+    "title": "Vos produits, rayon par rayon.",
+    "lead": "Épicerie, DPH, MDD et One Shot : dites-nous ce que vous cherchez, nous le trouvons dans notre réseau d'usines partenaires.",
+    "all": "Tout le sourcing"
+  },
+  "entreprisesSection": {
+    "eyebrow": "Entreprises",
+    "title": "Équipez vos équipes, à vos couleurs.",
+    "lead": "Des dizaines de produits personnalisables, les fournitures du bureau et le matériel tech : un seul fournisseur pour tous vos salariés.",
+    "all": "Tout l'univers Entreprises"
+  },
+  "steps": {
+    "eyebrow": "Comment ça marche",
+    "title": "De votre besoin à votre devis. Quatre étapes simples.",
+    "lead": "Sans créer de compte. Un seul interlocuteur du début à la fin.",
+    "items": [
+      {
+        "title": "Dites-nous ce qu'il vous faut",
+        "text": "Un produit, une MDD, du matériel à votre logo : décrivez votre besoin par téléphone, par e-mail ou sur WhatsApp.",
+        "chip": "Sans créer de compte"
+      },
+      {
+        "title": "Nous cherchons pour vous",
+        "text": "Nous consultons notre réseau de centaines d'usines partenaires, surtout en France, en Espagne et au Portugal.",
+        "chip": "Des centaines d'usines"
+      },
+      {
+        "title": "Vous recevez votre devis",
+        "text": "Une proposition chiffrée, adaptée à votre demande, sous 48 h.",
+        "chip": "Sous 48 h"
+      },
+      {
+        "title": "Vous validez, nous lançons",
+        "text": "Vous validez le devis, nous lançons la commande. Vous gardez le même interlocuteur jusqu'au bout.",
+        "chip": "Un seul interlocuteur"
+      }
+    ]
+  },
   "group": {
-    "label": "Le groupe",
-    "manifesto": "BSA met des marques sur des produits. Celle des enseignes, dans les rayons de la grande distribution. Celle des entreprises, sur tout ce que leurs équipes utilisent.",
+    "eyebrow": "Le groupe",
+    "title": "Deux métiers, un seul interlocuteur.",
     "p1": "Depuis plus de 20 ans, nous travaillons pour les acheteurs de la grande distribution. Nous trouvons des produits compétitifs, nous développons leurs marques de distributeur et nous leur proposons des opportunités One Shot.",
-    "p2": "Nous mettons aujourd'hui le même réseau et la même exigence au service des grandes entreprises : leur logo sur tout le matériel, leurs fournitures livrées selon leur consommation, et le matériel Apple et Samsung.",
+    "p2": "Nous mettons aujourd'hui le même réseau et la même exigence au service des entreprises : leur logo sur tout le matériel, leurs fournitures livrées selon leur consommation, et le matériel Apple et Samsung.",
     "globeTitle": "Où nous produisons",
-    "globeCaption": "Surtout en France, ainsi qu'en Espagne et au Portugal.",
+    "globeCaption": "Surtout en France, en Espagne et au Portugal.",
     "globeAlt": "Globe centré sur l'Europe de l'Ouest, avec trois repères : la France, l'Espagne et le Portugal.",
     "countries": {
       "fr": "France",
       "es": "Espagne",
       "pt": "Portugal"
-    }
-  },
-  "figures": {
-    "title": "BSA en chiffres",
-    "lead": "Des chiffres simples, que nous pouvons défendre.",
-    "items": {
-      "years": {
-        "label": "ans d'expérience auprès de la grande distribution",
-        "scope": "Groupe"
+    },
+    "stats": [
+      {
+        "value": "20+",
+        "label": "ans d'expérience"
       },
-      "factories": {
+      {
         "value": "Des centaines",
-        "label": "d'usines partenaires",
-        "scope": "Sourcing"
+        "label": "d'usines partenaires"
       },
-      "countries": {
-        "label": "pays de production : France, Espagne, Portugal",
-        "scope": "Sourcing"
+      {
+        "value": "Des dizaines",
+        "label": "de pays de production",
+        "sub": "surtout en France, en Espagne et au Portugal"
       },
-      "clients": {
+      {
         "value": "Des centaines",
-        "label": "d'enseignes et de clients servis",
-        "scope": "Groupe"
+        "label": "d'enseignes et de clients servis"
       },
-      "quote": {
-        "label": "pour recevoir votre devis",
-        "scope": "Groupe"
-      },
-      "employees": {
+      {
         "value": "Des milliers",
-        "label": "de salariés déjà équipés",
-        "scope": "Entreprises"
+        "label": "de salariés déjà équipés"
+      },
+      {
+        "value": "48 h",
+        "label": "pour recevoir votre devis"
       }
-    }
+    ]
   },
   "why": {
-    "title": "Pourquoi travailler avec BSA",
+    "eyebrow": "Pourquoi BSA",
+    "title": "Un réseau, une méthode, une réponse rapide.",
     "lead": "Quatre raisons, que vous soyez une enseigne ou une entreprise.",
-    "items": {
-      "network": {
-        "title": "Un réseau d'usines qui produit pour vous",
-        "text": "Des centaines d'usines partenaires, surtout en France, aussi en Espagne et au Portugal. Nous savons qui fabrique quoi, et à quel prix.",
-        "proof": "France, Espagne, Portugal"
+    "items": [
+      {
+        "title": "Un réseau d'usines qui produit pour vous.",
+        "text": "Des centaines d'usines partenaires, surtout en France, aussi en Espagne et au Portugal. Nous savons qui fabrique quoi, et à quel prix."
       },
-      "brand": {
-        "title": "Votre marque au premier plan",
-        "text": "Nous développons vos produits à marque de distributeur et nous posons votre logo sur le matériel de vos équipes. BSA reste en coulisses.",
-        "proof": "MDD et personnalisation"
+      {
+        "title": "Votre marque au premier plan.",
+        "text": "Nous développons vos produits à marque de distributeur et nous posons votre logo sur le matériel de vos équipes."
       },
-      "speed": {
-        "title": "Un devis sous 48 h",
-        "text": "Décrivez votre besoin, recevez une proposition chiffrée sous 48 h. Sans créer de compte.",
-        "proof": "48 h"
+      {
+        "title": "Un devis sous 48 h.",
+        "text": "Décrivez votre besoin, recevez une proposition chiffrée sous 48 h. Sans créer de compte."
       },
-      "experience": {
-        "title": "Plus de 20 ans de terrain",
-        "text": "Prix, volumes, calendriers : nous connaissons les contraintes des acheteurs de la grande distribution depuis plus de vingt ans.",
-        "proof": "20 ans et plus"
+      {
+        "title": "Plus de 20 ans de terrain.",
+        "text": "Prix, volumes, calendriers : nous connaissons les contraintes des acheteurs de la grande distribution depuis plus de vingt ans."
       }
-    }
+    ]
   },
-  "universes": {
-    "title": "Deux univers, un même savoir-faire",
-    "lead": "Choisissez le vôtre. Vous pouvez passer de l'un à l'autre à tout moment, depuis l'en-tête.",
-    "sourcing": {
-      "lead": "Des produits compétitifs pour vos rayons, et vos marques de distributeur développées avec nos usines partenaires.",
-      "offers": {
-        "products": {
-          "title": "Produits compétitifs",
-          "text": "Nous trouvons les références qui tiennent vos prix, en épicerie et en DPH."
-        },
-        "mdd": {
-          "title": "Développement de MDD",
-          "text": "Nous développons vos produits à marque de distributeur avec notre réseau d'usines partenaires."
-        },
-        "oneshot": {
-          "title": "Opportunités One Shot",
-          "text": "Des lots ponctuels, à saisir vite, pour animer vos rayons."
-        }
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Vos questions, nos réponses.",
+    "items": [
+      {
+        "q": "Faut-il créer un compte pour demander un devis ?",
+        "a": "Non. Décrivez votre besoin par téléphone, par e-mail ou sur WhatsApp : vous recevez une proposition chiffrée sous 48 h, sans créer de compte."
       },
-      "cta": "Découvrir le sourcing",
-      "marquee": ["Épicerie", "Droguerie", "Parfumerie", "Hygiène", "Marques de distributeur", "One Shot", "Usines partenaires", "Devis sous 48 h"]
-    },
-    "entreprises": {
-      "lead": "Tout ce dont vos équipes ont besoin, au même endroit, et à vos couleurs.",
-      "offers": {
-        "logo": {
-          "title": "Votre logo partout",
-          "text": "Gourdes, mugs, tapis de souris, housses d'ordinateur, doudounes, textile : nous personnalisons tout le matériel à votre logo."
-        },
-        "supplies": {
-          "title": "Fournitures et consommables",
-          "text": "Le café et tous les consommables du bureau, livrés selon votre consommation."
-        },
-        "tech": {
-          "title": "Tech Apple et Samsung",
-          "text": "Revendeur Apple et Samsung : iPhone, Mac, ordinateurs, câbles, chargeurs et accessoires."
-        }
+      {
+        "q": "Où sont fabriqués les produits ?",
+        "a": "Dans des dizaines de pays, et surtout en France, en Espagne et au Portugal, grâce à notre réseau de centaines d'usines partenaires."
       },
-      "cta": "Découvrir l'offre Entreprises",
-      "marquee": ["Gourdes", "Mugs", "Tapis de souris", "Housses d'ordinateur", "Doudounes", "Textile", "Café", "Consommables", "iPhone", "Mac", "Chargeurs", "Accessoires"]
-    }
+      {
+        "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
+        "a": "Oui. C'est notre métier historique : nous développons des MDD en épicerie et en DPH (droguerie, parfumerie, hygiène) pour les enseignes de la grande distribution."
+      },
+      {
+        "q": "Que proposez-vous aux entreprises ?",
+        "a": "Votre logo sur tout le matériel (gourdes, mugs, doudounes, housses d'ordinateur, textile…), les fournitures et consommables livrés selon votre consommation, et le matériel Apple et Samsung."
+      },
+      {
+        "q": "Comment vous joindre ?",
+        "a": "Par téléphone au {phone}, du lundi au vendredi de 9 h à 19 h, ou par e-mail à {email}."
+      }
+    ]
   },
-  "contact": {
-    "title": "Parlons de votre projet",
-    "lead": "Un besoin, une question, un appel d'offres ? Appelez-nous ou écrivez-nous : vous recevez un devis sous 48 h, sans créer de compte.",
-    "quoteSourcing": "Devis Sourcing",
-    "quoteEntreprises": "Devis Entreprises",
-    "or": "ou"
+  "cta": {
+    "eyebrow": "Contact",
+    "title": "Un besoin ? Votre devis sous 48 h.",
+    "lead": "Appelez-nous ou écrivez-nous : nous revenons vers vous avec une proposition chiffrée, sans que vous ayez à créer de compte."
   },
   "footer": {
     "tagline": "Sourcing pour la grande distribution et équipement des entreprises, depuis plus de 20 ans.",
-    "sourcingLinks": ["Produits compétitifs", "Développement de MDD", "Opportunités One Shot"],
-    "entreprisesLinks": ["Votre logo partout", "Fournitures et consommables", "Tech Apple et Samsung"],
+    "explore": "Explorer",
     "contact": "Contact",
-    "follow": "Suivre BSA",
     "legal": "Mentions légales",
     "privacy": "Confidentialité",
     "rights": "Tous droits réservés.",
-    "language": "Language"
+    "strip": "Enseignes et entreprises · France, Espagne, Portugal"
   },
   "soon": {
     "badge": "Bientôt",
-    "title": "Cette page arrive bientôt.",
-    "text": "En attendant, notre équipe vous répond du lundi au vendredi, de 9 h à 19 h.",
+    "note": "La page complète arrive bientôt. En attendant, notre équipe vous répond du lundi au vendredi, de 9 h à 19 h.",
     "back": "Retour à l'accueil",
     "sourcing": {
-      "pitch": "Trouvez vos produits et développez vos MDD, en épicerie comme en DPH.",
+      "title": "Sourcing pour la grande distribution.",
+      "lead": "Trouvez vos produits et développez vos MDD, en épicerie comme en DPH. Opportunités One Shot.",
       "other": "Voir l'univers Entreprises"
     },
     "entreprises": {
-      "pitch": "Équipez vos salariés et faites-leur plaisir : votre logo sur tout, les fournitures, Apple et Samsung.",
+      "title": "Équipement des entreprises.",
+      "lead": "Votre logo sur tout le matériel, les fournitures du bureau, et le matériel Apple et Samsung.",
       "other": "Voir l'univers Sourcing"
     }
   },

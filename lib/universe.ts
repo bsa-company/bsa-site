@@ -1,7 +1,7 @@
 import { routing, type AppPathname } from "@/i18n/routing";
 
 export type Universe = "groupe" | "sourcing" | "entreprises";
-export type SurfaceTheme = "brume" | "nuit" | "lumiere";
+export type SurfaceTheme = "clair" | "gris" | "sombre";
 
 export function universeOf(pathname: string): Universe {
   if (pathname.startsWith("/sourcing")) return "sourcing";
@@ -9,11 +9,6 @@ export function universeOf(pathname: string): Universe {
   return "groupe";
 }
 
-export const universeTheme: Record<Universe, SurfaceTheme> = {
-  groupe: "brume",
-  sourcing: "nuit",
-  entreprises: "lumiere",
-};
 
 /** Ramène un chemin quelconque à une route connue (pour le changement de langue). */
 export function knownPathname(pathname: string): AppPathname {

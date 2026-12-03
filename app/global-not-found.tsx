@@ -12,18 +12,18 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return (
     <html lang="fr" className={`${display.variable} ${text.variable}`}>
-      <body data-theme="nuit" className="flex min-h-svh items-center">
+      <body data-theme="clair" className="flex min-h-svh items-center">
         <main className="container-bsa py-20">
-          <p className="stencil font-display text-[clamp(6rem,4rem+14vw,16rem)] leading-none text-kraft-clair">404</p>
-          <h1 className="mt-6 type-display-m">Cette page n&apos;existe pas.</h1>
-          <p lang="en" className="mt-2 type-lead text-fg-muted">
+          <p className="font-display text-[clamp(5rem,3rem+10vw,11rem)] font-extrabold leading-none tracking-[-0.04em]">404</p>
+          <h1 className="title-l mt-4">Cette page n&apos;existe pas.</h1>
+          <p lang="en" className="mt-2 text-encre-2">
             This page does not exist.
           </p>
-          <p className="mt-10 flex gap-6 type-small">
-            <Link href="/" className="link-trace">
+          <p className="mt-8 flex gap-6 font-semibold">
+            <Link href="/" className="underline underline-offset-4">
               Accueil
             </Link>
-            <Link href="/en" lang="en" className="link-trace">
+            <Link href="/en" lang="en" className="underline underline-offset-4">
               Home
             </Link>
           </p>

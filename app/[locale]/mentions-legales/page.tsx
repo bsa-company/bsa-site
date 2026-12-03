@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionHead } from "@/components/ui/section-head";
 import { pageMetadata } from "@/lib/seo";
 import { phoneDisplay, site } from "@/lib/site";
 
@@ -32,20 +32,20 @@ export default async function LegalPage() {
   ];
 
   return (
-    <section data-theme="brume" className="section-y pt-[calc(var(--header-h)+var(--section-y))]">
+    <section data-theme="clair" className="section-y">
       <div className="container-bsa">
-        <SectionHeading title={t("title")} lead={t("intro")} as="h1" />
-        <dl className="mt-14 grid max-w-3xl border-t border-line">
+        <SectionHead as="h1" title={t("title")} lead={t("intro")} />
+        <dl className="mt-10 grid max-w-3xl border-t border-line">
           {rows.map((row) => (
-            <div key={row.label} className="grid gap-1 border-b border-line py-6 sm:grid-cols-[14rem_1fr] sm:gap-8">
+            <div key={row.label} className="grid gap-1 border-b border-line py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
               <dt className="font-semibold">{row.label}</dt>
-              <dd className="text-fg-muted">{row.value}</dd>
+              <dd className="text-encre-2">{row.value}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-14 max-w-3xl">
-          <h2 className="type-display-s">{t("privacy")}</h2>
-          <p className="mt-4 text-fg-muted">{t("privacyText")}</p>
+        <div className="mt-12 max-w-3xl">
+          <h2 className="title-m">{t("privacy")}</h2>
+          <p className="mt-3 text-encre-2">{t("privacyText")}</p>
         </div>
       </div>
     </section>

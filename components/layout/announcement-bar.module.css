@@ -1,0 +1,63 @@
+.bar {
+  height: 2.375rem; /* 38 px */
+  overflow: hidden;
+}
+
+.list {
+  position: relative;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 1.625rem;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  font-size: 0.84375rem; /* 13,5 px */
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.96);
+}
+
+/* Mobile : un seul message à la fois, en fondu enchaîné */
+@media (max-width: 47.99rem) {
+  .item {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    opacity: 0;
+    animation: cycle 12s infinite;
+    animation-delay: calc(var(--i) * 4s);
+  }
+}
+
+@keyframes cycle {
+  0%,
+  2% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  6%,
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 47.99rem) and (prefers-reduced-motion: reduce) {
+  .item {
+    animation: none;
+    opacity: 0;
+  }
+  .item:first-child {
+    opacity: 1;
+  }
+}

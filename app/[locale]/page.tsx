@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ContactSection } from "@/components/home/contact-section";
+import { EntreprisesPoles } from "@/components/home/entreprises-poles";
+import { FactsBand } from "@/components/home/facts-band";
+import { FaqSection } from "@/components/home/faq-section";
+import { FinalCta } from "@/components/home/final-cta";
 import { GroupSection } from "@/components/home/group-section";
 import { HeroSplit } from "@/components/home/hero-split";
-import { KeyFigures } from "@/components/home/key-figures";
-import { UniversesPreview } from "@/components/home/universes-preview";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { RayonsGrid } from "@/components/home/rayons-grid";
 import { WhyBsa } from "@/components/home/why-bsa";
 import { pageMetadata } from "@/lib/seo";
 
@@ -25,11 +28,14 @@ export default function HomePage() {
   return (
     <>
       <HeroSplit />
+      <FactsBand />
+      <RayonsGrid />
+      <EntreprisesPoles />
+      <HowItWorks />
       <GroupSection />
-      <KeyFigures />
       <WhyBsa />
-      <UniversesPreview />
-      <ContactSection />
+      <FaqSection />
+      <FinalCta />
     </>
   );
 }

@@ -4,9 +4,8 @@ import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { whatsappHref } from "@/lib/site";
 
 /**
- * Bouton WhatsApp flottant, présent sur tout le site.
- * TODO-RAPHY : tant que le numéro n'est pas renseigné dans lib/site.ts,
- * il mène à la section contact de l'accueil.
+ * Bouton WhatsApp flottant, sur tout le site (rond noir, pictogramme blanc).
+ * TODO-RAPHY : tant que le numéro n'est pas renseigné dans lib/site.ts, il mène à la section contact.
  */
 export async function WhatsAppButton() {
   const t = await getTranslations("common");
@@ -19,16 +18,9 @@ export async function WhatsAppButton() {
       href={href ?? fallback}
       {...(href ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       aria-label={t("whatsappLabel")}
-      data-theme="nuit"
-      className="frame group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-14 items-center justify-center rounded-full bg-nuit text-white shadow-flottant transition-transform duration-500 ease-(--ease-ressort) [--frame-w:1.5px] hover:-translate-y-1 hover:scale-105 lg:bottom-8 lg:right-8"
+      className="group fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 flex size-[3.625rem] items-center justify-center rounded-full bg-encre text-white shadow-flottant ring-1 ring-white/15 transition-transform duration-300 ease-(--ease-carte) hover:-translate-y-0.5 hover:scale-105 lg:bottom-5 lg:right-5"
     >
-      <WhatsAppIcon className="size-6" />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute right-full mr-3 hidden translate-x-2 whitespace-nowrap rounded-xs bg-nuit px-3 py-1.5 type-small text-white opacity-0 shadow-flottant transition-[opacity,translate] duration-300 group-hover:translate-x-0 group-hover:opacity-100 lg:block"
-      >
-        {t("whatsapp")}
-      </span>
+      <WhatsAppIcon className="size-7" />
     </a>
   );
 }

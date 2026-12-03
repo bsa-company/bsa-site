@@ -7,7 +7,7 @@
 .track {
   display: flex;
   width: max-content;
-  animation: defile 48s linear infinite;
+  animation: defile 60s linear infinite;
 }
 
 .reverse .track {
