@@ -218,7 +218,19 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails. Le nouveau
 - [ ] Images IA à générer (`docs/images-a-generer.md`).
 - [ ] Liste des **salons** et **actualités** (structure prévue côté Sourcing).
 
-## 10. Plan des prochaines sessions
+## 10. État à la fin de la session 1 (3 décembre 2026)
+
+- Fait : accueil complet FR/EN, en-tête et menu mobile, pied de page, WhatsApp, pages univers « Bientôt »,
+  mentions légales (gabarit), 404, SEO de base. Captures : `docs/captures/`.
+- Lighthouse (URL Vercel, mobile, médiane de 3 mesures sur l'accueil) : **performance 94**, accessibilité 100,
+  bonnes pratiques 100, SEO 69. Desktop : 100 / 100 / 100 / 69.
+  Le SEO à 69 vient **uniquement** du `noindex` volontaire de la prévisualisation ; avec l'indexation ouverte
+  (`SITE_INDEXABLE=true`, même code), SEO = 100. Pages `/sourcing`, `/entreprises`, `/en` : performance 95–96.
+- LCP réellement observé ≈ FCP (< 0,2 s) ; le LCP simulé par Lighthouse (2,7–3,2 s) est surtout dû au poids des
+  polices et du JavaScript initial sur 4G lente. Pistes si besoin : alléger Bodoni Moda (axe `opsz` = 88 Ko),
+  réduire le JavaScript client.
+
+## 11. Plan des prochaines sessions
 
 1. **Univers Sourcing** (`/sourcing`) — structure inspirée d'all-aboutbrands.com (sans copier) : proposition de
    valeur, parcours par rayons (épicerie, DPH), « comment ça marche » en 4 étapes (vraie séquence : numérotation
