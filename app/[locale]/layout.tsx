@@ -1,0 +1,76 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
+import { routing } from "@/i18n/routing";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { WhatsAppButton } from "@/components/layout/whatsapp-button";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
+import { display, text } from "@/lib/fonts";
+import { isIndexable, site, siteUrl } from "@/lib/site";
+import "../globals.css";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: t("home.title"),
+      template: `%s | ${site.name}`,
+    },
+    description: t("home.description"),
+    applicationName: site.name,
+    authors: [{ name: site.name }],
+    formatDetection: { telephone: false, email: false, address: false },
+    robots: isIndexable ? undefined : { index: false, follow: false },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f4fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#130e37" },
+  ],
+  colorScheme: "light",
+};
+
+/** Messages nécessaires aux composants client (en-tête, menu). Le reste reste côté serveur. */
+const CLIENT_NAMESPACES = ["common", "header", "menu"] as const;
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const messages = await getMessages();
+  const t = await getTranslations("common");
+  const clientMessages = Object.fromEntries(
+    CLIENT_NAMESPACES.map((namespace) => [namespace, messages[namespace]]),
+  );
+
+  return (
+    <html lang={locale} className={`${display.variable} ${text.variable}`}>
+      <body>
+        <NextIntlClientProvider messages={clientMessages}>
+          <a
+            href="#contenu"
+            className="sr-only-focusable fixed left-4 top-4 z-[60] rounded-xs bg-nuit px-4 py-3 type-small text-white"
+          >
+            {t("skip")}
+          </a>
+          <SmoothScroll />
+          <SiteHeader />
+          <main id="contenu" tabIndex={-1} className="outline-none">
+            {children}
+          </main>
+          <SiteFooter />
+          <WhatsAppButton />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}
