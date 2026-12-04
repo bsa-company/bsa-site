@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -75,6 +76,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <SiteFooter />
           <WhatsAppButton />
         </NextIntlClientProvider>
+        {/* Statistiques de visite sans cookie (Vercel Web Analytics), donc sans bandeau de consentement. Activées par
+            NEXT_PUBLIC_VERCEL_ANALYTICS=1 une fois Web Analytics activé dans le tableau de bord Vercel : sinon son script
+            (/_vercel/insights/script.js) répondrait 404 et laisserait une erreur dans la console. */}
+        {process.env.NEXT_PUBLIC_VERCEL_ANALYTICS === "1" && <Analytics />}
       </body>
     </html>
   );
