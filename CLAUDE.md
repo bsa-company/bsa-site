@@ -95,6 +95,11 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   absentes → **mode de secours** (e-mail pré-rempli, comportement d'avant). Mise en place : `docs/formulaires-mise-en-place.md`.
 - **Statistiques** : Vercel Web Analytics (sans cookie), `<Analytics />` dans le layout, rendu seulement si
   `NEXT_PUBLIC_VERCEL_ANALYTICS=1` (sinon son script répondrait 404 tant que Web Analytics n'est pas activé sur Vercel).
+  **Activé le 4 décembre 2026** (Web Analytics + variable en Production seulement : rien sur les prévisualisations).
+  Le script est servi depuis un chemin propre au projet (`/<identifiant>/script.js`, pages vues en
+  `POST /<identifiant>/view`), pas depuis `/_vercel/insights/`. Les navigateurs automatisés (`navigator.webdriver`,
+  « HeadlessChrome ») ne sont pas comptés : un test Playwright ne voit le `POST …/view` qu'avec
+  `--disable-blink-features=AutomationControlled` et un user-agent normal.
 
 ## 3. Design system (session 2 — règles OBLIGATOIRES, à appliquer partout)
 
@@ -535,9 +540,8 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   délai dépassé, réponse HTML, fichier valide / trop lourd / faux PNG, logo pré-attaché depuis le configurateur, mode
   de secours, One Shot empilé à 390 px).
 - **Confidentialité** FR / EN rédigée (TODO-RAPHY : identité, durées de conservation). Lien du pied de page corrigé.
-- **Statistiques** sans cookie prêtes, **pas encore activées** : Vercel → Analytics → Enable, puis
-  `NEXT_PUBLIC_VERCEL_ANALYTICS=1` (Production) et redéploiement (ni le MCP Vercel ni la CLI de ce poste, connectée à
-  un autre compte, ne permettent de le faire).
+- **Statistiques** sans cookie **en service** : Web Analytics activé par BSA sur Vercel, `NEXT_PUBLIC_VERCEL_ANALYTICS=1`
+  (Production). Vérifié sur le déploiement en ligne : script chargé (200), page vue envoyée (200), aucune erreur console.
 - **Relecture FR / EN** de tous les textes (anglais moins calqué sur le français : « get back to you », « Custom
   merchandise » pour le pôle Personnalisation, « Sourcing overview »…). Titres imposés des formulaires conservés.
 - **Migration préparée** (rien touché) : inventaire de l'ancien site (Netlify) et de la zone DNS (OVH, e-mails Google
