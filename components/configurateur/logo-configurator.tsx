@@ -14,6 +14,7 @@ import { ArrowLeft, ArrowRight, Download, LayoutGrid } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ProductPreview, type PreviewLogo } from "@/components/configurateur/product-preview";
+import { PreviewStage } from "@/components/configurateur/preview-stage";
 import { ChoicePills, LogoDropzone, QuantityStepper, SettingsBlock, Switch } from "@/components/configurateur/parts";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { buttonVariants } from "@/components/ui/button";
@@ -385,10 +386,12 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
     }
   };
 
-  const altText = t(userLogo ? "alt.user" : "alt.example", {
-    product: t(`products.${produit.key as ProduitKey}.alt`),
-    placement: t(`placements.${placementOf(produit)}`),
-  });
+  /** Texte alternatif de l'aperçu : celui du produit réellement affiché (sa photo peut être encore en chargement). */
+  const altFor = (item: Produit) =>
+    t(userLogo ? "alt.user" : "alt.example", {
+      product: t(`products.${item.key as ProduitKey}.alt`),
+      placement: t(`placements.${placementOf(item)}`),
+    });
 
   return (
     <div ref={rootRef} className="scroll-mt-(--scroll-offset)" {...dropHandlers}>
@@ -403,15 +406,13 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
             {/* Collant sous l'en-tête : déplié (160 px) ou condensé (64 px, attribut data-condensed). */}
             <div className="transition-[top] duration-250 ease-(--ease-bsa) lg:sticky lg:top-[calc(var(--header-total)+24px)] lg:[html:has([data-condensed])_&]:top-[calc(var(--header-condensed-h)+24px)]">
               <div className="relative -mx-(--gutter) md:mx-0 lg:mx-auto lg:max-w-[min(100%,calc(100svh-var(--header-condensed-h)-72px-16px-48px))]">
-                <ProductPreview
-                  produit={produit}
-                  source={sources[produit.key] ?? null}
-                  placement={placementOf(produit)}
-                  logo={logoFor(produit)}
-                  size={size / 100}
+                <PreviewStage
+                  produits={PRODUITS}
+                  activeKey={productKey}
+                  sources={sources}
+                  layerFor={(item) => ({ placement: placementOf(item), logo: logoFor(item), size: size / 100 })}
+                  altFor={altFor}
                   sizes="(min-width: 80rem) 700px, (min-width: 64rem) 56vw, (min-width: 48rem) calc(100vw - 64px), 100vw"
-                  alt={altText}
-                  priority
                   className="md:rounded-card"
                 />
                 {!userLogo && (
@@ -448,7 +449,7 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
                       )}
                     >
                       {source ? (
-                        <Image src={source.src} alt="" fill sizes="72px" className="object-cover" />
+                        <Image src={source.src} alt="" fill sizes="72px" loading="eager" className="object-cover" />
                       ) : (
                         <item.icon aria-hidden="true" className="absolute inset-0 m-auto size-7 text-gris-400" strokeWidth={1.25} />
                       )}

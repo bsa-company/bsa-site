@@ -33,6 +33,7 @@ export function ProductPreview({
   alt,
   eager = false,
   priority = false,
+  onReady,
   className,
 }: {
   produit: Produit;
@@ -47,6 +48,8 @@ export function ProductPreview({
   eager?: boolean;
   /** Image principale de la page (LCP) : chargement immédiat, priorité haute. */
   priority?: boolean;
+  /** Photo chargée et décodée (ou en erreur) : le calque peut être affiché sans que le logo précède sa photo. */
+  onReady?: () => void;
   className?: string;
 }) {
   const plane = planeOf(produit);
@@ -77,6 +80,8 @@ export function ProductPreview({
           fetchPriority={priority ? "high" : undefined}
           placeholder="blur"
           blurDataURL={source.blurDataURL}
+          onLoad={onReady}
+          onError={onReady}
           draggable={false}
           className="select-none object-cover"
         />

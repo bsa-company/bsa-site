@@ -514,3 +514,13 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Configurateur : roue d'attente de l'aperçu, visible seulement si la photo tarde (components/configurateur/preview-stage.tsx) */
+@keyframes fade-in-late {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
