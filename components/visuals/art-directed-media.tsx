@@ -55,6 +55,8 @@ export function ArtDirectedMedia({
         <source media={WIDE} srcSet={wideSrcSet} sizes="100vw" />
         <img
           {...rest}
+          srcSet={tallSrcSet}
+          sizes="100vw"
           alt={alt}
           loading="eager"
           fetchPriority="high"
