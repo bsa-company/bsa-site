@@ -3,8 +3,8 @@ import { DEMANDE_TYPES, RAYON_KEYS, type RayonKey } from "@/lib/rayons";
 
 /**
  * Schéma de la demande de devis Sourcing (partie D8).
- * Partagé entre le navigateur (validation au moment où l'on quitte un champ) et, à la session 4,
- * le serveur (Supabase) : même schéma, aucune règle à réécrire.
+ * Partagé entre le navigateur (validation au moment où l'on quitte un champ) et le serveur
+ * (route /api/formulaires, session 4) : même schéma, aucune règle à réécrire.
  * Les messages sont des clés de traduction (`devis.errors.<clé>`).
  */
 const optionalText = (max: number) => z.string().trim().max(max, { error: "tooLong" });

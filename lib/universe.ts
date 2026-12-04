@@ -11,7 +11,7 @@ export function universeOf(pathname: string): Universe {
   return "groupe";
 }
 
-const STATIC_PATHS = ["/", "/sourcing", "/entreprises", "/entreprises/votre-logo", "/mentions-legales"] as const;
+const STATIC_PATHS = ["/", "/sourcing", "/entreprises", "/entreprises/votre-logo", "/mentions-legales", "/confidentialite"] as const;
 
 /**
  * Lien vers la même page dans une autre langue (changement de langue).

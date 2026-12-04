@@ -1,17 +1,29 @@
 import type { DevisEntreprises } from "@/lib/devis/entreprises-schema";
 import type { Devis } from "@/lib/devis/schema";
+import { currentPage, fileToBase64, postForm, type FormPayload } from "@/lib/formulaires/envoi";
+import type { OneShot } from "@/lib/formulaires/oneshot-schema";
 import { site } from "@/lib/site";
 
 /**
- * Envoi d'une demande de devis — SEUL point à modifier à la session 4.
+ * Envoi des formulaires (devis Sourcing, devis Entreprises, inscription One Shot) — point unique.
  *
- * Aujourd'hui : ouvre un e-mail pré-rempli (mailto) adressé à BSA, avec toutes les réponses
- * (`submitDevis` pour le Sourcing, `submitDevisEntreprises` pour les Entreprises).
- * Session 4 : remplacer le corps de `sendRequest` par l'appel au serveur (route ou action serveur
- * qui revalide avec `devisSchema` / `devisEntreprisesSchema`, enregistre dans Supabase, reçoit le logo
- * en pièce jointe et prévient BSA). Les signatures et le résultat restent les mêmes : les formulaires
- * n'ont rien à changer.
+ * - **Mode serveur** (session 4) : si `APPS_SCRIPT_URL` et `APPS_SCRIPT_SECRET` sont définis sur Vercel
+ *   (`serverMode`, lu au build par les composants serveur), POST vers `/api/formulaires`, qui revalide avec les
+ *   schémas zod et relaie vers le script Google Apps Script du compte contact@ (Google Sheet, logo dans Drive,
+ *   e-mail d'alerte).
+ * - **Mode de secours** (variables absentes, ou route qui répond « non configurée ») : e-mail pré-rempli (mailto)
+ *   avec toutes les réponses, comme avant la session 4. Le site n'est jamais cassé.
  */
+
+export type SendOptions = {
+  serverMode: boolean;
+  /** Moment de l'affichage du formulaire (anti-spam : 3 s au minimum). */
+  startedAt: number;
+  /** Valeur du champ piège invisible. */
+  honeypot: string;
+};
+
+export type DevisResult = { ok: true; channel: "mailto" | "serveur" } | { ok: false; reason: "envoi" | "timeout" };
 
 export type DevisContext = {
   locale: string;
@@ -25,11 +37,11 @@ export type DevisContext = {
   };
 };
 
-export type DevisResult = { ok: true; channel: "mailto" | "serveur" } | { ok: false; reason: "envoi" };
+const colonFor = (locale: string) => (locale === "fr" ? " :" : ":");
 
 export function buildDevisEmail(devis: Devis, { locale, labels }: DevisContext): { subject: string; body: string } {
   // Typographie : « Nom : … » en français, "Name: …" en anglais.
-  const colon = locale === "fr" ? "\u00a0:" : ":";
+  const colon = colonFor(locale);
   const line = (field: keyof Devis, value: string) => `${labels.fields[field]}${colon} ${value || "—"}`;
   const body = [
     labels.intro,
@@ -49,33 +61,65 @@ export function buildDevisEmail(devis: Devis, { locale, labels }: DevisContext):
   return { subject: labels.subject, body };
 }
 
-/** Canal d'envoi commun aux deux formulaires (aujourd'hui : e-mail pré-rempli). */
-async function sendRequest({ subject, body }: { subject: string; body: string }): Promise<DevisResult> {
+/** E-mail pré-rempli (mode de secours). */
+function openMailto({ subject, body }: { subject: string; body: string }): DevisResult {
   try {
-    const href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
+    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     return { ok: true, channel: "mailto" };
   } catch {
     return { ok: false, reason: "envoi" };
   }
 }
 
-export async function submitDevis(devis: Devis, context: DevisContext): Promise<DevisResult> {
-  return sendRequest(buildDevisEmail(devis, context));
+/** Canal d'envoi commun aux trois formulaires. */
+async function sendRequest(
+  mail: { subject: string; body: string },
+  options: SendOptions,
+  payload: () => Promise<FormPayload>,
+): Promise<DevisResult> {
+  if (!options.serverMode) return openMailto(mail);
+  let body: FormPayload;
+  try {
+    body = await payload();
+  } catch {
+    return { ok: false, reason: "envoi" };
+  }
+  const response = await postForm(body, options.startedAt);
+  if (response.ok) return { ok: true, channel: "serveur" };
+  // Route déployée sans les variables : on retombe sur l'e-mail pré-rempli.
+  if (response.reason === "fallback") return openMailto(mail);
+  return { ok: false, reason: response.reason === "timeout" ? "timeout" : "envoi" };
 }
 
-/* ---------- Devis Entreprises (session 3) ---------- */
+const meta = (locale: string, options: SendOptions) => ({
+  locale,
+  page: currentPage(),
+  elapsed: 0, // mesuré au moment du POST (postForm)
+  website: options.honeypot,
+});
+
+export async function submitDevis(devis: Devis, context: DevisContext, options: SendOptions): Promise<DevisResult> {
+  return sendRequest(buildDevisEmail(devis, context), options, async () => ({
+    form: "sourcing",
+    ...meta(context.locale, options),
+    data: devis,
+  }));
+}
+
+/* ---------- Devis Entreprises (session 3, envoi du logo en session 4) ---------- */
 
 export type DevisEntreprisesContext = {
   locale: string;
   labels: {
     subject: string;
     intro: string;
-    /** Ligne « Logo : en pièce jointe. » (l'envoi de fichier arrivera avec Supabase, session 4). */
+    /** Ligne « Logo : en pièce jointe. » (mode de secours : le logo est à joindre à l'e-mail). */
     logo: string;
     fields: Record<keyof DevisEntreprises, string>;
     headcount: string;
     poles: string;
+    /** Date souhaitée, au format lisible (JJ/MM/AAAA). */
+    date: string;
   };
 };
 
@@ -83,7 +127,7 @@ export function buildDevisEntreprisesEmail(
   devis: DevisEntreprises,
   { locale, labels }: DevisEntreprisesContext,
 ): { subject: string; body: string } {
-  const colon = locale === "fr" ? "\u00a0:" : ":";
+  const colon = colonFor(locale);
   const line = (field: keyof DevisEntreprises, value: string) => `${labels.fields[field]}${colon} ${value || "—"}`;
   const body = [
     labels.intro,
@@ -95,6 +139,7 @@ export function buildDevisEntreprisesEmail(
     line("phone", devis.phone),
     line("headcount", labels.headcount),
     line("poles", labels.poles),
+    line("date", labels.date),
     "",
     `${labels.fields.products}${colon}`,
     devis.products || "—",
@@ -110,6 +155,50 @@ export function buildDevisEntreprisesEmail(
 export async function submitDevisEntreprises(
   devis: DevisEntreprises,
   context: DevisEntreprisesContext,
+  options: SendOptions & { pack: string; logo: File | null },
 ): Promise<DevisResult> {
-  return sendRequest(buildDevisEntreprisesEmail(devis, context));
+  return sendRequest(buildDevisEntreprisesEmail(devis, context), options, async () => ({
+    form: "entreprises",
+    ...meta(context.locale, options),
+    data: devis,
+    pack: options.pack,
+    logo: options.logo
+      ? {
+          name: options.logo.name,
+          type: options.logo.type,
+          size: options.logo.size,
+          base64: await fileToBase64(options.logo),
+        }
+      : null,
+  }));
+}
+
+/* ---------- Inscription One Shot (session 4) ---------- */
+
+export type OneShotContext = {
+  locale: string;
+  labels: { subject: string; intro: string; fields: Record<"email" | "name" | "company" | "retailer", string> };
+};
+
+export function buildOneShotEmail(values: OneShot, { locale, labels }: OneShotContext): { subject: string; body: string } {
+  const colon = colonFor(locale);
+  const line = (field: keyof OneShotContext["labels"]["fields"], value: string) =>
+    `${labels.fields[field]}${colon} ${value || "—"}`;
+  const body = [
+    labels.intro,
+    "",
+    line("email", values.email),
+    line("name", values.name),
+    line("company", values.company),
+    line("retailer", values.retailer),
+  ].join("\n");
+  return { subject: labels.subject, body };
+}
+
+export async function submitOneShot(values: OneShot, context: OneShotContext, options: SendOptions): Promise<DevisResult> {
+  return sendRequest(buildOneShotEmail(values, context), options, async () => ({
+    form: "oneshot",
+    ...meta(context.locale, options),
+    data: values,
+  }));
 }

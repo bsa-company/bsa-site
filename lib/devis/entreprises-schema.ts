@@ -28,8 +28,20 @@ const fields = z.object({
   poles: z.array(z.enum(POLE_KEYS as [PoleKey, ...PoleKey[]])).min(1, { error: "poles" }),
   // Longueurs limitées : un e-mail pré-rempli trop long n'est pas ouvert par certaines messageries.
   products: optionalText(1000),
+  // Date souhaitée (session 4), facultative : valeur d'un champ `type="date"` (AAAA-MM-JJ).
+  date: z
+    .string()
+    .trim()
+    .refine((value) => value === "" || isIsoDate(value), { error: "date" }),
   message: optionalText(1500),
 });
+
+/** AAAA-MM-JJ et date réelle (pas de 31 février). */
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 /** Le besoin doit être décrit : produits souhaités ou message (10 caractères au minimum à eux deux). */
 export const devisEntreprisesSchema = fields.refine((data) => (data.products + data.message).trim().length >= 10, {
@@ -47,6 +59,7 @@ export type DevisEntreprisesErrorKey =
   | "tooLong"
   | "headcount"
   | "poles"
+  | "date"
   | "need";
 
 export const DEVIS_ENTREPRISES_FIELDS = Object.keys(fields.shape) as DevisEntreprisesField[];
@@ -60,6 +73,7 @@ export const EMPTY_DEVIS_ENTREPRISES: DevisEntreprisesValues = {
   headcount: "",
   poles: [],
   products: "",
+  date: "",
   message: "",
 };
 

@@ -24,6 +24,10 @@
     "configurateur": {
       "title": "Your logo everywhere: try your logo on our products",
       "description": "Drop your logo and see it straight away on our mugs, bottles, T-shirts, hoodies, puffer jackets, tote bags, laptop sleeves and mouse mats. Nothing is uploaded: everything stays on your device."
+    },
+    "privacy": {
+      "title": "Privacy policy | BSA Company",
+      "description": "Data collected by the BSA Company website forms, why we use it, how long we keep it, your GDPR rights and our cookie-free visitor statistics."
     }
   },
   "common": {
@@ -334,7 +338,8 @@
     "hostValue": "Vercel Inc.",
     "contact": "Contact",
     "privacy": "Personal data",
-    "privacyText": "This site sets no analytics or advertising cookies. The full privacy policy will be published here."
+    "privacyText": "This website sets no cookies. Details of the data collected by our forms and of your rights are in our privacy policy.",
+    "privacyLink": "Read our privacy policy"
   },
   "notFound": {
     "title": "This page does not exist.",
@@ -406,10 +411,7 @@
     "oneshot": {
       "eyebrow": "One Shot deals",
       "title": "One-off lots, gone fast.",
-      "text": "Lots in limited quantities that go fast. Get our One Shot deals by email as soon as they are available.",
-      "cta": "Get our One Shot deals by email",
-      "mailSubject": "Sign-up for One Shot deals",
-      "mailBody": "Hello,\n\nI would like to receive BSA's One Shot deals.\n\nName:\nCompany:\nRetailer:\nAisles of interest:\n"
+      "text": "Lots in limited quantities that go fast. Get our One Shot deals by email as soon as they are available."
     },
     "steps": {
       "eyebrow": "How it works",
@@ -862,7 +864,8 @@
       "headcount": "Number of employees",
       "poles": "Offers concerned",
       "products": "Products and quantities",
-      "message": "Message"
+      "message": "Message",
+      "date": "Preferred delivery date"
     },
     "placeholders": {
       "role": "E.g. office manager, HR director, purchasing",
@@ -885,12 +888,13 @@
     "errors": {
       "headcount": "Choose the number of employees.",
       "poles": "Choose at least one offer.",
-      "need": "Describe what you need or list the products you want (at least 10 characters)."
+      "need": "Describe what you need or list the products you want (at least 10 characters).",
+      "date": "Enter a valid date."
     },
     "fromConfigurator": "Products chosen in the configurator: you can edit the list.",
     "productLine": "{product} ({placement}): {quantity}",
     "productLineNoQuantity": "{product} ({placement}): quantity to be confirmed",
-    "logoNote": "Your logo: attach it to the email that will open. Soon, you will be able to send it straight from this form.",
+    "logoNote": "Your logo: attach it to the email that will open.",
     "mail": {
       "subject": "Business quote request — {company}",
       "intro": "Hello,\n\nHere is my quote request:",
@@ -957,7 +961,7 @@
       "hint": "or click to choose a file",
       "active": "Release to drop your logo",
       "formats": "PNG, JPG, WEBP or SVG · 10 MB max",
-      "privacy": "Your logo stays on your device. Nothing is uploaded.",
+      "privacy": "Your logo stays on your device. It is only sent if you attach it to a quote request.",
       "replace": "Replace",
       "remove": "Remove",
       "loading": "Reading your logo…",
@@ -1113,5 +1117,131 @@
         "Cables and chargers"
       ]
     }
+  },
+  "formulaires": {
+    "sending": "Sending…",
+    "note": "Your answers go straight to the BSA team and are only used to handle your request. See our <link>privacy policy</link>.",
+    "success": {
+      "title": "Thank you, your request has been sent.",
+      "text": "We will get back to you shortly.",
+      "again": "Send another request"
+    },
+    "oneshotSuccess": {
+      "title": "You're signed up.",
+      "text": "You will receive our next One Shot deals by email.",
+      "again": "Sign up another address"
+    },
+    "error": "Sending failed. Please try again or email us at <mail>{email}</mail> / <tel>{phone}</tel>",
+    "retry": "Try again",
+    "honeypot": "Leave this field empty",
+    "live": {
+      "sending": "Sending…",
+      "mailto": "Your email is ready in your mail app.",
+      "error": "Sending failed. Your answers are kept: you can try again."
+    },
+    "logo": {
+      "label": "Your logo",
+      "choose": "Choose a file",
+      "formats": "PNG, JPG, WEBP, SVG, PDF, AI or EPS · 3 MB max",
+      "remove": "Remove",
+      "removeLabel": "Remove the file {name}",
+      "fromConfigurator": "from the configurator",
+      "tooHeavy": "File too large (3 MB max): send it to {email} after your request.",
+      "format": "Format not accepted: choose a PNG, JPG, WEBP, SVG, PDF, AI or EPS file."
+    }
+  },
+  "oneShotForm": {
+    "label": "Sign up for One Shot deals",
+    "fields": {
+      "email": "Email",
+      "name": "Name",
+      "company": "Company",
+      "retailer": "Retail chain"
+    },
+    "consent": "I agree to receive BSA's One Shot deals by email (<link>privacy</link>).",
+    "submit": "Sign me up",
+    "errors": {
+      "consent": "Tick the box to sign up."
+    },
+    "mail": {
+      "subject": "Sign-up for One Shot deals",
+      "intro": "Hello,\n\nI would like to receive BSA's One Shot deals."
+    }
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "What data BSA Company collects on this website, why, for how long, and how to exercise your rights.",
+    "updated": "Last updated: 4 December 2026.",
+    "sections": [
+      {
+        "title": "Data controller",
+        "items": [
+          "BSA Company — TODO-RAPHY (legal form, registered office, company number).",
+          "Contact: contact@bsa-company.com · +33 9 70 70 95 26."
+        ]
+      },
+      {
+        "title": "Data collected through our forms",
+        "text": "We only collect what you enter in our forms:",
+        "items": [
+          "Sourcing quote: name, company, retail chain, email, phone, aisle, type of request, estimated volumes and message.",
+          "Business quote: name, company, job title, email, phone, number of employees, offers concerned, products and quantities, preferred date, message and, if you attach it, your logo.",
+          "One Shot sign-up: email and, if you provide them, name, company and retail chain.",
+          "With each submission, we also record the date, the language of the site and the page it was sent from."
+        ]
+      },
+      {
+        "title": "Why we use it",
+        "items": [
+          "To answer your quote requests and get back to you about them. Legal basis: steps taken at your request before entering into a contract (Article 6(1)(b) GDPR).",
+          "To send you our One Shot deals by email. Legal basis: your consent (Article 6(1)(a) GDPR), which you can withdraw at any time by writing to contact@bsa-company.com."
+        ],
+        "text2": "Your data is never sold, rented out or used for advertising."
+      },
+      {
+        "title": "Who can see it",
+        "items": [
+          "Only the BSA Company team has access to your requests.",
+          "They are stored in a BSA Company Google account (Google Sheets for requests, Google Drive for logos, Gmail for the alert sent to the team). The website is hosted by Vercel.",
+          "These providers may process data outside the European Union, with the safeguards required by the GDPR (standard contractual clauses, EU–US Data Privacy Framework)."
+        ]
+      },
+      {
+        "title": "How long we keep it",
+        "items": [
+          "Quote requests and attached logos: TODO-RAPHY (retention period to be confirmed, e.g. 3 years after the last contact).",
+          "One Shot sign-up: until you unsubscribe."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "items": [
+          "You can access your data, have it corrected or erased, object to its use, ask for its restriction or portability, and withdraw your consent at any time.",
+          "To do so, email contact@bsa-company.com. We will reply within one month.",
+          "If you feel your rights have not been respected, you can lodge a complaint with the CNIL, the French data protection authority (www.cnil.fr)."
+        ]
+      },
+      {
+        "title": "Cookie-free visitor statistics",
+        "items": [
+          "This website sets no cookies at all, neither for advertising nor for audience measurement. That is why no consent banner is shown.",
+          "We measure traffic with Vercel Web Analytics, without cookies: visits are counted anonymously and in aggregate (page views, country, device type), with no persistent identifier and no cross-site tracking."
+        ]
+      },
+      {
+        "title": "Your logo in the configurator",
+        "items": [
+          "The logo you drop into the “Your logo everywhere” configurator is processed in your browser only: it is not sent to BSA.",
+          "A copy stays on your device (browser storage) so you can find your settings again and, if you wish, attach it to a quote request. It is deleted when you remove the logo, and after 24 hours at the latest.",
+          "Your logo is only sent if you attach it to a business quote request: it is then saved in a private BSA Company Google Drive folder."
+        ]
+      },
+      {
+        "title": "Security",
+        "items": [
+          "Exchanges with the website are encrypted (HTTPS) and access to requests is restricted to the BSA Company team."
+        ]
+      }
+    ]
   }
 }

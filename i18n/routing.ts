@@ -28,6 +28,7 @@ export const routing = defineRouting({
     // Pages pôles : le segment est localisé par lib/pole-slugs.ts (`/entreprises/fournitures`, `/en/business/office-supplies`).
     "/entreprises/[pole]": { fr: "/entreprises/[pole]", en: "/business/[pole]" },
     "/mentions-legales": { fr: "/mentions-legales", en: "/legal-notice" },
+    "/confidentialite": { fr: "/confidentialite", en: "/privacy" },
   },
 });
 

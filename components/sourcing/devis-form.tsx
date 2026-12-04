@@ -2,9 +2,17 @@
 
 import { Suspense, useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  FormError,
+  FormSuccess,
+  HoneypotField,
+  LiveRegion,
+  SubmitButton,
+  useFormSubmission,
+} from "@/components/forms/form-feedback";
 import { choicePillClass, controlClass, labelClass } from "@/components/ui/form-styles";
 import {
   DEVIS_FIELDS,
@@ -20,6 +28,7 @@ import { DEMANDE_TYPES, RAYONS, RAYON_KEYS } from "@/lib/rayons";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+const KEEP_AFTER_SUCCESS = ["name", "company", "retailer", "email", "phone"] as const;
 
 /** Lit `?rayon=` et `?type=` (lien depuis une page rayon ou une carte) pour pré-remplir le formulaire. */
 function UrlPreset({ onPreset }: { onPreset: (rayon: string | null, type: string | null) => void }) {
@@ -35,17 +44,20 @@ function UrlPreset({ onPreset }: { onPreset: (rayon: string | null, type: string
 /**
  * Formulaire de devis Sourcing, sans compte (partie D8).
  * Validation au moment où l'on quitte un champ (schéma zod de lib/devis/schema.ts), puis à l'envoi.
- * L'envoi passe par `submitDevis` (lib/devis/submit.ts) : e-mail pré-rempli aujourd'hui, Supabase à la session 4.
+ * L'envoi passe par `submitDevis` (lib/devis/submit.ts) : Google Sheet (mode serveur, session 4) ou e-mail pré-rempli
+ * (mode de secours, tant que les variables Apps Script ne sont pas définies).
  */
-export function DevisForm({ phone }: { phone: string }) {
+export function DevisForm({ phone, serverMode }: { phone: string; serverMode: boolean }) {
   const t = useTranslations("devis");
   const tr = useTranslations("rayons");
+  const tf = useTranslations("formulaires");
   const locale = useLocale();
   const id = useId();
   const [values, setValues] = useState<DevisValues>(EMPTY_DEVIS);
   const [errors, setErrors] = useState<Partial<Record<DevisField, DevisErrorKey>>>({});
   const [summary, setSummary] = useState(false);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const submission = useFormSubmission();
+  const sending = submission.state === "sending";
 
   const fieldId = (field: DevisField) => `${id}-${field}`;
   const errorId = (field: DevisField) => `${id}-${field}-erreur`;
@@ -55,7 +67,11 @@ export function DevisForm({ phone }: { phone: string }) {
     if (rayon && (RAYON_KEYS as string[]).includes(rayon)) preset.rayon = rayon;
     if (type && (DEMANDE_TYPES as readonly string[]).includes(type)) preset.type = type;
     setValues((current) => ({ ...current, ...preset }));
-    setErrors((current) => ({ ...current, ...(preset.rayon ? { rayon: undefined } : {}), ...(preset.type ? { type: undefined } : {}) }));
+    setErrors((current) => ({
+      ...current,
+      ...(preset.rayon ? { rayon: undefined } : {}),
+      ...(preset.type ? { type: undefined } : {}),
+    }));
   }, []);
 
   const setError = (field: DevisField, error: DevisErrorKey | null) =>
@@ -69,8 +85,7 @@ export function DevisForm({ phone }: { phone: string }) {
 
   const onBlur = (field: DevisField) => () => setError(field, validateField(field, values[field]));
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const send = async () => {
     const result = validateDevis(values);
     if (!result.ok) {
       setErrors(result.errors);
@@ -80,26 +95,37 @@ export function DevisForm({ phone }: { phone: string }) {
       return;
     }
     setSummary(false);
-    setStatus("sending");
     const rayonLabel = tr(result.data.rayon);
-    const response = await submitDevis(result.data, {
+    const context = {
       locale,
       labels: {
         subject: t("mail.subject", { rayon: rayonLabel }),
         intro: t("mail.intro"),
-        fields: Object.fromEntries(DEVIS_FIELDS.map((field) => [field, t(`fields.${field}`)])) as Record<DevisField, string>,
+        fields: Object.fromEntries(DEVIS_FIELDS.map((field) => [field, t(`fields.${field}`)])) as Record<
+          DevisField,
+          string
+        >,
         rayon: rayonLabel,
         type: t(`types.${result.data.type}`),
       },
-    });
-    setStatus(response.ok ? "sent" : "error");
+    };
+    await submission.run((options) => submitDevis(result.data, context, { ...options, serverMode }));
   };
 
-  const reset = () => {
-    setValues(EMPTY_DEVIS);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!sending) void send();
+  };
+
+  /** « Envoyer une autre demande » : les coordonnées restent, la demande repart de zéro. */
+  const again = () => {
+    setValues((current) => ({
+      ...EMPTY_DEVIS,
+      ...Object.fromEntries(KEEP_AFTER_SUCCESS.map((field) => [field, current[field]])),
+    }));
     setErrors({});
-    setStatus("idle");
-    document.getElementById(fieldId("name"))?.focus();
+    submission.again();
+    requestAnimationFrame(() => document.getElementById(fieldId("rayon"))?.focus());
   };
 
   const invalid = (field: DevisField) => Boolean(errors[field]);
@@ -132,7 +158,12 @@ export function DevisForm({ phone }: { phone: string }) {
     </label>
   );
 
-  const text = (field: DevisField, required: boolean, props: { type?: string; autoComplete?: string; placeholder?: string; inputMode?: "email" | "tel" | "text" }, wide = false): ReactNode => (
+  const text = (
+    field: DevisField,
+    required: boolean,
+    props: { type?: string; autoComplete?: string; placeholder?: string; inputMode?: "email" | "tel" | "text" },
+    wide = false,
+  ): ReactNode => (
     <div className={cn(wide && "md:col-span-2")}>
       {label(field, required)}
       <input
@@ -152,147 +183,168 @@ export function DevisForm({ phone }: { phone: string }) {
   );
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-describedby={`${id}-note`}>
+    <div>
       <Suspense fallback={null}>
         <UrlPreset onPreset={applyPreset} />
       </Suspense>
+      <LiveRegion state={submission.state} kind="devis" channel={submission.channel} />
 
-      <p id={`${id}-note`} className="mb-6 type-small text-gris-600">
-        {t("requiredNote")}
-      </p>
-
-      {summary && Object.values(errors).some(Boolean) && (
-        <p role="alert" className="mb-6 flex items-start gap-2 rounded-field border border-erreur/30 bg-erreur/5 px-4 py-3 type-small font-semibold text-erreur">
-          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {t("errors.summary")}
-        </p>
-      )}
-
-      <div className="grid gap-5 md:grid-cols-2">
-        {text("name", true, { autoComplete: "name" })}
-        {text("company", true, { autoComplete: "organization" })}
-        {text("retailer", false, {})}
-        {text("email", true, { type: "email", autoComplete: "email", inputMode: "email" })}
-        {text("phone", false, { type: "tel", autoComplete: "tel", inputMode: "tel" })}
-
-        <div>
-          {label("rayon", true)}
-          <div className="relative">
-            <select
-              {...a11y("rayon")}
-              aria-required
-              value={values.rayon}
-              onChange={(event) => {
-                onChange("rayon")(event.target.value);
-                setError("rayon", validateField("rayon", event.target.value));
-              }}
-              onBlur={onBlur("rayon")}
-              className={cn(controlClass, "h-12 cursor-pointer appearance-none pr-11", !values.rayon && "text-gris-600")}
-            >
-              <option value="" disabled>
-                {t("placeholders.rayon")}
-              </option>
-              {RAYONS.map((rayon) => (
-                <option key={rayon.key} value={rayon.key}>
-                  {tr(rayon.key)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" />
-          </div>
-          {errorText("rayon")}
-        </div>
-
-        <fieldset className="md:col-span-2">
-          <legend id={`${id}-type-legende`} className={labelClass}>
-            {t("fields.type")}
-            <span aria-hidden="true"> *</span>
-            <span className="sr-only"> ({t("required")})</span>
-          </legend>
-          <div
-            role="radiogroup"
-            aria-labelledby={`${id}-type-legende`}
-            aria-required
-            aria-invalid={invalid("type") || undefined}
-            aria-describedby={invalid("type") ? errorId("type") : undefined}
-            className="flex flex-wrap gap-2"
+      {submission.state === "sent" ? (
+        submission.channel === "mailto" ? (
+          <FormSuccess
+            title={t("success.title")}
+            text={t("success.text", { email: site.email })}
+            againLabel={t("success.again")}
+            onAgain={submission.again}
           >
-            {DEMANDE_TYPES.map((type, index) => (
-              <label key={type} className="relative">
-                <input
-                  id={index === 0 ? fieldId("type") : undefined}
-                  type="radio"
-                  name="type"
-                  value={type}
-                  checked={values.type === type}
-                  onChange={() => {
-                    onChange("type")(type);
-                    setError("type", null);
-                  }}
-                  className="peer sr-only"
-                />
-                <span
-                  className={cn(choicePillClass, invalid("type") ? "border-erreur" : "border-gris-300 hover:border-noir")}
-                >
-                  {t(`types.${type}`)}
-                </span>
-              </label>
-            ))}
-          </div>
-          {errorText("type")}
-        </fieldset>
-
-        {text("volumes", false, { placeholder: t("placeholders.volumes") }, true)}
-
-        <div className="md:col-span-2">
-          {label("message", true)}
-          <textarea
-            {...a11y("message")}
-            aria-required
-            rows={5}
-            placeholder={t("placeholders.message")}
-            value={values.message}
-            onChange={(event) => onChange("message")(event.target.value)}
-            onBlur={onBlur("message")}
-            className={cn(controlClass, "min-h-36 resize-y py-3 leading-[1.625rem]")}
-          />
-          {errorText("message")}
-        </div>
-      </div>
-
-      <div className="mt-8 flex flex-col gap-4">
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className={cn(buttonVariants({ variant: "principal" }), "w-full md:w-fit")}
-        >
-          {t("submit")}
-          <ArrowRight aria-hidden="true" className="arrow-slide" />
-        </button>
-        <p className="type-small text-gris-600">{t("note")}</p>
-      </div>
-
-      <div role="status" aria-live="polite">
-        {status === "sent" && (
-          <div className="mt-6 rounded-card border border-succes/30 bg-succes/5 p-6">
-            <p className="flex items-center gap-2 font-semibold text-succes">
-              <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
-              {t("success.title")}
-            </p>
-            <p className="mt-2 text-gris-600">{t("success.text", { email: site.email })}</p>
             <p className="mt-2 type-small text-gris-600">{t("success.fallback", { email: site.email, phone })}</p>
-            <button type="button" onClick={reset} className={cn(buttonVariants({ variant: "secondaire" }), "mt-5")}>
-              {t("success.again")}
-            </button>
-          </div>
-        )}
-        {status === "error" && (
-          <p className="mt-6 flex items-start gap-2 type-small font-semibold text-erreur">
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {t("success.fallback", { email: site.email, phone })}
+          </FormSuccess>
+        ) : (
+          <FormSuccess
+            title={tf("success.title")}
+            text={tf("success.text")}
+            againLabel={tf("success.again")}
+            onAgain={again}
+          />
+        )
+      ) : (
+        <form noValidate onSubmit={onSubmit} aria-describedby={`${id}-note`} aria-busy={sending || undefined}>
+          <HoneypotField value={submission.honeypot} onChange={submission.setHoneypot} />
+
+          <p id={`${id}-note`} className="mb-6 type-small text-gris-600">
+            {t("requiredNote")}
           </p>
-        )}
-      </div>
-    </form>
+
+          {summary && Object.values(errors).some(Boolean) && (
+            <p
+              role="alert"
+              className="mb-6 flex items-start gap-2 rounded-field border border-erreur/30 bg-erreur/5 px-4 py-3 type-small font-semibold text-erreur"
+            >
+              <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {t("errors.summary")}
+            </p>
+          )}
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {text("name", true, { autoComplete: "name" })}
+            {text("company", true, { autoComplete: "organization" })}
+            {text("retailer", false, {})}
+            {text("email", true, { type: "email", autoComplete: "email", inputMode: "email" })}
+            {text("phone", false, { type: "tel", autoComplete: "tel", inputMode: "tel" })}
+
+            <div>
+              {label("rayon", true)}
+              <div className="relative">
+                <select
+                  {...a11y("rayon")}
+                  aria-required
+                  value={values.rayon}
+                  onChange={(event) => {
+                    onChange("rayon")(event.target.value);
+                    setError("rayon", validateField("rayon", event.target.value));
+                  }}
+                  onBlur={onBlur("rayon")}
+                  className={cn(
+                    controlClass,
+                    "h-12 cursor-pointer appearance-none pr-11",
+                    !values.rayon && "text-gris-600",
+                  )}
+                >
+                  <option value="" disabled>
+                    {t("placeholders.rayon")}
+                  </option>
+                  {RAYONS.map((rayon) => (
+                    <option key={rayon.key} value={rayon.key}>
+                      {tr(rayon.key)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2"
+                />
+              </div>
+              {errorText("rayon")}
+            </div>
+
+            <fieldset className="md:col-span-2">
+              <legend id={`${id}-type-legende`} className={labelClass}>
+                {t("fields.type")}
+                <span aria-hidden="true"> *</span>
+                <span className="sr-only"> ({t("required")})</span>
+              </legend>
+              <div
+                role="radiogroup"
+                aria-labelledby={`${id}-type-legende`}
+                aria-required
+                aria-invalid={invalid("type") || undefined}
+                aria-describedby={invalid("type") ? errorId("type") : undefined}
+                className="flex flex-wrap gap-2"
+              >
+                {DEMANDE_TYPES.map((type, index) => (
+                  <label key={type} className="relative">
+                    <input
+                      id={index === 0 ? fieldId("type") : undefined}
+                      type="radio"
+                      name="type"
+                      value={type}
+                      checked={values.type === type}
+                      onChange={() => {
+                        onChange("type")(type);
+                        setError("type", null);
+                      }}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className={cn(
+                        choicePillClass,
+                        invalid("type") ? "border-erreur" : "border-gris-300 hover:border-noir",
+                      )}
+                    >
+                      {t(`types.${type}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {errorText("type")}
+            </fieldset>
+
+            {text("volumes", false, { placeholder: t("placeholders.volumes") }, true)}
+
+            <div className="md:col-span-2">
+              {label("message", true)}
+              <textarea
+                {...a11y("message")}
+                aria-required
+                rows={5}
+                placeholder={t("placeholders.message")}
+                value={values.message}
+                onChange={(event) => onChange("message")(event.target.value)}
+                onBlur={onBlur("message")}
+                className={cn(controlClass, "min-h-36 resize-y py-3 leading-[1.625rem]")}
+              />
+              {errorText("message")}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col gap-4">
+            <SubmitButton sending={sending} label={t("submit")} className="w-full md:w-fit" />
+            <p className="type-small text-gris-600">
+              {serverMode
+                ? tf.rich("note", {
+                    link: (chunks) => (
+                      <Link href="/confidentialite" className="font-semibold text-noir underline underline-offset-4">
+                        {chunks}
+                      </Link>
+                    ),
+                  })
+                : t("note")}
+            </p>
+          </div>
+
+          {submission.state === "error" && <FormError phone={phone} onRetry={() => void send()} sending={sending} />}
+        </form>
+      )}
+    </div>
   );
 }

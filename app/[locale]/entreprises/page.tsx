@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { CategoriesBand } from "@/components/entreprises/categories-band";
 import { ConfiguratorTeaser } from "@/components/entreprises/configurator-teaser";
 import { DevisEntreprisesForm } from "@/components/entreprises/devis-entreprises-form";
+import { formsServerMode } from "@/lib/formulaires/serveur";
 import { EntreprisesHero } from "@/components/entreprises/entreprises-hero";
 import { EntreprisesStats } from "@/components/entreprises/entreprises-stats";
 import { PoleCards } from "@/components/entreprises/pole-cards";
@@ -53,8 +54,10 @@ export default async function EntreprisesPage() {
       <DevisSection
         namespace="entreprisesPage.devis"
         form={(phone) => (
-          <ScopedIntl namespaces={["devis", "devisEntreprises", "configurateur.products", "configurateur.placements"]}>
-            <DevisEntreprisesForm phone={phone} />
+          <ScopedIntl
+            namespaces={["devis", "devisEntreprises", "formulaires", "configurateur.products", "configurateur.placements"]}
+          >
+            <DevisEntreprisesForm phone={phone} serverMode={formsServerMode()} />
           </ScopedIntl>
         )}
       />

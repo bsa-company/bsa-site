@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "@/components/ui/section-head";
 import { pageMetadata } from "@/lib/seo";
@@ -56,6 +57,9 @@ export default async function LegalPage() {
         <div className="mt-12 max-w-3xl">
           <h2 className="type-h3">{t("privacy")}</h2>
           <p className="mt-3 text-gris-600">{t("privacyText")}</p>
+          <Link href="/confidentialite" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            {t("privacyLink")}
+          </Link>
         </div>
       </div>
     </section>

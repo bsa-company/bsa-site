@@ -147,8 +147,7 @@ export async function SiteFooter() {
             <Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-white">
               {t("footer.legal")}
             </Link>
-            {/* TODO-RAPHY : page Confidentialité / RGPD dédiée (session « mentions légales et RGPD »). */}
-            <Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-white">
+            <Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-white">
               {t("footer.privacy")}
             </Link>
             <LocaleSwitch tone="sombre" />

@@ -24,6 +24,10 @@
     "configurateur": {
       "title": "Votre logo partout : essayez votre logo sur nos produits",
       "description": "Déposez votre logo et voyez-le tout de suite sur nos mugs, gourdes, t-shirts, sweats, doudounes, tote bags, housses et tapis de souris. Rien n'est envoyé : tout reste sur votre appareil."
+    },
+    "privacy": {
+      "title": "Politique de confidentialité | BSA Company",
+      "description": "Données collectées par les formulaires du site BSA Company, finalités, durées de conservation, droits RGPD et statistiques de visite sans cookie."
     }
   },
   "common": {
@@ -334,7 +338,8 @@
     "hostValue": "Vercel Inc.",
     "contact": "Contact",
     "privacy": "Données personnelles",
-    "privacyText": "Ce site ne dépose pas de cookie de mesure d'audience ni de cookie publicitaire. La politique de confidentialité complète sera publiée ici."
+    "privacyText": "Ce site ne dépose aucun cookie. Le détail des données collectées par nos formulaires et de vos droits figure dans notre politique de confidentialité.",
+    "privacyLink": "Lire la politique de confidentialité"
   },
   "notFound": {
     "title": "Cette page n'existe pas.",
@@ -406,10 +411,7 @@
     "oneshot": {
       "eyebrow": "Opportunités One Shot",
       "title": "Des lots ponctuels, à saisir vite.",
-      "text": "Des lots en quantités limitées, qui partent vite. Recevez nos opportunités One Shot par e-mail dès qu'elles sont disponibles.",
-      "cta": "Recevoir nos One Shot par e-mail",
-      "mailSubject": "Inscription aux opportunités One Shot",
-      "mailBody": "Bonjour,\n\nJe souhaite recevoir les opportunités One Shot de BSA.\n\nNom :\nSociété :\nEnseigne :\nRayons qui m'intéressent :\n"
+      "text": "Des lots en quantités limitées, qui partent vite. Recevez nos opportunités One Shot par e-mail dès qu'elles sont disponibles."
     },
     "steps": {
       "eyebrow": "Comment ça marche",
@@ -862,7 +864,8 @@
       "headcount": "Nombre de salariés",
       "poles": "Pôles concernés",
       "products": "Produits souhaités et quantités",
-      "message": "Message"
+      "message": "Message",
+      "date": "Date de livraison souhaitée"
     },
     "placeholders": {
       "role": "Ex. : office manager, DRH, achats",
@@ -885,12 +888,13 @@
     "errors": {
       "headcount": "Choisissez le nombre de salariés.",
       "poles": "Choisissez au moins un pôle.",
-      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum)."
+      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum).",
+      "date": "Saisissez une date valide."
     },
     "fromConfigurator": "Produits choisis dans le configurateur : vous pouvez modifier la liste.",
     "productLine": "{product} ({placement}) : {quantity}",
     "productLineNoQuantity": "{product} ({placement}) : quantité à préciser",
-    "logoNote": "Votre logo : joignez-le à l'e-mail qui va s'ouvrir. Bientôt, vous pourrez l'envoyer directement depuis ce formulaire.",
+    "logoNote": "Votre logo : joignez-le à l'e-mail qui va s'ouvrir.",
     "mail": {
       "subject": "Demande de devis Entreprises — {company}",
       "intro": "Bonjour,\n\nVoici ma demande de devis :",
@@ -957,7 +961,7 @@
       "hint": "ou cliquez pour choisir un fichier",
       "active": "Relâchez pour déposer votre logo",
       "formats": "PNG, JPG, WEBP ou SVG · 10 Mo maximum",
-      "privacy": "Votre logo reste sur votre appareil. Rien n'est envoyé.",
+      "privacy": "Votre logo reste sur votre appareil. Il n'est envoyé que si vous le joignez à une demande de devis.",
       "replace": "Remplacer",
       "remove": "Retirer",
       "loading": "Lecture du logo…",
@@ -1113,5 +1117,131 @@
         "Câbles et chargeurs"
       ]
     }
+  },
+  "formulaires": {
+    "sending": "Envoi…",
+    "note": "Vos réponses sont transmises directement à l'équipe BSA, uniquement pour traiter votre demande. Voir notre <link>politique de confidentialité</link>.",
+    "success": {
+      "title": "Merci, votre demande est bien envoyée.",
+      "text": "Nous revenons vers vous rapidement.",
+      "again": "Envoyer une autre demande"
+    },
+    "oneshotSuccess": {
+      "title": "Inscription confirmée.",
+      "text": "Vous recevrez nos prochaines opportunités One Shot par e-mail.",
+      "again": "Inscrire une autre adresse"
+    },
+    "error": "L'envoi n'a pas fonctionné. Réessayez ou écrivez-nous à <mail>{email}</mail> / <tel>{phone}</tel>",
+    "retry": "Réessayer",
+    "honeypot": "Ne remplissez pas ce champ",
+    "live": {
+      "sending": "Envoi en cours…",
+      "mailto": "Votre e-mail est prêt dans votre messagerie.",
+      "error": "L'envoi n'a pas fonctionné. Vos réponses sont conservées : vous pouvez réessayer."
+    },
+    "logo": {
+      "label": "Votre logo",
+      "choose": "Choisir un fichier",
+      "formats": "PNG, JPG, WEBP, SVG, PDF, AI ou EPS · 3 Mo maximum",
+      "remove": "Retirer",
+      "removeLabel": "Retirer le fichier {name}",
+      "fromConfigurator": "repris du configurateur",
+      "tooHeavy": "Fichier trop lourd (3 Mo max) : envoyez-le à {email} après votre demande.",
+      "format": "Format non accepté : choisissez un fichier PNG, JPG, WEBP, SVG, PDF, AI ou EPS."
+    }
+  },
+  "oneShotForm": {
+    "label": "S'inscrire aux opportunités One Shot",
+    "fields": {
+      "email": "E-mail",
+      "name": "Nom",
+      "company": "Société",
+      "retailer": "Enseigne"
+    },
+    "consent": "J'accepte de recevoir les opportunités One Shot de BSA par e-mail (<link>confidentialité</link>).",
+    "submit": "M'inscrire",
+    "errors": {
+      "consent": "Cochez la case pour vous inscrire."
+    },
+    "mail": {
+      "subject": "Inscription aux opportunités One Shot",
+      "intro": "Bonjour,\n\nJe souhaite recevoir les opportunités One Shot de BSA."
+    }
+  },
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "intro": "Quelles données BSA Company collecte sur ce site, pourquoi, combien de temps, et comment exercer vos droits.",
+    "updated": "Dernière mise à jour : 4 décembre 2026.",
+    "sections": [
+      {
+        "title": "Responsable du traitement",
+        "items": [
+          "BSA Company — TODO-RAPHY (forme juridique, siège social, RCS).",
+          "Contact : contact@bsa-company.com · 09 70 70 95 26."
+        ]
+      },
+      {
+        "title": "Données collectées par les formulaires",
+        "text": "Nous ne collectons que ce que vous saisissez dans nos formulaires :",
+        "items": [
+          "Devis Sourcing : nom, société, enseigne, e-mail, téléphone, rayon, type de demande, volumes estimés et message.",
+          "Devis Entreprises : nom, société, fonction, e-mail, téléphone, nombre de salariés, pôles concernés, produits et quantités, date souhaitée, message et, si vous le joignez, votre logo.",
+          "Inscription One Shot : e-mail et, si vous les indiquez, nom, société et enseigne.",
+          "Avec chaque envoi, nous enregistrons aussi la date, la langue du site et la page d'où il est parti."
+        ]
+      },
+      {
+        "title": "Pourquoi nous les utilisons",
+        "items": [
+          "Répondre à vos demandes de devis et vous recontacter à ce sujet. Base légale : les mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).",
+          "Vous envoyer nos opportunités One Shot par e-mail. Base légale : votre consentement (article 6.1.a du RGPD), que vous pouvez retirer à tout moment en écrivant à contact@bsa-company.com."
+        ],
+        "text2": "Vos données ne sont ni vendues, ni louées, ni utilisées à des fins publicitaires."
+      },
+      {
+        "title": "Qui y a accès",
+        "items": [
+          "Seule l'équipe de BSA Company a accès à vos demandes.",
+          "Elles sont enregistrées dans un compte Google de BSA Company (Google Sheets pour les demandes, Google Drive pour les logos, Gmail pour l'alerte envoyée à l'équipe). Le site est hébergé par Vercel.",
+          "Ces prestataires peuvent traiter des données hors de l'Union européenne, avec les garanties prévues par le RGPD (clauses contractuelles types, cadre de protection des données UE–États-Unis)."
+        ]
+      },
+      {
+        "title": "Combien de temps nous les gardons",
+        "items": [
+          "Demandes de devis et logos joints : TODO-RAPHY (durée de conservation à valider, par exemple 3 ans après le dernier contact).",
+          "Inscription One Shot : jusqu'à votre désinscription."
+        ]
+      },
+      {
+        "title": "Vos droits",
+        "items": [
+          "Vous pouvez accéder à vos données, les faire rectifier ou effacer, vous opposer à leur utilisation, en demander la limitation ou la portabilité, et retirer votre consentement à tout moment.",
+          "Pour cela, écrivez à contact@bsa-company.com. Nous vous répondons dans un délai d'un mois.",
+          "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (www.cnil.fr)."
+        ]
+      },
+      {
+        "title": "Statistiques de visite, sans cookie",
+        "items": [
+          "Ce site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. C'est pourquoi aucun bandeau de consentement ne s'affiche.",
+          "Nous mesurons la fréquentation avec Vercel Web Analytics, sans cookie : les visites sont comptées de façon anonyme et agrégée (pages vues, pays, type d'appareil), sans identifiant persistant ni suivi d'un site à l'autre."
+        ]
+      },
+      {
+        "title": "Votre logo dans le configurateur",
+        "items": [
+          "Le logo que vous déposez dans le configurateur « Votre logo partout » est traité uniquement dans votre navigateur : il n'est pas envoyé à BSA.",
+          "Une copie reste sur votre appareil (stockage du navigateur) pour retrouver vos réglages et, si vous le souhaitez, la joindre à une demande de devis. Elle est effacée quand vous retirez le logo, et au plus tard 24 h après.",
+          "Votre logo n'est transmis que si vous le joignez à une demande de devis Entreprises : il est alors enregistré dans un dossier Google Drive privé de BSA Company."
+        ]
+      },
+      {
+        "title": "Sécurité",
+        "items": [
+          "Les échanges avec le site sont chiffrés (HTTPS) et l'accès aux demandes est réservé à l'équipe de BSA Company."
+        ]
+      }
+    ]
   }
 }

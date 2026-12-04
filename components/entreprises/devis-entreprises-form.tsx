@@ -2,9 +2,18 @@
 
 import { Suspense, useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, ChevronDown, CircleCheck, Paperclip, Stamp } from "lucide-react";
+import { AlertCircle, ChevronDown, Paperclip, Stamp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import {
+  FormError,
+  FormSuccess,
+  HoneypotField,
+  LiveRegion,
+  SubmitButton,
+  useFormSubmission,
+} from "@/components/forms/form-feedback";
+import { LogoAttachment, validateAttachment, type Attachment } from "@/components/forms/logo-attachment";
 import { choicePillClass, controlClass, labelClass } from "@/components/ui/form-styles";
 import { decodePack } from "@/lib/configurateur/pack";
 import {
@@ -17,13 +26,20 @@ import {
   type DevisEntreprisesField,
   type DevisEntreprisesValues,
 } from "@/lib/devis/entreprises-schema";
-import { submitDevisEntreprises } from "@/lib/devis/submit";
+import { submitDevisEntreprises, type DevisEntreprisesContext } from "@/lib/devis/submit";
+import type { AttachmentError } from "@/lib/formulaires/fichier";
+import { loadConfiguratorLogo } from "@/lib/formulaires/logo-transfert";
 import { POLE_KEYS, type PoleKey } from "@/lib/rayons";
 import { site } from "@/lib/site";
 import { cn, formatNumber } from "@/lib/utils";
 
+const KEEP_AFTER_SUCCESS = ["name", "company", "role", "email", "phone", "headcount"] as const;
+
 /** Erreurs communes aux deux formulaires (`devis.errors`), les autres dans `devisEntreprises.errors`. */
 const SHARED_ERRORS = new Set<DevisEntreprisesErrorKey>(["required", "email", "phone", "tooLong"]);
+
+/** AAAA-MM-JJ → JJ/MM/AAAA (FR) ou DD/MM/YYYY (EN, même ordre). */
+const readableDate = (iso: string) => (iso ? iso.split("-").reverse().join("/") : "");
 
 /** Lit `?pole=` (page pôle) et `?pack=` (configurateur) pour pré-remplir le formulaire. */
 function UrlPreset({ onPreset }: { onPreset: (pole: string | null, pack: string | null) => void }) {
@@ -39,20 +55,27 @@ function UrlPreset({ onPreset }: { onPreset: (pole: string | null, pack: string 
 /**
  * Formulaire de devis Entreprises (/entreprises#devis), sans compte. Même fonctionnement que le devis Sourcing :
  * validation au moment où l'on quitte un champ (lib/devis/entreprises-schema.ts), puis à l'envoi ; envoi isolé
- * dans `submitDevisEntreprises` (e-mail pré-rempli aujourd'hui, Supabase et envoi du logo à la session 4).
- * Pré-remplissage : pôle coché depuis une page pôle, produits et quantités depuis le configurateur.
+ * dans `submitDevisEntreprises` : Google Sheet + logo dans Drive (mode serveur, session 4) ou e-mail pré-rempli
+ * (mode de secours, variables absentes : le logo est alors à joindre à l'e-mail).
+ * Pré-remplissage : pôle coché depuis une page pôle, produits et quantités depuis le configurateur, et logo du
+ * configurateur pré-attaché (IndexedDB) en mode serveur.
  */
-export function DevisEntreprisesForm({ phone }: { phone: string }) {
+export function DevisEntreprisesForm({ phone, serverMode }: { phone: string; serverMode: boolean }) {
   const t = useTranslations("devisEntreprises");
   const td = useTranslations("devis");
   const tc = useTranslations("configurateur");
+  const tf = useTranslations("formulaires");
   const locale = useLocale();
   const id = useId();
   const [values, setValues] = useState<DevisEntreprisesValues>(EMPTY_DEVIS_ENTREPRISES);
   const [errors, setErrors] = useState<Partial<Record<DevisEntreprisesField, DevisEntreprisesErrorKey>>>({});
   const [summary, setSummary] = useState(false);
   const [fromConfigurator, setFromConfigurator] = useState(false);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [pack, setPack] = useState("");
+  const [attachment, setAttachment] = useState<Attachment | null>(null);
+  const [attachmentError, setAttachmentError] = useState<AttachmentError | null>(null);
+  const submission = useFormSubmission();
+  const sending = submission.state === "sending";
 
   const fieldId = (field: DevisEntreprisesField) => `${id}-${field}`;
   const errorId = (field: DevisEntreprisesField) => `${id}-${field}-erreur`;
@@ -80,9 +103,23 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
       }));
       if (poles.size) setErrors((current) => ({ ...current, poles: undefined }));
       setFromConfigurator(items.length > 0);
+      setPack(items.length ? (pack ?? "") : "");
+      // Logo chargé dans le configurateur : pré-attaché (s'il passe les contrôles : 3 Mo, format).
+      if (items.length && serverMode) {
+        void loadConfiguratorLogo().then(async (file) => {
+          if (!file || (await validateAttachment(file))) return;
+          setAttachment((current) => current ?? { file, source: "configurateur" });
+        });
+      }
     },
-    [locale, t, tc],
+    [locale, t, tc, serverMode],
   );
+
+  const selectFile = async (file: File) => {
+    const error = await validateAttachment(file);
+    setAttachmentError(error);
+    setAttachment(error ? null : { file, source: "visiteur" });
+  };
 
   const setError = (field: DevisEntreprisesField, error: DevisEntreprisesErrorKey | null) =>
     setErrors((current) => ({ ...current, [field]: error ?? undefined }));
@@ -103,8 +140,7 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
     if (errors.poles) setError("poles", validateEntreprisesField("poles", poles));
   };
 
-  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const send = async () => {
     const result = validateDevisEntreprises(values);
     if (!result.ok) {
       setErrors(result.errors);
@@ -114,8 +150,7 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
       return;
     }
     setSummary(false);
-    setStatus("sending");
-    const response = await submitDevisEntreprises(result.data, {
+    const context: DevisEntreprisesContext = {
       locale,
       labels: {
         subject: t("mail.subject", { company: result.data.company }),
@@ -127,17 +162,33 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
         >,
         headcount: t(`headcounts.${result.data.headcount}`),
         poles: result.data.poles.map((pole) => t(`poles.${pole}`)).join(", "),
+        date: readableDate(result.data.date),
       },
-    });
-    setStatus(response.ok ? "sent" : "error");
+    };
+    const logo = attachment?.file ?? null;
+    await submission.run((options) =>
+      submitDevisEntreprises(result.data, context, { ...options, serverMode, pack, logo }),
+    );
   };
 
-  const reset = () => {
-    setValues(EMPTY_DEVIS_ENTREPRISES);
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!sending) void send();
+  };
+
+  /** « Envoyer une autre demande » : les coordonnées restent, la demande repart de zéro. */
+  const again = () => {
+    setValues((current) => ({
+      ...EMPTY_DEVIS_ENTREPRISES,
+      ...Object.fromEntries(KEEP_AFTER_SUCCESS.map((field) => [field, current[field]])),
+    }));
     setErrors({});
     setFromConfigurator(false);
-    setStatus("idle");
-    document.getElementById(fieldId("name"))?.focus();
+    setPack("");
+    setAttachment(null);
+    setAttachmentError(null);
+    submission.again();
+    requestAnimationFrame(() => document.getElementById(fieldId("poles"))?.focus());
   };
 
   const invalid = (field: DevisEntreprisesField) => Boolean(errors[field]);
@@ -156,7 +207,7 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
         <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
         {SHARED_ERRORS.has(error)
           ? td(`errors.${error as "required" | "email" | "phone" | "tooLong"}`)
-          : t(`errors.${error as "headcount" | "poles" | "need"}`)}
+          : t(`errors.${error as "headcount" | "poles" | "date" | "need"}`)}
       </p>
     );
   };
@@ -218,138 +269,188 @@ export function DevisEntreprisesForm({ phone }: { phone: string }) {
     </div>
   );
 
+  const mailtoMode = submission.channel === "mailto";
+
   return (
-    <form noValidate onSubmit={onSubmit} aria-describedby={`${id}-note`}>
+    <div>
       <Suspense fallback={null}>
         <UrlPreset onPreset={applyPreset} />
       </Suspense>
+      <LiveRegion state={submission.state} kind="devis" channel={submission.channel} />
 
-      <p id={`${id}-note`} className="mb-6 type-small text-gris-600">
-        {td("requiredNote")}
-      </p>
-
-      {summary && Object.values(errors).some(Boolean) && (
-        <p
-          role="alert"
-          className="mb-6 flex items-start gap-2 rounded-field border border-erreur/30 bg-erreur/5 px-4 py-3 type-small font-semibold text-erreur"
-        >
-          <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {td("errors.summary")}
-        </p>
-      )}
-
-      <div className="grid gap-5 md:grid-cols-2">
-        {text("name", true, { autoComplete: "name" })}
-        {text("company", true, { autoComplete: "organization" })}
-        {text("role", false, { autoComplete: "organization-title", placeholder: t("placeholders.role") })}
-        {text("email", true, { type: "email", autoComplete: "email", inputMode: "email" })}
-        {text("phone", false, { type: "tel", autoComplete: "tel", inputMode: "tel" })}
-
-        <div>
-          {label("headcount", true)}
-          <div className="relative">
-            <select
-              {...a11y("headcount")}
-              aria-required
-              value={values.headcount}
-              onChange={(event) => {
-                onChange("headcount")(event.target.value);
-                setError("headcount", validateEntreprisesField("headcount", event.target.value));
-              }}
-              onBlur={onBlur("headcount")}
-              className={cn(controlClass, "h-12 cursor-pointer appearance-none pr-11", !values.headcount && "text-gris-600")}
-            >
-              <option value="" disabled>
-                {t("placeholders.headcount")}
-              </option>
-              {HEADCOUNTS.map((headcount) => (
-                <option key={headcount} value={headcount}>
-                  {t(`headcounts.${headcount}`)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" />
-          </div>
-          {errorText("headcount")}
-        </div>
-
-        <fieldset className="md:col-span-2" aria-describedby={invalid("poles") ? errorId("poles") : undefined}>
-          <legend className={labelClass}>
-            {t("fields.poles")}
-            {requiredMark(true)}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {POLE_KEYS.map((pole, index) => (
-              <label key={pole} className="relative">
-                <input
-                  id={index === 0 ? fieldId("poles") : undefined}
-                  type="checkbox"
-                  name="poles"
-                  value={pole}
-                  checked={values.poles.includes(pole)}
-                  onChange={() => togglePole(pole)}
-                  className="peer sr-only"
-                />
-                <span className={cn(choicePillClass, invalid("poles") ? "border-erreur" : "border-gris-300 hover:border-noir")}>
-                  {t(`poles.${pole}`)}
-                </span>
-              </label>
-            ))}
-          </div>
-          {errorText("poles")}
-        </fieldset>
-
-        {area(
-          "products",
-          4,
-          fromConfigurator ? (
-            <p className="mb-2 flex items-start gap-2 type-small text-gris-600">
-              <Stamp aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-              {t("fromConfigurator")}
-            </p>
-          ) : null,
-        )}
-        {area("message", 4)}
-      </div>
-
-      <p className="mt-6 flex items-start gap-2 rounded-field bg-gris-100 px-4 py-3 type-small text-gris-600">
-        <Paperclip aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-noir" />
-        {t("logoNote")}
-      </p>
-
-      <div className="mt-8 flex flex-col gap-4">
-        <button
-          type="submit"
-          disabled={status === "sending"}
-          className={cn(buttonVariants({ variant: "principal" }), "w-full md:w-fit")}
-        >
-          {td("submit")}
-          <ArrowRight aria-hidden="true" className="arrow-slide" />
-        </button>
-        <p className="type-small text-gris-600">{td("note")}</p>
-      </div>
-
-      <div role="status" aria-live="polite">
-        {status === "sent" && (
-          <div className="mt-6 rounded-card border border-succes/30 bg-succes/5 p-6">
-            <p className="flex items-center gap-2 font-semibold text-succes">
-              <CircleCheck aria-hidden="true" className="size-5 shrink-0" />
-              {td("success.title")}
-            </p>
-            <p className="mt-2 text-gris-600">{td("success.text", { email: site.email })}</p>
+      {submission.state === "sent" ? (
+        mailtoMode ? (
+          <FormSuccess
+            title={td("success.title")}
+            text={td("success.text", { email: site.email })}
+            againLabel={td("success.again")}
+            onAgain={submission.again}
+          >
             <p className="mt-2 type-small text-gris-600">{td("success.fallback", { email: site.email, phone })}</p>
-            <button type="button" onClick={reset} className={cn(buttonVariants({ variant: "secondaire" }), "mt-5")}>
-              {td("success.again")}
-            </button>
-          </div>
-        )}
-        {status === "error" && (
-          <p className="mt-6 flex items-start gap-2 type-small font-semibold text-erreur">
-            <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-            {td("success.fallback", { email: site.email, phone })}
+          </FormSuccess>
+        ) : (
+          <FormSuccess
+            title={tf("success.title")}
+            text={tf("success.text")}
+            againLabel={tf("success.again")}
+            onAgain={again}
+          />
+        )
+      ) : (
+        <form noValidate onSubmit={onSubmit} aria-describedby={`${id}-note`} aria-busy={sending || undefined}>
+          <p id={`${id}-note`} className="mb-6 type-small text-gris-600">
+            {td("requiredNote")}
           </p>
-        )}
-      </div>
-    </form>
+
+          {summary && Object.values(errors).some(Boolean) && (
+            <p
+              role="alert"
+              className="mb-6 flex items-start gap-2 rounded-field border border-erreur/30 bg-erreur/5 px-4 py-3 type-small font-semibold text-erreur"
+            >
+              <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              {td("errors.summary")}
+            </p>
+          )}
+
+          <HoneypotField value={submission.honeypot} onChange={submission.setHoneypot} />
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {text("name", true, { autoComplete: "name" })}
+            {text("company", true, { autoComplete: "organization" })}
+            {text("role", false, { autoComplete: "organization-title", placeholder: t("placeholders.role") })}
+            {text("email", true, { type: "email", autoComplete: "email", inputMode: "email" })}
+            {text("phone", false, { type: "tel", autoComplete: "tel", inputMode: "tel" })}
+
+            <div>
+              {label("headcount", true)}
+              <div className="relative">
+                <select
+                  {...a11y("headcount")}
+                  aria-required
+                  value={values.headcount}
+                  onChange={(event) => {
+                    onChange("headcount")(event.target.value);
+                    setError("headcount", validateEntreprisesField("headcount", event.target.value));
+                  }}
+                  onBlur={onBlur("headcount")}
+                  className={cn(controlClass, "h-12 cursor-pointer appearance-none pr-11", !values.headcount && "text-gris-600")}
+                >
+                  <option value="" disabled>
+                    {t("placeholders.headcount")}
+                  </option>
+                  {HEADCOUNTS.map((headcount) => (
+                    <option key={headcount} value={headcount}>
+                      {t(`headcounts.${headcount}`)}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2" />
+              </div>
+              {errorText("headcount")}
+            </div>
+
+            <fieldset className="md:col-span-2" aria-describedby={invalid("poles") ? errorId("poles") : undefined}>
+              <legend className={labelClass}>
+                {t("fields.poles")}
+                {requiredMark(true)}
+              </legend>
+              <div className="flex flex-wrap gap-2">
+                {POLE_KEYS.map((pole, index) => (
+                  <label key={pole} className="relative">
+                    <input
+                      id={index === 0 ? fieldId("poles") : undefined}
+                      type="checkbox"
+                      name="poles"
+                      value={pole}
+                      checked={values.poles.includes(pole)}
+                      onChange={() => togglePole(pole)}
+                      className="peer sr-only"
+                    />
+                    <span className={cn(choicePillClass, invalid("poles") ? "border-erreur" : "border-gris-300 hover:border-noir")}>
+                      {t(`poles.${pole}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {errorText("poles")}
+            </fieldset>
+
+            {area(
+              "products",
+              4,
+              fromConfigurator ? (
+                <p className="mb-2 flex items-start gap-2 type-small text-gris-600">
+                  <Stamp aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+                  {t("fromConfigurator")}
+                </p>
+              ) : null,
+            )}
+
+            <div className="md:col-span-2">
+              {label("date", false)}
+              <input
+                {...a11y("date")}
+                type="date"
+                // Minimum = aujourd'hui, posé au focus (une date calculée au rendu serait figée par le pré-rendu).
+                onFocus={(event) => {
+                  event.currentTarget.min = today();
+                }}
+                value={values.date}
+                onChange={(event) => onChange("date")(event.target.value)}
+                onBlur={onBlur("date")}
+                className={cn(controlClass, "h-12 md:max-w-[calc(50%-10px)]")}
+              />
+              {errorText("date")}
+            </div>
+
+            {area("message", 4)}
+
+            {serverMode && (
+              <LogoAttachment
+                id={`${id}-logo`}
+                attachment={attachment}
+                error={attachmentError}
+                onSelect={(file) => void selectFile(file)}
+                onRemove={() => {
+                  setAttachment(null);
+                  setAttachmentError(null);
+                  requestAnimationFrame(() => document.getElementById(`${id}-logo`)?.focus());
+                }}
+              />
+            )}
+          </div>
+
+          {!serverMode && (
+            <p className="mt-6 flex items-start gap-2 rounded-field bg-gris-100 px-4 py-3 type-small text-gris-600">
+              <Paperclip aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-noir" />
+              {t("logoNote")}
+            </p>
+          )}
+
+          <div className="mt-8 flex flex-col gap-4">
+            <SubmitButton sending={sending} label={td("submit")} className="w-full md:w-fit" />
+            <p className="type-small text-gris-600">
+              {serverMode
+                ? tf.rich("note", {
+                    link: (chunks) => (
+                      <Link href="/confidentialite" className="font-semibold text-noir underline underline-offset-4">
+                        {chunks}
+                      </Link>
+                    ),
+                  })
+                : td("note")}
+            </p>
+          </div>
+
+          {submission.state === "error" && <FormError phone={phone} onRetry={() => void send()} sending={sending} />}
+        </form>
+      )}
+    </div>
   );
+}
+
+/** Date du jour (AAAA-MM-JJ, heure locale) : minimum du champ « Date souhaitée ». */
+function today(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }

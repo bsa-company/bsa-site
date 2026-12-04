@@ -31,6 +31,8 @@ import {
   type LogoError,
 } from "@/lib/configurateur/logo";
 import { encodePack, type PackItem } from "@/lib/configurateur/pack";
+import { LOGO_MAX_BYTES as ATTACHMENT_MAX_BYTES } from "@/lib/formulaires/fichier";
+import { clearConfiguratorLogo, saveConfiguratorLogo } from "@/lib/formulaires/logo-transfert";
 import {
   LOGO_EXEMPLE,
   PRODUITS,
@@ -75,7 +77,7 @@ function useMediaQuery(query: string): boolean {
 
 /**
  * Configurateur « Votre logo partout » (/entreprises/votre-logo, session 3). Tout se passe dans le navigateur :
- * le logo n'est jamais envoyé. Desktop : aperçu (60 %, collant) + vignettes, réglages à droite (40 %).
+ * le logo n'est envoyé que si le visiteur le joint à une demande de devis (copie IndexedDB, session 4). Desktop : aperçu (60 %, collant) + vignettes, réglages à droite (40 %).
  * Mobile : aperçu pleine largeur, vignettes en défilement horizontal aimanté, réglages en accordéon, barre fixe
  * « Demander un devis pour ce pack ». Vue « Pack complet » : les 8 produits et leurs quantités.
  */
@@ -152,6 +154,9 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
           base.height = image.naturalHeight;
           base.getContext("2d")?.drawImage(image, 0, 0);
           if (!cancelled) setUserLogo({ name: String(logo.name ?? ""), base });
+        } else {
+          // Nouvelle session sans logo : la copie transmise au devis (IndexedDB) d'une visite précédente est effacée.
+          void clearConfiguratorLogo();
         }
       } catch {
         // Stockage indisponible ou illisible : on repart des réglages par défaut.
@@ -218,6 +223,13 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
         setUserLogo({ name: file.name, base });
         setOpen((current) => ({ ...current, color: true }));
         announce(t("live.loaded", { name: file.name }));
+        // Copie sur l'appareil (IndexedDB) pour la pré-attacher au devis Entreprises : le fichier d'origine, ou sa
+        // version PNG de 1 200 px s'il dépasse la limite d'envoi (3 Mo).
+        void (async () => {
+          const blob = file.size <= ATTACHMENT_MAX_BYTES ? file : await canvasToBlob(base);
+          const name = blob === file ? file.name : `${file.name.replace(/\.[^.]*$/, "") || "logo"}.png`;
+          await saveConfiguratorLogo(blob, name);
+        })().catch(() => {});
         try {
           sessionStorage.setItem(STORAGE_LOGO, JSON.stringify({ name: file.name, data: snapshotLogo(base) }));
         } catch {
@@ -243,6 +255,7 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
     try {
       sessionStorage.removeItem(STORAGE_LOGO);
     } catch {}
+    void clearConfiguratorLogo();
     announce(t("live.removed"));
   };
 

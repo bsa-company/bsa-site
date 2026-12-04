@@ -12,6 +12,7 @@ const PAGES: { href: HrefForLocale; priority: number }[] = [
   { href: "/entreprises/votre-logo", priority: 0.8 },
   ...POLES.map((pole) => ({ href: (locale: (typeof routing.locales)[number]) => poleHref(pole, locale), priority: 0.8 })),
   { href: "/mentions-legales", priority: 0.2 },
+  { href: "/confidentialite", priority: 0.2 },
 ];
 
 /** Sitemap FR + EN, avec les alternatives hreflang de chaque page (pages rayons et pôles comprises). */

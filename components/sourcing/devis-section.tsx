@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Check, Phone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DevisForm } from "@/components/sourcing/devis-form";
+import { ScopedIntl } from "@/components/ui/scoped-intl";
+import { formsServerMode } from "@/lib/formulaires/serveur";
 import { phoneDisplay, site } from "@/lib/site";
 
 /**
@@ -57,7 +59,13 @@ export async function DevisSection({
         </div>
 
         <div className="rounded-card border border-gris-200 bg-white p-5 md:p-8 lg:col-span-7">
-          {form ? form(phone) : <DevisForm phone={phone} />}
+          {form ? (
+            form(phone)
+          ) : (
+            <ScopedIntl namespaces={["devis", "rayons", "formulaires"]}>
+              <DevisForm phone={phone} serverMode={formsServerMode()} />
+            </ScopedIntl>
+          )}
         </div>
       </div>
     </section>

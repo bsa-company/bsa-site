@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:apps-script": "node --test tests/apps-script.test.mjs",
+    "mock:apps-script": "node tests/apps-script/mock-server.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
