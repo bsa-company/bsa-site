@@ -377,7 +377,15 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 - **Carte de l'Europe** à la place du globe (cobe désinstallé), 8 pays validés, textes mis à jour partout (FR / EN).
 - **Marques** : Pringles ajouté (22 logos), Lindt en SVG (Brandfetch, téléchargés manuellement par BSA).
 - Captures : `docs/captures/session-2-bis/` (accueil, /sourcing, 2 pages rayons ; 1440 et 390 px, pleine page, JPEG).
-- Lighthouse : voir le compte rendu de la session (scores sur l'URL Vercel).
+- Lighthouse (URL Vercel, 4 décembre 2026, mobile, 2e passage une fois les variantes d'image générées) —
+  performance / accessibilité / bonnes pratiques / SEO : accueil **94** / 100 / 100 / 69 · page rayon Apéritif
+  **96** / 100 / 100 / 69 · /sourcing **89** / 100 / 100 / 69, mesuré avant le correctif `c94fe28` (la photo 4:5 mobile
+  était téléchargée deux fois ; en local, une seule image de 36 Ko désormais). Nouvelle mesure de /sourcing impossible
+  ensuite : le pare-feu Vercel a soumis le poste de travail à son défi anti-robots (403) après les mesures répétées.
+  CLS 0 partout ; SEO 69 = `noindex` volontaire de la prévisualisation. LCP mobile = photo du premier écran (≈ 2,8 à
+  3,7 s) : les polices (115 Ko) restent le principal poste réseau avant elle.
+- Le HTML de l'accueil et de /sourcing était passé de 26 à 69 Ko compressés avec la carte inlinée (tracés dupliqués
+  dans le HTML et la charge RSC) : les tracés sont maintenant dans `public/images/carte-europe.svg` (36 Ko de HTML).
 
 ## 11. Plan des prochaines sessions
 
