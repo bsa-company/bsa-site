@@ -538,6 +538,9 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   débordement ; redirections 301 ; zéro erreur TypeScript / ESLint.
 - Captures : `docs/captures/session-4/` (One Shot, erreurs, devis Entreprises avec logo, bouton d'envoi, succès,
   Confidentialité ; 1440 et 390 px).
+- Lighthouse (URL Vercel, 4 décembre 2026, mobile, une mesure par page) — performance / accessibilité / bonnes
+  pratiques / SEO : accueil **94** / 100 / 100 / 69 (LCP 3,1 s) · /sourcing **92** / 100 / 100 / 69 (LCP 3,3 s) ·
+  /entreprises **98** / 100 / 100 / 69 (LCP 2,3 s). CLS 0, TBT ≤ 10 ms. SEO 69 = uniquement le `noindex` volontaire.
 
 ## 11. Plan des prochaines sessions
 
