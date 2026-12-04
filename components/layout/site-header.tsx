@@ -16,7 +16,7 @@ import { useFocusTrap } from "@/components/layout/use-focus-trap";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { useLenis } from "@/components/motion/smooth-scroll";
 import { buttonVariants } from "@/components/ui/button";
-import { devisHref, rayonBySlug } from "@/lib/rayons";
+import { devisEntreprisesHref, devisHref, poleBySlug, rayonBySlug } from "@/lib/rayons";
 import { phoneDisplay, site } from "@/lib/site";
 import { universeOf } from "@/lib/universe";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
-  const params = useParams<{ rayon?: string }>();
+  const params = useParams<{ rayon?: string; pole?: string }>();
   const universe = universeOf(pathname);
   const homeAnchor = useHomeAnchor();
   const lenis = useLenis();
@@ -60,12 +60,17 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
   const headerRef = useRef<HTMLElement>(null);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  /* Lien « Demander un devis » : le formulaire Sourcing dans l'univers Sourcing (rayon pré-sélectionné
-     sur une page rayon), le bloc contact de l'accueil ailleurs. */
+  /* Lien « Demander un devis » : le formulaire de l'univers en cours (Sourcing : rayon pré-sélectionné sur une page
+     rayon ; Entreprises : pôle pré-coché sur une page pôle), le bloc contact de l'accueil ailleurs. */
   const currentRayon = params.rayon ? rayonBySlug(locale, params.rayon) : undefined;
+  const currentPole = params.pole ? poleBySlug(locale, params.pole) : undefined;
   const quoteLink = (className: string, children: ReactNode) =>
     universe === "sourcing" ? (
       <Link href={devisHref(currentRayon?.key)} onClick={closeMenu} className={className}>
+        {children}
+      </Link>
+    ) : universe === "entreprises" ? (
+      <Link href={devisEntreprisesHref(currentPole?.key)} onClick={closeMenu} className={className}>
         {children}
       </Link>
     ) : (

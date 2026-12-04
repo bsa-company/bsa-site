@@ -6,7 +6,7 @@ import { isProductionSite, isTodo, phoneDisplay, site } from "@/lib/site";
 
 /**
  * FAQ en accordéon (une seule réponse ouverte à la fois).
- * `namespace` : `faq` (accueil) ou `sourcingPage.faq`. Avec `structuredData`, ajoute le JSON-LD
+ * `namespace` : `faq` (accueil), `sourcingPage.faq` ou `entreprisesPage.faq`. Avec `structuredData`, ajoute le JSON-LD
  * FAQPage — uniquement pour les réponses validées (les réponses « TODO-RAPHY » en sont exclues).
  * Les questions sans réponse validée restent visibles sur la prévisualisation et sont masquées
  * en production (`NEXT_PUBLIC_SITE_ENV=production`).
@@ -15,7 +15,7 @@ export async function FaqSection({
   namespace = "faq",
   structuredData = false,
 }: {
-  namespace?: "faq" | "sourcingPage.faq";
+  namespace?: "faq" | "sourcingPage.faq" | "entreprisesPage.faq";
   structuredData?: boolean;
 }) {
   const t = await getTranslations(namespace);

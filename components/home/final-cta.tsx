@@ -5,7 +5,7 @@ import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Media } from "@/components/visuals/media";
 import { getMedia } from "@/lib/media";
-import { devisHref } from "@/lib/rayons";
+import { devisEntreprisesHref, devisHref } from "@/lib/rayons";
 import { mailtoHref, phoneDisplay, site, whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -15,14 +15,20 @@ const CTA_IMAGE = "/images/commun/camion-gros-plan.webp";
 /**
  * Appel à l'action final : bloc noir arrondi (16 px), photo du camion BSA en fond sous un voile noir à 75 %.
  * - Accueil (`cta`) : le devis part par e-mail pré-rempli.
- * - Sourcing (`sourcingPage.cta`) : le bouton mène au formulaire de devis de la page.
+ * - Sourcing (`sourcingPage.cta`) et Entreprises (`entreprisesPage.cta`) : le bouton mène au formulaire de devis
+ *   de la page.
  * TODO (session « formulaires de devis + Supabase ») : remplacer les liens mailto restants.
  */
-export async function FinalCta({ namespace = "cta" }: { namespace?: "cta" | "sourcingPage.cta" }) {
+export async function FinalCta({
+  namespace = "cta",
+}: {
+  namespace?: "cta" | "sourcingPage.cta" | "entreprisesPage.cta";
+}) {
   const t = await getTranslations();
   const locale = await getLocale();
   const whatsapp = whatsappHref();
-  const sourcing = namespace === "sourcingPage.cta";
+  const quoteHref =
+    namespace === "sourcingPage.cta" ? devisHref() : namespace === "entreprisesPage.cta" ? devisEntreprisesHref() : null;
   const source = await getMedia(CTA_IMAGE);
 
   return (
@@ -50,8 +56,8 @@ export async function FinalCta({ namespace = "cta" }: { namespace?: "cta" | "sou
           </h2>
           <p className="mx-auto mt-4 type-lead text-gris-400">{t(`${namespace}.lead`)}</p>
           <div className="mt-8 flex w-full flex-col justify-center gap-3 md:w-auto md:flex-row md:flex-wrap">
-            {sourcing ? (
-              <Link href={devisHref()} className={buttonVariants({ variant: "principalSombre" })}>
+            {quoteHref ? (
+              <Link href={quoteHref} className={buttonVariants({ variant: "principalSombre" })}>
                 {t("common.quote")}
               </Link>
             ) : (

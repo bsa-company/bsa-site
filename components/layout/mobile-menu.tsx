@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { useId, useState, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, Phone } from "lucide-react";
+import { ArrowRight, ChevronDown, Phone, Stamp } from "lucide-react";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -11,7 +11,7 @@ import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { UniverseSwitch } from "@/components/layout/universe-switch";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { buttonVariants } from "@/components/ui/button";
-import { POLES, RAYONS, rayonHref } from "@/lib/rayons";
+import { POLES, RAYONS, poleHref, rayonHref } from "@/lib/rayons";
 import { phoneDisplay, site } from "@/lib/site";
 import type { Universe } from "@/lib/universe";
 import { cn } from "@/lib/utils";
@@ -146,12 +146,18 @@ export function MobileMenu({
                     </li>
                     {POLES.map((pole) => (
                       <li key={pole.key}>
-                        <Link href="/entreprises" onClick={onClose} className={subLinkClass}>
+                        <Link href={poleHref(pole, locale)} onClick={onClose} className={subLinkClass}>
                           <pole.icon aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
-                          {t(`poles.${pole.key}.title`)}
+                          {t(`poles.${pole.key}.nav`)}
                         </Link>
                       </li>
                     ))}
+                    <li>
+                      <Link href="/entreprises/votre-logo" onClick={onClose} className={subLinkClass}>
+                        <Stamp aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
+                        {t("header.megaEntreprises.configurator")}
+                      </Link>
+                    </li>
                   </Section>
                   {anchors.map((anchor) => (
                     <li key={anchor.id} className="border-b border-gris-200">

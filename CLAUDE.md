@@ -54,13 +54,17 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   | Sourcing | `/sourcing` | `/en/sourcing` |
   | Pages rayons (×10) | `/sourcing/epicerie-salee`… | `/en/sourcing/savoury-grocery`… |
   | Entreprises | `/entreprises` | `/en/business` |
+  | Configurateur « Votre logo partout » | `/entreprises/votre-logo` | `/en/business/your-logo` |
+  | Pages pôles (×3) | `/entreprises/personnalisation`, `/fournitures`, `/tech` | `/en/business/custom-merchandise`, `/office-supplies`, `/tech` |
   | Mentions légales | `/mentions-legales` | `/en/legal-notice` |
 
   La langue est lue via `next/root-params` dans `i18n/request.ts`. Pas de détection de langue ni de cookie.
   Les clés de `pathnames` sont les dossiers de `app/[locale]/`. Le segment des pages rayons est traduit par
   `lib/rayon-slugs.ts` (`rayonHref(rayon, locale)` pour les liens, `equivalentHref()` pour le changement de langue).
   Un rayon inconnu est renvoyé par `proxy.ts` vers la route attrape-tout (vraie 404 : avec Cache Components, la page
-  rayon diffuserait sa coquille avant `notFound()` et répondrait 200 à la première visite).
+  rayon diffuserait sa coquille avant `notFound()` et répondrait 200 à la première visite). Même principe pour les
+  pages pôles : segments dans `lib/pole-slugs.ts` (`poleHref(pole, locale)`, `poleBySlug()`), `equivalentHref()` gère
+  aussi `/entreprises/[pole]` ; `/entreprises/votre-logo` est une route statique, prioritaire sur `[pole]`.
 - **Animations** : CSS pour l'essentiel (survol des cartes, panneaux du premier écran, bandeau des marques,
   apparition des sections `[data-reveal]` + `components/motion/reveal.tsx`, méga-menus) ; Motion pour le menu mobile
   (chargé à la demande) ; Lenis pour le défilement fluide ;
@@ -123,7 +127,9 @@ Ambiances de section : `data-theme="clair" | "gris" | "blanc" | "sombre"` (varia
   grain, icône `gris-600`. **Aucun texte** « photo à venir ».
 - Icônes (lucide) : épicerie salée `ShoppingBasket`, épicerie sucrée `Cookie`, boissons `CupSoda`, apéritif `Popcorn`,
   café et thé `Coffee`, hygiène `Droplets`, beauté `Sparkles`, entretien `SprayCan`, MDD `Tag`, One Shot `Zap`,
-  camion `Truck` (premier écran Sourcing), pôles : `Stamp`, `PackageOpen`, `Laptop`.
+  camion `Truck` (premier écran Sourcing), pôles : `Stamp`, `PackageOpen`, `Laptop` ; produits du configurateur :
+  `Coffee`, `Milk`, `Shirt`, `Jacket`, `ShoppingBag`, `Laptop`, `Mouse` ; cas d'usage : `UserPlus`, `CalendarDays`,
+  `Gift`, `MonitorSmartphone`.
 - Le **parent** porte le ratio de la photo ; `<Media>` le remplit. Dès que le fichier existe dans `public/images/`
   (nom donné par `docs/images-a-generer.md`), il est affiché par `next/image` (`sizes`, `placeholder="blur"` avec
   miniature générée au build par sharp) — sans toucher au code. Les 18 photos sont intégrées (session 2 bis) ; le
@@ -189,10 +195,14 @@ pas de gadget. `prefers-reduced-motion` : aucun déplacement, bandeau des marque
 
 ### A9. Mobile (390 px)
 
-Zones tactiles ≥ 44 × 44 px (vérifié par script sur les 3 types de page). Sur `/sourcing` et les pages rayons : barre
-fixe de devis (`components/sourcing/mobile-quote-bar.tsx`, 64 px, fond blanc, bordure haute gris 200, « Demander un
-devis » + WhatsApp), visible après le premier écran (`#premier-ecran`) ; elle masque alors la bulle WhatsApp
-(`html[data-quote-bar]`) et la page réserve 64 px en bas. Aucun débordement horizontal (vérifié par script).
+Zones tactiles ≥ 44 × 44 px (vérifié par script sur les 3 types de page). Barre fixe de devis
+(`components/sourcing/mobile-quote-bar.tsx`, 64 px, fond blanc, bordure haute gris 200), visible après le premier écran
+(`#premier-ecran`) ; elle masque alors la bulle WhatsApp (`html[data-quote-bar]`) et la page réserve 64 px en bas :
+- `/sourcing` et pages rayons : « Demander un devis » (formulaire Sourcing, rayon pré-sélectionné) + WhatsApp ;
+- `/entreprises` et pages pôles : « Demander un devis » (`/entreprises#devis`, pôle pré-coché) + bouton carré vers le
+  configurateur (`/entreprises` et page Personnalisation) + WhatsApp ;
+- configurateur : « Demander un devis pour ce pack » seul, **toujours visible** (`alwaysVisible`).
+Aucun débordement horizontal (vérifié par script).
 
 ### A10. Rédaction
 
@@ -203,7 +213,8 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 ### A11. Photos, voiles et carte (session 2 bis — arbitrages du patron, prioritaires)
 
 - **Voiles** (`components/visuals/media.tsx`, utilitaires `veil-*` de `globals.css`) : `haut` noir 55 % → 0 % (milieu) ·
-  `gauche` noir 65 % → 0 % (à 60 % de la largeur) · `carte` noir 0 % (à 45 % de la hauteur) → 60 % (bas) · `plein` noir
+  `gauche` noir 65 % → 0 % (à 60 % de la largeur) · `carte` noir 0 % (à 45 % de la hauteur) → **65 %** (bas ; 60 %
+  jusqu'à la session 2 bis, +5 % en session 3 pour « Snacks & aperitif ») · `plein` noir
   75 % · `bas` noir 0 → 65 % · `blanc-haut` / `blanc-gauche` blanc 40 % → 0 % derrière un texte noir.
 - **Premier écran de l'accueil** (`hero-split`) : deux panneaux de **50 % toujours** (plus d'élargissement au survol).
   Survol desktop : la photo du panneau survolé zoome à 1,04 (600 ms), l'autre reçoit un voile noir de 15 % (300 ms).
@@ -217,11 +228,16 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 1024 px** : panneaux empilés ; la photo 4:5
   entière porte le sur-titre et le titre, le reste suit sur le fond uni.
 - **Premiers écrans /sourcing et /entreprises** (`ArtDirectedMedia`, `<picture>`) : photo 16:9 à partir de 1024 px
-  (/entreprises : 1280 px, à cause du bloc « Bientôt »), texte à gauche (voile `gauche` / `blanc-gauche`), chapeau
-  limité à 26rem pour ne pas toucher le camion ni la doudoune. En dessous : photo 4:5 entière avec le titre, le reste
+  (/entreprises : **1280 px** — de 1024 à 1279 px, le chapeau chevauche la pochette et le titre touche la doudoune,
+  vérifié en FR et en EN en session 3), texte à gauche (voile `gauche` / `blanc-gauche`), chapeau
+  limité à 26rem pour ne pas toucher le camion ni la doudoune. Les `<link rel="preload">` de ces photos sont rendus par
+  le composant (et non plus émis par `preload()`) : un indice `preload()` arrivait aussi avec le préchargement (prefetch)
+  d'une page liée et faisait télécharger la photo d'une autre page (vérifié : une seule image par largeur, LCP inchangé). En dessous : photo 4:5 entière avec le titre, le reste
   dessous (la consigne « 75 % sous 1024 px » laissait le logo BSA sous les boutons, voir § 10 bis).
 - **Cartes rayons et pôles** : titre BLANC en bas à gauche sur le voile `carte` (+ léger halo `.text-on-photo`), pas de
-  bordure. Pôles : photo carrée, titre sur la photo, sur-titre et texte dessous.
+  bordure. Pôles (`components/entreprises/pole-cards.tsx`) : photo carrée (accueil) ou 4:5 (`/entreprises`), titre sur
+  la photo, texte dessous ; chaque carte mène à la page de son pôle. Contraste mesuré en session 3 (pixels sous les
+  glyphes, halo compris, 390 / 1024 / 1280 / 1440 px, FR et EN, accueil, /sourcing, /entreprises) : **5,41:1 au pire**.
 - **Pages rayons** : photo carrée à droite (desktop, 50 %, arrondi 16 px), texte à gauche sur fond noir ; en mobile,
   photo 1:1 au-dessus du texte.
 - **Bloc d'appel final sombre** (accueil, /sourcing) : photo du camion en gros plan, voile `plein` (75 %).
@@ -261,15 +277,56 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/brands/*` | Bandeau des marques, logo d'une marque (règle C) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
-| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` + `devis-form`, `mobile-quote-bar`, `rayon-page` (partie E) |
-| `components/universe/coming-soon-hero.tsx` | Premier écran provisoire de l'univers Entreprises |
+| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
+| `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
+| `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
+| `components/ui/scoped-intl.tsx` | Fournit à un composant client ses seuls messages (`configurateur`, `devisEntreprises`…) sans alourdir les autres pages |
+| `components/ui/form-styles.ts` | Classes partagées des formulaires (libellé, champ, pastille de choix) |
 | `components/motion/*` | Lenis (`smooth-scroll`), apparitions (`reveal`), GSAP à la demande (`gsap`) |
 
-**Formulaire de devis** (`/sourcing#devis`) : schéma zod partagé `lib/devis/schema.ts` (validation au moment où l'on
-quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts` (`submitDevis`) — aujourd'hui un e-mail
-pré-rempli (mailto) avec toutes les réponses. **Session 4** : remplacer seulement le corps de `submitDevis` (route ou
-action serveur qui revalide avec `devisSchema`, enregistre dans Supabase, prévient BSA). Pré-sélection par l'URL :
-`/sourcing?rayon=boissons&type=mdd#devis` (`devisHref(rayon, type)`), lue dans un `Suspense` (page statique).
+**Formulaires de devis** : schémas zod partagés (`lib/devis/schema.ts` Sourcing, `lib/devis/entreprises-schema.ts`
+Entreprises ; validation au moment où l'on quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts`
+(`submitDevis`, `submitDevisEntreprises`, un seul canal `sendRequest`) — aujourd'hui un e-mail pré-rempli (mailto) avec
+toutes les réponses. **Session 4** : remplacer seulement le corps de `sendRequest` (route ou action serveur qui revalide
+avec le schéma, enregistre dans Supabase, reçoit le logo en pièce jointe, prévient BSA). Pré-sélection par l'URL, lue
+dans un `Suspense` (pages statiques) :
+- Sourcing : `/sourcing?rayon=boissons&type=mdd#devis` (`devisHref(rayon, type)`) ;
+- Entreprises : `/entreprises?pole=tech#devis` (`devisEntreprisesHref(pole, pack)`) ; depuis le configurateur,
+  `?pole=logo&pack=mug-face-50_tshirt-coeur-100` (produit-emplacement-quantité, `lib/configurateur/pack.ts`) pré-remplit
+  « Produits souhaités et quantités ». Champs : Nom*, Société*, Fonction, E-mail*, Téléphone, Nombre de salariés* (5
+  tranches), Pôles concernés* (pastilles à choix multiple), Produits souhaités et quantités, Message (produits ou message
+  obligatoires, 10 caractères au minimum à eux deux). Mention : le logo est à joindre à l'e-mail (envoi de fichier en
+  session 4).
+
+### Configurateur « Votre logo partout » (session 3) — `/entreprises/votre-logo`
+
+- **Confidentialité** : tout se passe dans le navigateur, **aucun envoi** du logo. Fichier contrôlé (PNG, JPG, WEBP, SVG,
+  10 Mo, signature réelle du fichier), lu par `URL.createObjectURL`, dessiné dans un canvas (`lib/configurateur/logo.ts`),
+  affiché par des `<img>` (jamais de SVG injecté dans le DOM). Stockage de session (sur l'appareil, effacé à la fermeture
+  de l'onglet) : réglages, quantités et copie réduite du logo (800 px) pour les retrouver au retour sur la page.
+- **Traitement canvas** : rasterisation (plus grand côté 1 200 px, SVG net), « Retirer le fond blanc » (quasi blanc peu
+  saturé → transparent, fondu 215–240 ; activé d'office si le logo a un fond blanc opaque), marges transparentes
+  retirées, recoloration Blanc / Noir, **encre** (luminance moyenne des pixels visibles hors blanc : foncée < 0,45,
+  colorée si saturée, sinon claire).
+- **Réalisme** (`lib/configurateur/produits.ts`) : chaque produit a un plan imprimable (toute la photo, ou plan 3D
+  `perspective(<n>cqw) rotateX() rotateY() rotate()` pour la housse et le tapis, ajusté par moindres carrés sur les 4 coins
+  détectés, écart ≤ 0,4 %) et des emplacements (zones en % du plan). Logo contenu et centré dans la zone, taille 60–140 %.
+  Produits clairs : `multiply`, 0,95 ; sombres : `screen`, 0,9 ; flou 0,3 px. En « Couleurs d'origine », un logo foncé
+  passe en blanc sur un produit sombre, un logo clair passe en noir sur un produit pâle (mug, t-shirt, tote bag), avec une
+  note sous les pastilles. Fusion, opacité et flou sont portés par le plan (c'est lui qui crée le contexte d'empilement).
+- **Image téléchargée** (`renderPreviewPng`) : PNG à la taille de la photo (1254 px), sans filigrane, même matrice que le CSS
+  (`DOMMatrix` ; perspective rendue par cellules de 1/48), même fusion, flou mis à l'échelle — vérifié identique à l'aperçu.
+- **Mise en page** : desktop, aperçu 60 % collant (sous l'en-tête déplié ou condensé, `html:has([data-condensed])`) +
+  vignettes 72 px (groupe radio, flèches / Début / Fin) ; réglages 40 % en blocs séparés par 1 px gris 200 (logo, couleur +
+  fond blanc, taille, emplacement, actions). Mobile : aperçu pleine largeur, vignettes en défilement aimanté, accordéon
+  (« Votre logo » ouvert), barre fixe « Demander un devis pour ce pack ». Vue « Pack complet » : 8 produits, quantités
+  0–99 999, total, devis pré-rempli (produits à quantité > 0 ; sinon le produit affiché, ou les 8 depuis la vue pack).
+- **Accessibilité** : tout au clavier, libellés explicites, zone `aria-live` (« Logo chargé : … », « Produit : Mug »,
+  couleur, emplacement, fond blanc, vue, téléchargement), texte alternatif dynamique de l'aperçu
+  (« Aperçu : votre logo sur un mug blanc, emplacement Face »).
+- **État vide** : logo d'exemple NOVA (`public/images/configurateur/logo-exemple-nova*.svg`, marque fictive) + bandeau
+  « Exemple : déposez votre logo pour le voir à sa place ».
+- **Nouvelle photo d'un produit** : remesurer sa zone (et son plan) dans `produits.ts` — voir `docs/images-a-generer.md` § D.
 
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
 
@@ -280,17 +337,17 @@ action serveur qui revalide avec `devisSchema`, enregistre dans Supabase, prévi
 
 ```
 app/
-  [locale]/            layout racine, accueil, sourcing/ (+ [rayon]/), entreprises/, mentions-legales/, not-found, [...rest]/
+  [locale]/            layout racine, accueil, sourcing/ (+ [rayon]/), entreprises/ (+ [pole]/, votre-logo/), mentions-legales/, not-found, [...rest]/
   global-not-found.tsx globals.css sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
 brand/logo-bsa/        sources du logo (ne pas modifier)
-components/            ui/, layout/, home/, sourcing/, brands/, universe/, visuals/, motion/
+components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, brands/, visuals/, motion/
 docs/                  images-a-generer.md, marques.md, captures/ (+ reference*, non versionné)
 scripts/               optimize-images.mjs, generate-europe-map.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
-lib/                   site.ts, seo.ts, fonts.ts, rayons.ts, rayon-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/
+lib/                   site.ts, seo.ts, fonts.ts, rayons.ts (+ pôles), rayon-slugs.ts, pole-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/, configurateur/
 messages/              fr.json, en.json (tous les textes)
 public/brands/         logos des marques (sources : docs/marques.md)
-public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/)
+public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/, configurateur/)
 proxy.ts               langue (next-intl) + 404 des rayons inconnus
 ```
 
@@ -299,7 +356,13 @@ proxy.ts               langue (next-intl) + 404 des rayons inconnus
 - TypeScript strict, zéro erreur `tsc`, `eslint` et console : `npx tsc --noEmit && npm run lint`
   (après l'ajout d'une route : `npx next typegen` pour régénérer les types de routes).
 - **Tous les textes dans `messages/fr.json` et `messages/en.json`**. Composants client : namespaces
-  `common`, `header`, `menu`, `rayons`, `poles`, `devis` (voir `CLIENT_NAMESPACES` dans le layout).
+  `common`, `header`, `menu`, `rayons`, `poles`, `devis` (voir `CLIENT_NAMESPACES` dans le layout) ; les autres
+  (`configurateur`, `devisEntreprises`) sont fournis localement par `<ScopedIntl>` (chemins imbriqués possibles,
+  ex. `configurateur.products`).
+- **Modules CSS** : tous importés aussi dans le layout (`brands`, `hero-split`, `europe-map`) → une seule feuille commune.
+  Sinon, quand Next précharge une page liée (prefetch), il précharge sa feuille propre sur la page courante qui ne
+  l'utilise pas (« preloaded but not used », avertissement console). Ajouter tout nouveau module CSS au layout.
+- Nombres affichés : `formatNumber()` (`lib/utils.ts`) remplace l'espace fine U+202F d'Intl par U+00A0.
 - Composants serveur par défaut. Liens internes via `@/i18n/navigation` avec les chemins internes.
 - Chaque section déclare son ambiance (`data-theme`). **Aucune couleur hors palette** (§ 3, A1).
 - Accessibilité : AA minimum, clavier, `aria-*`, lien d'évitement, focus visible, zones tactiles ≥ 44 px.
@@ -330,10 +393,16 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
       exclues du JSON-LD FAQPage).
 - [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
       « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
-- [ ] **Logos officiels Apple et Samsung**.
+- [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
 - [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
 - [ ] **Politique de confidentialité / RGPD**.
-- [ ] Entreprises : **délai de livraison** et **quantités minimales** ; nom de marque éventuel.
+- [ ] Entreprises (FAQ et textes, réponses « TODO-RAPHY » masquées en production) : **quantités minimales**,
+      **délais** (production, livraison — pastille de l'étape 4 « Nous livrons »), **techniques de marquage**,
+      **livraison sur plusieurs sites**, **facturation**, **fréquence de livraison des fournitures** (page Fournitures) ;
+      nom de marque éventuel.
+- [ ] Validation des **textes Entreprises** (session 3) : premier écran, catégories du bandeau (liste du brief tronquée
+      après « Tapis de » : complétée par les familles du pôle Personnalisation), cas d'usage, étapes, garanties du devis,
+      pages pôles (`messages/*.json` → `entreprisesPage`, `polePages`, `configurateur`).
 - [ ] Valider la **hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte
       au-dessus des produits NOVA, § 10 bis) — ou fournir une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
@@ -387,11 +456,29 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 - Le HTML de l'accueil et de /sourcing était passé de 26 à 69 Ko compressés avec la carte inlinée (tracés dupliqués
   dans le HTML et la charge RSC) : les tracés sont maintenant dans `public/images/carte-europe.svg` (36 Ko de HTML).
 
+## 10 ter. État à la fin de la session 3 (4 décembre 2026)
+
+- **§ 0** : voile `carte` à 65 % (au lieu de 60 %) ; contraste des titres sur photo ≥ 5,41:1 partout (voir A11).
+- **/entreprises** complet (FR / EN) dans l'ordre du brief : premier écran (bloc « Bientôt » supprimé), bandeau de
+  catégories, 3 pôles en cartes 4:5, teaser noir du configurateur avec démonstration NOVA, cas d'usage, chiffres,
+  « Comment ça marche » en 4 étapes, devis Entreprises (#devis), FAQ + JSON-LD (sans les réponses TODO), appel final.
+- **Configurateur** `/entreprises/votre-logo` (voir § 4) avec les 8 photos livrées le 4 décembre (originaux intacts),
+  zones mesurées, perspective de la housse et du tapis ; testé avec les SVG noir et blanc de BSA.
+- **3 pages pôles** FR / EN (fil d'Ariane + JSON-LD BreadcrumbList, métadonnées, appel au devis avec pôle pré-coché,
+  les 2 autres pôles). Méga-menu, menu mobile, pied de page et sitemap (36 URL) mis à jour ; pôle inconnu → 404.
+- Vérifications (scripts Playwright, Chrome, 1440 et 390 px) : aucune erreur ni aucun avertissement console (15 pages ×
+  2 largeurs), aucun débordement horizontal, zones tactiles ≥ 44 px, H1 ≤ 3 lignes, « 48 h » ≤ 3 (1 seule, la barre
+  d'annonce), dépôt valide / invalide (format, faux PNG, 11 Mo), produits au clavier, couleur, taille, emplacement,
+  téléchargement, quantités (bornées à 99 999), pré-remplissage du devis, retour sur la page.
+- Captures : `docs/captures/session-3/` (/entreprises, configurateur vide / avec le logo BSA / pack, page pôle ;
+  1440 et 390 px, vue et pleine page).
+
 ## 11. Plan des prochaines sessions
 
-1. **Univers Entreprises** — les trois pôles, configurateur 3D **« Votre logo partout »** (react-three-fiber),
-   Apple et Samsung (logos officiels).
-2. **Formulaires + Supabase** (session 4) — brancher `submitDevis` (lib/devis/submit.ts) sur Supabase, vrai formulaire
+1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
+   Apple et Samsung, réponses TODO-RAPHY.
+2. **Formulaires + Supabase** (session 4) — y compris l'**envoi du logo** avec le devis Entreprises et la remontée
+   des produits du configurateur ; — brancher `submitDevis` (lib/devis/submit.ts) sur Supabase, vrai formulaire
    d'inscription aux One Shot (aujourd'hui un mailto), remplacer les derniers liens `mailto:`, anti-spam.
 3. **Mentions légales et RGPD**.
 4. **Migration du domaine** — `bsa-company.com` sur Vercel, `NEXT_PUBLIC_SITE_URL`, indexation ouverte,

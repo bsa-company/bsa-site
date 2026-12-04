@@ -12,6 +12,11 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { display, text } from "@/lib/fonts";
 import { isIndexable, site, siteUrl } from "@/lib/site";
 import "../globals.css";
+// Tous les modules CSS dans la feuille commune (≈ 2 Ko compressés) : sinon, quand Next précharge une page liée
+// (prefetch), il précharge aussi sa feuille propre sur la page courante, qui ne l'utilise pas (avertissement console).
+import "@/components/brands/brands.module.css";
+import "@/components/home/hero-split.module.css";
+import "@/components/visuals/europe-map.module.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

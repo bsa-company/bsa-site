@@ -5,6 +5,7 @@
  *
  * - WebP qualité 82, sRGB, métadonnées supprimées ;
  * - largeur maximale : 2400 px (16:9), 1600 px (4:5 et carrés) — jamais d'agrandissement ;
+ * - photos du configurateur (`configurateur/`) : recadrées en carré exact (centre), au besoin ;
  * - échec si un fichier dépasse 400 Ko.
  * Les noms de destination sont ceux de docs/images-a-generer.md.
  */
@@ -31,6 +32,15 @@ const MAP = {
   "pole-personnalisation.png": ["images/entreprises/pole-logo.webp", 1600],
   "pole-fournitures.png": ["images/entreprises/pole-fournitures.webp", 1600],
   "pole-tech.png": ["images/entreprises/pole-tech.webp", 1600],
+  // Configurateur « Votre logo partout » (session 3) : carrés exacts, les zones d'impression sont en % du carré.
+  "configurateur/produit-mug.png": ["images/configurateur/mug.webp", 1600, { square: true }],
+  "configurateur/produit-gourde.png": ["images/configurateur/gourde.webp", 1600, { square: true }],
+  "configurateur/produit-tshirt.png": ["images/configurateur/tshirt.webp", 1600, { square: true }],
+  "configurateur/produit-sweat.png": ["images/configurateur/sweat.webp", 1600, { square: true }],
+  "configurateur/produit-doudoune.png": ["images/configurateur/doudoune.webp", 1600, { square: true }],
+  "configurateur/produit-totebag.png": ["images/configurateur/totebag.webp", 1600, { square: true }],
+  "configurateur/produit-housse.png": ["images/configurateur/housse.webp", 1600, { square: true }],
+  "configurateur/produit-tapis.png": ["images/configurateur/tapis.webp", 1600, { square: true }],
 };
 
 const MAX_BYTES = 400 * 1024;
@@ -41,17 +51,22 @@ if (!source) {
 }
 
 let failed = false;
-for (const [file, [target, maxWidth]] of Object.entries(MAP)) {
-  const input = path.join(source, file);
-  if (!fs.existsSync(input)) {
+for (const [file, [target, maxWidth, options = {}]] of Object.entries(MAP)) {
+  // Le dossier donné peut être celui des photos (bsa-images/) ou directement son sous-dossier configurateur/.
+  const candidates = [path.join(source, file), path.join(source, path.basename(file))];
+  const input = candidates.find((candidate) => fs.existsSync(candidate));
+  if (!input) {
     console.warn(`absent : ${file}`);
     continue;
   }
   const output = path.join(process.cwd(), "public", target);
   fs.mkdirSync(path.dirname(output), { recursive: true });
   // Lecture en mémoire : l'original n'est jamais ouvert en écriture.
-  const buffer = await sharp(fs.readFileSync(input))
-    .resize({ width: maxWidth, withoutEnlargement: true })
+  const original = fs.readFileSync(input);
+  const { width = 0, height = 0 } = await sharp(original).metadata();
+  const side = Math.min(width, height, maxWidth);
+  const buffer = await sharp(original)
+    .resize(options.square ? { width: side, height: side, fit: "cover" } : { width: maxWidth, withoutEnlargement: true })
     .toColorspace("srgb")
     .webp({ quality: 82, effort: 6 })
     .toBuffer({ resolveWithObject: true });

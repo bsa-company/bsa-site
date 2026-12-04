@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 23 399 94" width="399" height="94" role="img" aria-label="NOVA">
+  <title>NOVA (logo d'exemple, marque fictive)</title>
+  <g fill="#0a0a0a" fill-rule="evenodd">
+    <path d="M50 24a46 46 0 1 1 0 92a46 46 0 1 1 0-92ZM50 38C52 60 60 68 82 70C60 72 52 80 50 102C48 80 40 72 18 70C40 68 48 60 50 38Z"/>
+    <path d="M124 38h15l23 41V38h14v64h-15l-23-41v41h-14Z"/>
+    <path d="M224 38a32 32 0 1 1 0 64a32 32 0 1 1 0-64ZM224 52a18 18 0 1 0 0 36a18 18 0 1 0 0-36Z"/>
+    <path d="M272 38h15l14 46l14-46h15l-21 64h-16Z"/>
+    <path d="M342 102l21-64h16l21 64h-15l-4.5-15h-19l-4.5 15ZM366.5 74h9l-4.5-15Z"/>
+  </g>
+</svg>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
+import { Stamp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
@@ -8,36 +9,56 @@ import { buttonVariants } from "@/components/ui/button";
 import { devisHref, type RayonKey } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
+type Href = ComponentProps<typeof Link>["href"];
+
 /**
- * Barre fixe de devis (règle A9), en mobile (< 768 px), sur /sourcing et les pages rayons :
- * 64 px, fond blanc, bordure haute gris 200 ; « Demander un devis » pleine largeur + WhatsApp à droite.
- * Elle apparaît après le premier écran (#premier-ecran). Visible, elle masque la bulle WhatsApp flottante
+ * Barre fixe de devis (règle A9), en mobile (< 768 px) : 64 px, fond blanc, bordure haute gris 200 ;
+ * « Demander un devis » pleine largeur + boutons carrés à droite.
+ * - Sourcing et pages rayons : formulaire de /sourcing (rayon pré-sélectionné) + WhatsApp.
+ * - Entreprises et pages pôles (session 3) : formulaire de /entreprises (pôle pré-coché) + configurateur + WhatsApp.
+ * - Configurateur : « Demander un devis pour ce pack » seul, toujours visible (`alwaysVisible`).
+ * Sinon, elle apparaît après le premier écran (#premier-ecran). Visible, elle masque la bulle WhatsApp flottante
  * (attribut `data-quote-bar` sur <html>) pour éviter tout chevauchement.
  */
 export function MobileQuoteBar({
   rayon,
+  quoteHref,
+  quoteLabel,
   whatsappHref,
-  whatsappExternal,
+  whatsappExternal = false,
+  configurator = false,
+  alwaysVisible = false,
 }: {
   rayon?: RayonKey;
-  whatsappHref: string;
-  whatsappExternal: boolean;
+  quoteHref?: Href;
+  quoteLabel?: string;
+  whatsappHref?: string;
+  whatsappExternal?: boolean;
+  /** Bouton carré vers le configurateur « Votre logo partout ». */
+  configurator?: boolean;
+  alwaysVisible?: boolean;
 }) {
   const t = useTranslations("common");
-  const [visible, setVisible] = useState(false);
+  const [scrolledPast, setScrolledPast] = useState(false);
+  const visible = alwaysVisible || scrolledPast;
 
   useEffect(() => {
-    const hero = document.getElementById("premier-ecran");
-    const mq = window.matchMedia("(max-width: 47.99rem)");
     const root = document.documentElement;
     root.dataset.quoteBarPage = "";
-    if (!hero) return;
+    const hero = document.getElementById("premier-ecran");
+    if (alwaysVisible || !hero) {
+      return () => {
+        delete root.dataset.quoteBarPage;
+        delete root.dataset.quoteBar;
+      };
+    }
+    const mq = window.matchMedia("(max-width: 47.99rem)");
     const observer = new IntersectionObserver(([entry]) => {
       // Visible dès que le premier écran est entièrement passé (au-dessus de la fenêtre).
-      setVisible(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+      setScrolledPast(!entry.isIntersecting && entry.boundingClientRect.top < 0);
     });
     observer.observe(hero);
-    const sync = () => mq.matches || setVisible(false);
+    const sync = () => mq.matches || setScrolledPast(false);
     mq.addEventListener("change", sync);
     return () => {
       observer.disconnect();
@@ -45,12 +66,18 @@ export function MobileQuoteBar({
       delete root.dataset.quoteBarPage;
       delete root.dataset.quoteBar;
     };
-  }, []);
+  }, [alwaysVisible]);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (visible && window.matchMedia("(max-width: 47.99rem)").matches) root.dataset.quoteBar = "";
-    else delete root.dataset.quoteBar;
+    const mq = window.matchMedia("(max-width: 47.99rem)");
+    const sync = () => {
+      if (visible && mq.matches) root.dataset.quoteBar = "";
+      else delete root.dataset.quoteBar;
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, [visible]);
 
   return (
@@ -62,17 +89,28 @@ export function MobileQuoteBar({
         visible ? "translate-y-0" : "translate-y-full",
       )}
     >
-      <Link href={devisHref(rayon)} className={cn(buttonVariants({ variant: "principal" }), "h-12 flex-1")}>
-        {t("quote")}
+      <Link href={quoteHref ?? devisHref(rayon)} className={cn(buttonVariants({ variant: "principal" }), "h-12 min-w-0 flex-1")}>
+        <span className="truncate">{quoteLabel ?? t("quote")}</span>
       </Link>
-      <a
-        href={whatsappHref}
-        {...(whatsappExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        aria-label={t("whatsappLabel")}
-        className={cn(buttonVariants({ variant: "secondaire", size: "icone" }), "shrink-0")}
-      >
-        <WhatsAppIcon className="size-5" />
-      </a>
+      {configurator && (
+        <Link
+          href="/entreprises/votre-logo"
+          aria-label={t("tryLogo")}
+          className={cn(buttonVariants({ variant: "secondaire", size: "icone" }), "shrink-0")}
+        >
+          <Stamp aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        </Link>
+      )}
+      {whatsappHref && (
+        <a
+          href={whatsappHref}
+          {...(whatsappExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          aria-label={t("whatsappLabel")}
+          className={cn(buttonVariants({ variant: "secondaire", size: "icone" }), "shrink-0")}
+        >
+          <WhatsAppIcon className="size-5" />
+        </a>
+      )}
     </div>
   );
 }

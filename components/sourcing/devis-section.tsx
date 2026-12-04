@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check, Phone } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DevisForm } from "@/components/sourcing/devis-form";
@@ -6,9 +7,17 @@ import { phoneDisplay, site } from "@/lib/site";
 /**
  * Devis rapide, sans compte (partie D8), ancre `#devis`.
  * Desktop : à gauche le titre et 3 garanties cochées ; à droite une carte blanche bordée (32 px) avec le formulaire.
+ * Sourcing par défaut ; Entreprises (session 3) : `namespace="entreprisesPage.devis"` et le formulaire en `form`.
  */
-export async function DevisSection() {
-  const t = await getTranslations("sourcingPage.devis");
+export async function DevisSection({
+  namespace = "sourcingPage.devis",
+  form,
+}: {
+  namespace?: "sourcingPage.devis" | "entreprisesPage.devis";
+  /** Formulaire (reçoit le numéro affiché) ; par défaut, le formulaire Sourcing. */
+  form?: (phone: string) => ReactNode;
+} = {}) {
+  const t = await getTranslations(namespace);
   const locale = await getLocale();
   const guarantees = t.raw("guarantees") as string[];
   const phone = phoneDisplay(locale);
@@ -48,7 +57,7 @@ export async function DevisSection() {
         </div>
 
         <div className="rounded-card border border-gris-200 bg-white p-5 md:p-8 lg:col-span-7">
-          <DevisForm phone={phone} />
+          {form ? form(phone) : <DevisForm phone={phone} />}
         </div>
       </div>
     </section>

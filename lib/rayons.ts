@@ -15,6 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import type { Locale } from "@/i18n/routing";
+import { POLE_SLUGS } from "@/lib/pole-slugs";
 import { RAYON_SLUGS } from "@/lib/rayon-slugs";
 
 /**
@@ -103,10 +104,46 @@ export function devisHref(rayon?: RayonKey, type?: DemandeType) {
   return { pathname: "/sourcing" as const, query, hash: "devis" };
 }
 
+/**
+ * Pôles de l'univers Entreprises (session 3) : une page par pôle, à l'URL localisée
+ * (`/entreprises/personnalisation`, `/en/business/custom-merchandise`, lib/pole-slugs.ts).
+ */
 export const POLES = [
-  { key: "logo", icon: Stamp, image: "/images/entreprises/pole-logo.webp" },
-  { key: "supplies", icon: PackageOpen, image: "/images/entreprises/pole-fournitures.webp" },
-  { key: "tech", icon: Laptop, image: "/images/entreprises/pole-tech.webp" },
-] as const satisfies readonly { key: string; icon: LucideIcon; image: string }[];
+  { key: "logo", slug: POLE_SLUGS.logo, icon: Stamp, image: "/images/entreprises/pole-logo.webp" },
+  {
+    key: "supplies",
+    slug: POLE_SLUGS.supplies,
+    icon: PackageOpen,
+    image: "/images/entreprises/pole-fournitures.webp",
+  },
+  { key: "tech", slug: POLE_SLUGS.tech, icon: Laptop, image: "/images/entreprises/pole-tech.webp" },
+] as const satisfies readonly { key: string; slug: Record<Locale, string>; icon: LucideIcon; image: string }[];
 
-export type PoleKey = (typeof POLES)[number]["key"];
+export type Pole = (typeof POLES)[number];
+export type PoleKey = Pole["key"];
+export const POLE_KEYS = POLES.map((pole) => pole.key) as PoleKey[];
+
+export function poleByKey(key: string): Pole | undefined {
+  return POLES.find((pole) => pole.key === key);
+}
+
+/** Pôle correspondant à un segment d'URL, dans la langue donnée. */
+export function poleBySlug(locale: Locale, slug: string): Pole | undefined {
+  return POLES.find((pole) => pole.slug[locale] === slug);
+}
+
+/** Lien typé vers la page d'un pôle (next-intl), dans la langue donnée. */
+export function poleHref(pole: Pole, locale: Locale) {
+  return { pathname: "/entreprises/[pole]", params: { pole: pole.slug[locale] } } as const;
+}
+
+/**
+ * Lien vers le formulaire de devis de /entreprises : pôle pré-coché (`?pole=tech`) et, depuis le configurateur,
+ * produits et quantités pré-remplis (`?pack=mug-face-50_tshirt-coeur-100`, voir lib/configurateur/pack.ts).
+ */
+export function devisEntreprisesHref(pole?: PoleKey, pack?: string) {
+  const query: Record<string, string> = {};
+  if (pole) query.pole = pole;
+  if (pack) query.pack = pack;
+  return { pathname: "/entreprises" as const, query, hash: "devis" };
+}

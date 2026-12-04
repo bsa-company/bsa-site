@@ -20,7 +20,11 @@
     "notFound": {
       "title": "Page introuvable"
     },
-    "ogAlt": "Logo BSA Company"
+    "ogAlt": "Logo BSA Company",
+    "configurateur": {
+      "title": "Votre logo partout : essayez votre logo sur nos produits",
+      "description": "Déposez votre logo et voyez-le tout de suite sur nos mugs, gourdes, t-shirts, sweats, doudounes, tote bags, housses et tapis de souris. Rien n'est envoyé : tout reste sur votre appareil."
+    }
   },
   "common": {
     "skip": "Aller au contenu",
@@ -42,7 +46,8 @@
     "quoteSubjectSourcing": "Demande de devis Sourcing",
     "quoteSubjectEntreprises": "Demande de devis Entreprises",
     "quoteSubject": "Demande de devis",
-    "seeAll": "Voir tout"
+    "seeAll": "Voir tout",
+    "tryLogo": "Essayer avec mon logo"
   },
   "announcement": {
     "label": "BSA en bref",
@@ -76,10 +81,11 @@
     "megaEntreprises": {
       "sup": "3 pôles",
       "all": "Tout l'univers Entreprises",
-      "featuredEyebrow": "Entreprises",
-      "featuredTitle": "Votre logo partout.",
-      "featuredText": "Gourdes, mugs, doudounes, textile : le matériel de vos équipes, à vos couleurs.",
-      "featuredCta": "Découvrir l'offre"
+      "featuredEyebrow": "Votre logo partout",
+      "featuredTitle": "Voyez votre logo sur nos produits.",
+      "featuredText": "Déposez votre logo : il s'affiche tout de suite sur nos mugs, gourdes, textiles et accessoires. Rien n'est envoyé.",
+      "featuredCta": "Essayer avec mon logo",
+      "configurator": "Votre logo partout : le configurateur"
     },
     "quoteShort": "Devis"
   },
@@ -105,17 +111,20 @@
     "logo": {
       "tag": "Personnalisation",
       "title": "Votre logo partout",
-      "text": "Gourdes, mugs, doudounes, housses d'ordinateur, tapis de souris, textile : tout le matériel à votre logo."
+      "text": "Gourdes, mugs, doudounes, housses d'ordinateur, tapis de souris, textile : tout le matériel à votre logo.",
+      "nav": "Personnalisation"
     },
     "supplies": {
       "tag": "Fournitures",
       "title": "Fournitures et consommables",
-      "text": "Le café et tous les consommables du bureau, livrés selon votre consommation."
+      "text": "Le café et tous les consommables du bureau, livrés selon votre consommation.",
+      "nav": "Fournitures et consommables"
     },
     "tech": {
       "tag": "Tech",
       "title": "Apple et Samsung",
-      "text": "Revendeur Apple et Samsung : iPhone, Mac, ordinateurs, câbles, chargeurs et accessoires."
+      "text": "Revendeur Apple et Samsung : iPhone, Mac, ordinateurs, câbles, chargeurs et accessoires.",
+      "nav": "Apple et Samsung"
     }
   },
   "hero": {
@@ -315,16 +324,6 @@
     "privacy": "Confidentialité",
     "rights": "Tous droits réservés.",
     "strip": "Enseignes et entreprises · Production en France et dans toute l'Europe"
-  },
-  "soon": {
-    "badge": "Bientôt",
-    "note": "La page complète arrive bientôt. En attendant, notre équipe vous répond du lundi au vendredi, de 9 h à 19 h.",
-    "back": "Retour à l'accueil",
-    "entreprises": {
-      "title": "Équipement des entreprises.",
-      "lead": "Votre logo sur tout le matériel, les fournitures du bureau, et le matériel Apple et Samsung.",
-      "other": "Voir l'univers Sourcing"
-    }
   },
   "legal": {
     "title": "Mentions légales",
@@ -692,6 +691,427 @@
       ],
       "metaTitle": "Opportunités One Shot pour les enseignes",
       "metaDescription": "Lots ponctuels en quantités limitées, à saisir vite : recevez les opportunités One Shot de BSA par e-mail dès qu'elles sont disponibles."
+    }
+  },
+  "entreprisesPage": {
+    "hero": {
+      "eyebrow": "Entreprises · Pour vos équipes",
+      "title": "Équipez vos salariés, à vos couleurs.",
+      "lead": "Le matériel à votre logo, les fournitures du bureau et la tech Apple et Samsung.",
+      "checks": [
+        "Des dizaines de produits personnalisables",
+        "Revendeur Apple et Samsung"
+      ],
+      "checksLabel": "En bref"
+    },
+    "categories": {
+      "label": "Ce que nous personnalisons",
+      "items": [
+        "Gourdes",
+        "Mugs",
+        "Doudounes",
+        "Sweats",
+        "T-shirts",
+        "Tote bags",
+        "Housses d'ordinateur",
+        "Tapis de souris",
+        "Polos",
+        "Casquettes",
+        "Carnets",
+        "Stylos",
+        "Thermos",
+        "Sacs à dos",
+        "Batteries externes"
+      ]
+    },
+    "poles": {
+      "eyebrow": "Trois pôles",
+      "title": "Un seul fournisseur pour tout ce que vos équipes utilisent."
+    },
+    "teaser": {
+      "eyebrow": "Votre logo partout",
+      "title": "Voyez votre logo sur nos produits, tout de suite.",
+      "text": "Déposez votre logo : il s'affiche aussitôt sur nos mugs, gourdes, t-shirts, doudounes et tote bags. Rien n'est envoyé, tout reste sur votre appareil.",
+      "cta": "Essayer avec mon logo",
+      "demoLabel": "Démonstration : le logo d'exemple NOVA sur un mug, un t-shirt, une gourde et un tote bag"
+    },
+    "uses": {
+      "eyebrow": "Cas d'usage",
+      "title": "Pour chaque moment de la vie de vos équipes.",
+      "items": [
+        {
+          "title": "Arrivée des nouveaux salariés",
+          "text": "Un pack d'accueil à votre logo, prêt dès le premier jour : gourde, mug, carnet, sweat."
+        },
+        {
+          "title": "Séminaires et événements",
+          "text": "Tote bags, t-shirts, carnets et stylos à vos couleurs, pour tous les participants."
+        },
+        {
+          "title": "Cadeaux de fin d'année",
+          "text": "Doudounes, sweats, thermos : des cadeaux utiles, à votre logo, que vos salariés gardent."
+        },
+        {
+          "title": "Équipement tech des équipes",
+          "text": "iPhone, Mac, Galaxy et accessoires, avec le même interlocuteur que pour le reste."
+        }
+      ]
+    },
+    "stats": {
+      "label": "BSA Entreprises en chiffres",
+      "items": [
+        {
+          "value": "Des dizaines",
+          "label": "de produits personnalisables"
+        },
+        {
+          "value": "Des milliers",
+          "label": "de salariés équipés"
+        },
+        {
+          "value": "Apple & Samsung",
+          "label": "revendeur"
+        },
+        {
+          "value": "1 seul",
+          "label": "interlocuteur"
+        }
+      ]
+    },
+    "steps": {
+      "eyebrow": "Comment ça marche",
+      "title": "De votre besoin à la livraison, en quatre étapes.",
+      "lead": "Sans créer de compte. Un seul interlocuteur du début à la fin.",
+      "items": [
+        {
+          "title": "Vous décrivez votre besoin",
+          "text": "Les produits, les quantités, votre logo : par le formulaire, par téléphone ou par e-mail.",
+          "chip": "Sans créer de compte"
+        },
+        {
+          "title": "Nous vous proposons une sélection",
+          "text": "Une sélection de produits pour vos équipes, avec des maquettes à votre logo.",
+          "chip": "Maquettes à votre logo"
+        },
+        {
+          "title": "Vous validez le devis",
+          "text": "Vous validez la sélection, les maquettes et le devis : nous lançons la commande.",
+          "chip": "Proposition chiffrée"
+        },
+        {
+          "title": "Nous livrons",
+          "text": "Nous livrons vos produits à votre logo, avec le même interlocuteur jusqu'au bout.",
+          "chip": "Délai de livraison : TODO-RAPHY"
+        }
+      ]
+    },
+    "devis": {
+      "eyebrow": "Devis Entreprises",
+      "title": "Votre devis, à vos couleurs.",
+      "lead": "Dites-nous ce qu'il vous faut : nous revenons vers vous avec une sélection, des maquettes à votre logo et un devis.",
+      "guarantees": [
+        "Sans créer de compte",
+        "Des maquettes à votre logo avec le devis",
+        "Un seul interlocuteur, du devis à la livraison"
+      ],
+      "contact": "Vous préférez parler à quelqu'un ? Appelez-nous au <link>{phone}</link>."
+    },
+    "faq": {
+      "eyebrow": "FAQ Entreprises",
+      "title": "Vos questions sur l'équipement de vos équipes.",
+      "items": [
+        {
+          "q": "Quelle est la quantité minimum de commande ?",
+          "a": "TODO-RAPHY — quantités minimales par produit à préciser par BSA."
+        },
+        {
+          "q": "Quels sont les délais ?",
+          "a": "TODO-RAPHY — délais de production et de livraison à préciser par BSA."
+        },
+        {
+          "q": "Quelles techniques de marquage utilisez-vous ?",
+          "a": "TODO-RAPHY — techniques de marquage (broderie, sérigraphie, gravure…) à préciser par BSA."
+        },
+        {
+          "q": "Pouvez-vous livrer plusieurs sites ?",
+          "a": "TODO-RAPHY — livraison sur plusieurs sites à préciser par BSA."
+        },
+        {
+          "q": "Comment se passe la facturation ?",
+          "a": "TODO-RAPHY — modalités de facturation à préciser par BSA."
+        },
+        {
+          "q": "Puis-je voir mon logo avant de commander ?",
+          "a": "Oui. Avec notre configurateur « Votre logo partout », votre logo s'affiche tout de suite sur nos produits, sans rien envoyer. Avec votre devis, nous vous envoyons ensuite des maquettes à votre logo."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "Un projet pour vos équipes ? Parlons-en.",
+      "lead": "Appelez-nous ou écrivez-nous : un seul interlocuteur vous répond, de la sélection à la livraison."
+    }
+  },
+  "devisEntreprises": {
+    "fields": {
+      "name": "Nom",
+      "company": "Société",
+      "role": "Fonction",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "headcount": "Nombre de salariés",
+      "poles": "Pôles concernés",
+      "products": "Produits souhaités et quantités",
+      "message": "Message"
+    },
+    "placeholders": {
+      "role": "Ex. : office manager, DRH, achats",
+      "headcount": "Choisissez une tranche",
+      "products": "Ex. : 200 gourdes, 200 sweats, 50 mugs",
+      "message": "Votre besoin, vos délais, le nombre de sites à livrer…"
+    },
+    "headcounts": {
+      "lt50": "Moins de 50",
+      "50-250": "50 à 250",
+      "250-1000": "250 à 1 000",
+      "1000-5000": "1 000 à 5 000",
+      "gt5000": "Plus de 5 000"
+    },
+    "poles": {
+      "logo": "Personnalisation",
+      "supplies": "Fournitures",
+      "tech": "Tech"
+    },
+    "errors": {
+      "headcount": "Choisissez le nombre de salariés.",
+      "poles": "Choisissez au moins un pôle.",
+      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum)."
+    },
+    "fromConfigurator": "Produits choisis dans le configurateur : vous pouvez modifier la liste.",
+    "productLine": "{product} ({placement}) : {quantity}",
+    "productLineNoQuantity": "{product} ({placement}) : quantité à préciser",
+    "logoNote": "Votre logo : joignez-le à l'e-mail qui va s'ouvrir. Bientôt, vous pourrez l'envoyer directement depuis ce formulaire.",
+    "mail": {
+      "subject": "Demande de devis Entreprises — {company}",
+      "intro": "Bonjour,\n\nVoici ma demande de devis :",
+      "logo": "Logo : en pièce jointe."
+    }
+  },
+  "configurateur": {
+    "breadcrumb": "Fil d'Ariane",
+    "home": "Accueil",
+    "entreprises": "Entreprises",
+    "eyebrow": "Votre logo partout",
+    "title": "Votre logo sur nos produits, tout de suite.",
+    "lead": "Déposez votre logo, réglez la couleur, la taille et l'emplacement, puis demandez votre devis.",
+    "products": {
+      "mug": {
+        "name": "Mug",
+        "alt": "un mug blanc"
+      },
+      "gourde": {
+        "name": "Gourde",
+        "alt": "une gourde noire"
+      },
+      "tshirt": {
+        "name": "T-shirt",
+        "alt": "un t-shirt blanc"
+      },
+      "sweat": {
+        "name": "Sweat",
+        "alt": "un sweat à capuche noir"
+      },
+      "doudoune": {
+        "name": "Doudoune",
+        "alt": "une doudoune noire"
+      },
+      "totebag": {
+        "name": "Tote bag",
+        "alt": "un tote bag écru"
+      },
+      "housse": {
+        "name": "Housse d'ordinateur",
+        "alt": "une housse d'ordinateur grise"
+      },
+      "tapis": {
+        "name": "Tapis de souris",
+        "alt": "un tapis de souris noir"
+      }
+    },
+    "placements": {
+      "face": "Face",
+      "coeur": "Cœur",
+      "centre": "Centre",
+      "coin": "Coin"
+    },
+    "productsLabel": "Produit",
+    "blocks": {
+      "logo": "Votre logo",
+      "color": "Couleur du logo",
+      "size": "Taille",
+      "placement": "Emplacement",
+      "actions": "Votre pack"
+    },
+    "drop": {
+      "title": "Déposez votre logo",
+      "hint": "ou cliquez pour choisir un fichier",
+      "active": "Relâchez pour déposer votre logo",
+      "formats": "PNG, JPG, WEBP ou SVG · 10 Mo maximum",
+      "privacy": "Votre logo reste sur votre appareil. Rien n'est envoyé.",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "loading": "Lecture du logo…",
+      "thumbnail": "Votre logo"
+    },
+    "errors": {
+      "format": "Ce format n'est pas accepté. Choisissez un fichier PNG, JPG, WEBP ou SVG.",
+      "size": "Ce fichier dépasse 10 Mo. Choisissez un fichier plus léger.",
+      "read": "Impossible de lire ce fichier. Essayez un autre format (PNG ou SVG de préférence)."
+    },
+    "example": "Exemple : déposez votre logo pour le voir à sa place",
+    "colors": {
+      "original": "Couleurs d'origine",
+      "blanc": "Blanc",
+      "noir": "Noir"
+    },
+    "autoWhite": "Sur ce produit foncé, votre logo passe automatiquement en blanc.",
+    "autoBlack": "Sur ce produit clair, votre logo passe automatiquement en noir.",
+    "removeWhite": "Retirer le fond blanc",
+    "removeWhiteHint": "Rend transparent le fond blanc d'un logo en JPG ou en PNG sans transparence.",
+    "sizeValue": "{value} %",
+    "actions": {
+      "pack": "Voir le pack complet",
+      "download": "Télécharger l'aperçu",
+      "quote": "Demander un devis pour ce pack",
+      "back": "Retour à l'aperçu"
+    },
+    "pack": {
+      "title": "Votre pack complet",
+      "lead": "Vos 8 produits à votre logo. Indiquez les quantités souhaitées, puis demandez votre devis.",
+      "decrease": "Retirer un article : {product}",
+      "increase": "Ajouter un article : {product}",
+      "quantity": "Quantité : {product}",
+      "total": "Total",
+      "items": "{count, plural, =0 {Aucun article} one {{formatted} article} other {{formatted} articles}}"
+    },
+    "live": {
+      "loaded": "Logo chargé : {name}",
+      "removed": "Logo retiré. Le logo d'exemple est affiché.",
+      "product": "Produit : {product}",
+      "color": "Couleur du logo : {color}",
+      "size": "Taille : {value} %",
+      "placement": "Emplacement : {placement}",
+      "removeWhiteOn": "Fond blanc retiré",
+      "removeWhiteOff": "Fond blanc conservé",
+      "downloaded": "Aperçu téléchargé",
+      "packView": "Pack complet affiché",
+      "previewView": "Aperçu affiché",
+      "total": "Total : {count}"
+    },
+    "alt": {
+      "user": "Aperçu : votre logo sur {product}, emplacement {placement}",
+      "example": "Aperçu : le logo d'exemple NOVA sur {product}, emplacement {placement}"
+    },
+    "fileName": "apercu-logo-{product}.png"
+  },
+  "polePages": {
+    "breadcrumb": "Fil d'Ariane",
+    "home": "Accueil",
+    "entreprises": "Entreprises",
+    "families": "Les familles de produits",
+    "ctaTitle": "Un projet pour vos équipes ?",
+    "ctaText": "Décrivez votre besoin : nous revenons vers vous avec une sélection et un devis.",
+    "ctaButton": "Demander un devis",
+    "others": "Les autres pôles",
+    "logo": {
+      "metaTitle": "Personnalisation : votre logo sur tout le matériel de vos équipes",
+      "metaDescription": "Textile, bureau, boissons, sacs, accessoires tech : des dizaines de produits personnalisables à votre logo. Essayez votre logo en ligne, sans rien envoyer.",
+      "title": "Personnalisation à votre logo",
+      "lead": "Textile, bureau, boissons, sacs, accessoires tech : des dizaines de produits personnalisables, à vos couleurs.",
+      "families": [
+        {
+          "name": "Textile",
+          "items": [
+            "T-shirts",
+            "Sweats",
+            "Polos",
+            "Doudounes",
+            "Casquettes"
+          ]
+        },
+        {
+          "name": "Bureau",
+          "items": [
+            "Carnets",
+            "Stylos",
+            "Tapis de souris",
+            "Housses d'ordinateur"
+          ]
+        },
+        {
+          "name": "Boissons",
+          "items": [
+            "Mugs",
+            "Gourdes",
+            "Thermos"
+          ]
+        },
+        {
+          "name": "Sacs",
+          "items": [
+            "Tote bags",
+            "Sacs à dos"
+          ]
+        },
+        {
+          "name": "Accessoires tech",
+          "items": [
+            "Chargeurs",
+            "Batteries externes"
+          ]
+        }
+      ],
+      "tryEyebrow": "Votre logo partout",
+      "tryTitle": "Essayez avec votre logo.",
+      "tryText": "Déposez votre logo : il s'affiche tout de suite sur nos produits. Rien n'est envoyé.",
+      "tryCta": "Essayer avec mon logo"
+    },
+    "supplies": {
+      "metaTitle": "Fournitures et consommables de bureau, livrés selon votre consommation",
+      "metaDescription": "Café, thé, eaux et boissons, encas, papeterie, consommables d'hygiène et d'entretien : les fournitures du bureau, livrées selon votre consommation.",
+      "title": "Fournitures et consommables",
+      "lead": "Le café, le thé, les boissons, la papeterie et les consommables du bureau, livrés selon votre consommation.",
+      "items": [
+        "Café",
+        "Thé",
+        "Eaux et boissons",
+        "Encas",
+        "Papeterie",
+        "Consommables d'hygiène et d'entretien"
+      ],
+      "principleEyebrow": "Le principe",
+      "principleTitle": "Livré selon votre consommation.",
+      "principleText": "Nous livrons vos fournitures selon la consommation de vos équipes, avec un seul interlocuteur pour tout le bureau.",
+      "frequency": "Fréquence de livraison : TODO-RAPHY"
+    },
+    "tech": {
+      "metaTitle": "Revendeur Apple et Samsung pour les entreprises",
+      "metaDescription": "iPhone, Mac, iPad, AirPods, Galaxy, tablettes Galaxy, accessoires, câbles et chargeurs : revendeur Apple et Samsung pour équiper vos équipes.",
+      "title": "Apple et Samsung",
+      "lead": "Revendeur Apple et Samsung : les smartphones, ordinateurs, tablettes et accessoires de vos équipes.",
+      "resellerEyebrow": "Tech",
+      "resellerTitle": "Revendeur Apple et Samsung.",
+      "resellerText": "Équipez vos équipes en iPhone, Mac, iPad et Galaxy, avec le même interlocuteur que pour le reste de votre matériel.",
+      "items": [
+        "iPhone",
+        "Mac",
+        "iPad",
+        "AirPods",
+        "Galaxy",
+        "Tablettes Galaxy",
+        "Accessoires",
+        "Câbles et chargeurs"
+      ]
     }
   }
 }

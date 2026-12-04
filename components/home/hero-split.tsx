@@ -3,15 +3,11 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Media } from "@/components/visuals/media";
-import { getMedia } from "@/lib/media";
+import { ACCUEIL_ENTREPRISES_IMAGE, ACCUEIL_SOURCING_IMAGE, getMedia } from "@/lib/media";
 import { devisHref } from "@/lib/rayons";
 import { mailtoHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import styles from "./hero-split.module.css";
-
-/** Photos des panneaux (docs/images-a-generer.md : `accueil-sourcing`, `accueil-entreprises`). */
-export const ACCUEIL_SOURCING_IMAGE = "/images/accueil/sourcing.webp";
-export const ACCUEIL_ENTREPRISES_IMAGE = "/images/accueil/entreprises.webp";
 
 /**
  * Premier écran de l'accueil (partie B1, photos de la session 2 bis) : deux panneaux de 50 %.

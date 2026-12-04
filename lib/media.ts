@@ -1,6 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
+/**
+ * Photos des premiers écrans, partagées par plusieurs composants (docs/images-a-generer.md). Ici plutôt que dans
+ * un composant : importer hero-split.tsx pour une constante embarquerait aussi sa feuille de style.
+ */
+export const ACCUEIL_SOURCING_IMAGE = "/images/accueil/sourcing.webp";
+export const ACCUEIL_ENTREPRISES_IMAGE = "/images/accueil/entreprises.webp";
+
 export type MediaSource = {
   src: string;
   width: number;

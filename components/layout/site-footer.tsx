@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { LinkedInIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
-import { POLES, RAYONS, rayonHref } from "@/lib/rayons";
+import { POLES, RAYONS, poleHref, rayonHref } from "@/lib/rayons";
 import { phoneDisplay, site, whatsappHref } from "@/lib/site";
 
 async function buildYear() {
@@ -110,11 +110,16 @@ export async function SiteFooter() {
               <ul className="mt-1 grid gap-1 md:mt-4 md:gap-3">
                 {POLES.map((pole) => (
                   <li key={pole.key}>
-                    <Link href="/entreprises" className={linkClass}>
-                      {t(`poles.${pole.key}.title`)}
+                    <Link href={poleHref(pole, locale)} className={linkClass}>
+                      {t(`poles.${pole.key}.nav`)}
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link href="/entreprises/votre-logo" className={linkClass}>
+                    {t("common.tryLogo")}
+                  </Link>
+                </li>
               </ul>
             </nav>
 

@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowRight, ChevronDown, CircleCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
+import { choicePillClass, controlClass, labelClass } from "@/components/ui/form-styles";
 import {
   DEVIS_FIELDS,
   EMPTY_DEVIS,
@@ -19,9 +20,6 @@ import { DEMANDE_TYPES, RAYONS, RAYON_KEYS } from "@/lib/rayons";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-const labelClass = "mb-2 block text-[0.875rem] font-semibold leading-5";
-const controlClass =
-  "w-full rounded-field border border-gris-300 bg-white px-4 text-base text-noir placeholder:text-gris-400 transition-[border-color,box-shadow] duration-200 ease-(--ease-bsa) focus:border-noir focus:outline-none focus:ring-3 focus:ring-noir/10 aria-invalid:border-erreur aria-invalid:focus:ring-erreur/10";
 
 /** Lit `?rayon=` et `?type=` (lien depuis une page rayon ou une carte) pour pré-remplir le formulaire. */
 function UrlPreset({ onPreset }: { onPreset: (rayon: string | null, type: string | null) => void }) {
@@ -234,11 +232,7 @@ export function DevisForm({ phone }: { phone: string }) {
                   className="peer sr-only"
                 />
                 <span
-                  className={cn(
-                    "flex h-11 cursor-pointer select-none items-center rounded-pill border px-5 text-[0.9375rem] font-semibold transition-colors duration-200 ease-(--ease-bsa)",
-                    "peer-checked:border-noir peer-checked:bg-noir peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-noir",
-                    invalid("type") ? "border-erreur" : "border-gris-300 hover:border-noir",
-                  )}
+                  className={cn(choicePillClass, invalid("type") ? "border-erreur" : "border-gris-300 hover:border-noir")}
                 >
                   {t(`types.${type}`)}
                 </span>

@@ -3,8 +3,11 @@ import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale, type StaticPathname } from "@/i18n/routing";
 import { isIndexable, site, siteUrl } from "@/lib/site";
 
-/** Lien interne typé : chemin fixe, ou page rayon avec son segment localisé. */
-export type LocalizedHref = StaticPathname | { pathname: "/sourcing/[rayon]"; params: { rayon: string } };
+/** Lien interne typé : chemin fixe, ou page rayon / page pôle avec son segment localisé. */
+export type LocalizedHref =
+  | StaticPathname
+  | { pathname: "/sourcing/[rayon]"; params: { rayon: string } }
+  | { pathname: "/entreprises/[pole]"; params: { pole: string } };
 
 /** Le lien d'une page peut dépendre de la langue (segment localisé des pages rayons). */
 export type HrefForLocale = LocalizedHref | ((locale: Locale) => LocalizedHref);

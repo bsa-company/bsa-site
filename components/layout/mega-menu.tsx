@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, Store, Building2 } from "lucide-react";
+import { ArrowRight, Building2, Stamp, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
-import { POLES, RAYONS, rayonByKey, rayonHref } from "@/lib/rayons";
+import { POLES, RAYONS, poleHref, rayonByKey, rayonHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
 const linkClass =
@@ -66,17 +66,28 @@ export function MegaPanel({
                     </Link>
                   </li>
                 ))
-              : POLES.map((pole) => (
-                  <li key={pole.key}>
-                    <Link href="/entreprises" onClick={onNavigate} className={linkClass}>
+              : [
+                  ...POLES.map((pole) => (
+                    <li key={pole.key}>
+                      <Link href={poleHref(pole, locale)} onClick={onNavigate} className={linkClass}>
+                        <span aria-hidden="true" className={iconBoxClass}>
+                          <pole.icon className="size-4" strokeWidth={1.75} />
+                        </span>
+                        {t(`poles.${pole.key}.nav`)}
+                        <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
+                      </Link>
+                    </li>
+                  )),
+                  <li key="configurateur">
+                    <Link href="/entreprises/votre-logo" onClick={onNavigate} className={linkClass}>
                       <span aria-hidden="true" className={iconBoxClass}>
-                        <pole.icon className="size-4" strokeWidth={1.75} />
+                        <Stamp className="size-4" strokeWidth={1.75} />
                       </span>
-                      {t(`poles.${pole.key}.title`)}
+                      {t("header.megaEntreprises.configurator")}
                       <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
                     </Link>
-                  </li>
-                ))}
+                  </li>,
+                ]}
           </ul>
         </div>
 
@@ -90,7 +101,7 @@ export function MegaPanel({
             <p className="mt-3 type-small text-gris-400">{t(`${mega}.featuredText`)}</p>
             <div className="mt-auto pt-6">
               <Link
-                href={isSourcing && mdd ? rayonHref(mdd, locale) : "/entreprises"}
+                href={isSourcing && mdd ? rayonHref(mdd, locale) : "/entreprises/votre-logo"}
                 onClick={onNavigate}
                 className={buttonVariants({ variant: "principalSombre" })}
               >

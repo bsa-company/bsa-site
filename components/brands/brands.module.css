@@ -105,3 +105,30 @@
   align-items: center;
   gap: 32px 64px;
 }
+
+/* Bandeau de catégories en texte (/entreprises, session 3) : même défilement que les logos, séparateur « · » */
+.word {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--color-gris-600);
+}
+.word::after {
+  content: "·";
+  content: "·" / ""; /* décoratif : non lu par les lecteurs d'écran */
+  margin-inline: 24px;
+  color: var(--color-gris-400);
+}
+
+/* Mouvement réduit : liste statique centrée, sans séparateur en fin de ligne */
+@media (prefers-reduced-motion: reduce) {
+  .row:has(.word) {
+    gap: 8px 0;
+  }
+}

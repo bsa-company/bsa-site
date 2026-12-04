@@ -1,12 +1,13 @@
 import { getImageProps } from "next/image";
-import { preload } from "react-dom";
 import type { MediaSource } from "@/lib/media";
 import { cn } from "@/lib/utils";
 
 /**
  * Photo de premier écran avec direction artistique : une photo large (16:9) à partir de `breakpoint`
  * (1024 px par défaut), une photo verticale (4:5) en dessous. Un seul `<img>` dans un `<picture>` : le navigateur ne
- * télécharge que la bonne image, préchargée avec une requête média (LCP).
+ * télécharge que la bonne image, préchargée avec une requête média (LCP). Les `<link rel="preload">` sont rendus par
+ * le composant (React les place dans le <head>) plutôt qu'émis par `preload()` : un indice `preload()` arrive aussi
+ * avec le préchargement de la page par un lien (prefetch de Next) et ferait télécharger la photo d'une autre page.
  * Remplit son parent (`absolute inset-0`) ; le fond uni du parent reste dessous, en secours.
  * Si une des deux photos manque, rien n'est affiché (le parent garde son emplacement).
  */
@@ -46,11 +47,10 @@ export function ArtDirectedMedia({
 
   const WIDE = `(min-width: ${breakpoint}px)`;
   const TALL = `(max-width: ${breakpoint - 0.02}px)`;
-  preload(wide.src, { as: "image", imageSrcSet: wideSrcSet, imageSizes: "100vw", media: WIDE, fetchPriority: "high" });
-  preload(tall.src, { as: "image", imageSrcSet: tallSrcSet, imageSizes: "100vw", media: TALL, fetchPriority: "high" });
-
   return (
     <div data-image-slot={slot} data-media="photo" className={cn("absolute inset-0 overflow-hidden", className)}>
+      <link rel="preload" as="image" imageSrcSet={wideSrcSet} imageSizes="100vw" media={WIDE} fetchPriority="high" />
+      <link rel="preload" as="image" imageSrcSet={tallSrcSet} imageSizes="100vw" media={TALL} fetchPriority="high" />
       <picture>
         <source media={WIDE} srcSet={wideSrcSet} sizes="100vw" />
         <img

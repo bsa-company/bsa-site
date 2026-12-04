@@ -1,7 +1,8 @@
-# Images du site BSA Company (session 2 bis)
+# Images du site BSA Company (sessions 2 bis et 3)
 
 Le site est noir, blanc et gris : **la couleur vient des photos** (et des logos de marques). Les 18 photos livrées le
-3 décembre 2026 sont **toutes intégrées** (session 2 bis, 4 décembre 2026). Les emplacements sans photo affichent
+3 décembre 2026 sont **toutes intégrées** (session 2 bis, 4 décembre 2026), ainsi que les 8 photos de produits du
+configurateur (session 3, partie D). Les emplacements sans photo affichent
 toujours un fond uni (gris 100 `#F2F2F0` ou anthracite `#161616`), un grain très léger et une icône liée au sujet
 (règle A2 de CLAUDE.md) : le composant `<Media>` reste en place pour les emplacements futurs.
 
@@ -81,14 +82,41 @@ Cartes photo carrées : titre blanc en bas à gauche (même voile que les rayons
 | `entreprises-supplies` | `public/images/entreprises/pole-fournitures.webp` | `pole-fournitures.png` | 1:1 · 1254 × 1254 | **intégrée** |
 | `entreprises-tech` | `public/images/entreprises/pole-tech.webp` | `pole-tech.png` | 1:1 · 1254 × 1254 | **intégrée** |
 
+Les mêmes photos servent au premier écran des pages pôles (`/entreprises/personnalisation`, `/fournitures`, `/tech`,
+carrées à droite en desktop, au-dessus en mobile) et aux cartes 4:5 de `/entreprises`.
 La photo du pôle Tech montre des produits Apple et Samsung : les **logos officiels** Apple et Samsung restent à fournir
-pour la page Entreprises complète (session 3).
+(la page Tech n'affiche pour l'instant que du texte).
 
-## D. Plus utilisés
+## D. Configurateur « Votre logo partout » (session 3)
+
+8 photos de produits **vierges**, carrées, vue de face, fond `#F2F2F0`. Optimisées par
+`node scripts/optimize-images.mjs ~/Desktop/bsa-images/configurateur` (WebP 82, carré exact recadré au centre si
+besoin — le mug livré faisait 1268 × 1241). Utilisées par l'aperçu, les vignettes (72 px), la vue « Pack complet », la
+démonstration de `/entreprises` et l'image téléchargée (PNG à la taille de la photo).
+
+| Emplacement | Fichier | Source livrée | Taille | Ton | Emplacements d'impression |
+|---|---|---|---|---|---|
+| `configurateur-mug` | `public/images/configurateur/mug.webp` | `produit-mug.png` | 1241 × 1241 | clair, pâle | Face |
+| `configurateur-gourde` | `public/images/configurateur/gourde.webp` | `produit-gourde.png` | 1254 × 1254 | sombre | Face |
+| `configurateur-tshirt` | `public/images/configurateur/tshirt.webp` | `produit-tshirt.png` | 1254 × 1254 | clair, pâle | Cœur, Centre |
+| `configurateur-sweat` | `public/images/configurateur/sweat.webp` | `produit-sweat.png` | 1254 × 1254 | sombre | Cœur, Centre |
+| `configurateur-doudoune` | `public/images/configurateur/doudoune.webp` | `produit-doudoune.png` | 1254 × 1254 | sombre | Cœur |
+| `configurateur-totebag` | `public/images/configurateur/totebag.webp` | `produit-totebag.png` | 1254 × 1254 | clair, pâle | Centre |
+| `configurateur-housse` | `public/images/configurateur/housse.webp` | `produit-housse.png` | 1254 × 1254 | clair | Centre (perspective) |
+| `configurateur-tapis` | `public/images/configurateur/tapis.webp` | `produit-tapis.png` | 1254 × 1254 | sombre | Centre, Coin (perspective) |
+
+Zones d'impression : `lib/configurateur/produits.ts` (mesures commentées, en % de la photo). La housse (légèrement
+de biais) et le tapis (vu d'en haut) ont un **plan** incliné en 3D (`perspective` en `cqw`, `rotateX`, `rotateY`,
+`rotate`), ajusté par moindres carrés sur les 4 coins détectés sur la photo. **Toute nouvelle photo d'un produit
+impose de remesurer sa zone** (et son plan s'il n'est pas de face). Logo d'exemple : `logo-exemple-nova.svg` (noir) et
+`logo-exemple-nova-blanc.svg`, marque fictive dessinée pour le site.
+
+## E. Plus utilisés
 
 - `menu-sourcing`, `menu-entreprises` (menu mobile) : le menu mobile est un accordéon sans image.
+- Bloc « Bientôt » de `/entreprises` : remplacé par la page complète (session 3).
 
-## E. Autres fichiers déjà fournis
+## F. Autres fichiers déjà fournis
 
 | Fichier | Usage |
 |---|---|

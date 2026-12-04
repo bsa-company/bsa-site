@@ -1,11 +1,10 @@
 import { ArrowDown, ArrowRight, Check, Truck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ACCUEIL_SOURCING_IMAGE } from "@/components/home/hero-split";
 import { buttonVariants } from "@/components/ui/button";
 import { ArtDirectedMedia } from "@/components/visuals/art-directed-media";
 import { Media } from "@/components/visuals/media";
-import { getMedia } from "@/lib/media";
+import { ACCUEIL_SOURCING_IMAGE, getMedia } from "@/lib/media";
 import { devisHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 

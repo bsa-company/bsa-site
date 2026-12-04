@@ -9,14 +9,15 @@ import { cn } from "@/lib/utils";
 
 /**
  * Choix FR / EN, en pastille. Lien direct vers la même page dans l'autre langue
- * (`/entreprises` ↔ `/en/business`, `/sourcing/epicerie-salee` ↔ `/en/sourcing/savoury-grocery`).
+ * (`/entreprises` ↔ `/en/business`, `/sourcing/epicerie-salee` ↔ `/en/sourcing/savoury-grocery`,
+ * `/entreprises/fournitures` ↔ `/en/business/office-supplies`).
  * Chaque choix fait 44 × 44 px au minimum (règle A9).
  */
 export function LocaleSwitch({ className, tone = "clair" }: { className?: string; tone?: "clair" | "sombre" }) {
   const t = useTranslations("header");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
-  const params = useParams<{ rayon?: string }>();
+  const params = useParams<{ rayon?: string; pole?: string }>();
 
   return (
     <div
@@ -43,7 +44,7 @@ export function LocaleSwitch({ className, tone = "clair" }: { className?: string
         ) : (
           <a
             key={code}
-            href={getPathname({ locale: code, href: equivalentHref(pathname, locale, code, params.rayon) })}
+            href={getPathname({ locale: code, href: equivalentHref(pathname, locale, code, params) })}
             hrefLang={code}
             lang={code}
             className={cn(

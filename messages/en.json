@@ -20,7 +20,11 @@
     "notFound": {
       "title": "Page not found"
     },
-    "ogAlt": "BSA Company logo"
+    "ogAlt": "BSA Company logo",
+    "configurateur": {
+      "title": "Your logo everywhere: try your logo on our products",
+      "description": "Drop your logo and see it straight away on our mugs, bottles, T-shirts, hoodies, puffer jackets, tote bags, laptop sleeves and mouse mats. Nothing is uploaded: everything stays on your device."
+    }
   },
   "common": {
     "skip": "Skip to content",
@@ -42,7 +46,8 @@
     "quoteSubjectSourcing": "Sourcing quote request",
     "quoteSubjectEntreprises": "Business quote request",
     "quoteSubject": "Quote request",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "tryLogo": "Try it with my logo"
   },
   "announcement": {
     "label": "BSA at a glance",
@@ -76,10 +81,11 @@
     "megaEntreprises": {
       "sup": "3 offers",
       "all": "Our business offer",
-      "featuredEyebrow": "Business",
-      "featuredTitle": "Your logo everywhere.",
-      "featuredText": "Bottles, mugs, puffer jackets, clothing: your teams' equipment, in your colours.",
-      "featuredCta": "See the offer"
+      "featuredEyebrow": "Your logo everywhere",
+      "featuredTitle": "See your logo on our products.",
+      "featuredText": "Drop your logo: it appears straight away on our mugs, bottles, clothing and accessories. Nothing is uploaded.",
+      "featuredCta": "Try it with my logo",
+      "configurator": "Your logo everywhere: the configurator"
     },
     "quoteShort": "Quote"
   },
@@ -105,17 +111,20 @@
     "logo": {
       "tag": "Branding",
       "title": "Your logo everywhere",
-      "text": "Bottles, mugs, puffer jackets, laptop sleeves, mouse mats, clothing: every item with your logo."
+      "text": "Bottles, mugs, puffer jackets, laptop sleeves, mouse mats, clothing: every item with your logo.",
+      "nav": "Custom merchandise"
     },
     "supplies": {
       "tag": "Supplies",
       "title": "Office supplies",
-      "text": "Coffee and every office consumable, delivered as you use them."
+      "text": "Coffee and every office consumable, delivered as you use them.",
+      "nav": "Office supplies"
     },
     "tech": {
       "tag": "Tech",
       "title": "Apple and Samsung",
-      "text": "Apple and Samsung reseller: iPhone, Mac, computers, cables, chargers and accessories."
+      "text": "Apple and Samsung reseller: iPhone, Mac, computers, cables, chargers and accessories.",
+      "nav": "Apple and Samsung"
     }
   },
   "hero": {
@@ -315,16 +324,6 @@
     "privacy": "Privacy",
     "rights": "All rights reserved.",
     "strip": "Retailers and companies · Made in France and across Europe"
-  },
-  "soon": {
-    "badge": "Coming soon",
-    "note": "The full page is coming soon. In the meantime, our team is available Monday to Friday, 9 am to 7 pm (Paris time).",
-    "back": "Back to home",
-    "entreprises": {
-      "title": "Equipment for companies.",
-      "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
-      "other": "See our sourcing offer"
-    }
   },
   "legal": {
     "title": "Legal notice",
@@ -692,6 +691,427 @@
       ],
       "metaTitle": "One Shot deals for retailers",
       "metaDescription": "One-off lots in limited quantities, gone fast: get BSA's One Shot deals by email as soon as they are available."
+    }
+  },
+  "entreprisesPage": {
+    "hero": {
+      "eyebrow": "Business · For your teams",
+      "title": "Equip your people, in your colours.",
+      "lead": "Items with your logo, office supplies and Apple and Samsung tech.",
+      "checks": [
+        "Dozens of customisable products",
+        "Apple and Samsung reseller"
+      ],
+      "checksLabel": "In short"
+    },
+    "categories": {
+      "label": "What we customise",
+      "items": [
+        "Bottles",
+        "Mugs",
+        "Puffer jackets",
+        "Hoodies",
+        "T-shirts",
+        "Tote bags",
+        "Laptop sleeves",
+        "Mouse mats",
+        "Polo shirts",
+        "Caps",
+        "Notebooks",
+        "Pens",
+        "Flasks",
+        "Backpacks",
+        "Power banks"
+      ]
+    },
+    "poles": {
+      "eyebrow": "Three offers",
+      "title": "One supplier for everything your teams use."
+    },
+    "teaser": {
+      "eyebrow": "Your logo everywhere",
+      "title": "See your logo on our products, straight away.",
+      "text": "Drop your logo: it instantly appears on our mugs, bottles, T-shirts, puffer jackets and tote bags. Nothing is uploaded, everything stays on your device.",
+      "cta": "Try it with my logo",
+      "demoLabel": "Demo: the NOVA sample logo on a mug, a T-shirt, a bottle and a tote bag"
+    },
+    "uses": {
+      "eyebrow": "Use cases",
+      "title": "For every moment in the life of your teams.",
+      "items": [
+        {
+          "title": "Welcoming new employees",
+          "text": "A welcome pack with your logo, ready on day one: bottle, mug, notebook, hoodie."
+        },
+        {
+          "title": "Seminars and events",
+          "text": "Tote bags, T-shirts, notebooks and pens in your colours, for every participant."
+        },
+        {
+          "title": "End-of-year gifts",
+          "text": "Puffer jackets, hoodies, flasks: useful gifts with your logo that your people keep."
+        },
+        {
+          "title": "Tech for your teams",
+          "text": "iPhone, Mac, Galaxy and accessories, with the same point of contact as for everything else."
+        }
+      ]
+    },
+    "stats": {
+      "label": "BSA Business in figures",
+      "items": [
+        {
+          "value": "Dozens",
+          "label": "of customisable products"
+        },
+        {
+          "value": "Thousands",
+          "label": "of employees equipped"
+        },
+        {
+          "value": "Apple & Samsung",
+          "label": "reseller"
+        },
+        {
+          "value": "Just one",
+          "label": "point of contact"
+        }
+      ]
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "From your need to delivery, in four steps.",
+      "lead": "No account required. One point of contact from start to finish.",
+      "items": [
+        {
+          "title": "You describe what you need",
+          "text": "Products, quantities, your logo: through the form, by phone or by email.",
+          "chip": "No account required"
+        },
+        {
+          "title": "We suggest a selection",
+          "text": "A selection of products for your teams, with mock-ups featuring your logo.",
+          "chip": "Mock-ups with your logo"
+        },
+        {
+          "title": "You approve the quote",
+          "text": "You approve the selection, the mock-ups and the quote: we place the order.",
+          "chip": "Priced proposal"
+        },
+        {
+          "title": "We deliver",
+          "text": "We deliver your products with your logo, with the same point of contact all the way.",
+          "chip": "Delivery time: TODO-RAPHY"
+        }
+      ]
+    },
+    "devis": {
+      "eyebrow": "Business quote",
+      "title": "Your quote, in your colours.",
+      "lead": "Tell us what you need: we come back to you with a selection, mock-ups with your logo and a quote.",
+      "guarantees": [
+        "No account required",
+        "Mock-ups with your logo alongside the quote",
+        "One point of contact, from quote to delivery"
+      ],
+      "contact": "Rather talk to someone? Call us on <link>{phone}</link>."
+    },
+    "faq": {
+      "eyebrow": "Business FAQ",
+      "title": "Your questions about equipping your teams.",
+      "items": [
+        {
+          "q": "What is the minimum order quantity?",
+          "a": "TODO-RAPHY — minimum quantities per product to be confirmed by BSA."
+        },
+        {
+          "q": "What are the lead times?",
+          "a": "TODO-RAPHY — production and delivery times to be confirmed by BSA."
+        },
+        {
+          "q": "Which marking techniques do you use?",
+          "a": "TODO-RAPHY — marking techniques (embroidery, screen printing, engraving…) to be confirmed by BSA."
+        },
+        {
+          "q": "Can you deliver to several sites?",
+          "a": "TODO-RAPHY — delivery to several sites to be confirmed by BSA."
+        },
+        {
+          "q": "How does invoicing work?",
+          "a": "TODO-RAPHY — invoicing terms to be confirmed by BSA."
+        },
+        {
+          "q": "Can I see my logo before ordering?",
+          "a": "Yes. With our “Your logo everywhere” configurator, your logo appears straight away on our products, without uploading anything. With your quote, we then send you mock-ups featuring your logo."
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "A project for your teams? Let's talk.",
+      "lead": "Call us or write to us: one point of contact answers you, from the selection to delivery."
+    }
+  },
+  "devisEntreprises": {
+    "fields": {
+      "name": "Name",
+      "company": "Company",
+      "role": "Job title",
+      "email": "Email",
+      "phone": "Phone",
+      "headcount": "Number of employees",
+      "poles": "Offers concerned",
+      "products": "Products and quantities",
+      "message": "Message"
+    },
+    "placeholders": {
+      "role": "E.g. office manager, HR director, purchasing",
+      "headcount": "Choose a range",
+      "products": "E.g. 200 bottles, 200 hoodies, 50 mugs",
+      "message": "What you need, your deadline, the number of sites to deliver…"
+    },
+    "headcounts": {
+      "lt50": "Fewer than 50",
+      "50-250": "50 to 250",
+      "250-1000": "250 to 1,000",
+      "1000-5000": "1,000 to 5,000",
+      "gt5000": "More than 5,000"
+    },
+    "poles": {
+      "logo": "Branding",
+      "supplies": "Supplies",
+      "tech": "Tech"
+    },
+    "errors": {
+      "headcount": "Choose the number of employees.",
+      "poles": "Choose at least one offer.",
+      "need": "Describe what you need or list the products you want (at least 10 characters)."
+    },
+    "fromConfigurator": "Products chosen in the configurator: you can edit the list.",
+    "productLine": "{product} ({placement}): {quantity}",
+    "productLineNoQuantity": "{product} ({placement}): quantity to be confirmed",
+    "logoNote": "Your logo: attach it to the email that will open. Soon, you will be able to send it straight from this form.",
+    "mail": {
+      "subject": "Business quote request — {company}",
+      "intro": "Hello,\n\nHere is my quote request:",
+      "logo": "Logo: attached."
+    }
+  },
+  "configurateur": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "entreprises": "Business",
+    "eyebrow": "Your logo everywhere",
+    "title": "Your logo on our products, straight away.",
+    "lead": "Drop your logo, adjust the colour, size and position, then request your quote.",
+    "products": {
+      "mug": {
+        "name": "Mug",
+        "alt": "a white mug"
+      },
+      "gourde": {
+        "name": "Bottle",
+        "alt": "a black bottle"
+      },
+      "tshirt": {
+        "name": "T-shirt",
+        "alt": "a white T-shirt"
+      },
+      "sweat": {
+        "name": "Hoodie",
+        "alt": "a black hoodie"
+      },
+      "doudoune": {
+        "name": "Puffer jacket",
+        "alt": "a black puffer jacket"
+      },
+      "totebag": {
+        "name": "Tote bag",
+        "alt": "an off-white tote bag"
+      },
+      "housse": {
+        "name": "Laptop sleeve",
+        "alt": "a grey laptop sleeve"
+      },
+      "tapis": {
+        "name": "Mouse mat",
+        "alt": "a black mouse mat"
+      }
+    },
+    "placements": {
+      "face": "Front",
+      "coeur": "Chest",
+      "centre": "Centre",
+      "coin": "Corner"
+    },
+    "productsLabel": "Product",
+    "blocks": {
+      "logo": "Your logo",
+      "color": "Logo colour",
+      "size": "Size",
+      "placement": "Position",
+      "actions": "Your pack"
+    },
+    "drop": {
+      "title": "Drop your logo",
+      "hint": "or click to choose a file",
+      "active": "Release to drop your logo",
+      "formats": "PNG, JPG, WEBP or SVG · 10 MB max",
+      "privacy": "Your logo stays on your device. Nothing is uploaded.",
+      "replace": "Replace",
+      "remove": "Remove",
+      "loading": "Reading your logo…",
+      "thumbnail": "Your logo"
+    },
+    "errors": {
+      "format": "This format is not accepted. Choose a PNG, JPG, WEBP or SVG file.",
+      "size": "This file is larger than 10 MB. Choose a lighter file.",
+      "read": "This file cannot be read. Try another format (preferably PNG or SVG)."
+    },
+    "example": "Example: drop your logo to see it here instead",
+    "colors": {
+      "original": "Original colours",
+      "blanc": "White",
+      "noir": "Black"
+    },
+    "autoWhite": "On this dark product, your logo automatically turns white.",
+    "autoBlack": "On this light product, your logo automatically turns black.",
+    "removeWhite": "Remove white background",
+    "removeWhiteHint": "Makes the white background of a JPG, or of a PNG without transparency, transparent.",
+    "sizeValue": "{value}%",
+    "actions": {
+      "pack": "See the full pack",
+      "download": "Download the preview",
+      "quote": "Request a quote for this pack",
+      "back": "Back to the preview"
+    },
+    "pack": {
+      "title": "Your full pack",
+      "lead": "Your 8 products with your logo. Enter the quantities you want, then request your quote.",
+      "decrease": "Remove one item: {product}",
+      "increase": "Add one item: {product}",
+      "quantity": "Quantity: {product}",
+      "total": "Total",
+      "items": "{count, plural, =0 {No items} one {{formatted} item} other {{formatted} items}}"
+    },
+    "live": {
+      "loaded": "Logo loaded: {name}",
+      "removed": "Logo removed. The sample logo is shown.",
+      "product": "Product: {product}",
+      "color": "Logo colour: {color}",
+      "size": "Size: {value}%",
+      "placement": "Position: {placement}",
+      "removeWhiteOn": "White background removed",
+      "removeWhiteOff": "White background kept",
+      "downloaded": "Preview downloaded",
+      "packView": "Full pack shown",
+      "previewView": "Preview shown",
+      "total": "Total: {count}"
+    },
+    "alt": {
+      "user": "Preview: your logo on {product}, {placement} position",
+      "example": "Preview: the NOVA sample logo on {product}, {placement} position"
+    },
+    "fileName": "logo-preview-{product}.png"
+  },
+  "polePages": {
+    "breadcrumb": "Breadcrumb",
+    "home": "Home",
+    "entreprises": "Business",
+    "families": "Product families",
+    "ctaTitle": "A project for your teams?",
+    "ctaText": "Describe what you need: we come back to you with a selection and a quote.",
+    "ctaButton": "Request a quote",
+    "others": "Our other offers",
+    "logo": {
+      "metaTitle": "Custom merchandise: your logo on all your teams' items",
+      "metaDescription": "Clothing, office, drinkware, bags, tech accessories: dozens of products customised with your logo. Try your logo online, without uploading anything.",
+      "title": "Custom merchandise with your logo",
+      "lead": "Clothing, office, drinkware, bags, tech accessories: dozens of customisable products, in your colours.",
+      "families": [
+        {
+          "name": "Clothing",
+          "items": [
+            "T-shirts",
+            "Hoodies",
+            "Polo shirts",
+            "Puffer jackets",
+            "Caps"
+          ]
+        },
+        {
+          "name": "Office",
+          "items": [
+            "Notebooks",
+            "Pens",
+            "Mouse mats",
+            "Laptop sleeves"
+          ]
+        },
+        {
+          "name": "Drinkware",
+          "items": [
+            "Mugs",
+            "Bottles",
+            "Flasks"
+          ]
+        },
+        {
+          "name": "Bags",
+          "items": [
+            "Tote bags",
+            "Backpacks"
+          ]
+        },
+        {
+          "name": "Tech accessories",
+          "items": [
+            "Chargers",
+            "Power banks"
+          ]
+        }
+      ],
+      "tryEyebrow": "Your logo everywhere",
+      "tryTitle": "Try it with your logo.",
+      "tryText": "Drop your logo: it appears straight away on our products. Nothing is uploaded.",
+      "tryCta": "Try it with my logo"
+    },
+    "supplies": {
+      "metaTitle": "Office supplies and consumables, delivered as you use them",
+      "metaDescription": "Coffee, tea, water and drinks, snacks, stationery, hygiene and cleaning consumables: your office supplies, delivered as you use them.",
+      "title": "Office supplies",
+      "lead": "Coffee, tea, drinks, stationery and office consumables, delivered as you use them.",
+      "items": [
+        "Coffee",
+        "Tea",
+        "Water and drinks",
+        "Snacks",
+        "Stationery",
+        "Hygiene and cleaning consumables"
+      ],
+      "principleEyebrow": "How it works",
+      "principleTitle": "Delivered as you use them.",
+      "principleText": "We deliver your supplies according to what your teams use, with one point of contact for the whole office.",
+      "frequency": "Delivery frequency: TODO-RAPHY"
+    },
+    "tech": {
+      "metaTitle": "Apple and Samsung reseller for companies",
+      "metaDescription": "iPhone, Mac, iPad, AirPods, Galaxy, Galaxy tablets, accessories, cables and chargers: Apple and Samsung reseller to equip your teams.",
+      "title": "Apple and Samsung",
+      "lead": "Apple and Samsung reseller: smartphones, computers, tablets and accessories for your teams.",
+      "resellerEyebrow": "Tech",
+      "resellerTitle": "Apple and Samsung reseller.",
+      "resellerText": "Equip your teams with iPhone, Mac, iPad and Galaxy, with the same point of contact as for the rest of your equipment.",
+      "items": [
+        "iPhone",
+        "Mac",
+        "iPad",
+        "AirPods",
+        "Galaxy",
+        "Galaxy tablets",
+        "Accessories",
+        "Cables and chargers"
+      ]
     }
   }
 }

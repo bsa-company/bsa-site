@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 /**
  * Voiles posés sur les photos (utilitaires `veil-*` de app/globals.css) :
  * - `bas` : noir 0 % (haut) → 65 % (bas) ;
- * - `carte` : noir 0 % (à 45 % de la hauteur) → 60 % (bas), cartes des rayons et des pôles ;
+ * - `carte` : noir 0 % (à 45 % de la hauteur) → 65 % (bas), cartes des rayons et des pôles ;
  * - `haut` : noir 55 % (haut) → 0 % (milieu), texte blanc en haut ;
  * - `gauche` : noir 65 % (gauche) → 0 % (à 60 % de la largeur), texte blanc à gauche ;
  * - `plein` : noir 75 % uniforme (fond de bloc) ;
