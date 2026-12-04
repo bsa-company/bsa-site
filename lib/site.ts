@@ -19,8 +19,20 @@ export const site = {
    * TODO-RAPHY : numéro WhatsApp au format international, chiffres seuls (ex. 336XXXXXXXX).
    * Tant que la valeur n'est pas un numéro, le bouton WhatsApp renvoie vers la section contact.
    */
-  whatsapp: "TODO-RAPHY",
+  whatsapp: "",
 } as const;
+
+/**
+ * Environnement du site (`NEXT_PUBLIC_SITE_ENV`) : `production` sur le vrai domaine, toute autre valeur
+ * (ou rien) pour la prévisualisation. En production, tout ce qui attend encore une information de BSA
+ * (« TODO-RAPHY ») est masqué automatiquement : questions de FAQ, lignes des mentions légales.
+ */
+export const isProductionSite = process.env.NEXT_PUBLIC_SITE_ENV === "production";
+
+/** Texte encore en attente d'une information de BSA. */
+export function isTodo(text: string): boolean {
+  return text.includes("TODO-RAPHY");
+}
 
 /** Numéro affiché : format français en FR, format international en EN. */
 export function phoneDisplay(locale: string): string {

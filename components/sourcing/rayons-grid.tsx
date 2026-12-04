@@ -11,8 +11,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * Grille des rayons (parties B2 et D3) : 8 cartes (4 colonnes desktop, 2 en tablette et en mobile),
- * ratio 1:1 (4:5 en mobile), emplacement clair avec l'icône du rayon, titre H3 noir en bas à gauche
- * avec une flèche ; toute la carte mène à la page du rayon. Dessous : pastilles MDD et One Shot.
+ * ratio 1:1 (4:5 en mobile) ; toute la carte mène à la page du rayon. Dessous : pastilles MDD et One Shot.
+ * - Avec photo : titre H3 BLANC en bas à gauche, sur un voile noir 0 % (à 45 % de la hauteur) → 60 % (bas) ;
+ *   pas de bordure ; au survol, montée de 4 px et zoom de la photo à 1,04 (600 ms).
+ * - Sans photo : emplacement clair avec l'icône du rayon, bordure gris 200, titre noir.
  */
 export async function RayonsGrid({
   id,
@@ -30,6 +32,7 @@ export async function RayonsGrid({
   moreLabel?: string;
 }) {
   const t = await getTranslations("rayons");
+  const ti = await getTranslations("images.rayons");
   const locale = (await getLocale()) as Locale;
   const cartes = RAYONS.filter((rayon) => RAYONS_CARTES.includes(rayon.key));
   const pastilles = RAYONS.filter((rayon) => RAYONS_PASTILLES.includes(rayon.key));
@@ -47,14 +50,18 @@ export async function RayonsGrid({
               <li key={rayon.key}>
                 <Link
                   href={rayonHref(rayon, locale)}
-                  className="card-lift relative flex aspect-[4/5] items-end overflow-hidden rounded-card border border-gris-200 md:aspect-square"
+                  className={cn(
+                    "relative flex aspect-[4/5] items-end overflow-hidden rounded-card md:aspect-square",
+                    source ? "card-photo" : "card-lift border border-gris-200",
+                  )}
                 >
                   <Media
                     slot={`rayon-${rayon.key}`}
                     source={source}
                     icon={rayon.icon}
-                    sizes="(min-width: 80rem) 320px, (min-width: 64rem) 25vw, 50vw"
-                    veil
+                    alt={ti(rayon.key)}
+                    sizes="(min-width: 80rem) 308px, (min-width: 64rem) 23vw, (min-width: 48rem) 46vw, 44vw"
+                    veil="carte"
                     zoom
                     iconClassName="size-12 md:size-16"
                   />
@@ -64,7 +71,7 @@ export async function RayonsGrid({
                       source ? "text-white" : "text-noir",
                     )}
                   >
-                    <h3 className="type-h3">{t(rayon.key)}</h3>
+                    <h3 className={cn("type-h3", source && "text-on-photo")}>{t(rayon.key)}</h3>
                     <ArrowRight aria-hidden="true" className="arrow-slide mb-1 size-4 shrink-0" />
                   </div>
                 </Link>

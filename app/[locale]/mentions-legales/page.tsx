@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "@/components/ui/section-head";
 import { pageMetadata } from "@/lib/seo";
-import { phoneDisplay, site } from "@/lib/site";
+import { isProductionSite, phoneDisplay, site } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -20,17 +20,26 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Mentions légales — gabarit à compléter (session « mentions légales et RGPD »).
  * TODO-RAPHY : raison sociale, forme juridique, capital, siège, RCS, TVA, directeur de la publication.
+ * Les informations manquantes sont signalées sur la prévisualisation et masquées en production
+ * (`NEXT_PUBLIC_SITE_ENV=production`).
  */
 export default async function LegalPage() {
   const t = await getTranslations("legal");
   const locale = await getLocale();
 
-  const rows: { label: string; value: string }[] = [
-    { label: t("publisher"), value: "BSA Company — TODO-RAPHY (forme juridique, capital, siège social, RCS, n° de TVA)" },
-    { label: t("director"), value: "TODO-RAPHY" },
-    { label: t("host"), value: `${t("hostValue")} — TODO-RAPHY (adresse de l'hébergeur à vérifier)` },
+  // `todo` : information attendue de BSA (affichée seulement hors production).
+  const all: { label: string; value: string; todo?: string }[] = [
+    { label: t("publisher"), value: "BSA Company", todo: "forme juridique, capital, siège social, RCS, n° de TVA" },
+    { label: t("director"), value: "", todo: "nom du directeur de la publication" },
+    { label: t("host"), value: t("hostValue"), todo: "adresse de l'hébergeur à vérifier" },
     { label: t("contact"), value: `${phoneDisplay(locale)} · ${site.email}` },
   ];
+  const rows = all
+    .map((row) => ({
+      label: row.label,
+      value: isProductionSite || !row.todo ? row.value : [row.value, `TODO-RAPHY (${row.todo})`].filter(Boolean).join(" — "),
+    }))
+    .filter((row) => row.value);
 
   return (
     <section data-theme="clair" className="section-y">

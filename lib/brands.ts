@@ -26,13 +26,11 @@ export const BRANDS: Brand[] = [
   { key: "nutella", name: "Nutella", file: "/brands/nutella.svg", width: 251, height: 73.1, weight: 0.95, rayons: ["sucree"] },
   { key: "ferrero", name: "Ferrero", file: "/brands/ferrero.svg", width: 238.1, height: 30.1, weight: 1, rayons: ["sucree"] },
   { key: "milka", name: "Milka", file: "/brands/milka.svg", width: 491.5, height: 238.3, weight: 1, rayons: ["sucree"] },
-  // TODO-RAPHY : logo vectoriel officiel de Lindt (le site lindt.fr ne propose qu'un PNG de 143 × 40 px).
-  { key: "lindt", name: "Lindt", file: "/brands/lindt.png", width: 143, height: 40, weight: 1.08, rayons: ["sucree"] },
+  { key: "lindt", name: "Lindt", file: "/brands/lindt.svg", width: 162.35, height: 45.7, weight: 1.08, rayons: ["sucree"] },
   { key: "haribo", name: "Haribo", file: "/brands/haribo.png", width: 334, height: 96, weight: 0.95, rayons: ["sucree"] },
   { key: "kelloggs", name: "Kellogg's", file: "/brands/kelloggs.svg", width: 999.5, height: 349.5, weight: 1, rayons: ["sucree"] },
   { key: "lu", name: "LU", file: "/brands/lu.svg", width: 264.7, height: 356.4, weight: 1, rayons: ["sucree"] },
-  // TODO-RAPHY : logo officiel complet de Pringles (avec le visage de « Mr. P ») introuvable en accès libre.
-  // La marque n'est pas affichée tant que le fichier n'est pas fourni (voir docs/marques.md).
+  { key: "pringles", name: "Pringles", file: "/brands/pringles.svg", width: 58.7, height: 75, weight: 1, rayons: ["aperitif"] },
   { key: "lays", name: "Lay's", file: "/brands/lays.svg", width: 251.5, height: 231.6, weight: 1, rayons: ["aperitif"] },
   { key: "coca-cola", name: "Coca-Cola", file: "/brands/coca-cola.svg", width: 615.4, height: 193.1, weight: 1.05, rayons: ["boissons"] },
   { key: "red-bull", name: "Red Bull", file: "/brands/red-bull.svg", width: 600.9, height: 142.9, weight: 0.95, rayons: ["boissons"] },

@@ -21,10 +21,11 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
   const tp = await getTranslations(`rayonPages.${rayon.key}`);
   const tr = await getTranslations("rayons");
   const tb = await getTranslations("brands");
+  const ti = await getTranslations("images.rayons");
   const products = tp.raw("products") as string[];
   const brands = brandsForRayon(rayon.key);
   const others = RAYONS.filter((other) => other.key !== rayon.key);
-  // Une seule image par rayon (docs/images-a-generer.md) : la carte 1:1 et ce premier écran en sont deux recadrages.
+  // Une seule image carrée par rayon (docs/images-a-generer.md) : carte de la grille et premier écran.
   const source = await getMedia(rayon.image);
   const isMdd = rayon.key === "mdd";
   const isOneShot = rayon.key === "oneshot";
@@ -37,20 +38,10 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
 
   return (
     <>
-      {/* ---------- Premier écran : 60svh (min 480 px), emplacement sombre avec l'icône du rayon ---------- */}
+      {/* ---------- Premier écran : fond noir ; photo carrée du rayon à droite (desktop, 50 %, arrondi 16 px),
+          au-dessus du texte en mobile (1:1) ; sans photo, emplacement sombre avec l'icône du rayon ---------- */}
       <section id="premier-ecran" data-theme="sombre" aria-labelledby="rayon-titre" className="relative overflow-hidden">
-        <Media
-          slot={`rayon-${rayon.key}`}
-          source={source}
-          icon={rayon.icon}
-          tone="sombre"
-          sizes="100vw"
-          preload
-          veil
-          iconWrapClassName="items-start justify-end p-5 md:items-center md:p-8 md:pr-[8vw]"
-          iconClassName="size-14 md:size-48"
-        />
-        <div className="container-bsa relative flex min-h-[max(480px,60svh)] flex-col pb-12 pt-6 md:pb-16">
+        <div className="container-bsa relative pb-12 pt-6 md:pb-16">
           <nav aria-label={t("breadcrumb")}>
             <ol className="flex flex-wrap items-center gap-1 pr-16 text-[0.8125rem] leading-5 text-gris-400 md:pr-0">
               <li>
@@ -75,12 +66,26 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
             </ol>
           </nav>
 
-          <div className="mt-auto max-w-[640px] pt-16">
-            <p className="eyebrow">{t("sourcing")}</p>
-            <h1 id="rayon-titre" className="type-h1 mt-5">
-              {tp("title")}
-            </h1>
-            <p className="mt-5 type-lead text-gris-400">{tp("lead")}</p>
+          <div className="mt-4 grid items-center gap-8 md:mt-6 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-square overflow-hidden rounded-card lg:order-2">
+              <Media
+                slot={`rayon-${rayon.key}`}
+                source={source}
+                icon={rayon.icon}
+                tone="sombre"
+                alt={ti(rayon.key)}
+                sizes="(min-width: 80rem) 616px, (min-width: 64rem) 46vw, calc(100vw - 40px)"
+                preload
+                iconClassName="size-16 md:size-32"
+              />
+            </div>
+            <div className="max-w-[640px] lg:order-1">
+              <p className="eyebrow">{t("sourcing")}</p>
+              <h1 id="rayon-titre" className="type-h1 mt-5">
+                {tp("title")}
+              </h1>
+              <p className="mt-5 type-lead text-gris-400">{tp("lead")}</p>
+            </div>
           </div>
         </div>
       </section>

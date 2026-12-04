@@ -51,3 +51,6 @@ next-env.d.ts
 /docs/reference-all-aboutbrands.md
 /docs/captures/reference/
 /docs/captures/comparaison/
+
+# copie locale de l'archive du logo (les sources versionnées sont dans brand/logo-bsa/)
+/logo-bsa/

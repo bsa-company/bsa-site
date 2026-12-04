@@ -23,8 +23,13 @@ Cibles : DRH, office managers, services achats, services généraux.
 
 ### Chiffres validés (les SEULS autorisés)
 
-- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays de production,
-  surtout la France, l'Espagne et le Portugal** · des centaines d'enseignes et de clients servis · devis sous 48 h.
+- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays de production, dont
+  8 validés par la direction (4 décembre 2026) : France, Espagne, Portugal, Italie, Allemagne, Belgique, Pays-Bas,
+  Lituanie** · des centaines d'enseignes et de clients servis · devis sous 48 h.
+  Formulation : « Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne,
+  la Belgique, les Pays-Bas et la Lituanie. » ; version courte : « Production en France et dans toute l'Europe »
+  (EN : « Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands
+  and Lithuania. » / « Made in France and across Europe »). Ne plus écrire « surtout la France, l'Espagne et le Portugal ».
 - Entreprises : des dizaines de produits personnalisables · des milliers de salariés déjà équipés.
 
 **N'inventer jamais** de nom de client, témoignage, chiffre, logo partenaire ou certification, et ne jamais
@@ -61,7 +66,16 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   (chargé à la demande) ; Lenis pour le défilement fluide ;
   GSAP + ScrollTrigger restent disponibles (`components/motion/gsap.ts`, import dynamique) pour la narration au
   défilement des pages univers. `prefers-reduced-motion` toujours respecté.
-- **Globe** : cobe 2 (WebGL, noir et gris), chargé seulement quand il entre dans l'écran.
+- **Carte de l'Europe** (« Où nous produisons », accueil et /sourcing) : SVG statique rendu côté serveur, généré par
+  `scripts/generate-europe-map.mjs` (Natural Earth 1:50m via `world-atlas`, projection azimutale équivalente de Lambert
+  centrée sur 10° E / 52° N, EPSG:3035) : tracés dans `public/images/carte-europe.svg` (39 Ko, mis en cache,
+  référencés par `<use>` pour ne pas alourdir le HTML), dimensions et étiquettes dans
+  `components/visuals/europe-map-data.ts`. Seul un petit composant client (`europe-map-scope.tsx`) gère l'animation et
+  le survol. Le globe cobe (session 1) est supprimé.
+- **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` sur le vrai domaine (à poser sur Vercel au moment de la
+  migration, environnement Production seulement). Valeur absente (prévisualisation actuelle) : les questions de FAQ
+  sans réponse validée et les lignes « TODO-RAPHY » des mentions légales restent visibles. Avec `production` : elles sont
+  masquées et **aucun texte « TODO-RAPHY » n'est visible** (`isProductionSite`, `isTodo()` dans `lib/site.ts`).
 - **Hébergement** : Vercel, équipe « BSA » (`bsa-5ac2`), projet `bsa-site`, offre gratuite, fonctions à Paris
   (`cdg1`, `vercel.json`). Chaque push sur `main` déploie. URL : https://bsa-site-rho.vercel.app
 - **SEO** : `lib/seo.ts` (`pageMetadata()`), `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, hreflang
@@ -97,8 +111,8 @@ La palette Tailwind par défaut est supprimée (`--color-*: initial`) : `text-bl
 | `blanc` (alias `white`) | `#FFFFFF` | cartes, boutons sur fond sombre |
 | `erreur` / `succes` | `#B42318` / `#1F7A4D` | **uniquement** les états de formulaire |
 
-INTERDIT : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. Seuls dégradés permis : le voile
-noir des photos (0 → 65 %). Transparences dérivées autorisées quand la règle les prévoit (blanc à 6 %, noir à 4 %,
+INTERDIT : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. Seuls dégradés permis : les voiles
+des photos (noir ou blanc, utilitaires `veil-*`, voir A11). Transparences dérivées autorisées quand la règle les prévoit (blanc à 6 %, noir à 4 %,
 blanc à 40 %, blanc à 92 %, `rgba(250,250,248,.85)`).
 Ambiances de section : `data-theme="clair" | "gris" | "blanc" | "sombre"` (variables `--bg`, `--fg`, `--fg-muted`,
 `--line`, `--focus` ; utilitaires `text-fg`, `text-fg-muted`, `border-line`).
@@ -110,10 +124,11 @@ Ambiances de section : `data-theme="clair" | "gris" | "blanc" | "sombre"` (varia
 - Icônes (lucide) : épicerie salée `ShoppingBasket`, épicerie sucrée `Cookie`, boissons `CupSoda`, apéritif `Popcorn`,
   café et thé `Coffee`, hygiène `Droplets`, beauté `Sparkles`, entretien `SprayCan`, MDD `Tag`, One Shot `Zap`,
   camion `Truck` (premier écran Sourcing), pôles : `Stamp`, `PackageOpen`, `Laptop`.
-- Le **parent** porte le ratio exact de la future photo ; `<Media>` le remplit. Dès que le fichier existe dans
-  `public/images/` (nom donné par `docs/images-a-generer.md`), il est affiché par `next/image` (`sizes`,
-  `placeholder="blur"` avec miniature générée au build par sharp) — sans toucher au code.
-- Sur une photo : voile noir dégradé 0 % (haut) → 65 % (bas) (`veil`), texte blanc.
+- Le **parent** porte le ratio de la photo ; `<Media>` le remplit. Dès que le fichier existe dans `public/images/`
+  (nom donné par `docs/images-a-generer.md`), il est affiché par `next/image` (`sizes`, `placeholder="blur"` avec
+  miniature générée au build par sharp) — sans toucher au code. Les 18 photos sont intégrées (session 2 bis) ; le
+  fond uni reste dessous, en secours, et l'emplacement (grain + icône) revient si un fichier manque.
+- Voiles et règles d'affichage des photos : A11.
 
 ### A3. Typographie — Bricolage Grotesque (titres) + IBM Plex Sans (texte), aucune autre police
 
@@ -140,7 +155,8 @@ Entre deux sections : `--section-y` = 72 / 120 px (`.section-y`). Titre de secti
 Arrondis : cartes **16 px** (`rounded-card`), boutons et champs **10 px** (`rounded-field`), pastilles **999 px**
 (`rounded-pill`) ; encadrés cochés du premier écran de l'accueil 12 px (`rounded-box`). **Aucune ombre** par défaut.
 Survol d'une carte (`.card-lift`) : `translateY(-4px)` + ombre `0 12px 32px rgba(0,0,0,.08)` ; l'image (`.card-zoom`)
-passe à 1,04 en 600 ms. Bordure des cartes sur fond clair : 1 px `gris-200`.
+passe à 1,04 en 600 ms. Bordure des cartes sur fond clair : 1 px `gris-200`. **Cartes photo** (`.card-photo`, rayons et
+pôles) : pas de bordure ni d'ombre ; au survol, `translateY(-4px)` et zoom de la photo à 1,04 en 600 ms.
 
 ### A6. Boutons — `components/ui/button.tsx`
 
@@ -184,6 +200,40 @@ devis » + WhatsApp), visible après le premier écran (`#premier-ecran`) ; elle
 ça marche » (vérifié par script, menus masqués compris). Ailleurs : réseau d'usines, plus de 20 ans, MDD, un seul
 interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 
+### A11. Photos, voiles et carte (session 2 bis — arbitrages du patron, prioritaires)
+
+- **Voiles** (`components/visuals/media.tsx`, utilitaires `veil-*` de `globals.css`) : `haut` noir 55 % → 0 % (milieu) ·
+  `gauche` noir 65 % → 0 % (à 60 % de la largeur) · `carte` noir 0 % (à 45 % de la hauteur) → 60 % (bas) · `plein` noir
+  75 % · `bas` noir 0 → 65 % · `blanc-haut` / `blanc-gauche` blanc 40 % → 0 % derrière un texte noir.
+- **Premier écran de l'accueil** (`hero-split`) : deux panneaux de **50 % toujours** (plus d'élargissement au survol).
+  Survol desktop : la photo du panneau survolé zoome à 1,04 (600 ms), l'autre reçoit un voile noir de 15 % (300 ms).
+  Titre des panneaux : `clamp(44px, 4.4vw, 64px)`, 3 lignes max dès 1024 px. Sourcing : photo du camion, texte blanc
+  dans le ciel, voile `haut`, boutons du fond sombre. Entreprises : photo NOVA, texte **noir** sur le mur, voile
+  `blanc-haut`, boutons du fond clair (le secondaire reçoit un fond blanc à 92 % sur la photo). Cadrage `cover`,
+  `object-position` 35 % / 50 % en bas. **Hauteur desktop** : au moins 100svh moins l'en-tête (640–880 px), **plus si
+  la photo l'exige** (le mur clair n'occupe que 45 % de la photo Entreprises) : formule dans `hero-split.module.css`
+  (titre de 2 lignes en FR, 3 en EN) — environ 760 px à 1024, 877 px à 1440, 1044 px à 1920. L'encadré coché du
+  panneau Entreprises est masqué en desktop (il couvrirait le téléphone et le tapis de souris) ; celui du panneau
+  Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 1024 px** : panneaux empilés ; la photo 4:5
+  entière porte le sur-titre et le titre, le reste suit sur le fond uni.
+- **Premiers écrans /sourcing et /entreprises** (`ArtDirectedMedia`, `<picture>`) : photo 16:9 à partir de 1024 px
+  (/entreprises : 1280 px, à cause du bloc « Bientôt »), texte à gauche (voile `gauche` / `blanc-gauche`), chapeau
+  limité à 26rem pour ne pas toucher le camion ni la doudoune. En dessous : photo 4:5 entière avec le titre, le reste
+  dessous (la consigne « 75 % sous 1024 px » laissait le logo BSA sous les boutons, voir § 10 bis).
+- **Cartes rayons et pôles** : titre BLANC en bas à gauche sur le voile `carte` (+ léger halo `.text-on-photo`), pas de
+  bordure. Pôles : photo carrée, titre sur la photo, sur-titre et texte dessous.
+- **Pages rayons** : photo carrée à droite (desktop, 50 %, arrondi 16 px), texte à gauche sur fond noir ; en mobile,
+  photo 1:1 au-dessus du texte.
+- **Bloc d'appel final sombre** (accueil, /sourcing) : photo du camion en gros plan, voile `plein` (75 %).
+- **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
+  ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
+- **Carte « Où nous produisons »** (`components/visuals/europe-map.tsx`) : 8 pays de production en `#0A0A0A`, autres
+  pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer transparente ; étiquettes (France, Espagne, Italie, Allemagne) en
+  pastille noire bordée de blanc 1 px, 13 px 600, jamais superposées (vérifié de 320 à 1920 px) ; liste des 8 pays
+  (carré noir de 10 px, 15 px) ; survol souris d'un pays de la liste → contour blanc 2 px sur la carte, et inversement
+  (soulignement dans la liste) ; au défilement, les pays passent du gris au noir l'un après l'autre (80 ms, la France
+  d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`, `aria-label` qui cite les 8 pays.
+
 ### Bandeau « Les marques que nous proposons » (partie C) — `components/brands/`
 
 Fond blanc, bordures haute et basse gris 200, 112 px, sur-titre centré ; logos ≤ 32 px de haut et ≤ 120 px de large,
@@ -206,7 +256,8 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/ui/section-head.tsx` | Sur-titre + H2 + chapeau + lien « Voir tout → » (`data-reveal`) |
 | `components/ui/accordion.tsx` | FAQ : une question ouverte à la fois, + → ×, hauteur en 250 ms, réponses `inert` fermées |
 | `components/visuals/media.tsx` | Emplacement photo (A2) ; `lib/media.ts` détecte le fichier au build |
-| `components/visuals/production-globe.tsx` | Globe noir et gris (adapté du composant 21st.dev « COBE Globe ») |
+| `components/visuals/art-directed-media.tsx` | Photo de premier écran 16:9 / 4:5 (`<picture>`, préchargement par requête média) |
+| `components/visuals/europe-map.tsx` (+ `europe-map-scope.tsx`, `europe-map-data.ts`, `public/images/carte-europe.svg`) | Carte de l'Europe et liste des pays de production (A11) |
 | `components/brands/*` | Bandeau des marques, logo d'une marque (règle C) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
@@ -220,8 +271,10 @@ pré-rempli (mailto) avec toutes les réponses. **Session 4** : remplacer seulem
 action serveur qui revalide avec `devisSchema`, enregistre dans Supabase, prévient BSA). Pré-sélection par l'URL :
 `/sourcing?rayon=boissons&type=mdd#devis` (`devisHref(rayon, type)`), lue dans un `Suspense` (page statique).
 
-**21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (globe COBE et menu plein écran
-récupérés en session 1).
+**21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
+
+**Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
+`generate-europe-map.mjs` (régénère la carte ; dépendances de développement `d3-geo`, `topojson-client`, `world-atlas`).
 
 ## 5. Structure des dossiers
 
@@ -232,10 +285,12 @@ app/
 brand/logo-bsa/        sources du logo (ne pas modifier)
 components/            ui/, layout/, home/, sourcing/, brands/, universe/, visuals/, motion/
 docs/                  images-a-generer.md, marques.md, captures/ (+ reference*, non versionné)
+scripts/               optimize-images.mjs, generate-europe-map.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
 lib/                   site.ts, seo.ts, fonts.ts, rayons.ts, rayon-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/
 messages/              fr.json, en.json (tous les textes)
 public/brands/         logos des marques (sources : docs/marques.md)
+public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/)
 proxy.ts               langue (next-intl) + 404 des rayons inconnus
 ```
 
@@ -269,19 +324,18 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 - [ ] Numéro **WhatsApp** (`lib/site.ts`). En attendant, les boutons WhatsApp mènent au bloc contact.
 - [ ] URL exacte de la page **LinkedIn** « BSA Company » (`lib/site.ts`).
-- [ ] **Logo Pringles** actuel (SVG officiel, avec la moustache) — non affiché faute de source utilisable (`docs/marques.md`).
-- [ ] **Logo Lindt** en SVG (le site officiel ne publie qu'un PNG de 143 × 40 px, affiché en attendant).
 - [ ] Validation du **classement des marques par rayon** (`lib/brands.ts`, `docs/marques.md`).
 - [ ] **FAQ Sourcing** : quantités minimales, délais (production, livraison), documents fournis, logistique
-      (réponses affichées « TODO-RAPHY » et exclues du JSON-LD FAQPage).
+      (réponses « TODO-RAPHY » visibles sur la prévisualisation, masquées avec `NEXT_PUBLIC_SITE_ENV=production`,
+      exclues du JSON-LD FAQPage).
 - [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
       « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
-- [ ] Confirmer l'abandon des **photos du premier écran de l'accueil** (panneaux unis imposés par la partie B1).
 - [ ] **Logos officiels Apple et Samsung**.
 - [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
 - [ ] **Politique de confidentialité / RGPD**.
 - [ ] Entreprises : **délai de livraison** et **quantités minimales** ; nom de marque éventuel.
-- [ ] Images IA (`docs/images-a-generer.md`) : premier écran Sourcing + une image par rayon (prioritaires).
+- [ ] Valider la **hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte
+      au-dessus des produits NOVA, § 10 bis) — ou fournir une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
 
 ## 10. État à la fin de la session 2 (3 décembre 2026)
@@ -306,6 +360,25 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   (EN : 96) · /en/business **98** / 100 / 100 / 69. Desktop (accueil) : 100 / 100 / 100 / 69. CLS 0 partout.
   SEO 69 = uniquement le `noindex` volontaire de la prévisualisation (`is-crawlable`).
 
+## 10 bis. État à la fin de la session 2 bis (4 décembre 2026)
+
+- **Arbitrages appliqués** : panneaux de l'accueil à 50 % fixes (zoom + voile 15 % au survol), titre `clamp(44px,
+  4.4vw, 64px)` ; carte de chiffres de /sourcing en lignes en mobile ; `logo-bsa/` dans `.gitignore` ;
+  `NEXT_PUBLIC_SITE_ENV` (FAQ et mentions légales sans « TODO-RAPHY » en production).
+- **18 photos intégrées** (WebP qualité 82, 46 à 201 Ko, `scripts/optimize-images.mjs`), voiles et cadrages de A11,
+  textes alternatifs FR / EN. Vérifications (scripts Playwright) : géométrie du premier écran de 1024 à 1920 px en FR
+  et EN (texte au-dessus de la doudoune et du logo BSA, téléphone, gourde, tapis et camion entiers) ; contraste réel
+  de chaque texte posé sur une photo (texte masqué, fond capturé, pire pixel) : tous ≥ AA, sauf « Snacks & aperitif »
+  (EN, 1024 px, titre de carte sur 2 lignes) à 4,49:1.
+- **Écarts assumés** (géométrie des photos) : hauteur des panneaux desktop au-delà de 100svh ; encadré coché du panneau
+  Entreprises masqué en desktop ; /sourcing et /entreprises en version empilée 4:5 sous 1024 / 1280 px (au lieu du
+  cadrage 16:9 à 75 %). En anglais, entre 1024 et 1152 px, le bas des boutons du panneau Entreprises (opaques) frôle le
+  col de la doudoune.
+- **Carte de l'Europe** à la place du globe (cobe désinstallé), 8 pays validés, textes mis à jour partout (FR / EN).
+- **Marques** : Pringles ajouté (22 logos), Lindt en SVG (Brandfetch, téléchargés manuellement par BSA).
+- Captures : `docs/captures/session-2-bis/` (accueil, /sourcing, 2 pages rayons ; 1440 et 390 px, pleine page, JPEG).
+- Lighthouse : voir le compte rendu de la session (scores sur l'URL Vercel).
+
 ## 11. Plan des prochaines sessions
 
 1. **Univers Entreprises** — les trois pôles, configurateur 3D **« Votre logo partout »** (react-three-fiber),
@@ -315,4 +388,5 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 3. **Mentions légales et RGPD**.
 4. **Migration du domaine** — `bsa-company.com` sur Vercel, `NEXT_PUBLIC_SITE_URL`, indexation ouverte,
    **redirections 301** des anciennes URL, Search Console.
-5. Intégrer les **images IA** dès qu'elles sont livrées (dépôt dans `public/images/`, rien à coder).
+5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
+   existant).

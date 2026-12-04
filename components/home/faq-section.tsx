@@ -2,12 +2,14 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Accordion, type AccordionItem } from "@/components/ui/accordion";
 import { SectionHead } from "@/components/ui/section-head";
 import { jsonLd } from "@/lib/seo";
-import { phoneDisplay, site } from "@/lib/site";
+import { isProductionSite, isTodo, phoneDisplay, site } from "@/lib/site";
 
 /**
  * FAQ en accordéon (une seule réponse ouverte à la fois).
  * `namespace` : `faq` (accueil) ou `sourcingPage.faq`. Avec `structuredData`, ajoute le JSON-LD
  * FAQPage — uniquement pour les réponses validées (les réponses « TODO-RAPHY » en sont exclues).
+ * Les questions sans réponse validée restent visibles sur la prévisualisation et sont masquées
+ * en production (`NEXT_PUBLIC_SITE_ENV=production`).
  */
 export async function FaqSection({
   namespace = "faq",
@@ -19,8 +21,10 @@ export async function FaqSection({
   const t = await getTranslations(namespace);
   const locale = await getLocale();
   const fill = (text: string) => text.replace("{phone}", phoneDisplay(locale)).replace("{email}", site.email);
-  const items = (t.raw("items") as AccordionItem[]).map((item) => ({ q: item.q, a: fill(item.a) }));
-  const validated = items.filter((item) => !item.a.startsWith("TODO-RAPHY"));
+  const all = (t.raw("items") as AccordionItem[]).map((item) => ({ q: item.q, a: fill(item.a) }));
+  const validated = all.filter((item) => !isTodo(item.a));
+  const items = isProductionSite ? validated : all;
+  if (items.length === 0) return null;
 
   return (
     <section id="faq" data-theme="clair" aria-labelledby="faq-titre" className="section-y">

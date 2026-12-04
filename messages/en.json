@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, mostly in France, Spain and Portugal. No account required."
+      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and across Europe. No account required."
     },
     "entreprises": {
       "title": "Equipment for companies: your logo everywhere, supplies and tech",
@@ -127,7 +127,7 @@
       "cta": "Explore sourcing",
       "checks": [
         "Quote within 48 hours, no account required",
-        "Made mostly in France, Spain and Portugal"
+        "Made in France and across Europe"
       ]
     },
     "entreprises": {
@@ -165,7 +165,7 @@
       },
       {
         "title": "We search for you",
-        "text": "We consult our network of hundreds of partner factories, mostly in France, Spain and Portugal.",
+        "text": "We consult our network of hundreds of partner factories, in France and across Europe.",
         "chip": "Hundreds of factories"
       },
       {
@@ -185,14 +185,6 @@
     "title": "Two businesses, one point of contact.",
     "p1": "For more than 20 years, we have worked for retail buyers. We find competitive products, we develop their private labels and we bring them One Shot deals.",
     "p2": "Today we put the same network and the same standards to work for companies: their logo on all their equipment, office supplies delivered as they use them, and Apple and Samsung hardware.",
-    "globeTitle": "Where we manufacture",
-    "globeCaption": "Mostly in France, Spain and Portugal.",
-    "globeAlt": "Globe centred on Western Europe, with three markers: France, Spain and Portugal.",
-    "countries": {
-      "fr": "France",
-      "es": "Spain",
-      "pt": "Portugal"
-    },
     "stats": [
       {
         "value": "20+",
@@ -205,7 +197,7 @@
       {
         "value": "Dozens",
         "label": "of manufacturing countries",
-        "sub": "mostly France, Spain and Portugal"
+        "sub": "in France and across Europe"
       },
       {
         "value": "Hundreds",
@@ -221,6 +213,46 @@
       }
     ]
   },
+  "productionMap": {
+    "title": "Where we manufacture",
+    "text": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
+    "alt": "Map of Europe. In black, our production countries: France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
+    "listLabel": "Our production countries",
+    "countries": {
+      "fr": "France",
+      "es": "Spain",
+      "pt": "Portugal",
+      "it": "Italy",
+      "de": "Germany",
+      "be": "Belgium",
+      "nl": "Netherlands",
+      "lt": "Lithuania"
+    }
+  },
+  "images": {
+    "accueilSourcing": "BSA semi-trailer loading at a dock, at dusk",
+    "accueilEntreprises": "Puffer jacket, pouch, bottle, mug, phone case and mouse mat with a company logo",
+    "sourcingHero": "BSA semi-trailer loading at a dock",
+    "entreprisesHero": "Puffer jacket, pouch, bottle, mug, phone case and mouse mat with a company logo, on a desk",
+    "camion": "BSA semi-trailer, doors open, loaded with pallets at a dock",
+    "rayons": {
+      "salee": "Selection of savoury grocery products",
+      "sucree": "Selection of sweet grocery products",
+      "boissons": "Selection of products from the Drinks aisle",
+      "aperitif": "Selection of products from the Snacks aisle",
+      "cafe": "Selection of products from the Coffee and tea aisle",
+      "hygiene": "Selection of products from the Personal care aisle",
+      "beaute": "Selection of products from the Beauty aisle",
+      "entretien": "Selection of products from the Household aisle",
+      "mdd": "Range of private-label products in white packaging, with label mock-ups",
+      "oneshot": "Shrink-wrapped pallet of big-brand products, ready to ship"
+    },
+    "poles": {
+      "logo": "Hoodie, puffer jacket, bottle, mug, tote bag, notebook and mouse mat with a company logo",
+      "supplies": "Coffee, tea, reams of paper, cups, tissues and office supplies",
+      "tech": "Laptop, smartphones, wireless earbuds and chargers from Apple and Samsung"
+    }
+  },
   "why": {
     "eyebrow": "Why BSA",
     "title": "One network, one method, a fast answer.",
@@ -228,7 +260,7 @@
     "items": [
       {
         "title": "A factory network that makes it for you.",
-        "text": "Hundreds of partner factories, mostly in France, also in Spain and Portugal. We know who makes what, and at what price."
+        "text": "Hundreds of partner factories, in France and across Europe. We know who makes what, and at what price."
       },
       {
         "title": "Your brand comes first.",
@@ -254,7 +286,7 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "In dozens of countries, and mostly in France, Spain and Portugal, through our network of hundreds of partner factories."
+        "a": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania. We work with a network of hundreds of partner factories."
       },
       {
         "q": "Can you develop our private-label products?",
@@ -282,7 +314,7 @@
     "legal": "Legal notice",
     "privacy": "Privacy",
     "rights": "All rights reserved.",
-    "strip": "Retailers and companies · France, Spain, Portugal"
+    "strip": "Retailers and companies · Made in France and across Europe"
   },
   "soon": {
     "badge": "Coming soon",
@@ -323,7 +355,7 @@
       "cta": "See the aisles",
       "checks": [
         "Quote within 48 hours, no account required",
-        "Made mostly in France, Spain and Portugal"
+        "Made in France and across Europe"
       ],
       "statsLabel": "BSA in figures",
       "stats": [
@@ -392,7 +424,7 @@
         },
         {
           "title": "We search for you",
-          "text": "We consult our network of hundreds of partner factories, mostly in France, Spain and Portugal.",
+          "text": "We consult our network of hundreds of partner factories, in France and across Europe.",
           "chip": "Hundreds of factories"
         },
         {
@@ -410,7 +442,7 @@
     "origin": {
       "eyebrow": "Our network",
       "title": "Where we produce.",
-      "text": "Dozens of production countries, mostly France, Spain and Portugal."
+      "text": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania."
     },
     "devis": {
       "eyebrow": "Quick quote",

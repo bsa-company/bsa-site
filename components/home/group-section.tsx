@@ -1,12 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { SectionHead } from "@/components/ui/section-head";
-import { ProductionGlobe } from "@/components/visuals/production-globe";
+import { EuropeMap, ProductionCountryList } from "@/components/visuals/europe-map";
+import { EuropeMapScope } from "@/components/visuals/europe-map-scope";
 
 type Stat = { value: string; label: string; sub?: string };
 
-/** Le groupe : qui est BSA, les chiffres validés, et le globe de production (noir et gris). */
+/** Le groupe : qui est BSA, les chiffres validés, et la carte des pays de production. */
 export async function GroupSection() {
   const t = await getTranslations("group");
+  const m = await getTranslations("productionMap");
   const stats = t.raw("stats") as Stat[];
 
   return (
@@ -35,23 +37,14 @@ export async function GroupSection() {
         </div>
 
         <figure className="rounded-card border border-gris-200 bg-white p-6 lg:col-span-5">
-          <ProductionGlobe
-            label={t("globeAlt")}
-            countries={{ fr: t("countries.fr"), es: t("countries.es"), pt: t("countries.pt") }}
-            className="mx-auto w-full max-w-[28rem]"
-          />
-          <figcaption className="mt-6 flex flex-col gap-3 border-t border-gris-200 pt-6">
-            <span className="type-h3">{t("globeTitle")}</span>
-            <span className="type-small text-gris-600">{t("globeCaption")}</span>
-            <span className="flex flex-wrap gap-2">
-              {(["fr", "es", "pt"] as const).map((code) => (
-                <span key={code} className="pill pill-static">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-noir" />
-                  {t(`countries.${code}`)}
-                </span>
-              ))}
-            </span>
-          </figcaption>
+          <EuropeMapScope>
+            <EuropeMap className="mx-auto w-full max-w-[28rem]" />
+            <figcaption className="mt-6 flex flex-col gap-3 border-t border-gris-200 pt-6">
+              <span className="type-h3">{m("title")}</span>
+              <span className="type-small text-gris-600">{m("text")}</span>
+              <ProductionCountryList className="mt-2" />
+            </figcaption>
+          </EuropeMapScope>
         </figure>
       </div>
     </section>

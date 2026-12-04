@@ -1,13 +1,19 @@
-import { Phone } from "lucide-react";
+import { Phone, Truck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
+import { Media } from "@/components/visuals/media";
+import { getMedia } from "@/lib/media";
 import { devisHref } from "@/lib/rayons";
 import { mailtoHref, phoneDisplay, site, whatsappHref } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+/** Photo de fond du bloc (docs/images-a-generer.md, `cta-camion`). */
+const CTA_IMAGE = "/images/commun/camion-gros-plan.webp";
 
 /**
- * Appel à l'action final : bloc noir arrondi (16 px).
+ * Appel à l'action final : bloc noir arrondi (16 px), photo du camion BSA en fond sous un voile noir à 75 %.
  * - Accueil (`cta`) : le devis part par e-mail pré-rempli.
  * - Sourcing (`sourcingPage.cta`) : le bouton mène au formulaire de devis de la page.
  * TODO (session « formulaires de devis + Supabase ») : remplacer les liens mailto restants.
@@ -17,6 +23,7 @@ export async function FinalCta({ namespace = "cta" }: { namespace?: "cta" | "sou
   const locale = await getLocale();
   const whatsapp = whatsappHref();
   const sourcing = namespace === "sourcingPage.cta";
+  const source = await getMedia(CTA_IMAGE);
 
   return (
     <section id="contact" data-theme="clair" aria-labelledby="contact-titre" className="pb-(--section-y)">
@@ -24,8 +31,19 @@ export async function FinalCta({ namespace = "cta" }: { namespace?: "cta" | "sou
         <div
           data-theme="sombre"
           data-reveal
-          className="grain relative flex flex-col items-center overflow-hidden rounded-card px-5 py-16 text-center md:px-16 md:py-20"
+          className="relative isolate flex flex-col items-center overflow-hidden rounded-card px-5 py-16 text-center md:px-16 md:py-20"
         >
+          <Media
+            slot="cta-camion"
+            source={source}
+            icon={Truck}
+            tone="sombre"
+            alt={t("images.camion")}
+            sizes="(min-width: 80rem) 1280px, calc(100vw - 40px)"
+            veil="plein"
+            className={cn("-z-10 bg-noir", !source && "[&>span]:hidden")}
+            imageClassName="object-[30%_50%]"
+          />
           <p className="eyebrow">{t(`${namespace}.eyebrow`)}</p>
           <h2 id="contact-titre" className="type-h2 mt-4 max-w-[20ch]">
             {t(`${namespace}.title`)}

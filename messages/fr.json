@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, surtout en France, en Espagne et au Portugal. Devis sans compte."
+      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et dans toute l'Europe. Devis sans compte."
     },
     "entreprises": {
       "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
@@ -127,7 +127,7 @@
       "cta": "Découvrir le sourcing",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
-        "Production surtout en France, en Espagne et au Portugal"
+        "Production en France et dans toute l'Europe"
       ]
     },
     "entreprises": {
@@ -165,7 +165,7 @@
       },
       {
         "title": "Nous cherchons pour vous",
-        "text": "Nous consultons notre réseau de centaines d'usines partenaires, surtout en France, en Espagne et au Portugal.",
+        "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et dans toute l'Europe.",
         "chip": "Des centaines d'usines"
       },
       {
@@ -185,14 +185,6 @@
     "title": "Deux métiers, un seul interlocuteur.",
     "p1": "Depuis plus de 20 ans, nous travaillons pour les acheteurs de la grande distribution. Nous trouvons des produits compétitifs, nous développons leurs marques de distributeur et nous leur proposons des opportunités One Shot.",
     "p2": "Nous mettons aujourd'hui le même réseau et la même exigence au service des entreprises : leur logo sur tout le matériel, leurs fournitures livrées selon leur consommation, et le matériel Apple et Samsung.",
-    "globeTitle": "Où nous produisons",
-    "globeCaption": "Surtout en France, en Espagne et au Portugal.",
-    "globeAlt": "Globe centré sur l'Europe de l'Ouest, avec trois repères : la France, l'Espagne et le Portugal.",
-    "countries": {
-      "fr": "France",
-      "es": "Espagne",
-      "pt": "Portugal"
-    },
     "stats": [
       {
         "value": "20+",
@@ -205,7 +197,7 @@
       {
         "value": "Des dizaines",
         "label": "de pays de production",
-        "sub": "surtout en France, en Espagne et au Portugal"
+        "sub": "en France et dans toute l'Europe"
       },
       {
         "value": "Des centaines",
@@ -221,6 +213,46 @@
       }
     ]
   },
+  "productionMap": {
+    "title": "Où nous produisons",
+    "text": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie.",
+    "alt": "Carte de l'Europe. En noir, nos pays de production : la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie.",
+    "listLabel": "Nos pays de production",
+    "countries": {
+      "fr": "France",
+      "es": "Espagne",
+      "pt": "Portugal",
+      "it": "Italie",
+      "de": "Allemagne",
+      "be": "Belgique",
+      "nl": "Pays-Bas",
+      "lt": "Lituanie"
+    }
+  },
+  "images": {
+    "accueilSourcing": "Semi-remorque BSA en chargement à quai, au crépuscule",
+    "accueilEntreprises": "Doudoune, pochette, gourde, mug, coque de téléphone et tapis de souris au logo d'une entreprise",
+    "sourcingHero": "Semi-remorque BSA en chargement à quai",
+    "entreprisesHero": "Doudoune, pochette, gourde, mug, coque de téléphone et tapis de souris au logo d'une entreprise, sur un bureau",
+    "camion": "Semi-remorque BSA, portes ouvertes, chargée de palettes à quai",
+    "rayons": {
+      "salee": "Sélection de produits du rayon Épicerie salée",
+      "sucree": "Sélection de produits du rayon Épicerie sucrée",
+      "boissons": "Sélection de produits du rayon Boissons",
+      "aperitif": "Sélection de produits du rayon Apéritif",
+      "cafe": "Sélection de produits du rayon Café et thé",
+      "hygiene": "Sélection de produits du rayon Hygiène",
+      "beaute": "Sélection de produits du rayon Beauté",
+      "entretien": "Sélection de produits du rayon Entretien",
+      "mdd": "Gamme de produits à marque de distributeur, aux emballages blancs, et maquettes d'étiquettes",
+      "oneshot": "Palette filmée de produits de grandes marques, prête à partir"
+    },
+    "poles": {
+      "logo": "Sweat, doudoune, gourde, mug, tote bag, carnet et tapis de souris au logo d'une entreprise",
+      "supplies": "Café, thé, ramettes de papier, gobelets, mouchoirs et fournitures de bureau",
+      "tech": "Ordinateur portable, smartphones, écouteurs sans fil et chargeurs Apple et Samsung"
+    }
+  },
   "why": {
     "eyebrow": "Pourquoi BSA",
     "title": "Un réseau, une méthode, une réponse rapide.",
@@ -228,7 +260,7 @@
     "items": [
       {
         "title": "Un réseau d'usines qui produit pour vous.",
-        "text": "Des centaines d'usines partenaires, surtout en France, aussi en Espagne et au Portugal. Nous savons qui fabrique quoi, et à quel prix."
+        "text": "Des centaines d'usines partenaires, en France et dans toute l'Europe. Nous savons qui fabrique quoi, et à quel prix."
       },
       {
         "title": "Votre marque au premier plan.",
@@ -254,7 +286,7 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "Dans des dizaines de pays, et surtout en France, en Espagne et au Portugal, grâce à notre réseau de centaines d'usines partenaires."
+        "a": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
       },
       {
         "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
@@ -282,7 +314,7 @@
     "legal": "Mentions légales",
     "privacy": "Confidentialité",
     "rights": "Tous droits réservés.",
-    "strip": "Enseignes et entreprises · France, Espagne, Portugal"
+    "strip": "Enseignes et entreprises · Production en France et dans toute l'Europe"
   },
   "soon": {
     "badge": "Bientôt",
@@ -323,7 +355,7 @@
       "cta": "Voir les rayons",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
-        "Production surtout en France, en Espagne et au Portugal"
+        "Production en France et dans toute l'Europe"
       ],
       "statsLabel": "BSA en chiffres",
       "stats": [
@@ -392,7 +424,7 @@
         },
         {
           "title": "Nous cherchons pour vous",
-          "text": "Nous consultons notre réseau de centaines d'usines partenaires, surtout en France, en Espagne et au Portugal.",
+          "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et dans toute l'Europe.",
           "chip": "Des centaines d'usines"
         },
         {
@@ -410,7 +442,7 @@
     "origin": {
       "eyebrow": "Notre réseau",
       "title": "Où nous produisons.",
-      "text": "Des dizaines de pays de production, surtout en France, en Espagne et au Portugal."
+      "text": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie."
     },
     "devis": {
       "eyebrow": "Devis rapide",

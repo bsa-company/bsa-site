@@ -352,6 +352,27 @@
     }
   }
 
+  /* Cartes photo (rayons, pôles — session 2 bis) : sans bordure ni ombre ; au survol, montée de 4 px
+     et zoom de l'image à 1,04 en 600 ms (`.card-zoom`). */
+  .card-photo {
+    transition: transform 300ms var(--ease-bsa);
+  }
+  /* Titres blancs posés sur une photo : léger halo sombre, pour rester lisibles sur 2 lignes */
+  .text-on-photo {
+    text-shadow:
+      0 0 4px rgb(10 10 10 / 0.7),
+      0 0 12px rgb(10 10 10 / 0.5),
+      0 0 28px rgb(10 10 10 / 0.4);
+  }
+  @media (hover: hover) {
+    .card-photo:hover {
+      transform: translateY(-4px);
+    }
+    .card-photo:hover .card-zoom {
+      transform: scale(1.04);
+    }
+  }
+
   /* A2. Grain très léger (bruit SVG à 3 %) sur les emplacements photo et les panneaux */
   .grain::after {
     content: "";
@@ -399,6 +420,33 @@
     white-space: nowrap;
     border: 0;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Voiles posés sur les photos (session 2 bis), pour la lisibilité des textes.
+   Noir #0A0A0A ou blanc uniquement, jamais de couleur. Utilitaires Tailwind :
+   les variantes de largeur fonctionnent (`veil-haut md:veil-gauche`).
+   -------------------------------------------------------------------------- */
+@utility veil-bas {
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0) 0%, rgb(10 10 10 / 0.65) 100%);
+}
+@utility veil-carte {
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0) 45%, rgb(10 10 10 / 0.6) 100%);
+}
+@utility veil-haut {
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0.55) 0%, rgb(10 10 10 / 0) 50%);
+}
+@utility veil-gauche {
+  background: linear-gradient(to right, rgb(10 10 10 / 0.65) 0%, rgb(10 10 10 / 0) 60%);
+}
+@utility veil-plein {
+  background: rgb(10 10 10 / 0.75);
+}
+@utility veil-blanc-haut {
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0) 50%);
+}
+@utility veil-blanc-gauche {
+  background: linear-gradient(to right, rgb(255 255 255 / 0.4) 0%, rgb(255 255 255 / 0) 50%);
 }
 
 /* --------------------------------------------------------------------------

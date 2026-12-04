@@ -10,7 +10,8 @@ Formulation obligatoire sur le site : **« Les marques que nous proposons »** (
   **Aucune modification du dessin, des couleurs ni des proportions.**
 - Les SVG qui contenaient une image matricielle intégrée (Haribo, Lipton) ont été exportés en PNG à 3 × la taille
   d'affichage (le SVG de Haribo pesait 174 Ko).
-- Date de récupération de tous les fichiers : **3 décembre 2026**.
+- Date de récupération : **3 décembre 2026**, sauf Pringles et Lindt (**4 décembre 2026**, Brandfetch, téléchargés
+  manuellement par BSA).
 
 ## Sources
 
@@ -22,11 +23,11 @@ Formulation obligatoire sur le site : **« Les marques que nous proposons »** (
 | Nutella | `nutella.svg` | https://commons.wikimedia.org/wiki/File:Logo_Nutella.svg | Logo actuel (le fichier « Nutella logo.svg » est celui de 1964–1970, non retenu). Domaine public. |
 | Ferrero | `ferrero.svg` | https://www.ferrero.com/int/en/ — logo SVG de l'en-tête du site | Site officiel (version brune). |
 | Milka | `milka.svg` | https://commons.wikimedia.org/wiki/File:Milka_purple_logo18.svg | Écriture « Milka » lilas. Domaine public. |
-| Lindt | `lindt.png` | https://www.lindt.fr/media/logo/websites/53/logo_FR.png (logo de l'en-tête de https://www.lindt.fr/) | **Basse définition (143 × 40 px)** : c'est le seul fichier que publie le site officiel. Brandfetch (https://brandfetch.com/lindt-spruengli.com) refuse les requêtes automatiques (403). Aucun SVG officiel sur Wikimedia Commons. **TODO-RAPHY.** |
+| Lindt | `lindt.svg` | **Brandfetch, téléchargé manuellement** (4 décembre 2026) — fichier d'origine `Lindt_idbAXfOA9R_0.svg` | SVG vectoriel officiel (doré `#A0803B`). Recadré sur le logotype « Lindt » et le dragon, comme le logo de l'en-tête de lindt.fr : la signature « Master Swiss Chocolatier since 1845 » et le filet ont été retirés (illisibles à 32 px de haut). Remplace l'ancien PNG de 143 × 40 px. |
 | Haribo | `haribo.png` | https://commons.wikimedia.org/wiki/File:Haribo_Logo_2024.svg | Logo 2024 (source indiquée : haribo.com). Domaine public. Exporté en PNG 334 × 96 (image intégrée au SVG). |
 | Kellogg's | `kelloggs.svg` | https://commons.wikimedia.org/wiki/File:Kellogg%27s-Logo.svg | Source indiquée : fiche investisseurs Kellogg's. Domaine public. |
 | LU | `lu.svg` | https://commons.wikimedia.org/wiki/File:Lu_logo_2011.svg | Logo depuis 2011 (source indiquée : lu.fr). Domaine public. |
-| Pringles | — | **Non affiché** | Voir « Manquants » ci-dessous. **TODO-RAPHY.** |
+| Pringles | `pringles.svg` | **Brandfetch, téléchargé manuellement** (4 décembre 2026) — fichier d'origine `Pringles_idGuYEGBW__0.svg` | Logo **actuel** (refonte de 2021 : « Mr. P » à moustache, sans cheveux ni nœud papillon jaune, bandeau rouge « PRINGLES »). Nettoyé (métadonnées, styles en attributs) ; `viewBox` déjà au plus près du dessin. Le visage est blanc : sur le fond blanc du bandeau, seuls les sourcils, les yeux, la moustache et le bandeau ressortent (comme sur les emballages). |
 | Lay's | `lays.svg` | https://commons.wikimedia.org/wiki/File:Lay%27s_2025.svg | Logo depuis octobre 2025. Domaine public. |
 | Coca-Cola | `coca-cola.svg` | https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg | Source indiquée : coca-cola.com. Domaine public. |
 | Red Bull | `red-bull.svg` | https://commons.wikimedia.org/wiki/File:Logo_of_Red_bull.svg | Source indiquée : redbull.com. **Mot-symbole seul**, sans les taureaux ni le soleil (redbull.com refuse les requêtes automatiques). |
@@ -39,25 +40,16 @@ Formulation obligatoire sur le site : **« Les marques que nous proposons »** (
 | Gillette | `gillette.svg` | https://www.gillette.fr/fr-fr — logo SVG de l'en-tête du site (`#brandLogoIcon`) | Site officiel. |
 | Ariel | `ariel.png` | https://www.ariel.co.uk/en-gb/static/images/logo.png (logo de l'en-tête de https://www.ariel.co.uk/en-gb) | Site officiel P&G (ariel.fr présente un certificat invalide). Redimensionné à 123 × 128 px. |
 
-## Manquants et réserves (TODO-RAPHY)
+## Réserves
 
-- **Pringles — non affiché.** Aucune source utilisable pour le logo **actuel** (avec la moustache, refonte de 2021) :
-  - https://worldvectorlogo.com/logo/pringles : les deux fichiers proposés
-    (https://cdn.worldvectorlogo.com/logos/pringles.svg et https://cdn.worldvectorlogo.com/logos/pringles-1.svg)
-    sont l'**ancien** logo (Mr. P avec cheveux et nœud papillon jaune), donc non retenus ;
-  - https://brandfetch.com/pringles.com : refuse les requêtes automatiques (403) ;
-  - pringles.com et kellanova.com : refusent les requêtes automatiques ;
-  - Wikimedia Commons : seul un PNG « sans le visage », fait par un particulier.
-  → À fournir : le SVG officiel actuel (kit presse Kellanova), ou un fichier téléchargé à la main sur Brandfetch.
-    Dès qu'il est déposé dans `public/brands/pringles.svg`, ajouter la ligne correspondante dans `lib/brands.ts`.
-- **Lindt — basse définition** (143 × 40 px, net à l'écran standard, légèrement flou sur écran Retina) :
-  à remplacer par le SVG officiel (kit presse Lindt & Sprüngli ou Brandfetch, logotype « Lindt » seul).
 - **Red Bull, Dove** : mot-symbole seul ; **Colgate** : version monochrome. Acceptables en l'état (le bandeau est en
   niveaux de gris), à remplacer si BSA obtient les fichiers complets.
+- Historique : Pringles (aucune source du logo actuel en accès libre) et Lindt (PNG basse définition) étaient en
+  attente depuis la session 2 ; fichiers fournis par BSA le 4 décembre 2026.
 
 ## Rayons (pages rayons)
 
 Classement utilisé dans `lib/brands.ts` : Épicerie salée (Barilla, Heinz, Bonduelle) · Épicerie sucrée (Nutella, Ferrero,
-Milka, Lindt, Haribo, Kellogg's, LU) · Apéritif (Lay's ; Pringles quand le logo sera fourni) · Boissons (Coca-Cola,
+Milka, Lindt, Haribo, Kellogg's, LU) · Apéritif (Pringles, Lay's) · Boissons (Coca-Cola,
 Red Bull) · Café et thé (Nescafé, Lipton) · Hygiène (Nivea, Dove, Colgate, Gillette) · Beauté (Garnier, Nivea, Dove) ·
 Entretien (Ariel). MDD et One Shot : aucune marque affichée. **À faire valider par BSA.**

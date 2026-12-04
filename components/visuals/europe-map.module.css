@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Carte de l'Europe « Où nous produisons » (session 2 bis)
+   - pays de production #0A0A0A, autres pays #E5E5E5, frontières 0,5 px #FAFAF8, mer transparente ;
+   - au défilement : du gris au noir, un pays après l'autre (80 ms d'écart, la France d'abord) ;
+   - survol (souris) d'un pays de la liste ou de la carte : contour blanc 2 px sur la carte,
+     soulignement dans la liste.
+   ========================================================================== */
+
+.map {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+
+.others {
+  fill: var(--color-gris-200);
+}
+
+.country {
+  fill: var(--color-noir);
+  transition: fill 450ms var(--ease-bsa) calc(var(--i, 0) * 80ms);
+}
+
+/* En attente d'apparition (posé par le script seulement : sans JavaScript, les pays restent noirs) */
+[data-map-state="attente"] .country {
+  fill: var(--color-gris-200);
+  transition: none;
+}
+
+/* Contour de survol : seconde copie (<use>) du pays, dessinée au-dessus de tous les autres */
+.highlight {
+  fill: none;
+  stroke: var(--color-blanc);
+  stroke-width: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-bsa);
+}
+.highlight[data-hover] {
+  opacity: 1;
+}
+
+/* Étiquettes (France, Espagne, Italie, Allemagne) : pastille noire bordée de blanc 1 px */
+.label {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 5px 10px;
+  border: 1px solid var(--color-blanc);
+  border-radius: var(--radius-pill);
+  background: var(--color-noir);
+  color: var(--color-blanc);
+  font-size: 0.8125rem; /* 13 px */
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Liste des pays : carré noir de 10 px, texte 15 px */
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem; /* 15 px */
+  line-height: 1.375rem;
+}
+.item span {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--ease-bsa);
+}
+.item::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--color-noir);
+}
+.item[data-hover] span {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .country {
+    transition: none;
+  }
+}

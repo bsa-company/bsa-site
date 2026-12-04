@@ -1,8 +1,10 @@
 /* ==========================================================================
-   Premier écran de l'accueil (partie B1) : deux panneaux, Sourcing | Entreprises.
-   - Hauteur : 100svh moins l'en-tête, min 640 px, max 880 px (desktop).
-   - Mobile : panneaux empilés, 560 px de haut au minimum chacun, boutons pleine largeur.
-   - Survol (desktop) : flex 1 → 1.25 en 500 ms ; texte de l'autre panneau à 70 %.
+   Premier écran de l'accueil (partie B1 + photos de la session 2 bis) : Sourcing | Entreprises.
+   - Desktop (≥ 1024 px) : deux panneaux de 50 % (toujours) ; photo en object-fit: cover sous le texte ;
+     hauteur : voir plus bas (au moins 100svh moins l'en-tête, plus si la photo l'exige).
+   - Sous 1024 px : panneaux empilés ; la photo (4:5, entière) porte le sur-titre et le titre,
+     le reste du texte suit sur le fond uni du panneau.
+   - Survol (desktop) : zoom de la photo à 1,04 (600 ms) ; voile noir de 15 % sur l'autre panneau (300 ms).
    ========================================================================== */
 
 .panels {
@@ -12,18 +14,69 @@
 
 .panel {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  min-height: 560px;
   overflow: hidden;
 }
 
+/* Sans photo (secours) : comme en session 2 */
+.panel:not([data-photo]) {
+  min-height: 560px;
+}
+
+.media {
+  position: relative;
+  grid-area: 1 / 1;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.photo {
+  transition: transform 600ms var(--ease-bsa);
+}
+
+/* Cadrage : le camion et son logo BSA, les produits NOVA restent entiers */
+[data-panel="sourcing"] .photo {
+  object-position: 35% 100%;
+}
+[data-panel="entreprises"] .photo {
+  object-position: 50% 100%;
+}
+
+.dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 10 10 / 0.15);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms var(--ease-bsa);
+}
+
 .content {
+  display: contents;
+}
+
+.head {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 40px var(--gutter) 0;
+}
+
+.body {
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
-  padding: 48px var(--gutter) 32px;
-  transition: opacity 500ms var(--ease-bsa);
+  padding: 24px var(--gutter) 40px;
+}
+
+.panel:not([data-photo]) .head {
+  padding-top: 48px;
+}
+.panel:not([data-photo]) .body {
+  grid-row: 2;
+  padding-top: 20px;
 }
 
 .title {
@@ -32,7 +85,6 @@
 }
 
 .lead {
-  margin-top: 20px;
   max-width: 34rem;
 }
 
@@ -41,7 +93,7 @@
   flex-direction: column;
   gap: 12px;
   margin-top: 32px;
-  margin-bottom: 32px; /* écart minimal avant l'encadré coché, poussé en bas du panneau */
+  margin-bottom: 32px; /* écart minimal avant l'encadré coché */
 }
 
 /* Mobile : boutons du premier écran en pleine largeur, empilés, 12 px d'écart (A6) */
@@ -76,6 +128,14 @@
   background: rgb(255 255 255 / 0.06);
 }
 
+/* Sur la photo (sol mouillé, reflets des phares) : voile noir à 55 % flouté derrière l'encadré */
+@media (min-width: 64rem) {
+  [data-theme="sombre"][data-photo] .checks {
+    background: rgb(10 10 10 / 0.55);
+    backdrop-filter: blur(12px);
+  }
+}
+
 @media (min-width: 48rem) {
   .actions {
     flex-direction: row;
@@ -84,13 +144,27 @@
   .button {
     width: auto;
   }
-  .content {
-    padding-block: 64px 48px;
+  .head {
+    padding-top: 64px;
+  }
+  .body {
+    padding-block: 32px 48px;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Desktop (≥ 1024 px) : panneaux côte à côte
+   Desktop (≥ 1024 px) : panneaux côte à côte, 50 % chacun, photo sous le texte.
+   Hauteur avec photos : au moins 100svh moins l'en-tête (640 à 880 px), et assez pour que le texte
+   tienne au-dessus des produits NOVA (le mur clair n'occupe que les 45 % du haut de la photo 4:5)
+   sans couper ni les produits ni le camion BSA :
+     --hero-texte = hauteur du bloc de texte du panneau Entreprises (titre de 2 lignes, 3 en anglais) ;
+     hauteur ≥ texte + 16 px + 68,75 % de la largeur du panneau (zone des produits, photo à pleine largeur)
+     hauteur ≥ (texte + 16 px) / 0,45 (photo agrandie quand le panneau est étroit, dans la limite où
+     le téléphone et la gourde restent entiers).
+   Le bouton secondaire du panneau Entreprises reçoit un fond blanc à 92 % (contour noir conservé) :
+   il reste lisible même s'il frôle le haut de la doudoune.
+   L'encadré coché du panneau Entreprises est masqué en desktop (il couvrirait le téléphone et le tapis
+   de souris) ; celui du panneau Sourcing reste en bas, sur le sol, sous le camion.
    -------------------------------------------------------------------------- */
 @media (min-width: 64rem) {
   .panels {
@@ -98,10 +172,73 @@
     height: clamp(640px, calc(100svh - var(--header-total)), 880px);
   }
 
+  .panels:has([data-photo]) {
+    --hero-texte: calc(232px + var(--hero-titre-lignes, 2) * 1.06 * clamp(44px, 4.4vw, 64px));
+    height: max(
+      clamp(640px, calc(100svh - var(--header-total)), 880px),
+      calc(var(--hero-texte) + 16px + 34.375vw),
+      /* photo agrandie, sans jamais couper le téléphone ni la gourde (zoom limité à 74vw de haut) */
+      min(calc((var(--hero-texte) + 16px) / 0.45), 74vw)
+    );
+  }
+  /* En anglais, le titre du panneau Entreprises tient sur 3 lignes */
+  :global(html[lang="en"]) .panels:has([data-photo]) {
+    --hero-titre-lignes: 3;
+  }
+
   .panel {
+    display: flex;
     flex: 1 1 0;
     min-height: 0;
-    transition: flex-grow 500ms var(--ease-bsa);
+  }
+
+  .media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-block: 56px 40px;
+  }
+
+  .head,
+  .body,
+  .panel:not([data-photo]) .body {
+    padding: 0;
+  }
+  .body {
+    flex: 1;
+    margin-top: 20px;
+  }
+
+  /* Titre des panneaux : 44 à 64 px, 3 lignes au maximum */
+  .title {
+    max-width: none;
+    font-size: clamp(44px, 4.4vw, 64px);
+    line-height: 1.06;
+  }
+
+  /* Avec photo : espacements resserrés pour laisser la place au sujet */
+  .panel[data-photo] .content {
+    padding-block: 40px;
+  }
+  .panel[data-photo] .title,
+  .panel[data-photo] .body {
+    margin-top: 16px;
+  }
+  .panel[data-photo] .actions {
+    margin-top: 24px;
+  }
+  .panel[data-panel="entreprises"][data-photo] .checks {
+    display: none;
+  }
+  .panel[data-panel="entreprises"][data-photo] .actions .button:not(:first-child):not(:hover) {
+    background: rgb(255 255 255 / 0.92);
   }
 
   /* Le texte s'aligne sur le conteneur de la page (1280 px) côté extérieur */
@@ -116,10 +253,10 @@
 }
 
 @media (min-width: 64rem) and (hover: hover) {
-  .panels:has(.panel:hover) .panel:hover {
-    flex-grow: 1.25;
+  .panel:hover .photo {
+    transform: scale(1.04);
   }
-  .panels:has(.panel:hover) .panel:not(:hover) .content {
-    opacity: 0.7;
+  .panels:has(.panel:hover) .panel:not(:hover) .dim {
+    opacity: 1;
   }
 }
