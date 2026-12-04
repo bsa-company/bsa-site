@@ -139,7 +139,10 @@ formulaire. Pour trouver la cause :
    - « Fonction de script introuvable : doGet » : l'ancien code est encore déployé. Suivez « Redéployer le script ».
 2. **Regardez les journaux Vercel** : projet bsa-site → **Logs**, recherchez `formulaires`.
    - `Apps Script a refusé la demande : 200 secret` : le secret n'est pas le même des deux côtés (étapes 3.3 et 6.4).
-     Corrigez-le, puis redéployez le site.
+     Le plus souvent, c'est la propriété du script : son nom doit être exactement `SECRET`, et sa valeur les
+     caractères qui suivent `APPS_SCRIPT_SECRET=`, sans espace, guillemets ni retour à la ligne. Cliquez ensuite sur
+     **Enregistrer les propriétés du script**. La correction compte tout de suite, sans redéployer ni le script ni le
+     site. Redéployez le site (étape 6.5) seulement si vous avez changé la valeur sur Vercel.
    - `… Autorisation requise …` (page HTML) : relancez `initialiser()` dans l'éditeur et acceptez les autorisations.
    - `délai dépassé` : Google a mis plus de 12 secondes à répondre. Cas rare ; si cela se répète, regardez le point 3.
 3. **Regardez les exécutions du script** : Apps Script → icône **Exécutions** (liste, à gauche) → les lignes en rouge

@@ -523,13 +523,21 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 - **Partie 0** : configurateur sans décalage photo / logo (calques, photo décodée avant affichage, fondu de 200 ms,
   préchargement). Sonde Playwright (Fast 3G, cache désactivé, clics et flèches rapides, 1440 et 390 px, FR et EN) :
   152 images fautives avant, **0** après (dev et `next start`).
-- **Formulaires → Google Sheet** (§ 2 et § 4) : code complet, **en mode de secours tant que les variables ne sont pas
-  posées sur Vercel** (aucune variable aujourd'hui : e-mail pré-rempli comme avant). Tests : 19 tests de `Code.gs` en
+- **Formulaires → Google Sheet** (§ 2 et § 4) : **en service depuis le 4 décembre 2026**. Sheet et script mis en place
+  par BSA sur le compte contact@ ; `APPS_SCRIPT_URL` et `APPS_SCRIPT_SECRET` posées sur Vercel (Production + Preview,
+  Sensitive), production redéployée. Test réel depuis l'URL Vercel (Playwright) : devis Sourcing FR, devis Entreprises
+  EN avec le logo BSA en SVG (fichier dans Drive, lien dans le Sheet et l'alerte), devis Entreprises avec un fichier de
+  4 Mo (message affiché, demande partie sans le fichier), inscription One Shot : état de succès, `{ok:true}` du script,
+  ligne dans le bon onglet, alerte reçue sur contact@ (lignes « TEST – à supprimer » à effacer). Premier essai refusé
+  (« secret ») : la propriété `SECRET` du script ne correspondait pas, corrigée par BSA sans redéploiement.
+  Tests : 19 tests de `Code.gs` en
   Node, 84 vérifications Playwright (3 formulaires, FR et EN : succès, erreur + Réessayer, champ piège, secret faux,
   délai dépassé, réponse HTML, fichier valide / trop lourd / faux PNG, logo pré-attaché depuis le configurateur, mode
   de secours, One Shot empilé à 390 px).
 - **Confidentialité** FR / EN rédigée (TODO-RAPHY : identité, durées de conservation). Lien du pied de page corrigé.
-- **Statistiques** sans cookie prêtes (`NEXT_PUBLIC_VERCEL_ANALYTICS=1` après activation sur Vercel).
+- **Statistiques** sans cookie prêtes, **pas encore activées** : Vercel → Analytics → Enable, puis
+  `NEXT_PUBLIC_VERCEL_ANALYTICS=1` (Production) et redéploiement (ni le MCP Vercel ni la CLI de ce poste, connectée à
+  un autre compte, ne permettent de le faire).
 - **Relecture FR / EN** de tous les textes (anglais moins calqué sur le français : « get back to you », « Custom
   merchandise » pour le pôle Personnalisation, « Sourcing overview »…). Titres imposés des formulaires conservés.
 - **Migration préparée** (rien touché) : inventaire de l'ancien site (Netlify) et de la zone DNS (OVH, e-mails Google
@@ -546,8 +554,8 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
    Apple et Samsung, réponses TODO-RAPHY.
-2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase). Reste : la mise en place
-   par BSA (`docs/formulaires-mise-en-place.md`), puis un test réel.
+2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase), en service et testés en
+   réel le 4 décembre 2026.
 3. **Mentions légales** (informations de Raphy) ; Confidentialité rédigée en session 4, durées de conservation à fournir.
 4. **Migration du domaine** — checklist prête (`docs/migration-domaine.md`), redirections 301 déjà en place.
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
