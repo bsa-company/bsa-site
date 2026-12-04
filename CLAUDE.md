@@ -57,6 +57,7 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   | Configurateur « Votre logo partout » | `/entreprises/votre-logo` | `/en/business/your-logo` |
   | Pages pôles (×3) | `/entreprises/personnalisation`, `/fournitures`, `/tech` | `/en/business/custom-merchandise`, `/office-supplies`, `/tech` |
   | Mentions légales | `/mentions-legales` | `/en/legal-notice` |
+  | Confidentialité (session 4) | `/confidentialite` | `/en/privacy` |
 
   La langue est lue via `next/root-params` dans `i18n/request.ts`. Pas de détection de langue ni de cookie.
   Les clés de `pathnames` sont les dossiers de `app/[locale]/`. Le segment des pages rayons est traduit par
@@ -84,7 +85,16 @@ LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
   (`cdg1`, `vercel.json`). Chaque push sur `main` déploie. URL : https://bsa-site-rho.vercel.app
 - **SEO** : `lib/seo.ts` (`pageMetadata()`), `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, hreflang
   FR/EN/x-default. **Indexation coupée** tant que le site n'est pas servi depuis `bsa-company.com`
-  (`isIndexable` dans `lib/site.ts`) ; forçable avec `SITE_INDEXABLE=true`.
+  (`isIndexable` dans `lib/site.ts`) ; forçable avec `SITE_INDEXABLE=true`. Redirections 301 des URL de l'ancien site
+  dans `next.config.ts` (`OLD_SITE_REDIRECTS`, `statusCode: 301`) ; bascule : `docs/migration-domaine.md`.
+- **Formulaires (session 4)** : route `app/api/formulaires/route.ts` (Node par défaut : avec Cache Components, l'export
+  `runtime` est **interdit**) → script Google Apps Script du compte contact@ (`apps-script/Code.gs`, versionné **sans
+  secret**) → Google Sheet « Demandes site BSA » (onglets Devis Sourcing / Devis Entreprises / One Shot), logos dans le
+  dossier Drive privé « Logos devis site BSA », alerte e-mail. Variables `APPS_SCRIPT_URL` + `APPS_SCRIPT_SECRET`
+  (Vercel, et `.env.local` non versionné) ; lues **au build** par les composants serveur (`formsServerMode()`) :
+  absentes → **mode de secours** (e-mail pré-rempli, comportement d'avant). Mise en place : `docs/formulaires-mise-en-place.md`.
+- **Statistiques** : Vercel Web Analytics (sans cookie), `<Analytics />` dans le layout, rendu seulement si
+  `NEXT_PUBLIC_VERCEL_ANALYTICS=1` (sinon son script répondrait 404 tant que Web Analytics n'est pas activé sur Vercel).
 
 ## 3. Design system (session 2 — règles OBLIGATOIRES, à appliquer partout)
 
@@ -284,23 +294,42 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/ui/form-styles.ts` | Classes partagées des formulaires (libellé, champ, pastille de choix) |
 | `components/motion/*` | Lenis (`smooth-scroll`), apparitions (`reveal`), GSAP à la demande (`gsap`) |
 
-**Formulaires de devis** : schémas zod partagés (`lib/devis/schema.ts` Sourcing, `lib/devis/entreprises-schema.ts`
-Entreprises ; validation au moment où l'on quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts`
-(`submitDevis`, `submitDevisEntreprises`, un seul canal `sendRequest`) — aujourd'hui un e-mail pré-rempli (mailto) avec
-toutes les réponses. **Session 4** : remplacer seulement le corps de `sendRequest` (route ou action serveur qui revalide
-avec le schéma, enregistre dans Supabase, reçoit le logo en pièce jointe, prévient BSA). Pré-sélection par l'URL, lue
+**Formulaires** (devis Sourcing, devis Entreprises, inscription One Shot) : schémas zod partagés navigateur / serveur
+(`lib/devis/schema.ts`, `lib/devis/entreprises-schema.ts`, `lib/formulaires/oneshot-schema.ts` ; validation au moment
+où l'on quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts` (`submitDevis`,
+`submitDevisEntreprises`, `submitOneShot`, un seul canal `sendRequest`) : POST `/api/formulaires` en mode serveur,
+e-mail pré-rempli en mode de secours (ou si la route répond `fallback`). La route (`lib/formulaires/serveur.ts`)
+revalide, met les libellés en français pour le Sheet (colonne « Langue » à part), préfixe d'une apostrophe toute valeur
+commençant par `=`, `+`, `-`, `@`, et relaie vers Apps Script (12 s au plus ; le navigateur abandonne à 15 s).
+Anti-spam sans captcha : champ piège `website` (rempli → « succès » sans rien enregistrer), 3 s au minimum entre
+l'affichage et l'envoi (le navigateur attend, la route vérifie le temps mesuré par le navigateur), secret côté script.
+États communs (`components/forms/form-feedback.tsx`) : bouton désactivé + roue + « Envoi… », succès qui remplace la
+carte (titre focalisé, « Envoyer une autre demande » garde les coordonnées), erreur en `#B42318` + « Réessayer »
+(réponses conservées), zone `aria-live` toujours présente. Logo du devis Entreprises
+(`components/forms/logo-attachment.tsx`, `lib/formulaires/fichier.ts`) : 3 Mo, PNG JPG WEBP SVG PDF AI EPS, signature
+vérifiée des deux côtés ; trop lourd → message, la demande part sans le fichier ; logo du configurateur pré-attaché
+(IndexedDB, `lib/formulaires/logo-transfert.ts`) quand on arrive avec `?pack=`. Pré-sélection par l'URL, lue
 dans un `Suspense` (pages statiques) :
 - Sourcing : `/sourcing?rayon=boissons&type=mdd#devis` (`devisHref(rayon, type)`) ;
 - Entreprises : `/entreprises?pole=tech#devis` (`devisEntreprisesHref(pole, pack)`) ; depuis le configurateur,
   `?pole=logo&pack=mug-face-50_tshirt-coeur-100` (produit-emplacement-quantité, `lib/configurateur/pack.ts`) pré-remplit
-  « Produits souhaités et quantités ». Champs : Nom*, Société*, Fonction, E-mail*, Téléphone, Nombre de salariés* (5
-  tranches), Pôles concernés* (pastilles à choix multiple), Produits souhaités et quantités, Message (produits ou message
-  obligatoires, 10 caractères au minimum à eux deux). Mention : le logo est à joindre à l'e-mail (envoi de fichier en
-  session 4).
+  « Produits souhaités et quantités » (et la colonne « Quantités (pack du configurateur) » du Sheet). Champs : Nom*,
+  Société*, Fonction, E-mail*, Téléphone, Nombre de salariés* (5 tranches), Pôles concernés* (pastilles à choix
+  multiple), Produits souhaités et quantités, Date de livraison souhaitée (session 4, `type="date"`, minimum posé au
+  focus : `new Date()` au rendu casse le pré-rendu), Message (produits ou message obligatoires, 10 caractères au minimum
+  à eux deux), Votre logo (mode serveur ; en mode de secours, note « joignez-le à l'e-mail »).
+- One Shot (`components/sourcing/oneshot-form.tsx`, dans le bloc noir de /sourcing et de la page rayon One Shot) :
+  E-mail*, Nom, Société, Enseigne, consentement* (lien Confidentialité), bouton blanc « M'inscrire » ; erreurs sur fond
+  blanc (le rouge `#B42318` n'est pas lisible sur le noir).
+- Tests : `npm run test:apps-script` (Code.gs en Node, services Google simulés : `tests/apps-script/fakes.mjs`),
+  `npm run mock:apps-script` (faux Apps Script avec redirection 302 comme Google, modes succès / erreur / secret /
+  délai / HTML), `tests/e2e/formulaires.mjs` (Playwright, 84 vérifications FR + EN, voir le guide).
 
 ### Configurateur « Votre logo partout » (session 3) — `/entreprises/votre-logo`
 
-- **Confidentialité** : tout se passe dans le navigateur, **aucun envoi** du logo. Fichier contrôlé (PNG, JPG, WEBP, SVG,
+- **Confidentialité** : tout se passe dans le navigateur ; le logo n'est envoyé **que** s'il est joint à un devis
+  Entreprises (copie dans IndexedDB, effacée au retrait du logo, à la session suivante et après 24 h ; fichier d'origine,
+  ou PNG de 1 200 px s'il dépasse 3 Mo). Fichier contrôlé (PNG, JPG, WEBP, SVG,
   10 Mo, signature réelle du fichier), lu par `URL.createObjectURL`, dessiné dans un canvas (`lib/configurateur/logo.ts`),
   affiché par des `<img>` (jamais de SVG injecté dans le DOM). Stockage de session (sur l'appareil, effacé à la fermeture
   de l'onglet) : réglages, quantités et copie réduite du logo (800 px) pour les retrouver au retour sur la page.
@@ -316,6 +345,11 @@ dans un `Suspense` (pages statiques) :
   note sous les pastilles. Fusion, opacité et flou sont portés par le plan (c'est lui qui crée le contexte d'empilement).
 - **Image téléchargée** (`renderPreviewPng`) : PNG à la taille de la photo (1254 px), sans filigrane, même matrice que le CSS
   (`DOMMatrix` ; perspective rendue par cellules de 1/48), même fusion, flou mis à l'échelle — vérifié identique à l'aperçu.
+- **Aperçu sans décalage** (session 4, `components/configurateur/preview-stage.tsx`) : un calque par produit (photo +
+  logo ensemble) ; le nouveau produit ne s'affiche qu'une fois sa photo chargée **et décodée** (`onLoad` de next/image),
+  fondu enchaîné de 200 ms, roue d'attente après 300 ms ; les 7 autres photos sont préchargées dès que la première est
+  prête (même `sizes`), vignettes en `loading="eager"`. Vérifié en Fast 3G sans cache (clics et flèches rapides).
+  La démo de /entreprises (`teaser-demo`) ne passe qu'à un produit dont la photo est prête.
 - **Mise en page** : desktop, aperçu 60 % collant (sous l'en-tête déplié ou condensé, `html:has([data-condensed])`) +
   vignettes 72 px (groupe radio, flèches / Début / Fin) ; réglages 40 % en blocs séparés par 1 px gris 200 (logo, couleur +
   fond blanc, taille, emplacement, actions). Mobile : aperçu pleine largeur, vignettes en défilement aimanté, accordéon
@@ -337,17 +371,21 @@ dans un `Suspense` (pages statiques) :
 
 ```
 app/
-  [locale]/            layout racine, accueil, sourcing/ (+ [rayon]/), entreprises/ (+ [pole]/, votre-logo/), mentions-legales/, not-found, [...rest]/
+  [locale]/            layout racine, accueil, sourcing/ (+ [rayon]/), entreprises/ (+ [pole]/, votre-logo/), mentions-legales/, confidentialite/, not-found, [...rest]/
+  api/formulaires/     route des formulaires (session 4)
   global-not-found.tsx globals.css sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
+apps-script/           Code.gs (script Google du compte contact@, sans secret)
 brand/logo-bsa/        sources du logo (ne pas modifier)
-components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, brands/, visuals/, motion/
-docs/                  images-a-generer.md, marques.md, captures/ (+ reference*, non versionné)
+components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, forms/, brands/, visuals/, motion/
+docs/                  images-a-generer.md, marques.md, formulaires-mise-en-place.md, migration-domaine.md, captures/ (+ reference*, non versionné)
+tests/                 apps-script.test.mjs, apps-script/ (faux services Google, faux serveur), e2e/ (Playwright)
 scripts/               optimize-images.mjs, generate-europe-map.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
-lib/                   site.ts, seo.ts, fonts.ts, rayons.ts (+ pôles), rayon-slugs.ts, pole-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/, configurateur/
+lib/                   site.ts, seo.ts, fonts.ts, rayons.ts (+ pôles), rayon-slugs.ts, pole-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/, formulaires/, configurateur/
 messages/              fr.json, en.json (tous les textes)
 public/brands/         logos des marques (sources : docs/marques.md)
 public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/, configurateur/)
+public/assets/         logo-bsa.jpg de l'ancien site, gardé à la même adresse (signatures d'e-mail, modèles Brevo)
 proxy.ts               langue (next-intl) + 404 des rayons inconnus
 ```
 
@@ -377,6 +415,7 @@ npm run dev      # http://localhost:3000
 npm run build    # toutes les pages sont statiques
 npm run lint
 npx tsc --noEmit
+npm run test:apps-script   # tests de apps-script/Code.gs
 ```
 
 ## 8. Ne pas toucher (sans session dédiée)
@@ -395,7 +434,9 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
       « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
 - [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
 - [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
-- [ ] **Politique de confidentialité / RGPD**.
+- [ ] **Politique de confidentialité** (rédigée en session 4, `/confidentialite`) : identité de la société et **durée de
+      conservation** des demandes de devis et des logos (TODO-RAPHY, masqués en production).
+- [ ] Confirmer l'URL LinkedIn trouvée sur l'ancien site : `https://www.linkedin.com/company/bsa-company/`.
 - [ ] Entreprises (FAQ et textes, réponses « TODO-RAPHY » masquées en production) : **quantités minimales**,
       **délais** (production, livraison — pastille de l'étape 4 « Nous livrons »), **techniques de marquage**,
       **livraison sur plusieurs sites**, **facturation**, **fréquence de livraison des fournitures** (page Fournitures) ;
@@ -477,15 +518,34 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   100 / 100 / 69 (LCP 2,9 s). CLS 0, TBT 10 ms. SEO 69 = uniquement le `noindex` volontaire (`is-crawlable`).
   En local (`next start`), les mêmes pages font 86 à 89 : compter environ 5 points de moins qu'en production.
 
+## 10 quater. État à la fin de la session 4 (4 décembre 2026)
+
+- **Partie 0** : configurateur sans décalage photo / logo (calques, photo décodée avant affichage, fondu de 200 ms,
+  préchargement). Sonde Playwright (Fast 3G, cache désactivé, clics et flèches rapides, 1440 et 390 px, FR et EN) :
+  152 images fautives avant, **0** après (dev et `next start`).
+- **Formulaires → Google Sheet** (§ 2 et § 4) : code complet, **en mode de secours tant que les variables ne sont pas
+  posées sur Vercel** (aucune variable aujourd'hui : e-mail pré-rempli comme avant). Tests : 19 tests de `Code.gs` en
+  Node, 84 vérifications Playwright (3 formulaires, FR et EN : succès, erreur + Réessayer, champ piège, secret faux,
+  délai dépassé, réponse HTML, fichier valide / trop lourd / faux PNG, logo pré-attaché depuis le configurateur, mode
+  de secours, One Shot empilé à 390 px).
+- **Confidentialité** FR / EN rédigée (TODO-RAPHY : identité, durées de conservation). Lien du pied de page corrigé.
+- **Statistiques** sans cookie prêtes (`NEXT_PUBLIC_VERCEL_ANALYTICS=1` après activation sur Vercel).
+- **Relecture FR / EN** de tous les textes (anglais moins calqué sur le français : « get back to you », « Custom
+  merchandise » pour le pôle Personnalisation, « Sourcing overview »…). Titres imposés des formulaires conservés.
+- **Migration préparée** (rien touché) : inventaire de l'ancien site (Netlify) et de la zone DNS (OVH, e-mails Google
+  Workspace, Brevo sur `magasins.`), redirections 301 dans `next.config.ts`, checklist `docs/migration-domaine.md`.
+- Vérifications (`next start`, Chrome) : 20 pages × 1440 / 390 px sans erreur ni avertissement console, sans
+  débordement ; redirections 301 ; zéro erreur TypeScript / ESLint.
+- Captures : `docs/captures/session-4/` (One Shot, erreurs, devis Entreprises avec logo, bouton d'envoi, succès,
+  Confidentialité ; 1440 et 390 px).
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
    Apple et Samsung, réponses TODO-RAPHY.
-2. **Formulaires + Supabase** (session 4) — y compris l'**envoi du logo** avec le devis Entreprises et la remontée
-   des produits du configurateur ; — brancher `submitDevis` (lib/devis/submit.ts) sur Supabase, vrai formulaire
-   d'inscription aux One Shot (aujourd'hui un mailto), remplacer les derniers liens `mailto:`, anti-spam.
-3. **Mentions légales et RGPD**.
-4. **Migration du domaine** — `bsa-company.com` sur Vercel, `NEXT_PUBLIC_SITE_URL`, indexation ouverte,
-   **redirections 301** des anciennes URL, Search Console.
+2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase). Reste : la mise en place
+   par BSA (`docs/formulaires-mise-en-place.md`), puis un test réel.
+3. **Mentions légales** (informations de Raphy) ; Confidentialité rédigée en session 4, durées de conservation à fournir.
+4. **Migration du domaine** — checklist prête (`docs/migration-domaine.md`), redirections 301 déjà en place.
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
    existant).

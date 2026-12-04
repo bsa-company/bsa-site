@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et dans toute l'Europe. Devis sans compte."
+      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et dans toute l'Europe. Devis sans créer de compte."
     },
     "entreprises": {
       "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
@@ -75,7 +75,7 @@
     "menu": "Menu",
     "openMega": "Afficher le menu {name}",
     "megaSourcing": {
-      "sup": "10 rayons",
+      "sup": "10 rayons",
       "all": "Tout le sourcing",
       "featuredEyebrow": "Marques de distributeur",
       "featuredTitle": "Développez vos MDD.",
@@ -83,7 +83,7 @@
       "featuredCta": "Découvrir"
     },
     "megaEntreprises": {
-      "sup": "3 pôles",
+      "sup": "3 pôles",
       "all": "Tout l'univers Entreprises",
       "featuredEyebrow": "Votre logo partout",
       "featuredTitle": "Voyez votre logo sur nos produits.",
@@ -146,7 +146,7 @@
     "entreprises": {
       "eyebrow": "Pour les entreprises",
       "title": "Équipez et faites plaisir à vos salariés.",
-      "lead": "Votre logo sur tout le matériel, les fournitures du bureau, et le matériel Apple et Samsung.",
+      "lead": "Votre logo sur tout le matériel, les fournitures du bureau et la tech Apple et Samsung.",
       "cta": "Découvrir l'offre",
       "checks": [
         "Votre logo sur des dizaines de produits",
@@ -505,7 +505,7 @@
     },
     "placeholders": {
       "rayon": "Choisissez un rayon",
-      "volumes": "Ex. : 2 palettes par mois",
+      "volumes": "Ex. : 2 palettes par mois",
       "message": "Décrivez le produit recherché : format, conditionnement, cahier des charges…"
     },
     "types": {
@@ -519,7 +519,7 @@
       "phone": "Saisissez un numéro de téléphone valide.",
       "rayon": "Choisissez un rayon.",
       "type": "Choisissez un type de demande.",
-      "message": "Décrivez votre besoin en quelques mots (10 caractères au minimum).",
+      "message": "Décrivez votre besoin en quelques mots (10 caractères au minimum).",
       "tooLong": "Ce texte est trop long.",
       "summary": "Vérifiez les champs signalés."
     },
@@ -609,7 +609,7 @@
         "Tartinables"
       ],
       "metaTitle": "Sourcing apéritif et MDD",
-      "metaDescription": "Chips, biscuits apéritifs, fruits secs, olives : BSA trouve des produits apéritif compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
+      "metaDescription": "Chips, biscuits apéritifs, fruits secs, olives : BSA trouve des produits d'apéritif compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
     },
     "cafe": {
       "title": "Café et thé",
@@ -733,7 +733,7 @@
     "teaser": {
       "eyebrow": "Votre logo partout",
       "title": "Voyez votre logo sur nos produits, tout de suite.",
-      "text": "Déposez votre logo : il s'affiche aussitôt sur nos mugs, gourdes, t-shirts, doudounes et tote bags. Rien n'est envoyé, tout reste sur votre appareil.",
+      "text": "Déposez votre logo : il s'affiche aussitôt sur nos mugs, gourdes, t-shirts, doudounes et tote bags. Rien n'est envoyé : tout reste sur votre appareil.",
       "cta": "Essayer avec mon logo",
       "demoLabel": "Démonstration : le logo d'exemple NOVA sur un mug, un t-shirt, une gourde et un tote bag"
     },
@@ -775,7 +775,7 @@
           "label": "revendeur"
         },
         {
-          "value": "1 seul",
+          "value": "Un seul",
           "label": "interlocuteur"
         }
       ]
@@ -823,7 +823,7 @@
       "title": "Vos questions sur l'équipement de vos équipes.",
       "items": [
         {
-          "q": "Quelle est la quantité minimum de commande ?",
+          "q": "Quelle est la quantité minimale de commande ?",
           "a": "TODO-RAPHY — quantités minimales par produit à préciser par BSA."
         },
         {
@@ -870,14 +870,14 @@
     "placeholders": {
       "role": "Ex. : office manager, DRH, achats",
       "headcount": "Choisissez une tranche",
-      "products": "Ex. : 200 gourdes, 200 sweats, 50 mugs",
+      "products": "Ex. : 200 gourdes, 200 sweats, 50 mugs",
       "message": "Votre besoin, vos délais, le nombre de sites à livrer…"
     },
     "headcounts": {
       "lt50": "Moins de 50",
-      "50-250": "50 à 250",
-      "250-1000": "250 à 1 000",
-      "1000-5000": "1 000 à 5 000",
+      "50-250": "50 à 250",
+      "250-1000": "250 à 1 000",
+      "1000-5000": "1 000 à 5 000",
       "gt5000": "Plus de 5 000"
     },
     "poles": {
@@ -888,13 +888,13 @@
     "errors": {
       "headcount": "Choisissez le nombre de salariés.",
       "poles": "Choisissez au moins un pôle.",
-      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum).",
+      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum).",
       "date": "Saisissez une date valide."
     },
     "fromConfigurator": "Produits choisis dans le configurateur : vous pouvez modifier la liste.",
     "productLine": "{product} ({placement}) : {quantity}",
     "productLineNoQuantity": "{product} ({placement}) : quantité à préciser",
-    "logoNote": "Votre logo : joignez-le à l'e-mail qui va s'ouvrir.",
+    "logoNote": "Votre logo : joignez-le à l'e-mail qui va s'ouvrir.",
     "mail": {
       "subject": "Demande de devis Entreprises — {company}",
       "intro": "Bonjour,\n\nVoici ma demande de devis :",
@@ -1094,18 +1094,18 @@
         "Consommables d'hygiène et d'entretien"
       ],
       "principleEyebrow": "Le principe",
-      "principleTitle": "Livré selon votre consommation.",
+      "principleTitle": "Livrés selon votre consommation.",
       "principleText": "Nous livrons vos fournitures selon la consommation de vos équipes, avec un seul interlocuteur pour tout le bureau.",
       "frequency": "Fréquence de livraison : TODO-RAPHY"
     },
     "tech": {
       "metaTitle": "Revendeur Apple et Samsung pour les entreprises",
-      "metaDescription": "iPhone, Mac, iPad, AirPods, Galaxy, tablettes Galaxy, accessoires, câbles et chargeurs : revendeur Apple et Samsung pour équiper vos équipes.",
+      "metaDescription": "iPhone, Mac, iPad, AirPods, Galaxy, tablettes Galaxy, accessoires, câbles et chargeurs : revendeur Apple et Samsung pour équiper vos salariés.",
       "title": "Apple et Samsung",
       "lead": "Revendeur Apple et Samsung : les smartphones, ordinateurs, tablettes et accessoires de vos équipes.",
       "resellerEyebrow": "Tech",
       "resellerTitle": "Revendeur Apple et Samsung.",
-      "resellerText": "Équipez vos équipes en iPhone, Mac, iPad et Galaxy, avec le même interlocuteur que pour le reste de votre matériel.",
+      "resellerText": "Équipez vos salariés en iPhone, Mac, iPad et Galaxy, avec le même interlocuteur que pour le reste de votre matériel.",
       "items": [
         "iPhone",
         "Mac",
@@ -1137,7 +1137,7 @@
     "live": {
       "sending": "Envoi en cours…",
       "mailto": "Votre e-mail est prêt dans votre messagerie.",
-      "error": "L'envoi n'a pas fonctionné. Vos réponses sont conservées : vous pouvez réessayer."
+      "error": "L'envoi n'a pas fonctionné. Vos réponses sont conservées : vous pouvez réessayer."
     },
     "logo": {
       "label": "Votre logo",
@@ -1170,14 +1170,14 @@
   },
   "privacy": {
     "title": "Politique de confidentialité",
-    "intro": "Quelles données BSA Company collecte sur ce site, pourquoi, combien de temps, et comment exercer vos droits.",
-    "updated": "Dernière mise à jour : 4 décembre 2026.",
+    "intro": "Quelles données BSA Company collecte sur ce site, pourquoi, pendant combien de temps et comment exercer vos droits.",
+    "updated": "Dernière mise à jour : 4 décembre 2026.",
     "sections": [
       {
         "title": "Responsable du traitement",
         "items": [
           "BSA Company — TODO-RAPHY (forme juridique, siège social, RCS).",
-          "Contact : contact@bsa-company.com · 09 70 70 95 26."
+          "Contact : contact@bsa-company.com · 09 70 70 95 26."
         ]
       },
       {
@@ -1209,7 +1209,7 @@
       {
         "title": "Combien de temps nous les gardons",
         "items": [
-          "Demandes de devis et logos joints : TODO-RAPHY (durée de conservation à valider, par exemple 3 ans après le dernier contact).",
+          "Demandes de devis et logos joints : TODO-RAPHY (durée de conservation à valider, par exemple 3 ans après le dernier contact).",
           "Inscription One Shot : jusqu'à votre désinscription."
         ]
       },
@@ -1231,8 +1231,8 @@
       {
         "title": "Votre logo dans le configurateur",
         "items": [
-          "Le logo que vous déposez dans le configurateur « Votre logo partout » est traité uniquement dans votre navigateur : il n'est pas envoyé à BSA.",
-          "Une copie reste sur votre appareil (stockage du navigateur) pour retrouver vos réglages et, si vous le souhaitez, la joindre à une demande de devis. Elle est effacée quand vous retirez le logo, et au plus tard 24 h après.",
+          "Le logo que vous déposez dans le configurateur « Votre logo partout » est traité uniquement dans votre navigateur : il n'est pas envoyé à BSA.",
+          "Une copie reste sur votre appareil (stockage du navigateur) : vous retrouvez ainsi vos réglages et pouvez, si vous le souhaitez, la joindre à une demande de devis. Elle est effacée quand vous retirez le logo, et au plus tard 24 h après son dépôt.",
           "Votre logo n'est transmis que si vous le joignez à une demande de devis Entreprises : il est alors enregistré dans un dossier Google Drive privé de BSA Company."
         ]
       },

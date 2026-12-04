@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and across Europe. No account required."
+      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and across Europe. Quotes with no account required."
     },
     "entreprises": {
       "title": "Equipment for companies: your logo everywhere, supplies and tech",
@@ -15,7 +15,7 @@
     },
     "legal": {
       "title": "Legal notice",
-      "description": "Legal notice of the BSA Company website."
+      "description": "Legal notice for the BSA Company website."
     },
     "notFound": {
       "title": "Page not found"
@@ -76,15 +76,15 @@
     "openMega": "Show the {name} menu",
     "megaSourcing": {
       "sup": "10 aisles",
-      "all": "All of our sourcing",
+      "all": "Sourcing overview",
       "featuredEyebrow": "Private labels",
       "featuredTitle": "Develop your private labels.",
-      "featuredText": "From the specification to production, with the factories in our network.",
+      "featuredText": "From specification to production, with the factories in our network.",
       "featuredCta": "Find out more"
     },
     "megaEntreprises": {
       "sup": "3 offers",
-      "all": "Our business offer",
+      "all": "Business overview",
       "featuredEyebrow": "Your logo everywhere",
       "featuredTitle": "See your logo on our products.",
       "featuredText": "Drop your logo: it appears straight away on our mugs, bottles, clothing and accessories. Nothing is uploaded.",
@@ -113,7 +113,7 @@
   },
   "poles": {
     "logo": {
-      "tag": "Branding",
+      "tag": "Custom merchandise",
       "title": "Your logo everywhere",
       "text": "Bottles, mugs, puffer jackets, laptop sleeves, mouse mats, clothing: every item with your logo.",
       "nav": "Custom merchandise"
@@ -121,7 +121,7 @@
     "supplies": {
       "tag": "Supplies",
       "title": "Office supplies",
-      "text": "Coffee and every office consumable, delivered as you use them.",
+      "text": "Coffee and all your office consumables, delivered as you use them.",
       "nav": "Office supplies"
     },
     "tech": {
@@ -145,7 +145,7 @@
     },
     "entreprises": {
       "eyebrow": "For companies",
-      "title": "Equip your people and make them happy.",
+      "title": "Equip and delight your people.",
       "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
       "cta": "Explore the offer",
       "checks": [
@@ -157,18 +157,18 @@
   "rayonsSection": {
     "eyebrow": "Sourcing",
     "title": "Your products, aisle by aisle.",
-    "lead": "Grocery, household & personal care, private labels and One Shot: tell us what you need, we find it in our network of partner factories.",
-    "all": "All sourcing"
+    "lead": "Grocery, household & personal care, private labels and One Shot: tell us what you need and we will find it in our network of partner factories.",
+    "all": "Sourcing overview"
   },
   "entreprisesSection": {
     "eyebrow": "Business",
     "title": "Equip your teams, in your colours.",
-    "lead": "Dozens of products with your logo, office supplies and tech: one supplier for all your employees.",
-    "all": "Our whole business offer"
+    "lead": "Dozens of customisable products, office supplies and tech: one supplier for all your employees.",
+    "all": "Business overview"
   },
   "steps": {
     "eyebrow": "How it works",
-    "title": "From your need to your quote. Four simple steps.",
+    "title": "From your brief to your quote. Four simple steps.",
     "lead": "No account required. One point of contact from start to finish.",
     "items": [
       {
@@ -209,7 +209,7 @@
       },
       {
         "value": "Dozens",
-        "label": "of manufacturing countries",
+        "label": "of production countries",
         "sub": "in France and across Europe"
       },
       {
@@ -227,7 +227,7 @@
     ]
   },
   "productionMap": {
-    "title": "Where we manufacture",
+    "title": "Where we produce",
     "text": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
     "alt": "Map of Europe. In black, our production countries: France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
     "listLabel": "Our production countries",
@@ -249,14 +249,14 @@
     "entreprisesHero": "Puffer jacket, pouch, bottle, mug, phone case and mouse mat with a company logo, on a desk",
     "camion": "BSA semi-trailer, doors open, loaded with pallets at a dock",
     "rayons": {
-      "salee": "Selection of savoury grocery products",
-      "sucree": "Selection of sweet grocery products",
+      "salee": "Selection of products from the Savoury grocery aisle",
+      "sucree": "Selection of products from the Sweet grocery aisle",
       "boissons": "Selection of products from the Drinks aisle",
-      "aperitif": "Selection of products from the Snacks aisle",
-      "cafe": "Selection of products from the Coffee and tea aisle",
-      "hygiene": "Selection of products from the Personal care aisle",
+      "aperitif": "Selection of products from the Snacks & aperitif aisle",
+      "cafe": "Selection of products from the Coffee & tea aisle",
+      "hygiene": "Selection of products from the Hygiene aisle",
       "beaute": "Selection of products from the Beauty aisle",
-      "entretien": "Selection of products from the Household aisle",
+      "entretien": "Selection of products from the Household cleaning aisle",
       "mdd": "Range of private-label products in white packaging, with label mock-ups",
       "oneshot": "Shrink-wrapped pallet of big-brand products, ready to ship"
     },
@@ -272,7 +272,7 @@
     "lead": "Four reasons, whether you are a retailer or a company.",
     "items": [
       {
-        "title": "A factory network that makes it for you.",
+        "title": "A factory network that produces for you.",
         "text": "Hundreds of partner factories, in France and across Europe. We know who makes what, and at what price."
       },
       {
@@ -285,7 +285,7 @@
       },
       {
         "title": "More than 20 years in the field.",
-        "text": "Prices, volumes, schedules: we have understood the constraints of retail buyers for more than twenty years."
+        "text": "Prices, volumes, schedules: we have known the constraints retail buyers face for more than twenty years."
       }
     ]
   },
@@ -295,7 +295,7 @@
     "items": [
       {
         "q": "Do I need an account to get a quote?",
-        "a": "No. Describe what you need by phone, email or WhatsApp: we come back to you with a priced proposal, without you having to create an account."
+        "a": "No. Describe what you need by phone, email or WhatsApp: we get back to you with a priced proposal, without you having to create an account."
       },
       {
         "q": "Where are the products made?",
@@ -303,7 +303,7 @@
       },
       {
         "q": "Can you develop our private-label products?",
-        "a": "Yes. It is our original business: we develop private labels in grocery and household & personal care for retail chains."
+        "a": "Yes. It has been our core business from the start: we develop private labels in grocery and household & personal care for retail chains."
       },
       {
         "q": "What do you offer companies?",
@@ -317,8 +317,8 @@
   },
   "cta": {
     "eyebrow": "Contact",
-    "title": "A need? Let's talk.",
-    "lead": "Call or write to us: we come back to you with a priced proposal, without you having to create an account."
+    "title": "Need something? Let's talk.",
+    "lead": "Call or write to us: we get back to you with a priced proposal, without you having to create an account."
   },
   "footer": {
     "tagline": "Sourcing for retail chains and equipment for companies, for more than 20 years.",
@@ -358,7 +358,7 @@
       "lead": "Grocery, household & personal care, private labels and One Shot deals: we find your products in our network of partner factories.",
       "cta": "See the aisles",
       "checks": [
-        "Quote within 48 hours, no account required",
+        "Quote within 48 hours, no account required",
         "Made in France and across Europe"
       ],
       "statsLabel": "BSA in figures",
@@ -410,12 +410,12 @@
     },
     "oneshot": {
       "eyebrow": "One Shot deals",
-      "title": "One-off lots, gone fast.",
+      "title": "One-off lots to snap up fast.",
       "text": "Lots in limited quantities that go fast. Get our One Shot deals by email as soon as they are available."
     },
     "steps": {
       "eyebrow": "How it works",
-      "title": "From your need to your quote. Four simple steps.",
+      "title": "From your brief to your quote. Four simple steps.",
       "lead": "No account required. One point of contact from start to finish.",
       "items": [
         {
@@ -430,7 +430,7 @@
         },
         {
           "title": "You get your quote",
-          "text": "A priced proposal, tailored to your chain and your volumes, within 48 hours.",
+          "text": "A priced proposal, tailored to your chain and your volumes, within 48 hours.",
           "chip": "Priced proposal"
         },
         {
@@ -448,13 +448,13 @@
     "devis": {
       "eyebrow": "Quick quote",
       "title": "Your quote, no account required.",
-      "lead": "Describe what you need: we come back to you with a priced proposal.",
+      "lead": "Describe what you need: we get back to you with a priced proposal.",
       "guarantees": [
         "No account required",
         "One point of contact, from quote to order",
         "A network of hundreds of partner factories"
       ],
-      "contact": "Rather talk to someone? Call us on <link>{phone}</link>."
+      "contact": "Prefer to speak to someone? Call us on <link>{phone}</link>."
     },
     "faq": {
       "eyebrow": "Sourcing FAQ",
@@ -478,14 +478,14 @@
         },
         {
           "q": "Can you develop our private-label products?",
-          "a": "Yes. It is our original business: we develop private labels in grocery and household & personal care for retail chains."
+          "a": "Yes. It has been our core business from the start: we develop private labels in grocery and household & personal care for retail chains."
         }
       ]
     },
     "cta": {
       "eyebrow": "Contact",
-      "title": "A product to find? Let's talk.",
-      "lead": "Call or write to us: one point of contact answers you, from quote to order."
+      "title": "Looking for a product? Let's talk.",
+      "lead": "Call or write to us: a single point of contact handles your request, from quote to order."
     }
   },
   "devis": {
@@ -544,10 +544,10 @@
     "brands": "Brands we supply in this aisle",
     "brandsMore": "And many other brands, on request.",
     "mddTitle": "Develop your private label in this aisle",
-    "mddText": "Your own brand on these products? We develop your private labels with the factories in our network, from the specification to production.",
+    "mddText": "Your own brand on these products? We develop your private labels with the factories in our network, from specification to production.",
     "mddCta": "Develop my private label",
-    "ctaTitle": "A product to find in this aisle?",
-    "ctaText": "Describe what you need: we come back to you with a priced proposal, without you having to create an account.",
+    "ctaTitle": "Looking for a product in this aisle?",
+    "ctaText": "Describe what you need: we get back to you with a priced proposal, without you having to create an account.",
     "ctaButton": "Request a quote",
     "others": "Other aisles"
   },
@@ -655,7 +655,7 @@
     },
     "entretien": {
       "title": "Household cleaning",
-      "lead": "Laundry, washing-up liquids, household cleaners: competitive products and your private labels, found in our network of partner factories.",
+      "lead": "Laundry detergents, washing-up liquids, household cleaners: competitive products and your private labels, found in our network of partner factories.",
       "products": [
         "Laundry detergents",
         "Fabric softeners",
@@ -665,7 +665,7 @@
         "Bin bags"
       ],
       "metaTitle": "Household cleaning sourcing and private labels",
-      "metaDescription": "Laundry, washing-up liquids, household cleaners: BSA sources competitive cleaning products and develops your private labels, with hundreds of partner factories."
+      "metaDescription": "Laundry detergents, washing-up liquids, household cleaners: BSA sources competitive cleaning products and develops your private labels, with hundreds of partner factories."
     },
     "mdd": {
       "title": "Private labels",
@@ -689,10 +689,10 @@
       "products": [
         "One-off lots",
         "Limited quantities",
-        "Gone fast"
+        "First come, first served"
       ],
       "metaTitle": "One Shot deals for retailers",
-      "metaDescription": "One-off lots in limited quantities, gone fast: get BSA's One Shot deals by email as soon as they are available."
+      "metaDescription": "One-off lots in limited quantities that go fast: get BSA's One Shot deals by email as soon as they are available."
     }
   },
   "entreprisesPage": {
@@ -733,7 +733,7 @@
     "teaser": {
       "eyebrow": "Your logo everywhere",
       "title": "See your logo on our products, straight away.",
-      "text": "Drop your logo: it instantly appears on our mugs, bottles, T-shirts, puffer jackets and tote bags. Nothing is uploaded, everything stays on your device.",
+      "text": "Drop your logo: it instantly appears on our mugs, bottles, T-shirts, puffer jackets and tote bags. Nothing is uploaded: everything stays on your device.",
       "cta": "Try it with my logo",
       "demoLabel": "Demo: the NOVA sample logo on a mug, a T-shirt, a bottle and a tote bag"
     },
@@ -751,7 +751,7 @@
         },
         {
           "title": "End-of-year gifts",
-          "text": "Puffer jackets, hoodies, flasks: useful gifts with your logo that your people keep."
+          "text": "Puffer jackets, hoodies, flasks: useful gifts with your logo that your people will keep."
         },
         {
           "title": "Tech for your teams",
@@ -775,14 +775,14 @@
           "label": "reseller"
         },
         {
-          "value": "Just one",
+          "value": "One",
           "label": "point of contact"
         }
       ]
     },
     "steps": {
       "eyebrow": "How it works",
-      "title": "From your need to delivery, in four steps.",
+      "title": "From your brief to delivery, in four steps.",
       "lead": "No account required. One point of contact from start to finish.",
       "items": [
         {
@@ -802,7 +802,7 @@
         },
         {
           "title": "We deliver",
-          "text": "We deliver your products with your logo, with the same point of contact all the way.",
+          "text": "We deliver your branded products, with the same point of contact all the way through.",
           "chip": "Delivery time: TODO-RAPHY"
         }
       ]
@@ -810,13 +810,13 @@
     "devis": {
       "eyebrow": "Business quote",
       "title": "Your quote, in your colours.",
-      "lead": "Tell us what you need: we come back to you with a selection, mock-ups with your logo and a quote.",
+      "lead": "Tell us what you need: we get back to you with a selection, mock-ups with your logo and a quote.",
       "guarantees": [
         "No account required",
         "Mock-ups with your logo alongside the quote",
         "One point of contact, from quote to delivery"
       ],
-      "contact": "Rather talk to someone? Call us on <link>{phone}</link>."
+      "contact": "Prefer to speak to someone? Call us on <link>{phone}</link>."
     },
     "faq": {
       "eyebrow": "Business FAQ",
@@ -851,7 +851,7 @@
     "cta": {
       "eyebrow": "Contact",
       "title": "A project for your teams? Let's talk.",
-      "lead": "Call us or write to us: one point of contact answers you, from the selection to delivery."
+      "lead": "Call or write to us: a single point of contact handles your request, from selection to delivery."
     }
   },
   "devisEntreprises": {
@@ -862,7 +862,7 @@
       "email": "Email",
       "phone": "Phone",
       "headcount": "Number of employees",
-      "poles": "Offers concerned",
+      "poles": "Offers you need",
       "products": "Products and quantities",
       "message": "Message",
       "date": "Preferred delivery date"
@@ -871,7 +871,7 @@
       "role": "E.g. office manager, HR director, purchasing",
       "headcount": "Choose a range",
       "products": "E.g. 200 bottles, 200 hoodies, 50 mugs",
-      "message": "What you need, your deadline, the number of sites to deliver…"
+      "message": "What you need, your deadline, the number of delivery sites…"
     },
     "headcounts": {
       "lt50": "Fewer than 50",
@@ -881,7 +881,7 @@
       "gt5000": "More than 5,000"
     },
     "poles": {
-      "logo": "Branding",
+      "logo": "Custom merchandise",
       "supplies": "Supplies",
       "tech": "Tech"
     },
@@ -969,7 +969,7 @@
     },
     "errors": {
       "format": "This format is not accepted. Choose a PNG, JPG, WEBP or SVG file.",
-      "size": "This file is larger than 10 MB. Choose a lighter file.",
+      "size": "This file is larger than 10 MB. Choose a smaller file.",
       "read": "This file cannot be read. Try another format (preferably PNG or SVG)."
     },
     "example": "Example: drop your logo to see it here instead",
@@ -981,7 +981,7 @@
     "autoWhite": "On this dark product, your logo automatically turns white.",
     "autoBlack": "On this light product, your logo automatically turns black.",
     "removeWhite": "Remove white background",
-    "removeWhiteHint": "Makes the white background of a JPG, or of a PNG without transparency, transparent.",
+    "removeWhiteHint": "Makes the white background transparent on a JPG logo, or on a PNG logo without transparency.",
     "sizeValue": "{value}%",
     "actions": {
       "pack": "See the full pack",
@@ -1024,7 +1024,7 @@
     "entreprises": "Business",
     "families": "Product families",
     "ctaTitle": "A project for your teams?",
-    "ctaText": "Describe what you need: we come back to you with a selection and a quote.",
+    "ctaText": "Describe what you need: we get back to you with a selection and a quote.",
     "ctaButton": "Request a quote",
     "others": "Our other offers",
     "logo": {
@@ -1131,22 +1131,22 @@
       "text": "You will receive our next One Shot deals by email.",
       "again": "Sign up another address"
     },
-    "error": "Sending failed. Please try again or email us at <mail>{email}</mail> / <tel>{phone}</tel>",
+    "error": "Sending failed. Please try again, email us at <mail>{email}</mail> or call <tel>{phone}</tel>.",
     "retry": "Try again",
     "honeypot": "Leave this field empty",
     "live": {
       "sending": "Sending…",
       "mailto": "Your email is ready in your mail app.",
-      "error": "Sending failed. Your answers are kept: you can try again."
+      "error": "Sending failed. Your answers have been kept, so you can try again."
     },
     "logo": {
       "label": "Your logo",
       "choose": "Choose a file",
       "formats": "PNG, JPG, WEBP, SVG, PDF, AI or EPS · 3 MB max",
       "remove": "Remove",
-      "removeLabel": "Remove the file {name}",
+      "removeLabel": "Remove file {name}",
       "fromConfigurator": "from the configurator",
-      "tooHeavy": "File too large (3 MB max): send it to {email} after your request.",
+      "tooHeavy": "File too large (3 MB max): email it to {email} after sending your request.",
       "format": "Format not accepted: choose a PNG, JPG, WEBP, SVG, PDF, AI or EPS file."
     }
   },
@@ -1164,7 +1164,7 @@
       "consent": "Tick the box to sign up."
     },
     "mail": {
-      "subject": "Sign-up for One Shot deals",
+      "subject": "One Shot deals sign-up",
       "intro": "Hello,\n\nI would like to receive BSA's One Shot deals."
     }
   },
@@ -1185,7 +1185,7 @@
         "text": "We only collect what you enter in our forms:",
         "items": [
           "Sourcing quote: name, company, retail chain, email, phone, aisle, type of request, estimated volumes and message.",
-          "Business quote: name, company, job title, email, phone, number of employees, offers concerned, products and quantities, preferred date, message and, if you attach it, your logo.",
+          "Business quote: name, company, job title, email, phone, number of employees, offers needed, products and quantities, preferred date, message and, if you attach it, your logo.",
           "One Shot sign-up: email and, if you provide them, name, company and retail chain.",
           "With each submission, we also record the date, the language of the site and the page it was sent from."
         ]
@@ -1232,7 +1232,7 @@
         "title": "Your logo in the configurator",
         "items": [
           "The logo you drop into the “Your logo everywhere” configurator is processed in your browser only: it is not sent to BSA.",
-          "A copy stays on your device (browser storage) so you can find your settings again and, if you wish, attach it to a quote request. It is deleted when you remove the logo, and after 24 hours at the latest.",
+          "A copy stays on your device (browser storage) so you can find your settings again and, if you wish, attach it to a quote request. It is deleted when you remove the logo, and no later than 24 hours after you added it.",
           "Your logo is only sent if you attach it to a business quote request: it is then saved in a private BSA Company Google Drive folder."
         ]
       },

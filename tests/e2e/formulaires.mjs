@@ -255,7 +255,7 @@ for (const lang of ["fr", "en"]) {
     let state = await mock.state();
     check(state.sheets["Devis Entreprises"].length === 1 && state.files.length === 0, "Entreprises : la demande part sans le fichier trop lourd");
     const row0 = state.sheets["Devis Entreprises"][0];
-    check(row0[11] === "15/03/2027" && row0[7] === "50 à 250" && row0[8] === "Personnalisation", "Entreprises : date JJ/MM/AAAA, tranche et pôle en français", JSON.stringify(row0));
+    check(row0[11] === "15/03/2027" && row0[7]?.replace(/\u00a0/g, " ") === "50 à 250" && row0[8] === "Personnalisation", "Entreprises : date JJ/MM/AAAA, tranche et pôle en français", JSON.stringify(row0));
 
     await page.getByRole("button", { name: lang === "fr" ? "Envoyer une autre demande" : "Send another request" }).click();
     await fillEntreprises(devis);
