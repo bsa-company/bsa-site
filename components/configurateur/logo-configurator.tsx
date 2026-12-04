@@ -220,7 +220,10 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
         try {
           sessionStorage.setItem(STORAGE_LOGO, JSON.stringify({ name: file.name, data: snapshotLogo(base) }));
         } catch {
-          sessionStorage.removeItem(STORAGE_LOGO);
+          // Stockage plein ou désactivé : le logo reste affiché, il ne sera simplement pas retrouvé au retour.
+          try {
+            sessionStorage.removeItem(STORAGE_LOGO);
+          } catch {}
         }
       } catch {
         setError("read");

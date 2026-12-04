@@ -472,6 +472,10 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   téléchargement, quantités (bornées à 99 999), pré-remplissage du devis, retour sur la page.
 - Captures : `docs/captures/session-3/` (/entreprises, configurateur vide / avec le logo BSA / pack, page pôle ;
   1440 et 390 px, vue et pleine page).
+- Lighthouse (URL Vercel, 4 décembre 2026, mobile, après génération des variantes d'image) — performance /
+  accessibilité / bonnes pratiques / SEO : /entreprises **94** / 100 / 100 / 69 (LCP 3,0 s) · configurateur **95** /
+  100 / 100 / 69 (LCP 2,9 s). CLS 0, TBT 10 ms. SEO 69 = uniquement le `noindex` volontaire (`is-crawlable`).
+  En local (`next start`), les mêmes pages font 86 à 89 : compter environ 5 points de moins qu'en production.
 
 ## 11. Plan des prochaines sessions
 
