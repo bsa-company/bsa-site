@@ -208,7 +208,13 @@ rayon), au bloc contact de l'accueil ailleurs.
 ### A8. Animations
 
 Apparition des sections : fondu + montée de 16 px, 500 ms, enfants décalés de 60 ms, une seule fois (attribut
-`data-reveal` sur le parent ; rien n'est masqué sans JavaScript, `@media (scripting: enabled)`). Pas de parallaxe,
+`data-reveal` sur le parent). **Session 5** : rien n'est masqué par défaut (ni par le serveur, ni sans JavaScript, ni si
+le script est lent) ; le script (`components/motion/reveal.tsx`) ne met en attente (`data-reveal-state="attente"`) que
+les blocs encore sous l'écran ; seuil bas (`rootMargin` −10 % en bas, `threshold` 0) ; un bloc déjà au-dessus de
+l'écran (saut « Fin », défilement rapide) est affiché sans animation ; l'arrivée par une ancre (#devis, #contact)
+affiche tout de suite la section ciblée et ce qui la précède ; un bloc diffusé plus tard (Suspense) reste visible.
+Vérifié (Playwright, 1440 et 390 px) : /sourcing#devis, /entreprises#devis, /#contact, /en/business#devis, « Fin »
+puis « Début » sur l'accueil, /sourcing et /entreprises, sans JavaScript. Pas de parallaxe,
 pas de gadget. `prefers-reduced-motion` : aucun déplacement, bandeau des marques en grille statique.
 
 ### A9. Mobile (390 px)
