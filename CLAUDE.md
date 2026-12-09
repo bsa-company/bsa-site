@@ -1,4 +1,4 @@
-# BSA Company — site bsa-company.com
+# BSA Company — site www.bsa-company.com
 
 Fichier de référence pour les prochaines sessions. **À lire en entier avant de coder.**
 Le dépôt est **PUBLIC** (`bsa-company/bsa-site`) : rien d'interne ici (ni budget, ni clé, ni nom de client,
@@ -80,17 +80,26 @@ Centralisées dans `lib/site.ts`
   référencés par `<use>` pour ne pas alourdir le HTML), dimensions et étiquettes dans
   `components/visuals/europe-map-data.ts`. Seul un petit composant client (`europe-map-scope.tsx`) gère l'animation et
   le survol. Le globe cobe (session 1) est supprimé.
-- **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` sur le vrai domaine (à poser sur Vercel au moment de la
-  migration, environnement Production seulement). Valeur absente (prévisualisation actuelle) : les questions de FAQ
+- **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` posée sur Vercel le 9 décembre 2026 (environnement
+  Production seulement). Valeur absente (prévisualisations, local) : les questions de FAQ
   sans réponse validée (et les pastilles « TODO-RAPHY ») restent visibles. Avec `production` : elles sont
   masquées et **aucun texte « TODO-RAPHY » n'est visible** (`isProductionSite`, `isTodo()` dans `lib/site.ts`).
   Mentions légales et confidentialité n'en contiennent plus (session 5).
 - **Hébergement** : Vercel, équipe « BSA » (`bsa-5ac2`), projet `bsa-site`, offre gratuite, fonctions à Paris
-  (`cdg1`, `vercel.json`). Chaque push sur `main` déploie. URL : https://bsa-site-rho.vercel.app
+  (`cdg1`, `vercel.json`). Chaque push sur `main` déploie en production. **Adresse officielle : https://www.bsa-company.com**
+  (depuis le 9 décembre 2026, DNS OVH `A 216.198.79.1` pour l'apex et www) ; `bsa-company.com` redirige en 308 vers
+  www (réglage du domaine sur Vercel). `https://bsa-site-rho.vercel.app` sert le même build, non indexé. Bascule,
+  valeurs DNS, retour arrière : `docs/migration-domaine.md`.
 - **SEO** : `lib/seo.ts` (`pageMetadata()`), `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, hreflang
-  FR/EN/x-default. **Indexation coupée** tant que le site n'est pas servi depuis `bsa-company.com`
-  (`isIndexable` dans `lib/site.ts`) ; forçable avec `SITE_INDEXABLE=true`. Redirections 301 des URL de l'ancien site
-  dans `next.config.ts` (`OLD_SITE_REDIRECTS`, `statusCode: 301`) ; bascule : `docs/migration-domaine.md`.
+  FR/EN/x-default. Canoniques, hreflang, sitemap, Open Graph (`metadataBase`) et JSON-LD utilisent toujours
+  `siteUrl` = `https://www.bsa-company.com` (`OFFICIAL_HOST`, `lib/site.ts`), quel que soit l'hôte.
+  **Indexation réservée à www.bsa-company.com**, à deux niveaux : (1) au build, `isIndexable` = `isProductionSite`
+  (ou `SITE_INDEXABLE=true`) → balise `robots` `index, follow` et `robots.txt` ouvert avec le sitemap ; sinon
+  `noindex` et `Disallow: /` ; (2) selon l'hôte, `next.config.ts` (`headers()`, `missing: host`) pose
+  `X-Robots-Tag: noindex, nofollow` sur **toute requête dont l'hôte n'est pas `www.bsa-company.com`** (le build de
+  production est aussi servi par `bsa-site-rho.vercel.app` ; son `robots.txt` reste ouvert pour que ce `noindex`
+  soit lu). Redirections 301 des URL de l'ancien site dans `next.config.ts` (`OLD_SITE_REDIRECTS`,
+  `statusCode: 301`).
 - **Formulaires (session 4)** : route `app/api/formulaires/route.ts` (Node par défaut : avec Cache Components, l'export
   `runtime` est **interdit**) → script Google Apps Script du compte contact@ (`apps-script/Code.gs`, versionné **sans
   secret**) → Google Sheet « Demandes site BSA » (onglets Devis Sourcing / Devis Entreprises / One Shot), logos dans le
@@ -443,13 +452,15 @@ npm run test:apps-script   # tests de apps-script/Code.gs
 
 ## 8. Ne pas toucher (sans session dédiée)
 
-Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
+Les DNS de `bsa-company.com` (zone OVH : seuls l'apex et `www` pointent vers Vercel, tout le reste sert aux e-mails,
+à Brevo et à Google), les domaines déclarés sur Vercel, l'ancien site Netlify (à supprimer par BSA après une semaine
+sans problème, au plus tôt le 16 décembre 2026) et les e-mails.
 
 ## 9. TODO-RAPHY (informations à fournir)
 
 Réglés en session 5 : téléphone et WhatsApp, LinkedIn, mentions légales, confidentialité (identité, durées de
-conservation). Restent **masqués en production** (`NEXT_PUBLIC_SITE_ENV=production`, aucun « TODO-RAPHY » visible,
-vérifié sur les 38 URL) et visibles sur la prévisualisation :
+conservation). Restent **masqués sur www.bsa-company.com** (`NEXT_PUBLIC_SITE_ENV=production`, aucun « TODO » dans
+le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) et visibles sur les prévisualisations :
 
 - [ ] **Délais** de production et de livraison (FAQ Sourcing et Entreprises, pastille de l'étape 4 « Nous livrons »).
 - [ ] **Quantités minimales** de commande (FAQ Sourcing et Entreprises).
@@ -604,6 +615,28 @@ vérifié sur les 38 URL) et visibles sur la prévisualisation :
   /entreprises **91** / 100 / 100 / 69 (LCP 3,5 s). CLS 0, TBT ≤ 10 ms. Logos : 4 SVG monochromes (15 Ko) chargés en
   mobile, aucun logo couleur. SEO 69 = uniquement le `noindex` volontaire.
 
+## 10 sexies. État à la fin de la session 6 (9 décembre 2026) — mise en ligne sur www.bsa-company.com
+
+- **Bascule DNS** faite par BSA (OVH : `bsa-company.com` A et `www` A → `216.198.79.1`, TTL 300 s ; MX Google,
+  SPF / DKIM / DMARC et délégation `magasins` vers Brevo intacts). Sur Vercel : `www.bsa-company.com` domaine de
+  production, `bsa-company.com` en redirection 308 vers www, `bsa-site-rho.vercel.app` gardé.
+- **Code** : adresse officielle `https://www.bsa-company.com` (`OFFICIAL_HOST`, `siteUrl`) ; indexation au build liée
+  à `NEXT_PUBLIC_SITE_ENV=production` ; `X-Robots-Tag: noindex, nofollow` sur tout autre hôte (`next.config.ts`) ;
+  directive `Host` retirée du `robots.txt` (non standard). `NEXT_PUBLIC_SITE_ENV=production` posée sur Vercel
+  (Production seulement, par le MCP Vercel), production redéployée par le push.
+- **Contrôles en ligne** : www → 200 ; apex et `http://` → 308 vers `https://www.bsa-company.com` ; anciennes URL → 301
+  (2 sauts depuis l'apex) ; `robots.txt` ouvert avec `Sitemap: https://www.bsa-company.com/sitemap.xml` ; sitemap de
+  38 URL en www ; sur les 38 pages : 200, canonique = l'URL de la page, hreflang / `og:url` / JSON-LD en www,
+  `index, follow`, aucun `X-Robots-Tag`, aucun « TODO » (HTML et texte visible) ; `bsa-site-rho.vercel.app` :
+  `X-Robots-Tag: noindex, nofollow` (pages, `robots.txt`, sitemap). Navigateur (Chrome, 38 URL × 1440 / 390 px) :
+  aucune erreur ni aucun avertissement console, aucune réponse en erreur, aucun débordement. Un envoi One Shot réel
+  (« TEST – à supprimer », `test-a-supprimer@example.com`) : `{ok:true}`, succès affiché, alerte reçue sur contact@.
+  Statistiques : `script.js` et `POST …/view` en 200 sur www.
+- Lighthouse 13.7 (CLI, mobile simulé, www.bsa-company.com, 9 décembre 2026, une mesure par page) — performance /
+  accessibilité / bonnes pratiques / SEO : accueil **100** / 100 / 100 / **100** · /sourcing **100** / 100 / 100 /
+  **100** · /entreprises **100** / 100 / 100 / **100** (LCP 1,5 s, CLS 0, TBT ≤ 30 ms). Les mesures des sessions
+  précédentes (URL Vercel) ne sont pas directement comparables (autre version de Lighthouse, autre domaine).
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
@@ -611,7 +644,8 @@ vérifié sur les 38 URL) et visibles sur la prévisualisation :
 2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase), en service et testés en
    réel le 4 décembre 2026.
 3. ~~Mentions légales et confidentialité~~ — complètes en session 5 (9 décembre 2026).
-4. **Migration du domaine** — checklist prête (`docs/migration-domaine.md`), redirections 301 déjà en place. Au moment
-   de la bascule : poser `NEXT_PUBLIC_SITE_ENV=production` sur Vercel (Production seulement).
+4. ~~Migration du domaine~~ — faite le 9 décembre 2026 (session 6). Restent à BSA : Search Console (sitemap,
+   demandes d'indexation), suppression des lignes « TEST – à supprimer », ancien site Netlify à supprimer après une
+   semaine sans problème (`docs/migration-domaine.md` § 4 à § 7).
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
    existant).

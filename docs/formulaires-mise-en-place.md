@@ -87,13 +87,13 @@ Durée : 15 minutes environ. Il faut : un ordinateur, le mot de passe de contact
 
 ## 7. Faire un test réel
 
-1. Ouvrez https://bsa-site-rho.vercel.app/sourcing, descendez jusqu'au formulaire de devis.
+1. Ouvrez https://www.bsa-company.com/sourcing, descendez jusqu'au formulaire de devis.
 2. Remplissez-le avec vos propres coordonnées et le message « Test », puis cliquez sur **Envoyer ma demande**.
 3. Attendez 3 à 6 secondes : « Merci, votre demande est bien envoyée. » s'affiche.
 4. Vérifiez le Google Sheet : une ligne est apparue en bas de l'onglet **Devis Sourcing**.
 5. Vérifiez la boîte contact@ : un e-mail « [Site] Devis Sourcing – … » est arrivé. Cliquez sur **Répondre** : le
    destinataire est l'adresse saisie dans le formulaire.
-6. Recommencez sur https://bsa-site-rho.vercel.app/entreprises (formulaire de devis, joignez un logo) : le lien du logo
+6. Recommencez sur https://www.bsa-company.com/entreprises (formulaire de devis, joignez un logo) : le lien du logo
    s'affiche dans la colonne « Logo (lien Drive) » et dans l'e-mail.
 7. Recommencez avec le bloc noir « Opportunités One Shot » de la page /sourcing.
 8. Supprimez les lignes de test dans le Sheet : clic droit sur le numéro de la ligne → **Supprimer la ligne**.
