@@ -37,8 +37,10 @@ Cibles : DRH, office managers, services achats, services généraux.
 
 ### Coordonnées publiques
 
-09 70 70 95 26 (+33 9 70 70 95 26 en anglais) · contact@bsa-company.com · du lundi au vendredi, 9 h – 19 h ·
-LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`.
+07 44 79 32 41 (+33 7 44 79 32 41 en anglais, lien `tel:+33744793241`), le même numéro sur WhatsApp
+(`https://wa.me/33744793241?text=…`, message pré-rempli `common.whatsappMessage`, nouvel onglet) ·
+contact@bsa-company.com · du lundi au vendredi, 9 h – 19 h · LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`
+(l'ancien 09 70 70 95 26 ne doit plus apparaître nulle part).
 
 ## 2. Architecture
 
@@ -429,7 +431,6 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 ## 9. TODO-RAPHY (informations à fournir)
 
-- [ ] Numéro **WhatsApp** (`lib/site.ts`). En attendant, les boutons WhatsApp mènent au bloc contact.
 - [ ] URL exacte de la page **LinkedIn** « BSA Company » (`lib/site.ts`).
 - [ ] Validation du **classement des marques par rayon** (`lib/brands.ts`, `docs/marques.md`).
 - [ ] **FAQ Sourcing** : quantités minimales, délais (production, livraison), documents fournis, logistique

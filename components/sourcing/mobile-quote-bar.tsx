@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { devisHref, type RayonKey } from "@/lib/rayons";
+import { whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Href = ComponentProps<typeof Link>["href"];
@@ -24,16 +25,15 @@ export function MobileQuoteBar({
   rayon,
   quoteHref,
   quoteLabel,
-  whatsappHref,
-  whatsappExternal = false,
+  whatsapp = false,
   configurator = false,
   alwaysVisible = false,
 }: {
   rayon?: RayonKey;
   quoteHref?: Href;
   quoteLabel?: string;
-  whatsappHref?: string;
-  whatsappExternal?: boolean;
+  /** Bouton carré WhatsApp (nouvel onglet, message pré-rempli). */
+  whatsapp?: boolean;
   /** Bouton carré vers le configurateur « Votre logo partout ». */
   configurator?: boolean;
   alwaysVisible?: boolean;
@@ -101,10 +101,11 @@ export function MobileQuoteBar({
           <Stamp aria-hidden="true" className="size-5" strokeWidth={1.75} />
         </Link>
       )}
-      {whatsappHref && (
+      {whatsapp && (
         <a
-          href={whatsappHref}
-          {...(whatsappExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          href={whatsappHref(t("whatsappMessage"))}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label={t("whatsappLabel")}
           className={cn(buttonVariants({ variant: "secondaire", size: "icone" }), "shrink-0")}
         >

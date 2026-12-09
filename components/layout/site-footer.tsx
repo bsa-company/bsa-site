@@ -21,7 +21,7 @@ export async function SiteFooter() {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
   const year = await buildYear();
-  const whatsapp = whatsappHref();
+  const whatsapp = whatsappHref(t("common.whatsappMessage"));
   const home = getPathname({ locale, href: "/" });
 
   const explore = [
@@ -54,8 +54,9 @@ export async function SiteFooter() {
               </li>
               <li>
                 <a
-                  href={whatsapp ?? `${home}#contact`}
-                  {...(whatsapp ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={t("common.whatsappLabel")}
                   className={roundClass}
                 >

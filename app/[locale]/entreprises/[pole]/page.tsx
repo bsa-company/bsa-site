@@ -3,12 +3,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
-import { getPathname } from "@/i18n/navigation";
 import { PolePage } from "@/components/entreprises/pole-page";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { POLES, devisEntreprisesHref, poleBySlug, poleHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
-import { whatsappHref } from "@/lib/site";
 
 /**
  * Une page par pôle et par langue, avec l'URL localisée (`/entreprises/fournitures`, `/en/business/office-supplies`).
@@ -44,8 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/entrepri
 export default async function PoleRoute({ params }: PageProps<"/[locale]/entreprises/[pole]">) {
   const resolved = await resolve(params);
   if (!resolved) notFound();
-  const { locale, pole } = resolved;
-  const whatsapp = whatsappHref();
+  const { pole } = resolved;
 
   return (
     <>
@@ -53,8 +50,7 @@ export default async function PoleRoute({ params }: PageProps<"/[locale]/entrepr
       <MobileQuoteBar
         quoteHref={devisEntreprisesHref(pole.key)}
         configurator={pole.key === "logo"}
-        whatsappHref={whatsapp ?? `${getPathname({ locale, href: "/" })}#contact`}
-        whatsappExternal={Boolean(whatsapp)}
+        whatsapp
       />
     </>
   );

@@ -5,9 +5,9 @@
 export const site = {
   name: "BSA Company",
   phone: {
-    display: "09 70 70 95 26",
-    international: "+33 9 70 70 95 26",
-    href: "tel:+33970709526",
+    display: "07 44 79 32 41",
+    international: "+33 7 44 79 32 41",
+    href: "tel:+33744793241",
   },
   email: "contact@bsa-company.com",
   /**
@@ -15,11 +15,8 @@ export const site = {
    * En attendant, le lien ouvre la recherche LinkedIn sur le nom de la société.
    */
   linkedin: "https://www.linkedin.com/search/results/companies/?keywords=BSA%20Company",
-  /**
-   * TODO-RAPHY : numéro WhatsApp au format international, chiffres seuls (ex. 336XXXXXXXX).
-   * Tant que la valeur n'est pas un numéro, le bouton WhatsApp renvoie vers la section contact.
-   */
-  whatsapp: "",
+  /** Numéro WhatsApp (le même que le téléphone), au format international, chiffres seuls. */
+  whatsapp: "33744793241",
 } as const;
 
 /**
@@ -39,8 +36,12 @@ export function phoneDisplay(locale: string): string {
   return locale === "fr" ? site.phone.display : site.phone.international;
 }
 
-export function whatsappHref(): string | null {
-  return /^\d{8,15}$/.test(site.whatsapp) ? `https://wa.me/${site.whatsapp}` : null;
+/**
+ * Lien WhatsApp avec un message pré-rempli (`common.whatsappMessage`, FR / EN).
+ * À ouvrir dans un nouvel onglet (`target="_blank"`, `rel="noopener noreferrer"`).
+ */
+export function whatsappHref(message: string): string {
+  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
 export function mailtoHref(subject: string): string {

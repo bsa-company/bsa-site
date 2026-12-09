@@ -7,8 +7,6 @@ import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { RayonPage } from "@/components/sourcing/rayon-page";
 import { RAYONS, rayonBySlug, rayonHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
-import { getPathname } from "@/i18n/navigation";
-import { whatsappHref } from "@/lib/site";
 
 /** Une page par rayon et par langue, avec l'URL localisée (`/sourcing/epicerie-salee`, `/en/sourcing/savoury-grocery`). */
 export function generateStaticParams({ params }: { params: { locale: string } }) {
@@ -41,17 +39,12 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/sourcing
 export default async function RayonRoute({ params }: PageProps<"/[locale]/sourcing/[rayon]">) {
   const resolved = await resolve(params);
   if (!resolved) notFound();
-  const { locale, rayon } = resolved;
-  const whatsapp = whatsappHref();
+  const { rayon } = resolved;
 
   return (
     <>
       <RayonPage rayon={rayon} />
-      <MobileQuoteBar
-        rayon={rayon.key}
-        whatsappHref={whatsapp ?? `${getPathname({ locale, href: "/" })}#contact`}
-        whatsappExternal={Boolean(whatsapp)}
-      />
+      <MobileQuoteBar rayon={rayon.key} whatsapp />
     </>
   );
 }

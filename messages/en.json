@@ -45,6 +45,7 @@
     "hours": "Monday to Friday, 9 am – 7 pm (Paris time)",
     "whatsapp": "WhatsApp",
     "whatsappLabel": "Message us on WhatsApp",
+    "whatsappMessage": "Hello, I'm contacting you from the BSA website.",
     "linkedin": "LinkedIn",
     "linkedinLabel": "BSA Company on LinkedIn",
     "quoteSubjectSourcing": "Sourcing quote request",
@@ -1177,7 +1178,7 @@
         "title": "Data controller",
         "items": [
           "BSA Company — TODO-RAPHY (legal form, registered office, company number).",
-          "Contact: contact@bsa-company.com · +33 9 70 70 95 26."
+          "Contact: contact@bsa-company.com · +33 7 44 79 32 41."
         ]
       },
       {

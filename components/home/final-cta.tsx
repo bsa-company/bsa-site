@@ -26,7 +26,7 @@ export async function FinalCta({
 }) {
   const t = await getTranslations();
   const locale = await getLocale();
-  const whatsapp = whatsappHref();
+  const whatsapp = whatsappHref(t("common.whatsappMessage"));
   const quoteHref =
     namespace === "sourcingPage.cta" ? devisHref() : namespace === "entreprisesPage.cta" ? devisEntreprisesHref() : null;
   const source = await getMedia(CTA_IMAGE);
@@ -69,17 +69,15 @@ export async function FinalCta({
               <Phone aria-hidden="true" />
               {t("common.callNumber", { phone: phoneDisplay(locale) })}
             </a>
-            {whatsapp && (
-              <a
-                href={whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: "secondaireSombre" })}
-              >
-                <WhatsAppIcon className="size-4" />
-                {t("common.whatsappLabel")}
-              </a>
-            )}
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "secondaireSombre" })}
+            >
+              <WhatsAppIcon className="size-4" />
+              {t("common.whatsappLabel")}
+            </a>
           </div>
           <p className="mx-auto mt-6 type-small text-gris-400">
             <a href={`mailto:${site.email}`} className="-my-[13px] inline-block py-[13px] underline-offset-4 hover:text-white hover:underline">

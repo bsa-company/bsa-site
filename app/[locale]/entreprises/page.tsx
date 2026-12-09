@@ -18,7 +18,6 @@ import { ScopedIntl } from "@/components/ui/scoped-intl";
 import { SectionHead } from "@/components/ui/section-head";
 import { devisEntreprisesHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
-import { whatsappHref } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -35,7 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Univers Entreprises (/entreprises, /en/business) — session 3, dans l'ordre demandé. */
 export default async function EntreprisesPage() {
   const t = await getTranslations("entreprisesPage");
-  const whatsapp = whatsappHref();
 
   return (
     <>
@@ -66,8 +64,7 @@ export default async function EntreprisesPage() {
       <MobileQuoteBar
         quoteHref={devisEntreprisesHref()}
         configurator
-        whatsappHref={whatsapp ?? "#contact"}
-        whatsappExternal={Boolean(whatsapp)}
+        whatsapp
       />
     </>
   );

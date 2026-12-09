@@ -13,7 +13,6 @@ import { OriginSection } from "@/components/sourcing/origin-section";
 import { RayonsGrid } from "@/components/sourcing/rayons-grid";
 import { SourcingHero } from "@/components/sourcing/sourcing-hero";
 import { pageMetadata } from "@/lib/seo";
-import { whatsappHref } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -30,7 +29,6 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Univers Sourcing (/sourcing, /en/sourcing) — partie D, dans l'ordre demandé. */
 export default async function SourcingPage() {
   const t = await getTranslations("sourcingPage");
-  const whatsapp = whatsappHref();
 
   return (
     <>
@@ -54,7 +52,7 @@ export default async function SourcingPage() {
       <DevisSection />
       <FaqSection namespace="sourcingPage.faq" structuredData />
       <FinalCta namespace="sourcingPage.cta" />
-      <MobileQuoteBar whatsappHref={whatsapp ?? "#contact"} whatsappExternal={Boolean(whatsapp)} />
+      <MobileQuoteBar whatsapp />
     </>
   );
 }
