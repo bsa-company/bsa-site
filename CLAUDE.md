@@ -268,13 +268,17 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   (soulignement dans la liste) ; au défilement, les pays passent du gris au noir l'un après l'autre (80 ms, la France
   d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`, `aria-label` qui cite les 8 pays.
 
-### Bandeau « Les marques que nous proposons » (partie C) — `components/brands/`
+### Bandeau « Les marques que nous proposons » (partie C, revu en session 5) — `components/brands/`
 
-Fond blanc, bordures haute et basse gris 200, 112 px, sur-titre centré ; logos ≤ 32 px de haut et ≤ 120 px de large,
-**équilibrés optiquement** (`logoSize()` de `lib/brands.ts` : surface visuelle constante + correction `weight` à la
-main), espacés de 64 px, en niveaux de gris à 55 %, couleur à 100 % au survol (200 ms, souris uniquement) ; boucle
-de 40 s, pause au survol, fondu de 80 px sur les bords ; dessous « Et des centaines d'autres marques. » (14 px).
-`alt` « Logo Barilla », copie de boucle en `aria-hidden`. Sources : `docs/marques.md`.
+Fond blanc, bordures haute et basse gris 200, 112 px au minimum, sur-titre centré. Logos en **version monochrome
+`#1A1A1A` à réserves ajourées** (`public/brands/mono/`, générés par `scripts/generate-brand-mono.mjs` ; seule exception
+à la palette A1, dans les fichiers des logos), opacité 0,7 ; au survol (souris uniquement, 200 ms), logo d'origine en
+couleurs à 100 % (jamais téléchargé en mobile). Plus de `filter: grayscale()`. **Équilibrage par surface**
+(`logoSize()` de `lib/brands.ts`) : jusqu'à 44 px de haut pour les emblèmes compacts, environ 28 px pour les logotypes
+très larges, 160 px de large au maximum, correction `weight` à l'œil. Espacés de 64 px ; boucle de 40 s, pause au
+survol, fondu de 80 px sur les bords ; mouvement réduit : grille statique (les 22 logos) ; dessous « Et des centaines
+d'autres marques. » (14 px). Même règle pour les logos des pages rayons. `alt` « Logo Barilla » (le logo couleur
+superposé a un `alt` vide), copie de boucle en `aria-hidden`. Sources et méthode : `docs/marques.md`.
 Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « partenaires », « distributeur officiel », « agréé ».
 
 ### Logo BSA

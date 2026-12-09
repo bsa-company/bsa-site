@@ -12,6 +12,14 @@ import { pageMetadata } from "@/lib/seo";
  * Une page par pôle et par langue, avec l'URL localisée (`/entreprises/fournitures`, `/en/business/office-supplies`).
  * `/entreprises/votre-logo` (configurateur) est une route statique, prioritaire sur celle-ci.
  */
+/**
+ * Page entièrement générée au build (une par segment, `generateStaticParams`) qui lit `params` dès le haut de l'arbre :
+ * elle ne partage pas de coquille commune avec ses voisines. `instant = false` la retire de la validation des
+ * navigations instantanées (développement uniquement, avertissement « URL data outside of Suspense »), sans rien
+ * changer au rendu ni au préchargement (node_modules/next/dist/docs/messages/instant-shell-url-data.md).
+ */
+export const instant = false;
+
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale = hasLocale(routing.locales, params.locale) ? params.locale : routing.defaultLocale;
   return POLES.map((pole) => ({ pole: pole.slug[locale] }));

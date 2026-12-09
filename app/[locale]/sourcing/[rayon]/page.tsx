@@ -9,6 +9,14 @@ import { RAYONS, rayonBySlug, rayonHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
 
 /** Une page par rayon et par langue, avec l'URL localisée (`/sourcing/epicerie-salee`, `/en/sourcing/savoury-grocery`). */
+/**
+ * Page entièrement générée au build (une par segment, `generateStaticParams`) qui lit `params` dès le haut de l'arbre :
+ * elle ne partage pas de coquille commune avec ses voisines. `instant = false` la retire de la validation des
+ * navigations instantanées (développement uniquement, avertissement « URL data outside of Suspense »), sans rien
+ * changer au rendu ni au préchargement (node_modules/next/dist/docs/messages/instant-shell-url-data.md).
+ */
+export const instant = false;
+
 export function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale = hasLocale(routing.locales, params.locale) ? params.locale : routing.defaultLocale;
   return RAYONS.map((rayon) => ({ rayon: rayon.slug[locale] }));

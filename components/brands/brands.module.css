@@ -1,26 +1,50 @@
 /* ==========================================================================
-   Bandeau « Les marques que nous proposons » (partie C)
-   - fond blanc, bordures haute et basse 1 px gris 200, hauteur 112 px ;
-   - logos ≤ 32 px de haut et ≤ 120 px de large, espacés de 64 px ;
-   - niveaux de gris à 55 %, couleur à 100 % au survol (200 ms, desktop uniquement) ;
+   Bandeau « Les marques que nous proposons » (partie C, revue en session 5)
+   - fond blanc, bordures haute et basse 1 px gris 200, 112 px au minimum ;
+   - logos monochromes #1A1A1A à réserves ajourées (public/brands/mono/), opacité 0,7 ; au survol (desktop, souris),
+     logo d'origine en couleurs à 100 % (fondu de 200 ms) ;
+   - équilibrage par surface : jusqu'à 44 px de haut pour les emblèmes compacts, environ 28 px pour les logotypes
+     très larges, 160 px de large au maximum (lib/brands.ts) ; espacés de 64 px ;
    - défilement continu (boucle complète en 40 s), pause au survol, fondu de 80 px sur les bords ;
    - mouvement réduit : grille statique.
    ========================================================================== */
 
 .logo {
+  position: relative;
   display: block;
-  max-width: none;
-  filter: grayscale(1);
-  opacity: 0.55;
-  transition:
-    filter 200ms var(--ease-bsa),
-    opacity 200ms var(--ease-bsa);
+  flex-shrink: 0;
   user-select: none;
 }
 
+.mono,
+.color {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  transition: opacity 200ms var(--ease-bsa);
+}
+
+.mono {
+  opacity: 0.7;
+}
+
+/* Logo couleur : seulement avec une souris (jamais chargé en mobile, grâce à display: none + loading="lazy") */
+.color {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .item:hover .logo {
-    filter: none;
+  .color {
+    display: block;
+  }
+  .item:hover .mono {
+    opacity: 0;
+  }
+  .item:hover .color {
     opacity: 1;
   }
 }
@@ -30,8 +54,8 @@
   min-height: 112px;
   flex-direction: column;
   justify-content: center;
-  gap: 16px;
-  padding-block: 24px;
+  gap: 12px;
+  padding-block: 18px;
 }
 
 .marquee {
@@ -58,7 +82,7 @@
 
 .item {
   display: flex;
-  height: 32px;
+  height: 44px;
   align-items: center;
   /* 64 px entre deux logos ; marge à droite de chaque logo pour une boucle sans couture */
   margin-right: 64px;
@@ -85,6 +109,9 @@
     justify-content: center;
   }
   .row {
+    /* la rangée prend la largeur du bandeau (et non celle de son contenu) pour passer à la ligne */
+    flex: 1 1 100%;
+    min-width: 0;
     flex-wrap: wrap;
     justify-content: center;
     gap: 24px 48px;
