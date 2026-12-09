@@ -365,6 +365,10 @@
       0 0 28px rgb(10 10 10 / 0.4);
   }
   @media (hover: hover) {
+    /* Photo du bloc One Shot (session 5) : zoom seul, sans montée */
+    .oneshot-photo:hover .card-zoom {
+      transform: scale(1.04);
+    }
     .card-photo:hover {
       transform: translateY(-4px);
     }

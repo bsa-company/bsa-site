@@ -99,7 +99,7 @@ export function OneShotForm({ phone, serverMode }: { phone: string; serverMode: 
   };
 
   return (
-    <div className="mt-8">
+    <div className="@container mt-8">
       <LiveRegion state={submission.state} kind="oneshot" channel={submission.channel} />
       {submission.state === "sent" ? (
         submission.channel === "mailto" ? (
@@ -122,7 +122,7 @@ export function OneShotForm({ phone, serverMode }: { phone: string; serverMode: 
       ) : (
         <form noValidate onSubmit={onSubmit} aria-label={t("label")} aria-busy={sending || undefined} className="max-w-3xl">
           <HoneypotField value={submission.honeypot} onChange={submission.setHoneypot} />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 @lg:grid-cols-2">
             {TEXT_FIELDS.map(({ field, required, type, autoComplete }) => (
               <div key={field}>
                 <label htmlFor={fieldId(field)} className="mb-2 block text-[0.875rem] font-semibold leading-5">
