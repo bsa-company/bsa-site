@@ -84,6 +84,16 @@ export async function FinalCta({
               {site.email}
             </a>
             <span aria-hidden="true"> · </span>
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("common.linkedinLabel")}
+              className="-my-[13px] inline-block py-[13px] underline-offset-4 hover:text-white hover:underline"
+            >
+              {t("common.linkedin")}
+            </a>
+            <span aria-hidden="true"> · </span>
             {t("common.hours")}
           </p>
         </div>

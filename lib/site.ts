@@ -10,11 +10,8 @@ export const site = {
     href: "tel:+33744793241",
   },
   email: "contact@bsa-company.com",
-  /**
-   * TODO-RAPHY : URL exacte de la page LinkedIn « BSA Company ».
-   * En attendant, le lien ouvre la recherche LinkedIn sur le nom de la société.
-   */
-  linkedin: "https://www.linkedin.com/search/results/companies/?keywords=BSA%20Company",
+  /** Page LinkedIn « BSA Company » (validée par BSA le 9 décembre 2026) : pied de page, JSON-LD `sameAs`. */
+  linkedin: "https://www.linkedin.com/company/bsa-company/",
   /** Numéro WhatsApp (le même que le téléphone), au format international, chiffres seuls. */
   whatsapp: "33744793241",
 } as const;

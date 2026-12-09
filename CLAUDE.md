@@ -39,7 +39,8 @@ Cibles : DRH, office managers, services achats, services généraux.
 
 07 44 79 32 41 (+33 7 44 79 32 41 en anglais, lien `tel:+33744793241`), le même numéro sur WhatsApp
 (`https://wa.me/33744793241?text=…`, message pré-rempli `common.whatsappMessage`, nouvel onglet) ·
-contact@bsa-company.com · du lundi au vendredi, 9 h – 19 h · LinkedIn « BSA Company ». Centralisées dans `lib/site.ts`
+contact@bsa-company.com · du lundi au vendredi, 9 h – 19 h · LinkedIn https://www.linkedin.com/company/bsa-company/.
+Centralisées dans `lib/site.ts`
 (l'ancien 09 70 70 95 26 ne doit plus apparaître nulle part).
 
 ## 2. Architecture
@@ -431,7 +432,6 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 ## 9. TODO-RAPHY (informations à fournir)
 
-- [ ] URL exacte de la page **LinkedIn** « BSA Company » (`lib/site.ts`).
 - [ ] Validation du **classement des marques par rayon** (`lib/brands.ts`, `docs/marques.md`).
 - [ ] **FAQ Sourcing** : quantités minimales, délais (production, livraison), documents fournis, logistique
       (réponses « TODO-RAPHY » visibles sur la prévisualisation, masquées avec `NEXT_PUBLIC_SITE_ENV=production`,
@@ -439,7 +439,6 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 - [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
       « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
 - [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
-- [ ] Confirmer l'URL LinkedIn trouvée sur l'ancien site : `https://www.linkedin.com/company/bsa-company/`.
 - [ ] Entreprises (FAQ et textes, réponses « TODO-RAPHY » masquées en production) : **quantités minimales**,
       **délais** (production, livraison — pastille de l'étape 4 « Nous livrons »), **techniques de marquage**,
       **livraison sur plusieurs sites**, **facturation**, **fréquence de livraison des fournitures** (page Fournitures) ;
