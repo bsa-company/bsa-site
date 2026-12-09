@@ -1190,14 +1190,13 @@
   "privacy": {
     "title": "Politique de confidentialité",
     "intro": "Quelles données BSA Company collecte sur ce site, pourquoi, pendant combien de temps et comment exercer vos droits.",
-    "updated": "Dernière mise à jour : 4 décembre 2026.",
+    "updated": "Dernière mise à jour : 9 décembre 2026.",
     "sections": [
       {
         "title": "Responsable du traitement",
-        "items": [
-          "BSA Company — TODO-RAPHY (forme juridique, siège social, RCS).",
-          "Contact : contact@bsa-company.com · 07 44 79 32 41."
-        ]
+        "text": "Le responsable du traitement de vos données est la société BSA :",
+        "identity": true,
+        "items": []
       },
       {
         "title": "Données collectées par les formulaires",
@@ -1228,13 +1227,15 @@
       {
         "title": "Combien de temps nous les gardons",
         "items": [
-          "Demandes de devis et logos joints : TODO-RAPHY (durée de conservation à valider, par exemple 3 ans après le dernier contact).",
-          "Inscription One Shot : jusqu'à votre désinscription."
+          "Demandes de devis : 3 ans à compter du dernier contact.",
+          "Logos joints aux demandes de devis : supprimés au plus tard 12 mois après la demande en l'absence de commande.",
+          "Inscriptions One Shot : jusqu'à votre désinscription, et au plus 3 ans sans interaction de votre part."
         ]
       },
       {
         "title": "Vos droits",
         "items": [
+          "Désinscription des opportunités One Shot : à tout moment, sur simple e-mail à contact@bsa-company.com.",
           "Vous pouvez accéder à vos données, les faire rectifier ou effacer, vous opposer à leur utilisation, en demander la limitation ou la portabilité, et retirer votre consentement à tout moment.",
           "Pour cela, écrivez à contact@bsa-company.com. Nous vous répondons dans un délai d'un mois.",
           "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (www.cnil.fr)."

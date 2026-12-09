@@ -1190,14 +1190,13 @@
   "privacy": {
     "title": "Privacy policy",
     "intro": "What data BSA Company collects on this website, why, for how long, and how to exercise your rights.",
-    "updated": "Last updated: 4 December 2026.",
+    "updated": "Last updated: 9 December 2026.",
     "sections": [
       {
         "title": "Data controller",
-        "items": [
-          "BSA Company — TODO-RAPHY (legal form, registered office, company number).",
-          "Contact: contact@bsa-company.com · +33 7 44 79 32 41."
-        ]
+        "text": "The controller of your data is the company BSA:",
+        "identity": true,
+        "items": []
       },
       {
         "title": "Data collected through our forms",
@@ -1228,13 +1227,15 @@
       {
         "title": "How long we keep it",
         "items": [
-          "Quote requests and attached logos: TODO-RAPHY (retention period to be confirmed, e.g. 3 years after the last contact).",
-          "One Shot sign-up: until you unsubscribe."
+          "Quote requests: 3 years from the last contact.",
+          "Logos attached to quote requests: deleted no later than 12 months after the request if no order is placed.",
+          "One Shot sign-ups: until you unsubscribe, and for no more than 3 years without any interaction from you."
         ]
       },
       {
         "title": "Your rights",
         "items": [
+          "Unsubscribing from One Shot deals: at any time, simply by emailing contact@bsa-company.com.",
           "You can access your data, have it corrected or erased, object to its use, ask for its restriction or portability, and withdraw your consent at any time.",
           "To do so, email contact@bsa-company.com. We will reply within one month.",
           "If you feel your rights have not been respected, you can lodge a complaint with the CNIL, the French data protection authority (www.cnil.fr)."
