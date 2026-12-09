@@ -397,7 +397,8 @@ dans un `Suspense` (pages statiques) :
 
 **Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
 `generate-europe-map.mjs` (régénère la carte ; dépendances de développement `d3-geo`, `topojson-client`, `world-atlas`) ;
-`generate-brand-mono.mjs [clé…]` (versions monochromes des logos de marques, session 5, voir `docs/marques.md`).
+`generate-brand-mono.mjs [clé…]` (versions monochromes des logos de marques, session 5, voir `docs/marques.md`) ;
+`generate-documentation.mjs` (documentation PDF de passation, session 7, voir § 10 septies).
 
 ## 5. Structure des dossiers
 
@@ -409,7 +410,7 @@ app/
 apps-script/           Code.gs (script Google du compte contact@, sans secret)
 brand/logo-bsa/        sources du logo (ne pas modifier)
 components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, forms/, legal/, brands/, visuals/, motion/
-docs/                  images-a-generer.md, marques.md, formulaires-mise-en-place.md, migration-domaine.md, captures/ (+ reference*, non versionné)
+docs/                  images-a-generer.md, marques.md, formulaires-mise-en-place.md, migration-domaine.md, documentation/ (PDF de passation, session 7), captures/ (+ reference*, non versionné)
 tests/                 apps-script.test.mjs, apps-script/ (faux services Google, faux serveur), e2e/ (Playwright)
 scripts/               optimize-images.mjs, generate-europe-map.mjs, generate-brand-mono.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
@@ -637,6 +638,37 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
   **100** · /entreprises **100** / 100 / 100 / **100** (LCP 1,5 s, CLS 0, TBT ≤ 30 ms). Les mesures des sessions
   précédentes (URL Vercel) ne sont pas directement comparables (autre version de Lighthouse, autre domaine).
 
+## 10 septies. Session 7 (9 décembre 2026) — documentation PDF de passation
+
+- **Documentation** : `docs/documentation/Documentation site BSA.pdf` (version 1.0, 9 décembre 2026, auteur Acher
+  Derhy ; A4, 121 pages, 3,3 Mo, donc versionnée : la limite fixée était 5 Mo). Destinée à une personne qui reprend le
+  site sans historique : vue d'ensemble et plan des 38 URL, schéma de l'architecture, comptes et accès, fonctionnement
+  technique, formulaires, 11 procédures pas à pas (texte, photo, déploiement, Instant Rollback, marque, produit du
+  configurateur, destinataire des alertes, secret partagé et redéploiement du script, TODO-RAPHY, local, DNS),
+  dépannage, passation et contrôles réguliers, annexes (arborescence complète + code intégral des fichiers clés).
+- **Sources** : `docs/documentation/contenu.html` (parties 1 à 7, rédigées à la main) et `style.css` (A4, marges
+  20 mm, IBM Plex Sans 10,5 pt, titres Bricolage Grotesque, code IBM Plex Mono 8,5 pt sur `#F2F2F0`, noir et blanc).
+  `documentation-site-bsa.html` et le PDF sont **générés** : ne pas les modifier à la main.
+- **Régénérer** (après une modification du contenu ou du code repris en annexe) : Playwright, pdfjs-dist et les
+  polices @fontsource ne sont pas des dépendances du projet, ils sont chargés depuis `DOC_TOOLS` (commande
+  d'installation dans l'en-tête de `scripts/generate-documentation.mjs`), Chrome installé requis :
+  `DOC_TOOLS=~/outils-doc node scripts/generate-documentation.mjs`. Le script construit le sommaire (numéros de page
+  calculés en deux passes à partir des destinations du PDF, liens cliquables, signets), pose l'en-tête « BSA –
+  Documentation site » et les numéros de page (`@page`), contrôle l'absence de secret dans le HTML puis dans le texte
+  extrait du PDF (`AKfycb`, `APPS_SCRIPT_SECRET=`, URL Apps Script / Sheet / Drive, clés d'API, jetons, chaînes à
+  forte entropie ; arrêt si une chaîne est trouvée), les pages vides et les débordements, et affiche le nombre de
+  pages et la taille. **Jamais de secret dans le contenu** : noms des variables et lieu de stockage seulement (le PDF
+  est public, comme le dépôt).
+- **Contrôles faits** : grep anti-secret sur le HTML et sur le texte extrait du PDF (0 occurrence ; les seules
+  chaînes « eyJ » du HTML sont dans les données base64 des polices) ; aucune page vide, aucun débordement ; revue
+  visuelle des pages (couverture, sommaire, tableaux, schéma, procédures, annexes). Captures :
+  `docs/captures/session-7/` (couverture, sommaire, procédure 5.8, annexe `Code.gs`).
+- **Search Console** : propriété Domaine `bsa-company.com` validée le 9 décembre 2026 (compte contact@).
+- **Points signalés dans le PDF** (partie 7) : clé d'API 21st.dev à régénérer, double authentification à vérifier
+  sur Vercel, GitHub, Google et OVH ; l'offre gratuite de Vercel (Hobby) est prévue pour un usage non commercial
+  (à vérifier avec BSA, l'offre Pro permettrait aussi d'inviter des membres et de revenir à n'importe quel
+  déploiement) ; les prévisualisations écrivent dans le vrai Google Sheet (variables `APPS_SCRIPT_*` en Preview).
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
@@ -644,8 +676,10 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase), en service et testés en
    réel le 4 décembre 2026.
 3. ~~Mentions légales et confidentialité~~ — complètes en session 5 (9 décembre 2026).
-4. ~~Migration du domaine~~ — faite le 9 décembre 2026 (session 6). Restent à BSA : Search Console (sitemap,
-   demandes d'indexation), suppression des lignes « TEST – à supprimer », ancien site Netlify à supprimer après une
-   semaine sans problème (`docs/migration-domaine.md` § 4 à § 7).
+4. ~~Migration du domaine~~ — faite le 9 décembre 2026 (session 6). Search Console : propriété Domaine validée le
+   9 décembre 2026. Restent à BSA : sitemap et demandes d'indexation dans Search Console, suppression des lignes
+   « TEST – à supprimer », ancien site Netlify à supprimer après une semaine sans problème
+   (`docs/migration-domaine.md` § 4 à § 7).
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
    existant).
+6. ~~Documentation de passation~~ — PDF faite en session 7 (§ 10 septies). À régénérer quand le site évolue.

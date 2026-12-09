@@ -1,0 +1,1570 @@
+<!--
+  Contenu rédigé de la documentation (parties 1 à 7). Les annexes (partie 8), le sommaire et la couverture sont
+  ajoutés par scripts/generate-documentation.mjs. Chaque titre h2 / h3 porte un id : il apparaît dans le sommaire.
+  Typographie : le générateur pose les espaces insécables avant : ; ! ? et à l'intérieur des guillemets.
+  AUCUN SECRET ICI (dépôt public) : seulement des noms de variables et l'endroit où elles sont stockées.
+-->
+
+<section class="chapitre avant-propos">
+  <p class="eyebrow">Avant de commencer</p>
+  <h2 id="lire-ce-document">Comment lire ce document</h2>
+  <p class="chapo">Ce document est destiné à la personne qui reprend le site www.bsa-company.com sans avoir suivi
+  sa construction. Il explique à quoi sert le site, comment il fonctionne, où sont les comptes, et comment faire les
+  opérations courantes sans rien casser.</p>
+  <ul>
+    <li><strong>Parties 1 à 4</strong> : comprendre (vue d'ensemble, comptes, technique, formulaires).</li>
+    <li><strong>Partie 5</strong> : agir. Des procédures numérotées, avec les commandes exactes à taper.</li>
+    <li><strong>Partie 6</strong> : réparer. Un tableau symptôme → cause probable → solution.</li>
+    <li><strong>Partie 7</strong> : ce qui reste à faire et les contrôles réguliers.</li>
+    <li><strong>Partie 8</strong> : le code des fichiers clés, en entier.</li>
+  </ul>
+  <h3 id="conventions">Conventions</h3>
+  <ul>
+    <li>Les chemins de fichiers, commandes et noms de variables sont écrits <code>ainsi</code>. Les chemins sont
+    relatifs au dossier du projet <code>bsa-site/</code>.</li>
+    <li>Les libellés à cliquer dans une interface (Vercel, Google, GitHub) sont en <strong>gras</strong>. Vercel et
+    GitHub affichent leurs menus en anglais.</li>
+    <li>« Le site » désigne https://www.bsa-company.com. « Le dépôt » désigne https://github.com/bsa-company/bsa-site.</li>
+    <li>« contact@ » désigne le compte Google Workspace contact@bsa-company.com.</li>
+  </ul>
+  <div class="encadre">
+    <span class="encadre-titre">Source de vérité</span>
+    <p>Ce PDF est une photographie du projet au 9 décembre 2026 (version 1.0). La référence vivante est le fichier
+    <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
+    (design system, conventions de code, historique des sessions). En cas de différence, <code>CLAUDE.md</code> fait
+    foi. Les guides détaillés sont dans <code>docs/</code> : <code>formulaires-mise-en-place.md</code>,
+    <code>migration-domaine.md</code>, <code>images-a-generer.md</code>, <code>marques.md</code>.</p>
+  </div>
+  <div class="encadre danger">
+    <span class="encadre-titre">Le dépôt GitHub est public</span>
+    <p>Tout ce qui est poussé sur GitHub est lisible par n'importe qui. On n'y écrit jamais de mot de passe, de clé,
+    d'adresse du script Google, de budget, de nom de client ni de contact privé. Les secrets vivent uniquement dans
+    Vercel (variables d'environnement), dans les propriétés du script Apps Script et dans le fichier local
+    <code>.env.local</code>, qui n'est jamais versionné.</p>
+  </div>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="vue-ensemble">
+  <p class="eyebrow">Partie 1</p>
+  <h2 id="partie-1">1. Vue d'ensemble</h2>
+
+  <h3 id="a-quoi-sert-le-site">1.1 À quoi sert le site</h3>
+  <p>www.bsa-company.com est le site vitrine bilingue (français et anglais) de BSA Company. Il présente les deux
+  activités de l'entreprise et sert surtout à <strong>recevoir des demandes</strong> : devis Sourcing, devis
+  Entreprises et inscriptions à la liste des opportunités One Shot. Les visiteurs peuvent aussi appeler, écrire sur
+  WhatsApp ou envoyer un e-mail.</p>
+  <p>Il n'y a ni compte client, ni paiement, ni base de données : chaque demande devient une ligne dans un Google
+  Sheet du compte contact@, avec un e-mail d'alerte. Toutes les pages sont construites à l'avance (pages statiques),
+  ce qui rend le site rapide (Lighthouse mobile 100 / 100 / 100 / 100 sur les trois pages principales le
+  9 décembre 2026) et peu coûteux à héberger.</p>
+  <p>Le site est en ligne sur son adresse officielle depuis le <strong>9 décembre 2026</strong> ; il remplace
+  l'ancien site statique hébergé chez Netlify, dont les anciennes adresses sont redirigées.</p>
+
+  <h3 id="deux-univers">1.2 Les deux univers</h3>
+  <table>
+    <thead><tr><th class="col-20">Univers</th><th>Contenu</th><th class="col-30">Public visé</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Sourcing</strong><br><span class="petit">activité historique</span></td>
+        <td>Sourcing BtoB pour la grande distribution : BSA trouve des produits compétitifs et développe des produits
+        à marque de distributeur (MDD) en épicerie et en DPH (droguerie, parfumerie, hygiène), grâce à un réseau
+        d'usines partenaires. Opportunités « One Shot ». 10 rayons : Épicerie salée, Épicerie sucrée, Boissons,
+        Apéritif, Café et thé, Hygiène, Beauté, Entretien, MDD, One Shot.</td>
+        <td>Acheteurs des enseignes de la grande distribution (GMS).</td>
+      </tr>
+      <tr>
+        <td><strong>Entreprises</strong><br><span class="petit">nouvelle activité, sans nom de marque à ce jour</span></td>
+        <td>Équipement des entreprises, en trois pôles :
+          <ul>
+            <li><strong>Personnalisation</strong> : tout le matériel au logo de l'entreprise, avec le configurateur
+            en ligne « Votre logo partout » ;</li>
+            <li><strong>Fournitures</strong> : fournitures et consommables de bureau (café…) livrés selon la
+            consommation ;</li>
+            <li><strong>Tech</strong> : revendeur Apple et Samsung.</li>
+          </ul>
+        </td>
+        <td>DRH, office managers, services achats, services généraux.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="encadre">
+    <span class="encadre-titre">Chiffres autorisés</span>
+    <p>Le site n'affiche que des chiffres validés par la direction : 20+ ans d'expérience, des centaines d'usines
+    partenaires, des dizaines de pays de production dont 8 validés (France, Espagne, Portugal, Italie, Allemagne,
+    Belgique, Pays-Bas, Lituanie), des centaines d'enseignes et de clients servis, devis sous 48&nbsp;h ; pour
+    l'univers Entreprises : des dizaines de produits personnalisables, des milliers de salariés déjà équipés.
+    <strong>On n'invente jamais</strong> de client, de témoignage, de chiffre, de logo partenaire ni de
+    certification, et on ne déduit jamais un chiffre (par exemple en comptant les pays cités). Ce qui manque reste en
+    « TODO-RAPHY » (voir 3.12 et 7.1).</p>
+  </div>
+
+  <h3 id="langues">1.3 Deux langues</h3>
+  <p>Le français est la langue par défaut, sans préfixe dans l'adresse (<code>/sourcing</code>). L'anglais est
+  préfixé par <code>/en</code>, avec des adresses traduites (<code>/en/business</code> pour
+  <code>/entreprises</code>). La langue vient uniquement de l'adresse : pas de détection automatique, pas de cookie.
+  Le sélecteur FR / EN de l'en-tête mène à la page équivalente dans l'autre langue. Tous les textes sont dans deux
+  fichiers : <code>messages/fr.json</code> et <code>messages/en.json</code>.</p>
+
+  <h3 id="plan-des-url">1.4 Plan complet des 38 URL</h3>
+  <p>19 pages, chacune en français et en anglais, soit les 38 URL du sitemap
+  (https://www.bsa-company.com/sitemap.xml). Toutes les adresses commencent par https://www.bsa-company.com.</p>
+  <table class="urls compact">
+    <thead><tr><th>#</th><th>Page</th><th>Français</th><th>Anglais</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Accueil du groupe</td><td><code>/</code></td><td><code>/en</code></td></tr>
+      <tr><td>2</td><td>Sourcing (présentation, devis)</td><td><code>/sourcing</code></td><td><code>/en/sourcing</code></td></tr>
+      <tr><td>3</td><td>Rayon Épicerie salée</td><td><code>/sourcing/epicerie-salee</code></td><td><code>/en/sourcing/savoury-grocery</code></td></tr>
+      <tr><td>4</td><td>Rayon Épicerie sucrée</td><td><code>/sourcing/epicerie-sucree</code></td><td><code>/en/sourcing/sweet-grocery</code></td></tr>
+      <tr><td>5</td><td>Rayon Boissons</td><td><code>/sourcing/boissons</code></td><td><code>/en/sourcing/drinks</code></td></tr>
+      <tr><td>6</td><td>Rayon Apéritif</td><td><code>/sourcing/aperitif</code></td><td><code>/en/sourcing/snacks</code></td></tr>
+      <tr><td>7</td><td>Rayon Café et thé</td><td><code>/sourcing/cafe-the</code></td><td><code>/en/sourcing/coffee-tea</code></td></tr>
+      <tr><td>8</td><td>Rayon Hygiène</td><td><code>/sourcing/hygiene</code></td><td><code>/en/sourcing/hygiene</code></td></tr>
+      <tr><td>9</td><td>Rayon Beauté</td><td><code>/sourcing/beaute</code></td><td><code>/en/sourcing/beauty</code></td></tr>
+      <tr><td>10</td><td>Rayon Entretien</td><td><code>/sourcing/entretien</code></td><td><code>/en/sourcing/household-cleaning</code></td></tr>
+      <tr><td>11</td><td>Rayon MDD</td><td><code>/sourcing/mdd</code></td><td><code>/en/sourcing/private-labels</code></td></tr>
+      <tr><td>12</td><td>Rayon One Shot</td><td><code>/sourcing/one-shot</code></td><td><code>/en/sourcing/one-shot</code></td></tr>
+      <tr><td>13</td><td>Entreprises (présentation, devis)</td><td><code>/entreprises</code></td><td><code>/en/business</code></td></tr>
+      <tr><td>14</td><td>Configurateur « Votre logo partout »</td><td><code>/entreprises/votre-logo</code></td><td><code>/en/business/your-logo</code></td></tr>
+      <tr><td>15</td><td>Pôle Personnalisation</td><td><code>/entreprises/personnalisation</code></td><td><code>/en/business/custom-merchandise</code></td></tr>
+      <tr><td>16</td><td>Pôle Fournitures</td><td><code>/entreprises/fournitures</code></td><td><code>/en/business/office-supplies</code></td></tr>
+      <tr><td>17</td><td>Pôle Tech (Apple et Samsung)</td><td><code>/entreprises/tech</code></td><td><code>/en/business/tech</code></td></tr>
+      <tr><td>18</td><td>Mentions légales</td><td><code>/mentions-legales</code></td><td><code>/en/legal-notice</code></td></tr>
+      <tr><td>19</td><td>Confidentialité</td><td><code>/confidentialite</code></td><td><code>/en/privacy</code></td></tr>
+    </tbody>
+  </table>
+  <h4>Ancres et adresses techniques utiles</h4>
+  <ul>
+    <li>Formulaires : <code>/sourcing#devis</code>, <code>/entreprises#devis</code> ; bloc contact de l'accueil :
+    <code>/#contact</code> ; présentation du groupe : <code>/#groupe</code>.</li>
+    <li>Pré-sélection par l'adresse : <code>/sourcing?rayon=boissons&amp;type=mdd#devis</code>,
+    <code>/entreprises?pole=tech#devis</code>.</li>
+    <li>Pour les moteurs : <code>/sitemap.xml</code>, <code>/robots.txt</code>, <code>/manifest.webmanifest</code>.</li>
+    <li>Route des formulaires (POST seulement) : <code>/api/formulaires</code>.</li>
+    <li>Logo de l'ancien site, gardé à la même adresse pour les signatures d'e-mail et les modèles Brevo :
+    <code>/assets/logo-bsa.jpg</code>.</li>
+    <li>Anciennes adresses redirigées en 301 (voir 3.10) : <code>/qui-sommes-nous</code>, <code>/nos-services</code>,
+    <code>/contact</code>, <code>/index.html</code> et quelques photos.</li>
+    <li>Une adresse de rayon ou de pôle inconnue (par exemple <code>/sourcing/fromages</code>) répond une vraie
+    page 404.</li>
+  </ul>
+
+  <h3 id="schema-architecture">1.5 Schéma de l'architecture</h3>
+  <figure class="schema">
+    <svg viewBox="0 0 640 530" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma : navigateur, Vercel et Next.js, route /api/formulaires, Apps Script, Google Sheet, Drive et e-mail">
+      <defs>
+        <marker id="fleche" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L8,4 L0,8 z" fill="#0A0A0A"/>
+        </marker>
+      </defs>
+      <!-- Ligne du haut -->
+      <rect x="0.5" y="0.5" width="190" height="58" rx="8" fill="#FFFFFF" stroke="#0A0A0A"/>
+      <text x="12" y="20" class="titre-boite" font-size="11.5" fill="#0A0A0A">GitHub</text>
+      <text x="12" y="36" font-size="9" fill="#525252">bsa-company/bsa-site (public)</text>
+      <text x="12" y="49" font-size="9" fill="#525252">branche main = production</text>
+
+      <rect x="225.5" y="0.5" width="190" height="58" rx="8" fill="#F2F2F0" stroke="#0A0A0A"/>
+      <text x="237" y="20" class="titre-boite" font-size="11.5" fill="#0A0A0A">Visiteur</text>
+      <text x="237" y="36" font-size="9" fill="#525252">navigateur, ordinateur ou mobile</text>
+      <text x="237" y="49" font-size="9" fill="#525252">https://www.bsa-company.com</text>
+
+      <rect x="449.5" y="0.5" width="190" height="58" rx="8" fill="#FFFFFF" stroke="#0A0A0A"/>
+      <text x="461" y="20" class="titre-boite" font-size="11.5" fill="#0A0A0A">DNS (OVH)</text>
+      <text x="461" y="36" font-size="9" fill="#525252">apex et www : A 216.198.79.1</text>
+      <text x="461" y="49" font-size="9" fill="#525252">e-mails : MX Google (intacts)</text>
+
+      <line x1="95" y1="59" x2="95" y2="104" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+      <text x="101" y="80" font-size="8.5" fill="#0A0A0A">push sur main</text>
+      <text x="101" y="91" font-size="8.5" fill="#525252">→ build (≈ 2 min)</text>
+      <line x1="320" y1="59" x2="320" y2="104" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+      <text x="326" y="85" font-size="8.5" fill="#0A0A0A">HTTPS</text>
+      <line x1="544" y1="59" x2="544" y2="104" stroke="#0A0A0A" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#fleche)"/>
+      <text x="550" y="85" font-size="8.5" fill="#525252">résout le nom</text>
+
+      <!-- Vercel -->
+      <rect x="0.5" y="106.5" width="639" height="168" rx="10" fill="#0A0A0A"/>
+      <text x="14" y="128" class="titre-boite" font-size="12" fill="#FFFFFF">Vercel · équipe BSA · projet bsa-site · Next.js 16.5 · fonctions à Paris (cdg1)</text>
+      <rect x="14.5" y="142.5" width="196" height="118" rx="7" fill="#161616" stroke="#525252"/>
+      <text x="26" y="162" class="titre-boite" font-size="10.5" fill="#FFFFFF">Pages statiques</text>
+      <text x="26" y="180" font-size="9" fill="#D4D4D4">38 pages FR / EN construites</text>
+      <text x="26" y="193" font-size="9" fill="#D4D4D4">au build, servies par le CDN</text>
+      <text x="26" y="211" font-size="9" fill="#D4D4D4">photos, logos, carte, polices</text>
+      <text x="26" y="229" font-size="9" fill="#D4D4D4">Web Analytics (sans cookie)</text>
+      <text x="26" y="247" font-size="9" fill="#A3A3A3">configurateur : 100 % navigateur</text>
+
+      <rect x="221.5" y="142.5" width="196" height="118" rx="7" fill="#161616" stroke="#525252"/>
+      <text x="233" y="162" class="titre-boite" font-size="10.5" fill="#FFFFFF">proxy.ts + next.config.ts</text>
+      <text x="233" y="180" font-size="9" fill="#D4D4D4">langue (next-intl)</text>
+      <text x="233" y="193" font-size="9" fill="#D4D4D4">vraie 404 rayon / pôle inconnu</text>
+      <text x="233" y="211" font-size="9" fill="#D4D4D4">301 des anciennes adresses</text>
+      <text x="233" y="229" font-size="9" fill="#D4D4D4">noindex hors www (X-Robots-Tag)</text>
+      <text x="233" y="247" font-size="9" fill="#A3A3A3">apex → www : 308 (réglage Vercel)</text>
+
+      <rect x="428.5" y="142.5" width="196" height="118" rx="7" fill="#161616" stroke="#FFFFFF"/>
+      <text x="440" y="162" class="titre-boite" font-size="10.5" fill="#FFFFFF">Fonction Node</text>
+      <text x="440" y="180" font-size="9" fill="#FFFFFF">POST /api/formulaires</text>
+      <text x="440" y="198" font-size="9" fill="#D4D4D4">validation zod, anti-spam</text>
+      <text x="440" y="211" font-size="9" fill="#D4D4D4">logo contrôlé (3 Mo max)</text>
+      <text x="440" y="229" font-size="9" fill="#D4D4D4">secret ajouté côté serveur</text>
+      <text x="440" y="247" font-size="9" fill="#A3A3A3">12 s max vers Apps Script</text>
+
+      <!-- Vers Apps Script -->
+      <line x1="514" y1="275" x2="514" y2="321" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+      <text x="508" y="296" font-size="8.5" fill="#0A0A0A" text-anchor="end">demande + secret</text>
+      <text x="508" y="307" font-size="8.5" fill="#525252" text-anchor="end">(HTTPS, JSON)</text>
+      <line x1="540" y1="321" x2="540" y2="275" stroke="#525252" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#fleche)"/>
+      <text x="546" y="302" font-size="8.5" fill="#525252">{ ok: true }</text>
+
+      <!-- Mode de secours -->
+      <rect x="0.5" y="323.5" width="300" height="72" rx="8" fill="#FFFFFF" stroke="#A3A3A3" stroke-dasharray="4 3"/>
+      <text x="12" y="343" class="titre-boite" font-size="10.5" fill="#0A0A0A">Mode de secours</text>
+      <text x="12" y="360" font-size="9" fill="#525252">si APPS_SCRIPT_URL ou APPS_SCRIPT_SECRET</text>
+      <text x="12" y="373" font-size="9" fill="#525252">manque au build : e-mail pré-rempli (mailto)</text>
+      <text x="12" y="386" font-size="9" fill="#525252">vers contact@, rien ne passe par Google</text>
+
+      <!-- Apps Script -->
+      <rect x="330.5" y="323.5" width="309" height="72" rx="8" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.6"/>
+      <text x="342" y="343" class="titre-boite" font-size="11.5" fill="#0A0A0A">Google Apps Script</text>
+      <text x="342" y="360" font-size="9" fill="#525252">« Formulaires site BSA », application web</text>
+      <text x="342" y="373" font-size="9" fill="#525252">exécuté en tant que contact@</text>
+      <text x="342" y="386" font-size="9" fill="#525252">vérifie la propriété SECRET</text>
+
+      <!-- Sorties -->
+      <path d="M485 396 V420 M100 420 H540" stroke="#0A0A0A" stroke-width="1.2" fill="none"/>
+      <line x1="100" y1="420" x2="100" y2="446" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+      <line x1="320" y1="420" x2="320" y2="446" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+      <line x1="540" y1="420" x2="540" y2="446" stroke="#0A0A0A" stroke-width="1.2" marker-end="url(#fleche)"/>
+
+      <rect x="0.5" y="448.5" width="200" height="80" rx="8" fill="#F2F2F0" stroke="#0A0A0A"/>
+      <text x="12" y="468" class="titre-boite" font-size="11" fill="#0A0A0A">Google Sheet</text>
+      <text x="12" y="484" font-size="9" fill="#525252">« Demandes site BSA »</text>
+      <text x="12" y="498" font-size="9" fill="#525252">onglets Devis Sourcing,</text>
+      <text x="12" y="511" font-size="9" fill="#525252">Devis Entreprises, One Shot</text>
+
+      <rect x="220.5" y="448.5" width="200" height="80" rx="8" fill="#F2F2F0" stroke="#0A0A0A"/>
+      <text x="232" y="468" class="titre-boite" font-size="11" fill="#0A0A0A">Google Drive</text>
+      <text x="232" y="484" font-size="9" fill="#525252">« Logos devis site BSA »</text>
+      <text x="232" y="498" font-size="9" fill="#525252">dossier privé : logos joints</text>
+      <text x="232" y="511" font-size="9" fill="#525252">aux devis Entreprises</text>
+
+      <rect x="439.5" y="448.5" width="200" height="80" rx="8" fill="#F2F2F0" stroke="#0A0A0A"/>
+      <text x="451" y="468" class="titre-boite" font-size="11" fill="#0A0A0A">E-mail d'alerte</text>
+      <text x="451" y="484" font-size="9" fill="#525252">vers contact@ (ou DESTINATAIRE)</text>
+      <text x="451" y="498" font-size="9" fill="#525252">« Répondre à » = le visiteur</text>
+      <text x="451" y="511" font-size="9" fill="#525252">lien du logo et du Sheet</text>
+    </svg>
+    <figcaption>Figure 1. Le visiteur charge des pages statiques servies par Vercel. Seuls les formulaires passent par
+    une fonction serveur (<code>/api/formulaires</code>), qui relaie la demande vers le script Google du compte
+    contact@. Le code vient de GitHub : chaque push sur <code>main</code> reconstruit et met en ligne le site.</figcaption>
+  </figure>
+  <h4>À retenir</h4>
+  <ul>
+    <li><strong>Aucune base de données.</strong> Le contenu est dans le code (textes dans <code>messages/</code>,
+    photos dans <code>public/images/</code>) ; les demandes sont dans le Google Sheet.</li>
+    <li><strong>Une seule fonction serveur</strong>, <code>/api/formulaires</code>. Tout le reste est statique :
+    si Google ou le script tombe en panne, le site reste en ligne, seuls les envois échouent (avec un message qui
+    donne le téléphone et l'e-mail de BSA).</li>
+    <li><strong>Le configurateur ne transmet rien</strong> : le logo déposé reste dans le navigateur du visiteur,
+    sauf s'il le joint lui-même à un devis.</li>
+    <li><strong>Mise en ligne = push sur <code>main</code></strong>. Un build en échec ne remplace jamais la version
+    en ligne.</li>
+  </ul>
+
+  <h3 id="etat-au-9-decembre">1.6 État au 9 décembre 2026</h3>
+  <table>
+    <thead><tr><th class="col-35">Élément</th><th>État</th></tr></thead>
+    <tbody>
+      <tr><td>Adresse officielle</td><td>https://www.bsa-company.com, en ligne depuis le 9 décembre 2026 ;
+      bsa-company.com redirige (308) vers www.</td></tr>
+      <tr><td>Formulaires → Google Sheet</td><td>En service depuis le 4 décembre 2026, testés en réel (lignes
+      « TEST – à supprimer » à effacer dans le Sheet).</td></tr>
+      <tr><td>Statistiques</td><td>Vercel Web Analytics actif (sans cookie) depuis le 4 décembre 2026.</td></tr>
+      <tr><td>Indexation</td><td>Ouverte sur www.bsa-company.com seulement ; Search Console : propriété Domaine
+      bsa-company.com validée le 9 décembre 2026.</td></tr>
+      <tr><td>Mentions légales, confidentialité</td><td>Complètes en français et en anglais.</td></tr>
+      <tr><td>Ancien site Netlify</td><td>Encore en place pour un retour arrière ; à supprimer au plus tôt le
+      16 décembre 2026.</td></tr>
+      <tr><td>Informations manquantes</td><td>Quelques réponses de FAQ, délais, minimums, techniques de marquage,
+      logos officiels Apple et Samsung : masqués en production (voir 7.1).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="comptes">
+  <p class="eyebrow">Partie 2</p>
+  <h2 id="partie-2">2. Comptes et accès</h2>
+  <p class="chapo">Le site dépend de cinq services. Aucun mot de passe n'est écrit ici : ils sont détenus par BSA.
+  Avant toute action sur GitHub ou Vercel, vérifier qu'on est connecté avec le compte <code>bscompp</code>.</p>
+
+  <h3 id="tableau-des-comptes">2.1 Tableau des comptes</h3>
+  <table class="compact">
+    <thead><tr><th class="col-20">Service</th><th class="col-20">Compte propriétaire</th><th>À quoi il sert</th><th class="col-25">Où se connecter</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>GitHub</strong><br>organisation <code>bsa-company</code></td>
+        <td><code>bscompp</code> (propriétaire de l'organisation)</td>
+        <td>Dépôt <strong>public</strong> <code>bsa-site</code> : tout le code et les textes. La branche
+        <code>main</code> est la version en ligne ; Vercel la surveille.</td>
+        <td>https://github.com/bsa-company/bsa-site</td>
+      </tr>
+      <tr>
+        <td><strong>Vercel</strong><br>équipe « BSA » (<code>bsa-5ac2</code>)</td>
+        <td><code>bscompp</code> (compte BSA, domaine bsa-company.com)</td>
+        <td>Projet <code>bsa-site</code> : construction et hébergement du site (offre gratuite), domaines
+        www.bsa-company.com et bsa-company.com, adresse <code>bsa-site-rho.vercel.app</code>, variables
+        d'environnement, journaux, retour arrière.</td>
+        <td>https://vercel.com → équipe BSA → projet bsa-site</td>
+      </tr>
+      <tr>
+        <td><strong>Vercel Web Analytics</strong></td>
+        <td>même équipe et même projet</td>
+        <td>Statistiques de visite sans cookie : pages vues, visiteurs, provenance, pays, appareils.</td>
+        <td>projet bsa-site → onglet <strong>Analytics</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Google Workspace</strong><br>contact@bsa-company.com</td>
+        <td>BSA (compte contact@)</td>
+        <td>
+          <ul>
+            <li>projet Apps Script « Formulaires site BSA » (relais des formulaires) ;</li>
+            <li>Google Sheet « Demandes site BSA » (les demandes) ;</li>
+            <li>dossier Drive privé « Logos devis site BSA » (les logos joints) ;</li>
+            <li>boîte de réception des alertes ;</li>
+            <li>Search Console : propriété <strong>Domaine</strong> <code>bsa-company.com</code>, validée le
+            9 décembre 2026.</li>
+          </ul>
+        </td>
+        <td>https://script.google.com<br>https://sheets.google.com<br>https://drive.google.com<br>https://search.google.com/search-console</td>
+      </tr>
+      <tr>
+        <td><strong>OVH</strong></td>
+        <td>compte client OVH de BSA</td>
+        <td>Nom de domaine <code>bsa-company.com</code> et sa zone DNS (serveurs <code>dns113.ovh.net</code> /
+        <code>ns113.ovh.net</code>) : site, e-mails Google Workspace, Brevo.</td>
+        <td>https://www.ovh.com/manager → Noms de domaine</td>
+      </tr>
+      <tr>
+        <td><strong>Netlify</strong></td>
+        <td>compte de BSA</td>
+        <td>Ancien site statique, gardé pour un retour arrière ; à supprimer au plus tôt le 16 décembre 2026.</td>
+        <td>https://app.netlify.com</td>
+      </tr>
+      <tr>
+        <td><strong>Brevo</strong></td>
+        <td>compte de BSA</td>
+        <td>E-mails marketing envoyés depuis <code>magasins.bsa-company.com</code>. Hors du périmètre du site :
+        ne pas toucher à son sous-domaine.</td>
+        <td>https://app.brevo.com</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="hors-perimetre">2.2 Hors du périmètre de ce document</h3>
+  <div class="encadre neutre">
+    <p>L'<strong>outil de sourcing interne</strong> de BSA est un <strong>projet séparé</strong> : il est hébergé sur
+    les comptes GitHub et Vercel personnels d'Acher Derhy, sans lien avec le dépôt <code>bsa-company/bsa-site</code>
+    ni avec l'équipe Vercel « BSA ». Il n'est pas couvert par ce document.</p>
+  </div>
+
+  <h3 id="donner-un-acces">2.3 Donner accès à une nouvelle personne</h3>
+  <ul>
+    <li><strong>GitHub</strong> : https://github.com/orgs/bsa-company/people → <strong>Invite member</strong>. Donner
+    le rôle <em>Member</em> et un accès en écriture au dépôt (ou <em>Owner</em> pour une passation complète).</li>
+    <li><strong>Vercel</strong> : équipe BSA → <strong>Settings</strong> → <strong>Members</strong> →
+    <strong>Invite</strong>. Selon l'offre, l'invitation d'un membre peut exiger de passer à l'offre Pro ; sinon,
+    transmettre l'accès au compte <code>bscompp</code> (avec la double authentification activée).</li>
+    <li><strong>Google</strong> : partager le Google Sheet et le dossier Drive des logos avec l'adresse de la
+    personne (bouton <strong>Partager</strong>), plutôt que de donner le mot de passe de contact@. Pour recevoir les
+    alertes, ajouter son adresse dans la propriété <code>DESTINATAIRE</code> du script (procédure 5.7).</li>
+    <li><strong>Secrets</strong> : à une passation, changer le secret partagé (procédure 5.8) et les mots de passe
+    des comptes transmis.</li>
+  </ul>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="technique">
+  <p class="eyebrow">Partie 3</p>
+  <h2 id="partie-3">3. Fonctionnement technique</h2>
+
+  <h3 id="pile-technique">3.1 Pile technique</h3>
+  <table class="compact">
+    <thead><tr><th class="col-25">Outil</th><th class="col-20">Version</th><th>Rôle dans le site</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Next.js</strong> (App Router, Turbopack)</td><td>16.5.0</td><td>Cadre du site : pages, rendu
+      statique, route des formulaires, images, polices. Options : <code>cacheComponents: true</code> (Cache
+      Components), <code>proxy.ts</code> à la place de <code>middleware.ts</code>.</td></tr>
+      <tr><td><strong>React</strong></td><td>19.3</td><td>Composants de l'interface (serveur par défaut, client
+      quand il faut de l'interaction).</td></tr>
+      <tr><td><strong>TypeScript</strong></td><td>5, mode strict</td><td>Typage de tout le code ; zéro erreur
+      exigée (<code>npx tsc --noEmit</code>).</td></tr>
+      <tr><td><strong>Tailwind CSS</strong></td><td>4.3</td><td>Styles. La palette par défaut est supprimée : seules
+      les couleurs du design system existent (voir 3.5).</td></tr>
+      <tr><td><strong>shadcn/ui</strong> (base Radix)</td><td>4</td><td>Briques accessibles (boutons, accordéon de
+      FAQ…), réécrites aux couleurs du site dans <code>components/ui/</code>.</td></tr>
+      <tr><td><strong>next-intl</strong></td><td>4.16</td><td>Deux langues, URL traduites, textes dans
+      <code>messages/*.json</code>.</td></tr>
+      <tr><td><strong>zod</strong></td><td>4</td><td>Schémas de validation des formulaires, partagés par le navigateur et
+      le serveur.</td></tr>
+      <tr><td><strong>Motion</strong></td><td>14</td><td>Animation du menu mobile (chargée à la demande).</td></tr>
+      <tr><td><strong>GSAP</strong> + ScrollTrigger</td><td>3.15</td><td>Disponible pour des animations au
+      défilement (<code>components/motion/gsap.ts</code>, import dynamique).</td></tr>
+      <tr><td><strong>Lenis</strong></td><td>1.3</td><td>Défilement fluide.</td></tr>
+      <tr><td><strong>lucide-react</strong></td><td>1.87</td><td>Icônes.</td></tr>
+      <tr><td><strong>@vercel/analytics</strong></td><td>2</td><td>Statistiques sans cookie.</td></tr>
+      <tr><td><strong>sharp</strong> (fourni par Next.js)</td><td>—</td><td>Miniatures floues des photos au build.</td></tr>
+      <tr><td><strong>Node.js</strong></td><td>26.x sur Vercel ; 22 ou plus en local</td><td>Exécution du build et de
+      la fonction des formulaires.</td></tr>
+      <tr><td><strong>Google Apps Script</strong></td><td>—</td><td>Relais des formulaires vers Sheet, Drive et
+      Gmail (<code>apps-script/Code.gs</code>).</td></tr>
+    </tbody>
+  </table>
+  <div class="encadre">
+    <span class="encadre-titre">Next.js 16 n'est pas le Next.js que l'on croit connaître</span>
+    <p>Plusieurs API ont changé (par exemple <code>proxy.ts</code> remplace <code>middleware.ts</code>,
+    <code>preload</code> remplace <code>priority</code> sur les images, l'export <code>runtime</code> est interdit
+    avec Cache Components). Avant d'utiliser une API, lire la documentation livrée avec la version installée :
+    <code>node_modules/next/dist/docs/</code> (rappel du fichier <code>AGENTS.md</code>). Ne pas mettre Next.js à
+    jour sans session dédiée.</p>
+  </div>
+
+  <h3 id="arborescence-commentee">3.2 Arborescence commentée</h3>
+  <pre class="code tree">bsa-site/
+├── app/                      Pages (App Router)
+│   ├── [locale]/             Toutes les pages ; [locale] porte la langue (fr, en)
+│   │   ├── layout.tsx        Mise en page commune : polices, en-tête, pied de page
+│   │   ├── page.tsx          Accueil du groupe
+│   │   ├── sourcing/         /sourcing et les 10 pages rayons ([rayon]/)
+│   │   ├── entreprises/      /entreprises, 3 pôles ([pole]/), configurateur
+│   │   ├── mentions-legales/, confidentialite/      Pages légales
+│   │   └── not-found.tsx, [...rest]/                Page 404
+│   ├── api/formulaires/      Route POST des formulaires (seule fonction serveur)
+│   ├── globals.css           Design system : couleurs, typographie, composants
+│   ├── sitemap.ts, robots.ts, manifest.ts           Pour les moteurs et les mobiles
+│   └── icon.svg, favicon.ico, global-not-found.tsx…
+├── apps-script/Code.gs       Script Google (copie de référence, sans secret)
+├── brand/logo-bsa/           Sources du logo BSA (ne jamais modifier)
+├── components/               Composants, rangés par zone du site :
+│   ├── ui/ layout/ motion/   boutons, FAQ, en-tête, menus, pied de page, animations
+│   ├── home/ sourcing/ entreprises/ configurateur/  sections des pages
+│   └── forms/ legal/ brands/ visuals/   formulaires, mentions, marques, photos
+├── docs/                     Guides, captures, cette documentation
+├── i18n/                     routing.ts (URL traduites), request.ts, navigation.ts
+├── lib/                      Données et logique (site.ts, seo.ts, brands.ts…)
+├── messages/                 fr.json et en.json : TOUS les textes du site
+├── public/                   Servi tel quel : images/, brands/, brand/, assets/
+├── scripts/                  Images, carte, logos monochromes, documentation
+├── tests/                    Tests du script Google, tests Playwright
+├── next.config.ts            Redirections 301, X-Robots-Tag hors www
+├── proxy.ts                  Langue + vraies 404 (remplace middleware.ts)
+├── vercel.json               Région des fonctions : Paris (cdg1)
+├── CLAUDE.md, AGENTS.md      Référence détaillée (à lire avant de coder)
+└── package.json              Dépendances et commandes npm</pre>
+  <p>L'arborescence complète (tous les fichiers) est en annexe 8.1.</p>
+
+  <h3 id="rendu-deploiement">3.3 Rendu et déploiement</h3>
+  <ul>
+    <li><strong>Build</strong> (<code>npm run build</code>) : Next.js construit les 38 pages à l'avance. Les photos
+    présentes dans <code>public/images/</code> sont détectées à ce moment-là (<code>lib/media.ts</code>), avec leur
+    miniature floue. Les variables d'environnement <code>NEXT_PUBLIC_*</code> et la présence des variables
+    <code>APPS_SCRIPT_*</code> sont figées dans ce build : <strong>changer une variable sur Vercel impose de
+    redéployer</strong>.</li>
+    <li><strong>Production</strong> : chaque push sur <code>main</code> déclenche un build sur Vercel (environ
+    2 minutes). S'il réussit, il remplace la version en ligne ; s'il échoue, l'ancienne version reste en ligne.</li>
+    <li><strong>Prévisualisations</strong> : un push sur une autre branche crée un déploiement de prévisualisation,
+    avec sa propre adresse <code>*.vercel.app</code>, non indexé (<code>noindex</code>, <code>Disallow: /</code>) et
+    protégé par l'authentification Vercel. Les « TODO-RAPHY » y restent visibles. Attention : les variables
+    <code>APPS_SCRIPT_*</code> existent aussi en Preview, donc un formulaire envoyé depuis une prévisualisation
+    écrit dans le vrai Google Sheet.</li>
+    <li><strong>Région</strong> : la fonction des formulaires s'exécute à Paris (<code>cdg1</code>,
+    <code>vercel.json</code>).</li>
+    <li><strong>proxy.ts</strong> : passe chaque requête de page à next-intl (langue) et renvoie une vraie 404 pour
+    un rayon ou un pôle inconnu (avec Cache Components, la page aurait sinon répondu 200 à la première visite).</li>
+  </ul>
+
+  <h3 id="internationalisation">3.4 Internationalisation</h3>
+  <ul>
+    <li><code>i18n/routing.ts</code> déclare les langues (<code>fr</code> par défaut, <code>en</code>), le préfixe
+    « seulement si besoin » et les URL traduites (<code>pathnames</code>). Les clés de <code>pathnames</code> sont les
+    dossiers de <code>app/[locale]/</code>.</li>
+    <li><code>i18n/request.ts</code> lit la langue dans l'adresse (<code>next/root-params</code>) et charge
+    <code>messages/fr.json</code> ou <code>messages/en.json</code>.</li>
+    <li>Les segments traduits des pages rayons et pôles sont dans <code>lib/rayon-slugs.ts</code> et
+    <code>lib/pole-slugs.ts</code> (fonctions <code>rayonHref()</code>, <code>poleHref()</code>).
+    <code>equivalentHref()</code> calcule la page équivalente pour le sélecteur de langue.</li>
+    <li>Les liens internes passent par <code>@/i18n/navigation</code> avec les chemins internes (français) :
+    next-intl produit l'adresse de la bonne langue.</li>
+    <li>Les composants client ne reçoivent que les textes nécessaires (<code>CLIENT_NAMESPACES</code> dans
+    <code>app/[locale]/layout.tsx</code> ; <code>&lt;ScopedIntl&gt;</code> pour le configurateur et le devis
+    Entreprises).</li>
+    <li>Le type des messages est déduit de <code>messages/fr.json</code> (<code>global.d.ts</code>) : une clé
+    absente du français est une erreur TypeScript. Toute clé ajoutée en français doit l'être aussi en anglais.</li>
+    <li>Typographie française : espace insécable (U+00A0) avant <code>? ! ; :</code> et dans « 48 h »,
+    « 9 h – 19 h », « 20 ans » ; nombres affichés avec <code>formatNumber()</code> (<code>lib/utils.ts</code>).</li>
+  </ul>
+
+  <h3 id="design-system">3.5 Design system</h3>
+  <p>Les règles sont <strong>obligatoires</strong> et codées dans <code>app/globals.css</code> (jetons
+  <code>@theme</code>, utilitaires <code>type-*</code>). Le détail complet est au § 3 de <code>CLAUDE.md</code>.</p>
+  <h4>Couleurs : aucune autre n'est autorisée</h4>
+  <table class="compact">
+    <thead><tr><th class="col-20">Jeton</th><th class="col-20">Valeur</th><th>Usage</th></tr></thead>
+    <tbody>
+      <tr><td><code>noir</code></td><td><code>#0A0A0A</code></td><td>Textes principaux, boutons principaux, fonds sombres</td></tr>
+      <tr><td><code>anthracite</code></td><td><code>#161616</code></td><td>Second fond sombre, emplacements photo sombres</td></tr>
+      <tr><td><code>gris-800</code></td><td><code>#262626</code></td><td>Survol des boutons noirs, filets sur fond sombre</td></tr>
+      <tr><td><code>gris-600</code></td><td><code>#525252</code></td><td>Textes secondaires sur fond clair</td></tr>
+      <tr><td><code>gris-400</code></td><td><code>#A3A3A3</code></td><td>Textes secondaires sur fond sombre, icônes inactives</td></tr>
+      <tr><td><code>gris-300</code></td><td><code>#D4D4D4</code></td><td>Bordures des champs</td></tr>
+      <tr><td><code>gris-200</code></td><td><code>#E5E5E5</code></td><td>Séparateurs, bordures de cartes</td></tr>
+      <tr><td><code>gris-100</code></td><td><code>#F2F2F0</code></td><td>Sections alternées, emplacements photo clairs</td></tr>
+      <tr><td><code>blanc-casse</code></td><td><code>#FAFAF8</code></td><td>Fond de page</td></tr>
+      <tr><td><code>blanc</code></td><td><code>#FFFFFF</code></td><td>Cartes, boutons sur fond sombre</td></tr>
+      <tr><td><code>erreur</code> / <code>succes</code></td><td><code>#B42318</code> / <code>#1F7A4D</code></td><td>Uniquement les états de formulaire</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Interdit</strong> : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. La couleur
+  vient seulement des photos et des logos de marques. Seuls dégradés permis : les voiles noirs ou blancs posés sur les
+  photos (utilitaires <code>veil-*</code>).</p>
+  <h4>Typographie : deux polices seulement</h4>
+  <table class="compact">
+    <thead><tr><th class="col-20">Utilitaire</th><th>Police, graisse</th><th>Mobile</th><th>Desktop (≥ 768 px)</th></tr></thead>
+    <tbody>
+      <tr><td><code>type-h1</code></td><td>Bricolage Grotesque 800</td><td>40 / 44 px</td><td>72 / 76 px</td></tr>
+      <tr><td><code>type-h2</code></td><td>Bricolage Grotesque 700</td><td>30 / 34 px</td><td>44 / 48 px</td></tr>
+      <tr><td><code>type-h3</code></td><td>Bricolage Grotesque 600</td><td>19 / 24 px</td><td>22 / 28 px</td></tr>
+      <tr><td><code>type-lead</code> / <code>type-body</code> / <code>type-small</code></td><td>IBM Plex Sans 400</td><td colspan="2">18 / 28 · 16 / 26 · 14 / 20 px</td></tr>
+      <tr><td><code>.eyebrow</code></td><td>IBM Plex Sans 600, capitales</td><td colspan="2">12 px, +0,12 em, trait de 24 × 1 px</td></tr>
+    </tbody>
+  </table>
+  <h4>Autres règles</h4>
+  <ul>
+    <li><strong>Grille</strong> : contenu de 1280 px au maximum (<code>.container-bsa</code>), marges de 20 px
+    (mobile) / 32 px ; 72 / 120 px entre deux sections ; base de 8 px.</li>
+    <li><strong>Formes</strong> : cartes arrondies à 16 px, boutons et champs à 10 px, pastilles à 999 px.
+    <strong>Aucune ombre</strong> par défaut ; au survol d'une carte, montée de 4 px et zoom de la photo à 1,04.</li>
+    <li><strong>Boutons</strong> (<code>components/ui/button.tsx</code>) : 52 px de haut en mobile, 48 px en desktop ;
+    variantes <code>principal</code>, <code>secondaire</code>, <code>principalSombre</code>,
+    <code>secondaireSombre</code>.</li>
+    <li><strong>Ambiances</strong> : chaque section déclare <code>data-theme="clair | gris | blanc | sombre"</code>.</li>
+    <li><strong>Photos</strong> : un emplacement sans fichier affiche un fond uni avec grain et icône, jamais de texte
+    « photo à venir » (<code>components/visuals/media.tsx</code>).</li>
+    <li><strong>Rédaction</strong> : « 48 h » trois fois au maximum par page ; uniquement les chiffres validés.</li>
+    <li><strong>Accessibilité</strong> : niveau AA, tout au clavier, zones tactiles ≥ 44 × 44 px, focus visible,
+    <code>prefers-reduced-motion</code> respecté.</li>
+    <li><strong>Logo BSA</strong> : <code>public/brand/logo-bsa-noir.svg</code> sur fond clair,
+    <code>logo-bsa-blanc.svg</code> sur fond sombre ; ne jamais modifier ces fichiers.</li>
+  </ul>
+
+  <h3 id="images">3.6 Photos et images</h3>
+  <ul>
+    <li>Toutes les photos sont des fichiers WebP dans <code>public/images/</code> (accueil, sourcing, entreprises,
+    rayons, commun, configurateur). La liste des emplacements, des noms de fichiers et des cadrages est dans
+    <code>docs/images-a-generer.md</code> ; chaque emplacement porte un attribut <code>data-image-slot</code>.</li>
+    <li><code>scripts/optimize-images.mjs</code> convertit les originaux en WebP (qualité 82, largeur maximale
+    2400 ou 1600 px, refus au-delà de 400 Ko).</li>
+    <li>Une photo déposée au bon chemin est affichée au prochain déploiement, sans toucher au code
+    (<code>lib/media.ts</code>).</li>
+    <li>Textes alternatifs FR / EN : <code>messages/*.json</code> → <code>images</code>.</li>
+  </ul>
+
+  <h3 id="configurateur">3.7 Configurateur « Votre logo partout »</h3>
+  <p>Page <code>/entreprises/votre-logo</code> (<code>/en/business/your-logo</code>). Le visiteur dépose son logo et
+  le voit sur 8 produits (mug, gourde, t-shirt, sweat, doudoune, tote bag, housse d'ordinateur, tapis de souris),
+  règle la couleur, la taille et l'emplacement, télécharge l'image, compose un pack avec des quantités et demande un
+  devis pré-rempli.</p>
+  <ul>
+    <li><strong>Tout se passe dans le navigateur.</strong> Le fichier est contrôlé (PNG, JPG, WEBP ou SVG,
+    <strong>10 Mo au maximum</strong>, signature réelle du fichier), lu en local, dessiné dans un canvas
+    (<code>lib/configurateur/logo.ts</code>) et affiché par des images ; aucun SVG n'est injecté dans la page. Rien
+    n'est envoyé à un serveur.</li>
+    <li><strong>Traitement</strong> : fond blanc retiré (activé d'office si le logo a un fond blanc opaque), marges
+    transparentes rognées, recoloration blanc / noir, choix automatique de la fusion avec la photo (logo foncé sur
+    produit sombre passé en blanc, logo clair sur produit pâle passé en noir).</li>
+    <li><strong>Réalisme</strong> : chaque produit a une zone d'impression mesurée sur sa photo
+    (<code>lib/configurateur/produits.ts</code>), et la housse et le tapis un plan incliné en 3D. L'image
+    téléchargée (PNG) reproduit exactement l'aperçu.</li>
+    <li><strong>Mémoire locale</strong> : les réglages et une copie réduite du logo (800 px) sont gardés dans le
+    stockage de session de l'onglet (effacés à sa fermeture).</li>
+    <li><strong>Passage au devis</strong> : le bouton « Demander un devis pour ce pack » ouvre
+    <code>/entreprises?pole=logo&amp;pack=…#devis</code> (par exemple <code>pack=mug-face-50_tshirt-coeur-100</code>).
+    Le logo est transmis au formulaire par <strong>IndexedDB</strong>, sur l'appareil : le fichier d'origine s'il
+    fait au plus <strong>3 Mo</strong>, sinon une version PNG de 1200 px. Cette copie est effacée quand on retire le
+    logo, à la session suivante et au bout de 24 heures. Le logo ne quitte l'appareil que si le visiteur envoie le
+    devis.</li>
+    <li><strong>État vide</strong> : logo d'exemple « NOVA » (marque fictive) et bandeau « Exemple : déposez votre
+    logo pour le voir à sa place ».</li>
+    <li>Une démonstration animée (NOVA sur 4 produits) est affichée sur <code>/entreprises</code>
+    (<code>components/entreprises/teaser-demo.tsx</code>).</li>
+  </ul>
+
+  <h3 id="bandeau-marques">3.8 Bandeau « Les marques que nous proposons »</h3>
+  <ul>
+    <li><strong>Formulation obligatoire</strong> : « Les marques que nous proposons » (EN : « Brands we supply »).
+    Jamais « partenaires », « distributeur officiel » ni « agréé ».</li>
+    <li>22 marques, listées dans <code>lib/brands.ts</code> (clé, nom, fichiers, dimensions, correction optique,
+    rayons). Sources et dates de chaque logo : <code>docs/marques.md</code>.</li>
+    <li>Le bandeau affiche une version <strong>monochrome <code>#1A1A1A</code></strong> de chaque logo
+    (<code>public/brands/mono/</code>, générée par <code>scripts/generate-brand-mono.mjs</code>), à 70 % d'opacité ;
+    au survol à la souris, le logo d'origine en couleurs apparaît (jamais téléchargé en mobile).</li>
+    <li>Équilibrage par surface (<code>logoSize()</code>) : 28 à 44 px de haut, 160 px de large au maximum, puis
+    correction <code>weight</code> faite à l'œil.</li>
+    <li>Défilement en boucle de 40 s, pause au survol ; avec <code>prefers-reduced-motion</code>, grille statique.
+    Les pages rayons affichent les marques de leur rayon.</li>
+  </ul>
+
+  <h3 id="carte-europe">3.9 Carte de l'Europe « Où nous produisons »</h3>
+  <ul>
+    <li>Sur l'accueil et <code>/sourcing</code> : carte SVG statique de l'Irlande aux pays baltes, les 8 pays de
+    production en noir, les autres en gris clair, liste des pays à côté.</li>
+    <li>Générée par <code>scripts/generate-europe-map.mjs</code> (Natural Earth, projection de Lambert centrée sur
+    l'Europe) : tracés dans <code>public/images/carte-europe.svg</code>, étiquettes et dimensions dans
+    <code>components/visuals/europe-map-data.ts</code>.</li>
+    <li>Seul un petit composant client (<code>europe-map-scope.tsx</code>) gère l'animation (les pays passent au noir
+    l'un après l'autre) et le survol croisé carte / liste. Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
+    <li>Changer la liste des pays impose de modifier la carte, sa légende et les textes FR / EN : seulement avec une
+    validation écrite de la direction.</li>
+  </ul>
+
+  <h3 id="seo">3.10 Référencement (SEO)</h3>
+  <ul>
+    <li><strong>Adresse officielle</strong> : <code>OFFICIAL_HOST</code> et <code>siteUrl</code> dans
+    <code>lib/site.ts</code> = https://www.bsa-company.com. Canoniques, hreflang, sitemap, Open Graph et JSON-LD
+    utilisent toujours cette adresse, quel que soit l'hôte qui sert la page.</li>
+    <li><strong>Métadonnées</strong> : <code>pageMetadata()</code> dans <code>lib/seo.ts</code> (titre, description,
+    canonique, hreflang FR / EN / x-default, Open Graph, image de partage <code>public/og-image.png</code>).</li>
+    <li><strong>Sitemap</strong> : <code>app/sitemap.ts</code>, 38 URL avec leurs alternatives de langue.</li>
+    <li><strong>robots.txt</strong> : <code>app/robots.ts</code>. Build de production : tout est ouvert et le sitemap
+    est cité. Prévisualisations : <code>Disallow: /</code>.</li>
+    <li><strong>Balise robots</strong> : <code>index, follow</code> en production, <code>noindex</code> ailleurs
+    (<code>isIndexable</code>, <code>lib/site.ts</code>).</li>
+    <li><strong>noindex hors www</strong> : <code>next.config.ts</code> ajoute l'en-tête
+    <code>X-Robots-Tag: noindex, nofollow</code> à toute requête dont l'hôte n'est pas www.bsa-company.com
+    (<code>bsa-site-rho.vercel.app</code> et toutes les adresses <code>*.vercel.app</code>), pour éviter le contenu
+    dupliqué. Le <code>robots.txt</code> de ces adresses reste ouvert pour que les moteurs lisent ce
+    <code>noindex</code>.</li>
+    <li><strong>JSON-LD</strong> : <code>Organization</code> sur l'accueil (identité légale, téléphone, LinkedIn),
+    <code>FAQPage</code> sur les FAQ (sans les réponses « TODO-RAPHY »), <code>BreadcrumbList</code> sur les pages
+    rayons et pôles.</li>
+    <li><strong>Redirections</strong> : <code>bsa-company.com</code> → 308 vers www (réglage du domaine sur Vercel) ;
+    anciennes adresses du site Netlify → 301 (<code>OLD_SITE_REDIRECTS</code> dans <code>next.config.ts</code>).</li>
+    <li><strong>Search Console</strong> : propriété Domaine <code>bsa-company.com</code> (compte contact@), validée le
+    9 décembre 2026 par l'enregistrement DNS <code>google-site-verification</code>.</li>
+  </ul>
+
+  <h3 id="variables-environnement">3.11 Variables d'environnement</h3>
+  <p>Elles sont réglées sur Vercel : projet bsa-site → <strong>Settings</strong> → <strong>Environment
+  Variables</strong>. En local, dans le fichier <code>.env.local</code> (jamais versionné, ignoré par git). Les valeurs
+  ne sont écrites nulle part ailleurs ; ce document ne donne que les noms.</p>
+  <table class="compact">
+    <thead><tr><th class="col-25">Nom</th><th>Rôle</th><th class="col-20">Environnement Vercel</th><th class="col-20">Type</th></tr></thead>
+    <tbody>
+      <tr><td><code>NEXT_PUBLIC_SITE_ENV</code></td><td>Vaut <code>production</code> sur le vrai site : masque les
+      « TODO-RAPHY » et ouvre l'indexation (balise robots, robots.txt). Absente ailleurs.</td><td>Production
+      seulement</td><td>Simple (non secrète)</td></tr>
+      <tr><td><code>NEXT_PUBLIC_VERCEL_ANALYTICS</code></td><td>Vaut <code>1</code> : affiche le script des
+      statistiques (sinon il répondrait 404 si Web Analytics était désactivé).</td><td>Production seulement</td><td>Simple
+      (non secrète)</td></tr>
+      <tr><td><code>APPS_SCRIPT_URL</code></td><td>Adresse de l'application web Apps Script (se termine par
+      <code>/exec</code>). Lue au build (mode serveur des formulaires) et par la route.</td><td>Production et
+      Preview</td><td><strong>Sensitive</strong> (illisible une fois enregistrée)</td></tr>
+      <tr><td><code>APPS_SCRIPT_SECRET</code></td><td>Secret partagé avec la propriété <code>SECRET</code> du script :
+      prouve au script que la demande vient du site.</td><td>Production et Preview</td><td><strong>Sensitive</strong></td></tr>
+      <tr><td><code>NEXT_PUBLIC_SITE_URL</code></td><td>Remplace l'adresse officielle. Réservée aux tests : ne pas la
+      poser sur Vercel.</td><td>aucun</td><td>—</td></tr>
+      <tr><td><code>SITE_INDEXABLE</code></td><td><code>true</code> rend un build indexable sans le mode production.
+      Réservée aux tests.</td><td>aucun</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="encadre">
+    <span class="encadre-titre">Où trouver les valeurs</span>
+    <ul>
+      <li><code>APPS_SCRIPT_SECRET</code> : même valeur que la propriété <code>SECRET</code> du script (Apps Script →
+      <strong>Paramètres du projet</strong> → <strong>Propriétés du script</strong>) et que dans le
+      <code>.env.local</code> du poste de développement. Sur Vercel, une variable <em>Sensitive</em> ne se relit
+      pas : en cas de perte, on en génère une nouvelle (procédure 5.8).</li>
+      <li><code>APPS_SCRIPT_URL</code> : Apps Script → <strong>Déployer</strong> → <strong>Gérer les
+      déploiements</strong> → application web → URL.</li>
+    </ul>
+  </div>
+
+  <h3 id="mode-production">3.12 Mode production et « TODO-RAPHY »</h3>
+  <p>Une information que BSA n'a pas encore fournie est écrite dans les textes avec la mention
+  <code>TODO-RAPHY</code> (par exemple : « TODO-RAPHY — délais de production et de livraison à préciser par BSA. »).
+  Le code repère ces textes avec <code>isTodo()</code> (<code>lib/site.ts</code>).</p>
+  <ul>
+    <li><strong>Sur www.bsa-company.com</strong> (<code>NEXT_PUBLIC_SITE_ENV=production</code>,
+    <code>isProductionSite</code>) : les questions de FAQ sans réponse, la pastille de délai de l'étape 4 et la
+    fréquence de livraison des fournitures sont <strong>masquées</strong>. Aucun « TODO » n'apparaît, ni à l'écran
+    ni dans le HTML (vérifié sur les 38 URL le 9 décembre 2026).</li>
+    <li><strong>Sur les prévisualisations et en local</strong> : ils restent visibles, pour qu'on sache ce qui
+    manque.</li>
+    <li>Les réponses « TODO-RAPHY » sont exclues du JSON-LD FAQPage.</li>
+    <li>Dès qu'un texte ne contient plus « TODO-RAPHY », il s'affiche partout au déploiement suivant (procédure 5.9).</li>
+  </ul>
+
+  <h3 id="statistiques">3.13 Statistiques</h3>
+  <p>Vercel Web Analytics, sans cookie, donc sans bandeau de consentement : composant
+  <code>&lt;Analytics /&gt;</code> dans <code>app/[locale]/layout.tsx</code>, affiché seulement si
+  <code>NEXT_PUBLIC_VERCEL_ANALYTICS</code> vaut <code>1</code>. Le script est servi depuis un chemin propre au projet
+  (<code>/&lt;identifiant&gt;/script.js</code>), les pages vues sont envoyées en <code>POST
+  /&lt;identifiant&gt;/view</code>. Les navigateurs automatisés (tests) ne sont pas comptés. Consultation :
+  projet bsa-site → <strong>Analytics</strong>.</p>
+
+  <h3 id="qualite-tests">3.14 Qualité et tests</h3>
+  <pre class="code">npx tsc --noEmit && npm run lint   <span class="c"># zéro erreur TypeScript et ESLint (obligatoire)</span>
+npm run build                     <span class="c"># construit les 38 pages, comme Vercel</span>
+npm run test:apps-script          <span class="c"># 19 tests de Code.gs (services Google simulés)</span>
+npm run mock:apps-script          <span class="c"># faux Apps Script local, port 4010</span>
+npx next typegen                  <span class="c"># après l'ajout d'une route : types des routes</span></pre>
+  <p>Les tests de bout en bout des formulaires (<code>tests/e2e/formulaires.mjs</code>, 84 vérifications FR et EN)
+  utilisent Playwright, qui n'est pas une dépendance du projet : voir la section « Pour les développeurs » de
+  <code>docs/formulaires-mise-en-place.md</code>.</p>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="formulaires">
+  <p class="eyebrow">Partie 4</p>
+  <h2 id="partie-4">4. Formulaires</h2>
+  <p class="chapo">Trois formulaires, un seul chemin : navigateur → route <code>/api/formulaires</code> (Vercel) →
+  script Google Apps Script (compte contact@) → Google Sheet, Drive et e-mail d'alerte.</p>
+
+  <h3 id="trois-formulaires">4.1 Les trois formulaires</h3>
+  <table class="compact">
+    <thead><tr><th class="col-20">Formulaire</th><th class="col-25">Où</th><th>Champs (* obligatoire)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Devis Sourcing</strong></td><td><code>/sourcing#devis</code> (et le bouton « Demander un
+      devis » de l'univers Sourcing ; rayon pré-sélectionné depuis une page rayon)</td><td>Nom*, Société*, Enseigne,
+      E-mail*, Téléphone, Rayon*, Type de demande* (Produit, MDD, One Shot), Volumes estimés, Message* (10 caractères
+      au moins).</td></tr>
+      <tr><td><strong>Devis Entreprises</strong></td><td><code>/entreprises#devis</code> (pôle pré-coché depuis une
+      page pôle ; pack et logo pré-remplis depuis le configurateur)</td><td>Nom*, Société*, Fonction, E-mail*,
+      Téléphone, Nombre de salariés* (5 tranches), Pôles concernés* (choix multiple), Produits souhaités et quantités,
+      Date de livraison souhaitée, Message (produits ou message : 10 caractères au moins à eux deux), Votre logo
+      (facultatif, 3 Mo au maximum : PNG, JPG, WEBP, SVG, PDF, AI, EPS).</td></tr>
+      <tr><td><strong>Inscription One Shot</strong></td><td>Bloc noir « Opportunités One Shot » de
+      <code>/sourcing</code> et de la page rayon One Shot</td><td>E-mail*, Nom, Société, Enseigne, consentement*
+      (lien vers la page Confidentialité).</td></tr>
+    </tbody>
+  </table>
+  <p>Les règles de validation (<code>lib/devis/schema.ts</code>, <code>lib/devis/entreprises-schema.ts</code>,
+  <code>lib/formulaires/oneshot-schema.ts</code>) sont les mêmes dans le navigateur et sur le serveur. Un champ est
+  contrôlé quand on le quitte, puis tout le formulaire à l'envoi.</p>
+
+  <h3 id="parcours-demande">4.2 Parcours complet d'une demande</h3>
+  <ol class="etapes">
+    <li><strong>Le visiteur remplit le formulaire</strong> et clique sur « Envoyer ma demande ». Le navigateur
+    revalide tous les champs.</li>
+    <li><strong>Attente anti-robot</strong> : si moins de 3 secondes se sont écoulées depuis l'affichage du formulaire,
+    le navigateur attend la fin de ces 3 secondes. Le bouton affiche une roue et « Envoi… ».</li>
+    <li><strong>Envoi à la route</strong> : <code>POST /api/formulaires</code> avec les réponses, la langue, la page
+    d'origine, le temps écoulé, le champ piège (invisible) et, pour le devis Entreprises, le pack et le logo en base64.
+    Le navigateur abandonne au bout de 15 secondes.</li>
+    <li><strong>Contrôles de la route</strong> (<code>lib/formulaires/serveur.ts</code>) : corps de 4,5 Mo au plus ;
+    champ piège rempli ou envoi en moins de 3 s → réponse « succès » sans rien enregistrer ; validation zod ; logo
+    contrôlé (taille, extension, signature réelle). Un logo refusé n'empêche pas la demande : elle part sans lui.</li>
+    <li><strong>Mise en forme</strong> : libellés en français quelle que soit la langue du visiteur (colonne
+    « Langue » à part), date au format JJ/MM/AAAA, pack lisible (« Mug (Face) : 50 »), apostrophe devant toute valeur
+    qui commence par <code>=</code>, <code>+</code>, <code>-</code> ou <code>@</code> (anti-injection de formules).</li>
+    <li><strong>Relais vers Apps Script</strong> : la route ajoute le secret (<code>APPS_SCRIPT_SECRET</code>) et
+    envoie le tout à l'adresse <code>APPS_SCRIPT_URL</code>, en HTTPS, 12 secondes au maximum.</li>
+    <li><strong>Le script vérifie le secret</strong> (comparaison en temps constant). Secret absent ou faux → refus
+    <code>{ ok: false, error: "secret" }</code>.</li>
+    <li><strong>Logo</strong> (devis Entreprises) : enregistré dans le dossier Drive « Logos devis site BSA ». Un
+    échec n'empêche pas d'enregistrer la demande.</li>
+    <li><strong>Ligne dans le Sheet</strong> : ajoutée en bas de l'onglet du formulaire, sous verrou (deux envois
+    simultanés ne s'écrasent pas).</li>
+    <li><strong>E-mail d'alerte</strong> envoyé à contact@ (ou à la liste <code>DESTINATAIRE</code>). Un échec
+    (quota) n'annule pas la demande, déjà enregistrée.</li>
+    <li><strong>Réponse</strong> <code>{ ok: true }</code> → la route → le navigateur, qui remplace le formulaire par
+    le message de succès (« Envoyer une autre demande » garde les coordonnées). En cas d'erreur, message en rouge avec
+    le téléphone et l'e-mail de BSA, bouton « Réessayer », réponses conservées.</li>
+  </ol>
+  <p>Durée habituelle : 3 à 6 secondes entre le clic et le message de succès.</p>
+
+  <h3 id="google-sheet">4.3 Le Google Sheet « Demandes site BSA »</h3>
+  <p>Classeur du compte contact@, créé par la fonction <code>initialiser()</code> du script. Trois onglets ; chaque
+  demande ajoute une ligne en bas de son onglet. La date est au fuseau Europe/Paris. La colonne « Statut » est vide :
+  elle sert à BSA pour le suivi.</p>
+  <table class="compact">
+    <thead><tr><th class="col-20">Onglet</th><th>Colonnes, dans l'ordre</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Devis Sourcing</strong></td><td>Date et heure · Langue · Nom · Société · Enseigne · E-mail ·
+      Téléphone · Rayon · Type de demande · Volumes estimés · Message · Page d'origine · Statut</td></tr>
+      <tr><td><strong>Devis Entreprises</strong></td><td>Date et heure · Langue · Nom · Société · Fonction · E-mail ·
+      Téléphone · Nombre de salariés · Pôles · Produits souhaités · Quantités (pack du configurateur) · Date souhaitée
+      · Message · Logo (lien Drive) · Page d'origine · Statut</td></tr>
+      <tr><td><strong>One Shot</strong></td><td>Date et heure · Langue · E-mail · Nom · Société · Enseigne · Page
+      d'origine</td></tr>
+    </tbody>
+  </table>
+  <div class="encadre danger">
+    <span class="encadre-titre">Ne pas casser le Sheet</span>
+    <ul>
+      <li><strong>Ne pas renommer les onglets</strong> : le script créerait un nouvel onglet portant l'ancien nom.</li>
+      <li><strong>Ne pas insérer, supprimer ni déplacer de colonnes</strong> : le script écrit les valeurs dans l'ordre,
+      à partir de la colonne A ; tout serait décalé.</li>
+      <li>Autorisé : ajouter des colonnes <strong>à droite</strong> de la dernière, trier, filtrer, colorer, supprimer
+      des lignes, remplir « Statut ».</li>
+      <li>Ne pas supprimer le classeur : son identifiant est mémorisé dans la propriété <code>SHEET_ID</code>.</li>
+    </ul>
+  </div>
+
+  <h3 id="logos-drive">4.4 Enregistrement des logos dans Drive</h3>
+  <ul>
+    <li>Seul le devis Entreprises accepte un logo. Il est enregistré dans le dossier Drive <strong>privé</strong>
+    « Logos devis site BSA » du compte contact@, sous le nom « AAAA-MM-JJ HHhMM – Société – nom-du-fichier ».</li>
+    <li>Le lien du fichier est écrit dans la colonne « Logo (lien Drive) » et dans l'e-mail d'alerte. Le dossier
+    n'est pas partagé : il faut être connecté à contact@ (ou avoir reçu un partage) pour ouvrir le lien.</li>
+    <li>Logo trop lourd (plus de 3 Mo) ou de format refusé : la demande part sans lui ; la colonne indique « Fichier
+    refusé (format ou taille) : à demander au client ».</li>
+    <li>Échec d'enregistrement côté Google (par exemple Drive plein) : la colonne indique « Logo reçu mais non
+    enregistré (…) » avec la raison.</li>
+    <li>Si le dossier est supprimé, le script en recrée un au prochain logo et mémorise son identifiant
+    (<code>FOLDER_ID</code>).</li>
+  </ul>
+
+  <h3 id="mail-alerte">4.5 E-mail d'alerte</h3>
+  <ul>
+    <li><strong>Expéditeur</strong> : le compte contact@, avec le nom « Site BSA » (envoi par le service MailApp de
+    Google).</li>
+    <li><strong>Destinataires</strong> : contact@bsa-company.com par défaut, ou les adresses de la propriété
+    <code>DESTINATAIRE</code> (séparées par des virgules).</li>
+    <li><strong>Objet</strong> : « [Site] Devis Sourcing – <em>Société</em> », « [Site] Devis Entreprises –
+    <em>Société</em> » ou « [Site] Inscription One Shot – <em>e-mail</em> ».</li>
+    <li><strong>Contenu</strong> : toutes les réponses, le lien du logo, le lien du Google Sheet.</li>
+    <li><strong>Répondre à = le visiteur</strong> : cliquer sur « Répondre » écrit directement à l'adresse saisie dans
+    le formulaire.</li>
+  </ul>
+
+  <h3 id="proprietes-script">4.6 Propriétés du script</h3>
+  <p>Apps Script → projet « Formulaires site BSA » → <strong>Paramètres du projet</strong> (roue dentée) →
+  <strong>Propriétés du script</strong>. Les valeurs ne sont écrites que là.</p>
+  <table class="compact">
+    <thead><tr><th class="col-20">Propriété</th><th class="col-20">Obligatoire</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>SECRET</code></td><td>Oui</td><td>Même valeur que <code>APPS_SCRIPT_SECRET</code> sur Vercel. Sans
+      elle (ou si elle fait moins de 16 caractères), le script refuse tout.</td></tr>
+      <tr><td><code>SHEET_ID</code></td><td>Rempli par <code>initialiser()</code></td><td>Identifiant du Google Sheet
+      « Demandes site BSA » (la partie de son adresse entre <code>/d/</code> et <code>/edit</code>).</td></tr>
+      <tr><td><code>FOLDER_ID</code></td><td>Rempli automatiquement</td><td>Identifiant du dossier Drive des logos.</td></tr>
+      <tr><td><code>DESTINATAIRE</code></td><td>Non</td><td>Adresse(s) des alertes, séparées par des virgules. Absente :
+      contact@bsa-company.com.</td></tr>
+    </tbody>
+  </table>
+  <p>Le script est publié en <strong>application web</strong> : « Exécuter en tant que : Moi (contact@) », « Qui a
+  accès : Tout le monde ». Cet accès public est nécessaire pour que Vercel puisse l'appeler ; c'est le secret qui
+  protège l'écriture.</p>
+
+  <h3 id="anti-spam">4.7 Protections anti-spam et sécurité</h3>
+  <ul>
+    <li><strong>Champ piège</strong> <code>website</code>, invisible pour un humain : rempli → « succès » affiché,
+    rien n'est enregistré.</li>
+    <li><strong>Délai minimum de 3 secondes</strong> entre l'affichage et l'envoi : le navigateur attend, la route
+    vérifie le temps mesuré.</li>
+    <li><strong>Pas de captcha</strong> : rien à régler, aucun service tiers.</li>
+    <li><strong>Secret partagé</strong> obligatoire côté script, comparé en temps constant ; il n'est jamais envoyé au
+    navigateur.</li>
+    <li><strong>Validation zod</strong> côté serveur (longueurs maximales, format de l'e-mail et du téléphone, listes
+    fermées pour le rayon, le type, les tranches de salariés, les pôles).</li>
+    <li><strong>Anti-injection de formules</strong> dans le Sheet (apostrophe devant <code>= + - @</code>), cellules
+    limitées à 5 000 caractères.</li>
+    <li><strong>Fichiers</strong> : 3 Mo au maximum, extension et signature réelle vérifiées des deux côtés (un
+    exécutable renommé en <code>.png</code> est refusé).</li>
+    <li><strong>Délais</strong> : 12 s au maximum de la route vers Google, 15 s côté navigateur ; la fonction Vercel
+    est limitée à 20 s.</li>
+  </ul>
+
+  <h3 id="mode-secours">4.8 Mode de secours</h3>
+  <p>Si <code>APPS_SCRIPT_URL</code> <strong>ou</strong> <code>APPS_SCRIPT_SECRET</code> manque <strong>au moment du
+  build</strong>, les formulaires passent en mode de secours : à l'envoi, le logiciel de messagerie du visiteur
+  s'ouvre avec un e-mail pré-rempli vers contact@bsa-company.com, qui contient toutes les réponses (pour le devis
+  Entreprises, une note invite à joindre le logo à l'e-mail). Rien ne passe par Google ni par le Sheet.</p>
+  <p>La route répond aussi « non configurée » (503 <code>fallback</code>) si les variables manquent au moment de la
+  requête : le navigateur bascule alors sur l'e-mail pré-rempli. Le site n'est donc jamais cassé.</p>
+  <p>Pour forcer le mode de secours (panne longue côté Google) : supprimer <code>APPS_SCRIPT_URL</code> sur Vercel,
+  puis redéployer (procédure 5.3).</p>
+
+  <h3 id="codes-reponse">4.9 Réponses de la route <code>/api/formulaires</code></h3>
+  <table class="compact">
+    <thead><tr><th class="col-20">Code HTTP</th><th class="col-30">Corps</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td>200</td><td><code>{ ok: true, logo }</code></td><td>Demande enregistrée (<code>logo</code> :
+      <code>saved</code>, <code>rejected</code> ou <code>none</code>).</td></tr>
+      <tr><td>200</td><td><code>{ ok: true }</code></td><td>Robot détecté (champ piège ou moins de 3 s) : rien
+      d'enregistré.</td></tr>
+      <tr><td>400</td><td><code>{ ok: false, reason: "invalid" }</code></td><td>Corps illisible ou réponses non
+      valides.</td></tr>
+      <tr><td>413</td><td><code>{ ok: false, reason: "invalid" }</code></td><td>Corps de plus de 4,5 Mo.</td></tr>
+      <tr><td>502</td><td><code>{ ok: false, reason: "envoi" }</code></td><td>Le script a refusé (secret, erreur) ou
+      est injoignable.</td></tr>
+      <tr><td>503</td><td><code>{ ok: false, reason: "fallback" }</code></td><td>Variables absentes : mode de
+      secours.</td></tr>
+      <tr><td>504</td><td><code>{ ok: false, reason: "timeout" }</code></td><td>Google a mis plus de 12 s à
+      répondre.</td></tr>
+    </tbody>
+  </table>
+  <p>Chaque échec écrit une ligne dans les journaux Vercel, préfixée par <code>[formulaires]</code> (par exemple
+  « Apps Script a refusé la demande : 200 secret »).</p>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="procedures">
+  <p class="eyebrow">Partie 5</p>
+  <h2 id="partie-5">5. Procédures pas à pas</h2>
+  <p class="chapo">Chaque procédure se suit dans l'ordre. Les commandes se tapent dans le Terminal (Mac) depuis le
+  dossier du projet. Avant d'agir sur GitHub ou Vercel, vérifier qu'on est connecté avec le compte
+  <code>bscompp</code> ; sur Google, avec contact@bsa-company.com.</p>
+  <div class="encadre">
+    <span class="encadre-titre">Règle d'or</span>
+    <p>Un push sur <code>main</code> met le site en ligne. Avant de pousser : <code>npx tsc --noEmit &amp;&amp; npm run
+    lint</code> (et <code>npm run build</code> pour un changement important). Un build en échec ne casse pas le site
+    (l'ancienne version reste en ligne), mais rien n'est publié tant qu'il n'est pas corrigé.</p>
+  </div>
+
+  <h3 id="proc-modifier-texte">5.1 Modifier un texte et le mettre en ligne</h3>
+  <p class="duree">5 à 15 minutes</p>
+  <p>Tous les textes sont dans <code>messages/fr.json</code> (français) et <code>messages/en.json</code> (anglais),
+  aux mêmes emplacements dans les deux fichiers. Un texte modifié en français doit l'être aussi en anglais.</p>
+  <h4>Méthode A : depuis le site GitHub, sans rien installer (petite correction)</h4>
+  <ol class="etapes">
+    <li>Ouvrir https://github.com/bsa-company/bsa-site/blob/main/messages/fr.json (connecté avec
+    <code>bscompp</code>).</li>
+    <li>Repérer le texte (<kbd>Cmd</kbd> + <kbd>F</kbd> dans la page), puis cliquer sur l'icône crayon
+    <strong>Edit this file</strong> en haut à droite du fichier.</li>
+    <li>Modifier <strong>uniquement le texte entre les guillemets</strong>. Ne jamais supprimer un guillemet, une
+    virgule, un deux-points ou une accolade. Dans un texte, utiliser les guillemets français « » ou l'apostrophe ’,
+    jamais le guillemet droit <code>"</code>.</li>
+    <li>Cliquer sur <strong>Commit changes…</strong>, écrire un message court (par exemple
+    <code>fix: corrige le texte de la FAQ Sourcing</code>), laisser <strong>Commit directly to the main
+    branch</strong>, puis <strong>Commit changes</strong>.</li>
+    <li>Refaire les étapes 1 à 4 avec <code>messages/en.json</code> pour la version anglaise.</li>
+    <li>Vérifier le déploiement (procédure 5.3).</li>
+  </ol>
+  <h4>Méthode B : en local (recommandée pour plusieurs changements)</h4>
+  <ol class="etapes">
+    <li>Récupérer la dernière version et lancer le site en local (installation : procédure 5.10) :
+      <pre class="code">cd ~/bsa-site
+git switch main
+git pull
+npm run dev                     <span class="c"># http://localhost:3000</span></pre>
+    </li>
+    <li>Trouver le texte : <pre class="code">grep -n "début du texte cherché" messages/fr.json messages/en.json</pre></li>
+    <li>Modifier les deux fichiers dans l'éditeur ; la page se met à jour toute seule dans le navigateur.</li>
+    <li>Contrôler, puis publier :
+      <pre class="code">npx tsc --noEmit &amp;&amp; npm run lint
+git add messages/fr.json messages/en.json
+git commit -m "fix: précise le texte de la FAQ Sourcing"
+git push origin main</pre>
+    </li>
+    <li>Vérifier le déploiement (procédure 5.3).</li>
+  </ol>
+  <p class="petit">Conventions : messages de commit en français, préfixés par <code>feat:</code> (nouveauté),
+  <code>fix:</code> (correction), <code>docs:</code> ou <code>chore:</code> ; typographie française (espace insécable
+  avant <code>: ; ! ?</code>).</p>
+
+  <h3 id="proc-image">5.2 Remplacer ou ajouter une photo</h3>
+  <p class="duree">15 minutes</p>
+  <ol class="etapes">
+    <li>Repérer l'emplacement dans <code>docs/images-a-generer.md</code> : nom exact du fichier, dossier, cadrage
+    (16:9, 4:5, carré) et zones à laisser libres. Dans la page, l'emplacement porte <code>data-image-slot</code>.</li>
+    <li>Optimiser l'original (PNG ou JPEG, jamais modifié) : le placer dans un dossier sous le nom source attendu
+    (liste <code>MAP</code> de <code>scripts/optimize-images.mjs</code>), puis :
+      <pre class="code">node scripts/optimize-images.mjs ~/Desktop/nouvelles-photos</pre>
+      Le script écrit le WebP au bon endroit (qualité 82, sRGB) et refuse un fichier de plus de 400 Ko.
+    </li>
+    <li>Vérifier en local (<code>npm run dev</code>) à 1440 px et sur mobile (390 px) : cadrage, lisibilité du texte
+    posé sur la photo.</li>
+    <li>Si le sujet de la photo change, adapter son texte alternatif dans <code>messages/fr.json</code> et
+    <code>messages/en.json</code> → <code>images</code>.</li>
+    <li>Publier :
+      <pre class="code">git add public/images
+git commit -m "feat: nouvelle photo du rayon Boissons"
+git push origin main</pre>
+    </li>
+  </ol>
+  <p class="petit">Photo d'un produit du configurateur : il faut aussi remesurer sa zone d'impression (procédure 5.6,
+  étape 3).</p>
+
+  <h3 id="proc-verifier-deploiement">5.3 Vérifier le déploiement sur Vercel (et redéployer)</h3>
+  <p class="duree">2 à 5 minutes</p>
+  <ol class="etapes">
+    <li>Ouvrir https://vercel.com → équipe <strong>BSA</strong> → projet <strong>bsa-site</strong> → onglet
+    <strong>Deployments</strong>.</li>
+    <li>La première ligne porte le message du commit. Son état passe de <strong>Queued</strong> à
+    <strong>Building</strong> puis <strong>Ready</strong> (environ 2 minutes). Le déploiement en ligne porte les
+    mentions <strong>Production</strong> et <strong>Current</strong>. Sur GitHub, une coche verte apparaît à côté du
+    commit.</li>
+    <li>Si l'état est <strong>Error</strong> : cliquer sur la ligne → <strong>Build Logs</strong> → lire la première
+    erreur en rouge (voir 6, « Déploiement en échec »). Le site reste sur la version précédente.</li>
+    <li>Ouvrir https://www.bsa-company.com et la page modifiée ; recharger sans cache (<kbd>Cmd</kbd> +
+    <kbd>Maj</kbd> + <kbd>R</kbd>).</li>
+  </ol>
+  <h4>Redéployer sans changer le code (après avoir modifié une variable d'environnement)</h4>
+  <ol class="etapes">
+    <li><strong>Deployments</strong> → sur le déploiement <strong>Current</strong> de production, cliquer sur
+    <strong>…</strong> → <strong>Redeploy</strong>.</li>
+    <li>Dans la fenêtre, confirmer <strong>Redeploy</strong> (laisser l'environnement Production). Attendre
+    <strong>Ready</strong>.</li>
+  </ol>
+
+  <h3 id="proc-rollback">5.4 Revenir à la version précédente (Instant Rollback)</h3>
+  <p class="duree">1 minute, effet en quelques secondes</p>
+  <p>À utiliser quand une mise en ligne a cassé quelque chose de visible. Le retour arrière ne reconstruit rien : il
+  remet en ligne le déploiement précédent.</p>
+  <ol class="etapes">
+    <li>Vercel → projet bsa-site → <strong>Deployments</strong>. Repérer le déploiement de production qui précède
+    le déploiement <strong>Current</strong>.</li>
+    <li>Cliquer sur ses <strong>…</strong> → <strong>Instant Rollback</strong> (le même bouton existe sur la carte
+    du déploiement de production, onglet <strong>Overview</strong>), puis confirmer.</li>
+    <li>Vérifier https://www.bsa-company.com : l'ancienne version est en ligne.</li>
+    <li>Corriger le code. Pour annuler simplement le commit fautif :
+      <pre class="code">git switch main &amp;&amp; git pull
+git log --oneline -10           <span class="c"># repérer le commit fautif, par exemple a1b2c3d</span>
+git revert a1b2c3d              <span class="c"># crée un commit qui annule ce changement</span>
+git push origin main</pre>
+    </li>
+    <li><strong>Important</strong> : après un retour arrière, Vercel ne met plus en ligne automatiquement les
+    nouveaux déploiements. Quand le déploiement corrigé est <strong>Ready</strong>, cliquer sur ses
+    <strong>…</strong> → <strong>Promote</strong> (ou <strong>Undo Rollback</strong> sur la carte de production)
+    pour le mettre en ligne et rétablir la mise en ligne automatique.</li>
+  </ol>
+  <div class="encadre">
+    <span class="encadre-titre">Offre gratuite</span>
+    <p>Sur l'offre gratuite (Hobby), le retour arrière n'est possible que vers le déploiement de production
+    <strong>immédiatement précédent</strong>. Pour revenir plus loin, annuler les commits avec <code>git revert</code>
+    (étape 4) et pousser.</p>
+  </div>
+
+  <h3 id="proc-marque">5.5 Ajouter une marque au bandeau</h3>
+  <p class="duree">30 à 60 minutes</p>
+  <p>Préalable : la direction confirme par écrit que BSA <strong>propose</strong> cette marque (formulation « Les
+  marques que nous proposons », jamais « partenaires ») et à quel rayon elle appartient.</p>
+  <ol class="etapes">
+    <li>Récupérer le logo <strong>officiel en SVG</strong> (site de la marque, Wikimedia Commons en domaine public,
+    Brandfetch). Noter l'adresse exacte et la date.</li>
+    <li>Nettoyer le fichier : supprimer <code>&lt;script&gt;</code>, <code>&lt;foreignObject&gt;</code>, les
+    métadonnées, les attributs <code>on…</code> et les liens externes ; recadrer le <code>viewBox</code> au plus près
+    du dessin, sans toucher au dessin ni aux couleurs. L'enregistrer sous
+    <code>public/brands/&lt;clé&gt;.svg</code> (clé en minuscules, avec des tirets : <code>bonne-maman</code>).</li>
+    <li>Générer la version monochrome :
+      <pre class="code">node scripts/generate-brand-mono.mjs bonne-maman
+grep -o 'viewBox="[^"]*"' public/brands/bonne-maman.svg   <span class="c"># dimensions</span></pre>
+      Si une partie doit rester ajourée ou pleine, régler <code>OVERRIDES</code> dans le script (couleurs
+      <code>reserve</code> / <code>ink</code>).
+    </li>
+    <li>Ajouter la marque dans <code>lib/brands.ts</code>, tableau <code>BRANDS</code> (l'ordre du tableau est l'ordre
+    du bandeau) :
+      <pre class="code">{
+  key: "bonne-maman",
+  name: "Bonne Maman",
+  file: "/brands/bonne-maman.svg",
+  mono: "/brands/mono/bonne-maman.svg",
+  width: 512,
+  height: 180,
+  weight: 1,
+  rayons: ["sucree"],
+},</pre>
+      <code>width</code> et <code>height</code> = les deux derniers nombres du <code>viewBox</code>. Rayons possibles :
+      <code>salee</code>, <code>sucree</code>, <code>boissons</code>, <code>aperitif</code>, <code>cafe</code>,
+      <code>hygiene</code>, <code>beaute</code>, <code>entretien</code>.
+    </li>
+    <li>Vérifier en local sur l'accueil (1440 et 390 px) et sur la page du rayon : taille équilibrée avec les
+    voisins, couleur au survol. Ajuster <code>weight</code> (entre 0,85 et 1,1 environ) à l'œil.</li>
+    <li>Ajouter une ligne dans <code>docs/marques.md</code> (source exacte, date, remarques) et la marque dans le
+    classement par rayon.</li>
+    <li>Publier :
+      <pre class="code">npx tsc --noEmit &amp;&amp; npm run lint
+git add public/brands lib/brands.ts docs/marques.md
+git commit -m "feat: ajoute Bonne Maman au bandeau des marques"
+git push origin main</pre>
+    </li>
+  </ol>
+  <p class="petit">Un logo qui n'existe qu'en PNG doit être vectorisé pour sa version monochrome (comme Ariel et
+  Lipton, voir <code>docs/marques.md</code>). Le texte « Et des centaines d'autres marques. » ne change pas.</p>
+
+  <h3 id="proc-produit-configurateur">5.6 Ajouter un produit au configurateur</h3>
+  <p class="duree">2 à 4 heures (développeur)</p>
+  <ol class="etapes">
+    <li><strong>Photo</strong> : produit vierge, carré, vue de face, fond <code>#F2F2F0</code>, au moins
+    1254 × 1254 px, même lumière que les 8 autres (<code>docs/images-a-generer.md</code>, partie D). Ajouter sa ligne
+    dans <code>MAP</code> de <code>scripts/optimize-images.mjs</code>, par exemple
+    <code>"configurateur/produit-casquette.png": ["images/configurateur/casquette.webp", 1600, { square: true }]</code>,
+    puis lancer le script (procédure 5.2).</li>
+    <li><strong>Clé</strong> : en minuscules, <strong>sans tiret ni trait bas</strong> (ces caractères séparent les
+    éléments du pack dans l'adresse) : <code>casquette</code>.</li>
+    <li><strong>Géométrie</strong> : ajouter le produit dans <code>PRODUITS</code>
+    (<code>lib/configurateur/produits.ts</code>) :
+      <pre class="code">{
+  key: "casquette",
+  image: "/images/configurateur/casquette.webp",
+  icon: Shirt,                 <span class="c">// icône lucide (importée en haut du fichier)</span>
+  tone: "sombre",              <span class="c">// "clair" ou "sombre" selon la couleur du produit</span>
+  placements: [{ key: "face", zone: { x: 38, y: 30, w: 24, h: 16 } }],
+},</pre>
+      Les zones sont en % de la photo (coin haut gauche <code>x</code>, <code>y</code>, largeur <code>w</code>,
+      hauteur <code>h</code>), mesurées sur la photo ; noter les mesures en commentaire comme pour les autres
+      produits. Ajouter <code>pale: true</code> pour un produit blanc ou écru, et un <code>plane</code> si le produit
+      est photographié de biais. Emplacements existants : <code>face</code>, <code>coeur</code>,
+      <code>centre</code>, <code>coin</code> (un nouvel emplacement s'ajoute à <code>PLACEMENT_KEYS</code> et aux
+      messages <code>configurateur.placements</code>).
+    </li>
+    <li><strong>Textes</strong> : dans <code>messages/fr.json</code> et <code>messages/en.json</code>, sous
+    <code>configurateur.products</code>, ajouter <code>"casquette": { "name": "Casquette", "alt": "une casquette
+    noire" }</code> (EN : <code>"Cap"</code>, <code>"a black cap"</code>). Le nom français est aussi celui écrit dans
+    le Google Sheet (colonne « Quantités »).</li>
+    <li><strong>Tester</strong> (<code>npm run dev</code>, <code>/entreprises/votre-logo</code>, 1440 et 390 px) :
+    vignette, logo NOVA bien placé, un vrai logo foncé puis clair, chaque emplacement, taille 60 à 140 %, image
+    téléchargée identique à l'aperçu, vue « Pack complet », bouton de devis (le produit apparaît dans
+    « Produits souhaités et quantités »).</li>
+    <li>Publier :
+      <pre class="code">npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build
+git add public/images/configurateur lib/configurateur messages
+git add scripts/optimize-images.mjs
+git commit -m "feat: ajoute la casquette au configurateur"
+git push origin main</pre>
+    </li>
+  </ol>
+
+  <h3 id="proc-destinataire">5.7 Ajouter un destinataire aux e-mails d'alerte</h3>
+  <p class="duree">3 minutes, effet immédiat</p>
+  <ol class="etapes">
+    <li>Ouvrir https://script.google.com connecté avec contact@bsa-company.com, puis le projet
+    <strong>Formulaires site BSA</strong>.</li>
+    <li>Dans la barre de gauche, cliquer sur la roue dentée <strong>Paramètres du projet</strong>, descendre jusqu'à
+    <strong>Propriétés du script</strong>.</li>
+    <li>Si la propriété <code>DESTINATAIRE</code> existe, cliquer sur <strong>Modifier les propriétés du
+    script</strong> ; sinon <strong>Ajouter une propriété du script</strong> et saisir le nom
+    <code>DESTINATAIRE</code>.</li>
+    <li>Valeur : toutes les adresses qui doivent recevoir les alertes, séparées par des virgules, <strong>contact@
+    compris</strong> s'il doit continuer à les recevoir, par exemple
+    <code>contact@bsa-company.com,prenom.nom@bsa-company.com</code>.</li>
+    <li>Cliquer sur <strong>Enregistrer les propriétés du script</strong>. C'est immédiat : ni le script ni le site
+    ne sont à redéployer.</li>
+    <li>Tester : envoyer une inscription One Shot depuis https://www.bsa-company.com/sourcing avec le nom
+    « TEST – à supprimer », vérifier la réception, puis supprimer la ligne dans le Sheet.</li>
+  </ol>
+  <p class="petit">Une adresse mal écrite est ignorée ; si aucune n'est valide, les alertes repartent vers contact@.
+  Chaque destinataire compte dans le quota quotidien d'envoi de Google (voir 6). Pour revenir à contact@ seul :
+  supprimer la propriété (icône corbeille).</p>
+
+  <h3 id="proc-secret">5.8 Changer le secret partagé</h3>
+  <p class="duree">10 minutes, à faire à un moment calme</p>
+  <p>Le secret est la valeur commune à la propriété <code>SECRET</code> du script et à la variable
+  <code>APPS_SCRIPT_SECRET</code> de Vercel. À changer lors d'une passation, ou si l'on pense qu'il a été vu.
+  <strong>Entre l'étape 2 et la fin de l'étape 4, les envois échouent</strong> (le visiteur voit un message avec le
+  téléphone et l'e-mail de BSA).</p>
+  <ol class="etapes">
+    <li><strong>Générer</strong> une nouvelle valeur dans le Terminal :
+      <pre class="code">openssl rand -hex 32</pre>
+      Copier les 64 caractères affichés. Ne les coller nulle part ailleurs qu'aux étapes 2, 3 et 5 (ni e-mail, ni
+      messagerie, ni dépôt GitHub).
+    </li>
+    <li><strong>Apps Script</strong> : projet « Formulaires site BSA » → <strong>Paramètres du projet</strong> →
+    <strong>Propriétés du script</strong> → <strong>Modifier les propriétés du script</strong> → remplacer la valeur
+    de <code>SECRET</code> (sans espace ni retour à la ligne) → <strong>Enregistrer les propriétés du
+    script</strong>. Effet immédiat, le script n'est pas à redéployer.</li>
+    <li><strong>Vercel</strong> : projet bsa-site → <strong>Settings</strong> → <strong>Environment Variables</strong>
+    → ligne <code>APPS_SCRIPT_SECRET</code> → <strong>…</strong> → <strong>Edit</strong> → coller la nouvelle valeur,
+    garder <strong>Production</strong> et <strong>Preview</strong> cochés et le type <strong>Sensitive</strong> →
+    <strong>Save</strong>.</li>
+    <li><strong>Redéployer le site</strong> (procédure 5.3, « Redéployer sans changer le code ») et attendre
+    <strong>Ready</strong>.</li>
+    <li><strong>Poste de développement</strong> : dans le fichier <code>.env.local</code> (à la racine du projet,
+    jamais versionné), remplacer la valeur de la ligne <code>APPS_SCRIPT_SECRET</code> (tout ce qui suit le signe
+    égal).</li>
+    <li><strong>Tester</strong> : inscription One Shot « TEST – à supprimer » depuis
+    https://www.bsa-company.com/sourcing → message de succès, ligne dans l'onglet One Shot, e-mail reçu. Supprimer la
+    ligne.</li>
+  </ol>
+  <p class="petit">Si l'envoi échoue : Vercel → <strong>Logs</strong>, chercher <code>formulaires</code>. « Apps Script
+  a refusé la demande : 200 secret » signifie que les deux valeurs diffèrent (espace, retour à la ligne, nom de la
+  propriété mal écrit).</p>
+
+  <h4 id="proc-redeployer-script">Redéployer le script après une modification de <code>Code.gs</code> (nouvelle version)</h4>
+  <ol class="etapes">
+    <li>Modifier <code>apps-script/Code.gs</code> dans le dépôt, lancer <code>npm run test:apps-script</code>, puis
+    commit et push : le fichier du dépôt est la référence.</li>
+    <li>Ouvrir le fichier sur GitHub, cliquer sur <strong>Copy raw file</strong>. Dans l'éditeur Apps Script,
+    sélectionner tout le contenu de <code>Code.gs</code> (<kbd>Cmd</kbd> + <kbd>A</kbd>), le remplacer par le nouveau
+    (<kbd>Cmd</kbd> + <kbd>V</kbd>), puis enregistrer (icône disquette).</li>
+    <li><strong>Déployer</strong> → <strong>Gérer les déploiements</strong> → crayon <strong>Modifier</strong> →
+    Version : <strong>Nouvelle version</strong> → <strong>Déployer</strong>.</li>
+    <li>L'adresse du script ne change pas : rien à faire sur Vercel. <strong>Ne jamais choisir « Nouveau
+    déploiement »</strong> : il aurait une autre adresse (il faudrait alors modifier <code>APPS_SCRIPT_URL</code> sur
+    Vercel et redéployer le site).</li>
+    <li>Si Google demande une autorisation (nouveau service utilisé), exécuter une fois <code>initialiser()</code>
+    depuis l'éditeur et accepter.</li>
+    <li>Tester comme à l'étape 6 ci-dessus.</li>
+  </ol>
+
+  <h3 id="proc-todo">5.9 Remplir un « TODO-RAPHY »</h3>
+  <p class="duree">15 minutes par information</p>
+  <ol class="etapes">
+    <li>Obtenir l'information <strong>par écrit</strong> de la direction, en français et en anglais (ou faire valider
+    la traduction). Ne jamais deviner ni déduire un chiffre.</li>
+    <li>Repérer les textes concernés :
+      <pre class="code">grep -n "TODO-RAPHY" messages/fr.json messages/en.json</pre>
+      Correspondance des clés : voir le tableau 7.1.
+    </li>
+    <li>Remplacer <strong>toute</strong> la valeur (dans les deux fichiers) par le texte validé, sans la mention
+    « TODO-RAPHY ». Par exemple, pour <code>entreprisesPage.steps.items.3.chip</code> : « Délai de livraison : »
+    suivi du délai validé par la direction.</li>
+    <li>Vérifier en local en mode production :
+      <pre class="code">NEXT_PUBLIC_SITE_ENV=production npm run build
+npx next start                  <span class="c"># http://localhost:3000 : le texte apparaît</span></pre>
+    </li>
+    <li>Publier (commit et push, procédure 5.1) et vérifier en ligne. Une réponse de FAQ complétée entre
+    automatiquement dans le JSON-LD FAQPage.</li>
+    <li>Cocher la ligne dans le § 9 de <code>CLAUDE.md</code>.</li>
+  </ol>
+  <p class="petit">Les logos Apple et Samsung ne sont pas des textes : il faut les fichiers officiels et l'accord écrit
+  des marques, puis une modification de la page Tech par un développeur.</p>
+
+  <h3 id="proc-local">5.10 Lancer le site en local</h3>
+  <p class="duree">10 minutes la première fois</p>
+  <ol class="etapes">
+    <li>Installer <strong>Node.js</strong> (version 22 ou plus, « LTS » sur https://nodejs.org) et
+    <strong>git</strong> (sur Mac : <code>xcode-select --install</code>). Vérifier :
+      <pre class="code">node --version   <span class="c"># v22 ou plus</span>
+git --version</pre>
+    </li>
+    <li>Récupérer le projet et ses dépendances :
+      <pre class="code">cd ~
+git clone https://github.com/bsa-company/bsa-site.git
+cd bsa-site
+npm install</pre>
+    </li>
+    <li>Lancer le serveur de développement, puis ouvrir http://localhost:3000 :
+      <pre class="code">npm run dev                     <span class="c"># Ctrl + C pour l'arrêter</span></pre>
+    </li>
+    <li><strong>Fichier <code>.env.local</code></strong> (facultatif) : sans lui, les formulaires sont en mode de
+    secours (e-mail pré-rempli), ce qui est le bon réglage pour travailler sans écrire dans le vrai Google Sheet. Pour
+    tester le mode serveur, utiliser le faux script local (<code>npm run mock:apps-script</code>) en suivant la section
+    « Pour les développeurs » de <code>docs/formulaires-mise-en-place.md</code>. Le fichier contient une ligne par
+    variable, au format <code>NOM=valeur</code> ; il est ignoré par git et ne doit jamais être commité ni envoyé.</li>
+    <li>Voir le site exactement comme en ligne (TODO masqués, indexation ouverte) :
+      <pre class="code">NEXT_PUBLIC_SITE_ENV=production npm run build
+npx next start</pre>
+    </li>
+    <li>Avant chaque push : <code>npx tsc --noEmit &amp;&amp; npm run lint</code>.</li>
+  </ol>
+  <p class="petit">Pour pousser sur GitHub, il faut un accès en écriture au dépôt (compte <code>bscompp</code> ou
+  membre de l'organisation, procédure 2.3) et être authentifié dans le Terminal (par exemple avec
+  <code>gh auth login</code> si l'outil GitHub CLI est installé).</p>
+
+  <h3 id="proc-dns">5.11 DNS : valeurs, interdits, retour arrière</h3>
+  <p>La zone DNS de <code>bsa-company.com</code> est chez OVH (serveurs <code>dns113.ovh.net</code> /
+  <code>ns113.ovh.net</code>). <strong>Seuls deux enregistrements concernent le site.</strong> Tout le reste sert
+  aux e-mails, à Brevo et à Google.</p>
+  <table class="compact">
+    <thead><tr><th class="col-30">Enregistrement</th><th class="col-35">Valeur (9 décembre 2026)</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>bsa-company.com</code> A</td><td><code>216.198.79.1</code> (Vercel), TTL 300 s</td><td>Site :
+      l'apex redirige en 308 vers www</td></tr>
+      <tr><td><code>www.bsa-company.com</code> A</td><td><code>216.198.79.1</code> (Vercel), TTL 300 s</td><td>Site
+      (adresse officielle)</td></tr>
+      <tr><td><code>bsa-company.com</code> MX</td><td><code>aspmx.l.google.com</code> (1), <code>alt1</code> /
+      <code>alt2</code> (5), <code>alt3</code> / <code>alt4</code> (10)</td><td>E-mails Google Workspace —
+      <strong>ne jamais toucher</strong></td></tr>
+      <tr><td><code>bsa-company.com</code> TXT</td><td><code>v=spf1 include:_spf.google.com ~all</code></td><td>SPF —
+      <strong>ne jamais toucher</strong></td></tr>
+      <tr><td><code>google._domainkey</code>, <code>mail._domainkey</code> TXT</td><td>clés DKIM</td><td>DKIM —
+      <strong>ne jamais toucher</strong></td></tr>
+      <tr><td><code>_dmarc</code> TXT</td><td><code>v=DMARC1; p=none;</code></td><td>DMARC — <strong>ne jamais
+      toucher</strong></td></tr>
+      <tr><td><code>bsa-company.com</code> TXT</td><td><code>google-site-verification=…</code></td><td>Vérification
+      Search Console — <strong>ne jamais toucher</strong></td></tr>
+      <tr><td><code>bsa-company.com</code> TXT</td><td><code>1|www.bsa-company.com</code></td><td>Trace d'un ancien
+      réglage OVH — ne pas toucher</td></tr>
+      <tr><td><code>magasins.bsa-company.com</code> NS</td><td><code>ns1.sendinblue.com</code>,
+      <code>ns2.sendinblue.com</code></td><td>Sous-domaine délégué à Brevo — <strong>ne jamais toucher</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="encadre danger">
+    <span class="encadre-titre">Ne jamais toucher</span>
+    <p>Les enregistrements MX, SPF, DKIM, DMARC, <code>google-site-verification</code> et la délégation
+    <code>magasins</code> vers Brevo. Les modifier coupe les e-mails de BSA, les envois Brevo ou la Search Console.
+    Avant toute modification de la zone, en copier le contenu (OVH → <strong>Zone DNS</strong> → <strong>Modifier en
+    mode textuel</strong>) dans un fichier gardé en privé, hors du dépôt.</p>
+  </div>
+  <h4>Contrôler</h4>
+  <pre class="code">dig +short www.bsa-company.com A          <span class="c"># 216.198.79.1</span>
+dig +short bsa-company.com MX             <span class="c"># les serveurs Google</span>
+curl -sI https://bsa-company.com | head -3      <span class="c"># 308 vers www</span>
+curl -sI https://www.bsa-company.com | head -1  <span class="c"># HTTP/2 200</span>
+curl -sI https://bsa-site-rho.vercel.app | grep -i x-robots-tag   <span class="c"># noindex, nofollow</span></pre>
+  <h4>Retour arrière vers l'ancien site Netlify (tant qu'il n'est pas supprimé)</h4>
+  <ol class="etapes">
+    <li>OVH → <strong>Noms de domaine</strong> → <code>bsa-company.com</code> → <strong>Zone DNS</strong>.</li>
+    <li>Modifier l'enregistrement A de <code>bsa-company.com</code> : <code>216.198.79.1</code> →
+    <code>75.2.60.5</code>. Faire de même pour l'enregistrement A de <code>www.bsa-company.com</code>. Ne toucher à
+    rien d'autre.</li>
+    <li>Attendre environ 5 minutes (TTL de 300 s) : l'ancien site Netlify est de retour.</li>
+    <li>Sur Vercel, rien à défaire. Corriger le problème, puis remettre <code>216.198.79.1</code> sur les deux
+    enregistrements.</li>
+  </ol>
+  <p class="petit">Une fois le site Netlify supprimé (au plus tôt le 16 décembre 2026), ce retour arrière n'existe
+  plus : utiliser l'Instant Rollback de Vercel (procédure 5.4). Détails et historique de la bascule :
+  <code>docs/migration-domaine.md</code>. Penser aussi à vérifier chaque année le renouvellement automatique du nom
+  de domaine chez OVH.</p>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="depannage">
+  <p class="eyebrow">Partie 6</p>
+  <h2 id="partie-6">6. Dépannage</h2>
+  <p class="chapo">Trois sources d'information règlent la plupart des cas : les journaux Vercel (projet bsa-site →
+  <strong>Logs</strong>, rechercher <code>formulaires</code>), les exécutions du script (Apps Script → icône
+  <strong>Exécutions</strong>, les lignes en rouge donnent l'erreur exacte) et l'adresse du script ouverte en
+  navigation privée (elle doit afficher <code>{"ok":true,"service":"Formulaires du site BSA",…}</code>).</p>
+  <table class="compact">
+    <thead><tr><th class="col-20">Symptôme</th><th class="col-30">Cause probable</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Le formulaire ouvre la messagerie</strong> (e-mail pré-rempli) au lieu d'afficher « Merci »</td>
+        <td>Mode de secours : <code>APPS_SCRIPT_URL</code> ou <code>APPS_SCRIPT_SECRET</code> absente du déploiement
+        (supprimée, ou ajoutée sans redéployer). En local sans <code>.env.local</code> : normal.</td>
+        <td>Vercel → <strong>Settings</strong> → <strong>Environment Variables</strong> : les deux variables doivent
+        exister en Production et Preview. Puis redéployer (5.3). En attendant, la demande n'arrive que si le visiteur
+        envoie l'e-mail.</td>
+      </tr>
+      <tr>
+        <td><strong>« L'envoi n'a pas fonctionné… »</strong> affiché au visiteur</td>
+        <td>Le script refuse ou ne répond pas : secret différent, accès du déploiement qui n'est plus « Tout le
+        monde », autorisation Google expirée, Google lent.</td>
+        <td>Journaux Vercel : « 200 secret » → aligner <code>SECRET</code> et <code>APPS_SCRIPT_SECRET</code> (5.8) ;
+        page HTML « Autorisation requise » → exécuter <code>initialiser()</code> et accepter ; page de connexion
+        Google à l'ouverture de l'adresse du script → <strong>Gérer les déploiements</strong> →
+        <strong>Modifier</strong> → Qui a accès : <strong>Tout le monde</strong> ; « délai dépassé » → réessayer,
+        surveiller.</td>
+      </tr>
+      <tr>
+        <td><strong>Demande absente du Sheet</strong> alors que le succès s'est affiché</td>
+        <td>Onglet renommé (le script en a recréé un sous l'ancien nom), filtre actif dans le Sheet,
+        <code>SHEET_ID</code> qui pointe vers un autre classeur, ou envoi pris pour un robot (champ piège rempli par
+        un remplissage automatique).</td>
+        <td>Chercher un onglet en double et retirer les filtres ; Apps Script → <strong>Exécutions</strong> : un
+        <code>doPost</code> a-t-il eu lieu à cette heure ? Vérifier la propriété <code>SHEET_ID</code>. Si aucune
+        exécution : la route n'a rien transmis (journaux Vercel).</td>
+      </tr>
+      <tr>
+        <td><strong>Pas d'e-mail d'alerte</strong> (la ligne est bien dans le Sheet)</td>
+        <td>Quota d'envoi atteint, alerte classée en spam ou par un filtre, propriété <code>DESTINATAIRE</code>
+        erronée.</td>
+        <td>Chercher « [Site] » dans Gmail (Spam et Tous les messages compris) ; <strong>Exécutions</strong> : erreur
+        « Service invoked too many times… » = quota (voir la dernière ligne) ; vérifier <code>DESTINATAIRE</code>
+        (5.7). Les demandes restent enregistrées.</td>
+      </tr>
+      <tr>
+        <td><strong>Logo non reçu</strong></td>
+        <td>Fichier de plus de 3 Mo ou format refusé (HEIC, ZIP, Word…) ; mode de secours (le logo est à joindre à
+        l'e-mail) ; Drive plein ; lien Drive ouvert sans être connecté à contact@.</td>
+        <td>Lire la colonne « Logo (lien Drive) » : « Fichier refusé » ou « Logo reçu mais non enregistré (…) ».
+        Demander le logo en répondant à l'alerte ; libérer de l'espace Drive ; ouvrir le lien connecté à contact@.</td>
+      </tr>
+      <tr>
+        <td><strong>Déploiement Vercel en échec</strong> (état Error)</td>
+        <td>Erreur de syntaxe dans <code>messages/*.json</code> (virgule, guillemet), erreur TypeScript ou ESLint, clé
+        de message absente, fichier image illisible.</td>
+        <td><strong>Deployments</strong> → déploiement en erreur → <strong>Build Logs</strong> : première erreur en
+        rouge. Reproduire en local : <code>node -e "require('./messages/fr.json')"</code> (JSON valide ?), puis
+        <code>npx tsc --noEmit &amp;&amp; npm run lint &amp;&amp; npm run build</code>. Corriger et pousser. Le site reste
+        sur la version précédente.</td>
+      </tr>
+      <tr>
+        <td><strong>Site inaccessible</strong></td>
+        <td>Enregistrement DNS modifié, nom de domaine expiré, panne Vercel, déploiement défectueux.</td>
+        <td><code>dig +short www.bsa-company.com</code> doit donner <code>216.198.79.1</code> ; état de Vercel sur
+        https://www.vercel-status.com ; Vercel → <strong>Settings</strong> → <strong>Domains</strong> (« Valid
+        Configuration ») ; OVH : date d'expiration du domaine ; sinon Instant Rollback (5.4) ; en dernier recours,
+        retour vers Netlify tant qu'il existe (5.11).</td>
+      </tr>
+      <tr>
+        <td><strong>Erreur de certificat</strong> (« connexion non privée »)</td>
+        <td>Certificat HTTPS non renouvelé : DNS qui ne pointe plus vers Vercel, enregistrement CAA qui exclut
+        Let's Encrypt, domaine retiré du projet.</td>
+        <td>Vercel → <strong>Domains</strong> : état de chaque domaine. Remettre les deux A sur
+        <code>216.198.79.1</code>, retirer ou adapter un éventuel CAA. Vercel émet et renouvelle les certificats tout
+        seul dès que le DNS est correct.</td>
+      </tr>
+      <tr>
+        <td><strong>Page absente de Google</strong></td>
+        <td>Site récent (l'indexation prend des jours ou des semaines), page jamais explorée, ou page en
+        <code>noindex</code> par erreur.</td>
+        <td>Search Console → <strong>Inspection de l'URL</strong> → <strong>Demander une indexation</strong> ;
+        <strong>Sitemaps</strong> : https://www.bsa-company.com/sitemap.xml « Opération effectuée ». Vérifier que
+        <code>curl -sI https://www.bsa-company.com/sourcing | grep -i x-robots</code> ne renvoie rien et que
+        <code>NEXT_PUBLIC_SITE_ENV</code> vaut <code>production</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>« TODO » visible</strong></td>
+        <td>On regarde une prévisualisation (normal) ; <code>NEXT_PUBLIC_SITE_ENV</code> absente ou mal écrite en
+        Production ; variable modifiée sans redéploiement ; texte qui contient « TODO » sans la mention exacte
+        « TODO-RAPHY ».</td>
+        <td>Vérifier l'adresse (www.bsa-company.com) ; la variable doit valoir <code>production</code> en minuscules,
+        environnement Production ; redéployer (5.3) ; corriger le texte (5.9).</td>
+      </tr>
+      <tr>
+        <td><strong>Le configurateur ne charge pas</strong> ou refuse le logo</td>
+        <td>Format non accepté par le configurateur (PDF, AI, EPS, HEIC : seuls PNG, JPG, WEBP, SVG), fichier de plus
+        de 10 Mo, faux PNG ; navigateur ancien ou JavaScript bloqué ; navigation privée qui bloque IndexedDB (le logo
+        n'est alors pas pré-attaché au devis) ; photo de produit manquante (fond gris avec icône).</td>
+        <td>Convertir le logo en PNG ou SVG ; recharger sans cache ; mettre à jour le navigateur ; joindre le logo
+        directement dans le formulaire de devis. Pour un développeur : console du navigateur, et présence des fichiers
+        <code>public/images/configurateur/*.webp</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>Nouveau push sans effet</strong> (déploiement Ready mais site inchangé)</td>
+        <td>Un Instant Rollback a coupé la mise en ligne automatique.</td>
+        <td>Sur le dernier déploiement : <strong>…</strong> → <strong>Promote</strong> (ou <strong>Undo
+        Rollback</strong>).</td>
+      </tr>
+      <tr>
+        <td><strong>E-mails de BSA en panne</strong> après une intervention DNS</td>
+        <td>MX, SPF, DKIM ou DMARC modifiés.</td>
+        <td>Remettre les valeurs du tableau 5.11 (ou de la copie de la zone) ; console d'administration Google
+        Workspace → vérification du domaine.</td>
+      </tr>
+      <tr>
+        <td><strong>Quota Apps Script ou MailApp atteint</strong></td>
+        <td>Plus de 1 500 destinataires d'alertes par jour (Google Workspace ; 100 pour un compte Gmail gratuit),
+        vague de spam, exécution de plus de 6 minutes, trop d'exécutions simultanées.</td>
+        <td>Les lignes continuent d'arriver dans le Sheet ; les alertes reprennent après 24 heures. Réduire la liste
+        <code>DESTINATAIRE</code>, nettoyer le spam. Quotas officiels :
+        https://developers.google.com/apps-script/guides/services/quotas.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================================================================================================== -->
+
+<section class="chapitre" id="passation">
+  <p class="eyebrow">Partie 7</p>
+  <h2 id="partie-7">7. Passation et suivi</h2>
+
+  <h3 id="todo-restants">7.1 Informations à fournir (TODO-RAPHY restants)</h3>
+  <p>Ces informations manquent. Sur www.bsa-company.com elles sont <strong>masquées</strong> ; elles restent visibles
+  sur les prévisualisations. Pour les remplir : procédure 5.9.</p>
+  <table class="compact">
+    <thead><tr><th class="col-25">Information</th><th class="col-30">Où sur le site</th><th>Clé dans <code>messages/*.json</code></th></tr></thead>
+    <tbody>
+      <tr><td><strong>Délais</strong> de production et de livraison</td><td>FAQ Sourcing, FAQ Entreprises, pastille
+      de l'étape 4 « Nous livrons » (/entreprises)</td><td><code>sourcingPage.faq.items.1.a</code><br>
+      <code>entreprisesPage.faq.items.1.a</code><br><code>entreprisesPage.steps.items.3.chip</code></td></tr>
+      <tr><td><strong>Quantités minimales</strong> de commande</td><td>FAQ Sourcing et FAQ Entreprises</td>
+      <td><code>sourcingPage.faq.items.0.a</code><br><code>entreprisesPage.faq.items.0.a</code></td></tr>
+      <tr><td><strong>Techniques de marquage</strong> (broderie, sérigraphie, gravure…)</td><td>FAQ Entreprises</td>
+      <td><code>entreprisesPage.faq.items.2.a</code></td></tr>
+      <tr><td><strong>Fréquence de livraison</strong> des fournitures</td><td>Page Fournitures</td>
+      <td><code>polePages.supplies.frequency</code></td></tr>
+      <tr><td><strong>Autres réponses de FAQ</strong></td><td>Sourcing : documents fournis, logistique ; Entreprises :
+      livraison sur plusieurs sites, facturation</td><td><code>sourcingPage.faq.items.2.a</code>, <code>.3.a</code><br>
+      <code>entreprisesPage.faq.items.3.a</code>, <code>.4.a</code></td></tr>
+      <tr><td><strong>Logos officiels Apple et Samsung</strong></td><td>Page Tech (texte seul en attendant)</td>
+      <td>Fichiers officiels <strong>et</strong> confirmation écrite d'Apple et de Samsung autorisant leur usage, puis
+      développement</td></tr>
+      <tr><td><strong>Logo officiel Lipton</strong> en SVG</td><td>Bandeau des marques, rayon Café et thé</td>
+      <td>Le logo actuel est vectorisé depuis un PNG de 102 × 128 px : remplacer <code>public/brands/lipton.*</code>
+      (procédure 5.5)</td></tr>
+    </tbody>
+  </table>
+  <h4>À valider par la direction (rien n'est affiché comme « TODO »)</h4>
+  <ul>
+    <li>Paragraphe « Propriété intellectuelle » des mentions légales (première phrase reconstituée, le texte fourni
+    étant tronqué).</li>
+    <li>Classement des marques par rayon (<code>lib/brands.ts</code>, <code>docs/marques.md</code>).</li>
+    <li>Textes Sourcing (étapes MDD, bloc One Shot, types de produits par rayon, « Comment ça marche ») et Entreprises
+    (premier écran, catégories, cas d'usage, étapes, garanties du devis, pages pôles) ; nom de marque éventuel de
+    l'activité Entreprises.</li>
+    <li>Hauteur du premier écran de l'accueil en desktop (ou une photo Entreprises au format 4:5 avec plus de mur en
+    haut).</li>
+    <li>Salons, actualités, promotions par période : sections non créées faute de contenu.</li>
+  </ul>
+
+  <h3 id="securite">7.2 Tâches de sécurité</h3>
+  <ol class="etapes">
+    <li><strong>Régénérer la clé d'API 21st.dev</strong> (catalogue de composants utilisé pendant le développement)
+    et supprimer l'ancienne, depuis le compte 21st.dev. Elle ne sert pas au fonctionnement du site.</li>
+    <li><strong>Double authentification (2FA)</strong> : vérifier qu'elle est active sur Vercel (compte
+    <code>bscompp</code>) et l'activer si besoin (avatar → <strong>Account Settings</strong> →
+    <strong>Authentication</strong>) ; faire la même vérification sur GitHub, Google (contact@) et OVH.</li>
+    <li><strong>À chaque passation</strong> : changer le secret partagé (5.8) et les mots de passe transmis, revoir
+    les membres de l'organisation GitHub et de l'équipe Vercel, et les partages du Sheet et du dossier Drive.</li>
+    <li>Garder <code>APPS_SCRIPT_URL</code> et <code>APPS_SCRIPT_SECRET</code> en type <strong>Sensitive</strong> sur
+    Vercel.</li>
+    <li>Avant chaque commit, <code>git status</code> : ne jamais ajouter <code>.env.local</code> ni un fichier
+    contenant une clé (le dépôt est public).</li>
+    <li>Chaque mois, onglet <strong>Security</strong> du dépôt GitHub (alertes de dépendances) ; les mises à jour
+    majeures (Next.js, React) se font dans une session dédiée, jamais à la volée.</li>
+  </ol>
+
+  <h3 id="calendrier">7.3 Calendrier</h3>
+  <table class="compact">
+    <thead><tr><th class="col-25">Quand</th><th>Quoi</th></tr></thead>
+    <tbody>
+      <tr><td>Dès que possible</td><td>Supprimer les lignes « TEST – à supprimer » des trois onglets du Sheet et les
+      logos de test du dossier Drive.</td></tr>
+      <tr><td>Dès que possible</td><td>Search Console : vérifier que le sitemap
+      https://www.bsa-company.com/sitemap.xml est soumis (<strong>Sitemaps</strong>) et demander l'indexation de
+      <code>/</code>, <code>/sourcing</code> et <code>/entreprises</code> (<strong>Inspection de l'URL</strong>).</td></tr>
+      <tr><td><strong>À partir du 16 décembre 2026</strong>, après une semaine sans problème</td><td>Supprimer le site
+      sur Netlify (le site → <strong>Configuration</strong> → <strong>General</strong> → <strong>Danger zone</strong>
+      → <strong>Delete</strong>). Ne supprimer
+      <strong>aucun</strong> enregistrement DNS. Après cela, le retour arrière DNS (5.11) n'existe plus.</td></tr>
+      <tr><td>Vers le 8 janvier 2027 (J + 30)</td><td>Search Console → <strong>Pages</strong> : les nouvelles pages
+      sont indexées, les 404 sont marginales ; les anciennes adresses en « Page avec redirection » sont normales.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="controles-reguliers">7.4 Contrôles réguliers conseillés</h3>
+  <h4>Chaque mois (30 minutes)</h4>
+  <ul>
+    <li><strong>Search Console</strong> : Performances (clics, requêtes), Pages (erreurs, pages non indexées),
+    Sitemaps, messages de sécurité ou d'expérience.</li>
+    <li><strong>Vercel Analytics</strong> : visiteurs, pages les plus vues, provenance ; comparer au mois précédent.</li>
+    <li><strong>Apps Script</strong> → <strong>Exécutions</strong> : aucune ligne rouge ; pas d'erreur de quota.</li>
+    <li><strong>Google Sheet</strong> : demandes traitées (colonne « Statut »), pas de vague de spam.</li>
+    <li><strong>Vercel</strong> → <strong>Usage</strong> : rester dans les limites de l'offre ; derniers déploiements
+    en Ready.</li>
+    <li>Un <strong>envoi réel</strong> de test (inscription One Shot « TEST – à supprimer ») pour s'assurer que toute
+    la chaîne fonctionne, puis suppression de la ligne.</li>
+  </ul>
+  <h4>Chaque trimestre</h4>
+  <ul>
+    <li>Alertes de sécurité GitHub ; double authentification et membres des comptes.</li>
+    <li>Liens du site : téléphone, WhatsApp, LinkedIn, e-mail ; formulaires en français et en anglais.</li>
+    <li>Mesure Lighthouse des trois pages principales (référence du 9 décembre 2026 : 100 / 100 / 100 / 100 en
+    mobile).</li>
+  </ul>
+  <h4>Chaque année</h4>
+  <ul>
+    <li>Renouvellement du nom de domaine chez OVH (renouvellement automatique actif, moyen de paiement à jour).</li>
+    <li>Mentions légales et confidentialité à jour (capital, siège, directeur de la publication, hébergeur, durées
+    de conservation).</li>
+    <li>Revue des chiffres affichés avec la direction (uniquement des chiffres validés).</li>
+  </ul>
+
+  <h3 id="points-attention">7.5 Points d'attention</h3>
+  <ul>
+    <li><strong>Offre gratuite de Vercel (Hobby)</strong> : selon les conditions d'utilisation de Vercel, elle est
+    prévue pour un usage personnel et non commercial ; un site d'entreprise relève en principe de l'offre Pro (payante),
+    qui permet aussi d'inviter des membres et de revenir à n'importe quel ancien déploiement. À vérifier avec BSA :
+    https://vercel.com/docs/limits/fair-use-guidelines.</li>
+    <li><strong>Prévisualisations</strong> : leurs formulaires écrivent dans le vrai Google Sheet (variables présentes
+    en Preview). Marquer tout test « TEST – à supprimer ».</li>
+    <li><strong>Le dépôt est public</strong> : aucune information interne, aucun secret, aucune donnée de demande
+    (les captures d'écran du Sheet ou des alertes ne vont jamais dans <code>docs/</code>).</li>
+    <li><strong>Contenus</strong> : pas de chiffre, de client, de témoignage, de certification ni de logo partenaire
+    inventés ; « Les marques que nous proposons », jamais « partenaires ».</li>
+    <li><strong>Référence vivante</strong> : mettre à jour <code>CLAUDE.md</code> à chaque évolution, et régénérer ce
+    PDF si nécessaire (<code>scripts/generate-documentation.mjs</code>, voir son en-tête).</li>
+  </ul>
+</section>
