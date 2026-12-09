@@ -60,7 +60,7 @@ Centralisées dans `lib/site.ts`
   | Configurateur « Votre logo partout » | `/entreprises/votre-logo` | `/en/business/your-logo` |
   | Pages pôles (×3) | `/entreprises/personnalisation`, `/fournitures`, `/tech` | `/en/business/custom-merchandise`, `/office-supplies`, `/tech` |
   | Mentions légales | `/mentions-legales` | `/en/legal-notice` |
-  | Confidentialité (session 4) | `/confidentialite` | `/en/privacy` |
+  | Confidentialité (session 4, complétée en session 5) | `/confidentialite` | `/en/privacy` |
 
   La langue est lue via `next/root-params` dans `i18n/request.ts`. Pas de détection de langue ni de cookie.
   Les clés de `pathnames` sont les dossiers de `app/[locale]/`. Le segment des pages rayons est traduit par
@@ -82,8 +82,9 @@ Centralisées dans `lib/site.ts`
   le survol. Le globe cobe (session 1) est supprimé.
 - **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` sur le vrai domaine (à poser sur Vercel au moment de la
   migration, environnement Production seulement). Valeur absente (prévisualisation actuelle) : les questions de FAQ
-  sans réponse validée et les lignes « TODO-RAPHY » des mentions légales restent visibles. Avec `production` : elles sont
+  sans réponse validée (et les pastilles « TODO-RAPHY ») restent visibles. Avec `production` : elles sont
   masquées et **aucun texte « TODO-RAPHY » n'est visible** (`isProductionSite`, `isTodo()` dans `lib/site.ts`).
+  Mentions légales et confidentialité n'en contiennent plus (session 5).
 - **Hébergement** : Vercel, équipe « BSA » (`bsa-5ac2`), projet `bsa-site`, offre gratuite, fonctions à Paris
   (`cdg1`, `vercel.json`). Chaque push sur `main` déploie. URL : https://bsa-site-rho.vercel.app
 - **SEO** : `lib/seo.ts` (`pageMetadata()`), `app/sitemap.ts`, `app/robots.ts`, `app/manifest.ts`, hreflang
@@ -310,6 +311,7 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
 | `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
 | `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
+| `components/legal/company-identity.tsx` | Identité légale de BSA (raison sociale, SARL, capital, siège, SIREN / RCS, TVA, téléphone, e-mail), partagée par les mentions légales et la confidentialité ; données dans `lib/site.ts` (`company`), aussi utilisées par le JSON-LD Organization de l'accueil (`organizationJsonLd()`, `lib/seo.ts`) |
 | `components/ui/scoped-intl.tsx` | Fournit à un composant client ses seuls messages (`configurateur`, `devisEntreprises`…) sans alourdir les autres pages |
 | `components/ui/form-styles.ts` | Classes partagées des formulaires (libellé, champ, pastille de choix) |
 | `components/motion/*` | Lenis (`smooth-scroll`), apparitions (`reveal`), GSAP à la demande (`gsap`) |
@@ -385,7 +387,8 @@ dans un `Suspense` (pages statiques) :
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
 
 **Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
-`generate-europe-map.mjs` (régénère la carte ; dépendances de développement `d3-geo`, `topojson-client`, `world-atlas`).
+`generate-europe-map.mjs` (régénère la carte ; dépendances de développement `d3-geo`, `topojson-client`, `world-atlas`) ;
+`generate-brand-mono.mjs [clé…]` (versions monochromes des logos de marques, session 5, voir `docs/marques.md`).
 
 ## 5. Structure des dossiers
 
@@ -396,14 +399,14 @@ app/
   global-not-found.tsx globals.css sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
 apps-script/           Code.gs (script Google du compte contact@, sans secret)
 brand/logo-bsa/        sources du logo (ne pas modifier)
-components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, forms/, brands/, visuals/, motion/
+components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, forms/, legal/, brands/, visuals/, motion/
 docs/                  images-a-generer.md, marques.md, formulaires-mise-en-place.md, migration-domaine.md, captures/ (+ reference*, non versionné)
 tests/                 apps-script.test.mjs, apps-script/ (faux services Google, faux serveur), e2e/ (Playwright)
-scripts/               optimize-images.mjs, generate-europe-map.mjs
+scripts/               optimize-images.mjs, generate-europe-map.mjs, generate-brand-mono.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
 lib/                   site.ts, seo.ts, fonts.ts, rayons.ts (+ pôles), rayon-slugs.ts, pole-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/, formulaires/, configurateur/
 messages/              fr.json, en.json (tous les textes)
-public/brands/         logos des marques (sources : docs/marques.md)
+public/brands/         logos des marques en couleurs (sources : docs/marques.md) ; mono/ : versions monochromes
 public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/, configurateur/)
 public/assets/         logo-bsa.jpg de l'ancien site, gardé à la même adresse (signatures d'e-mail, modèles Brevo)
 proxy.ts               langue (next-intl) + 404 des rayons inconnus
@@ -444,22 +447,30 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 
 ## 9. TODO-RAPHY (informations à fournir)
 
-- [ ] Validation du **classement des marques par rayon** (`lib/brands.ts`, `docs/marques.md`).
-- [ ] **FAQ Sourcing** : quantités minimales, délais (production, livraison), documents fournis, logistique
-      (réponses « TODO-RAPHY » visibles sur la prévisualisation, masquées avec `NEXT_PUBLIC_SITE_ENV=production`,
-      exclues du JSON-LD FAQPage).
-- [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
-      « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
+Réglés en session 5 : téléphone et WhatsApp, LinkedIn, mentions légales, confidentialité (identité, durées de
+conservation). Restent **masqués en production** (`NEXT_PUBLIC_SITE_ENV=production`, aucun « TODO-RAPHY » visible,
+vérifié sur les 38 URL) et visibles sur la prévisualisation :
+
+- [ ] **Délais** de production et de livraison (FAQ Sourcing et Entreprises, pastille de l'étape 4 « Nous livrons »).
+- [ ] **Quantités minimales** de commande (FAQ Sourcing et Entreprises).
+- [ ] **Techniques de marquage** (broderie, sérigraphie, gravure… : FAQ Entreprises).
+- [ ] **Fréquence de livraison des fournitures** (page Fournitures).
+- [ ] **Autres réponses de FAQ** : documents fournis, logistique (Sourcing) ; livraison sur plusieurs sites,
+      facturation (Entreprises). Exclues du JSON-LD FAQPage.
 - [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
-- [ ] Entreprises (FAQ et textes, réponses « TODO-RAPHY » masquées en production) : **quantités minimales**,
-      **délais** (production, livraison — pastille de l'étape 4 « Nous livrons »), **techniques de marquage**,
-      **livraison sur plusieurs sites**, **facturation**, **fréquence de livraison des fournitures** (page Fournitures) ;
-      nom de marque éventuel.
-- [ ] Validation des **textes Entreprises** (session 3) : premier écran, catégories du bandeau (liste du brief tronquée
-      après « Tapis de » : complétée par les familles du pôle Personnalisation), cas d'usage, étapes, garanties du devis,
-      pages pôles (`messages/*.json` → `entreprisesPage`, `polePages`, `configurateur`).
-- [ ] Valider la **hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte
-      au-dessus des produits NOVA, § 10 bis) — ou fournir une photo Entreprises 4:5 avec plus de mur en haut.
+
+À valider (pas de « TODO-RAPHY » à l'écran) :
+
+- [ ] Paragraphe **« Propriété intellectuelle »** des mentions légales : le texte du brief de la session 5 était tronqué
+      (« les contenus du site (textesers présentés… ») ; première phrase reconstituée (« Les contenus du site (textes,
+      visuels, logo et identité graphique de BSA) sont la propriété de BSA… »), le reste est celui du brief.
+- [ ] Classement des **marques par rayon** (`lib/brands.ts`, `docs/marques.md`) ; logo **Lipton** vectorisé depuis un
+      PNG de 102 × 128 (à remplacer par le SVG officiel si BSA l'obtient).
+- [ ] **Textes** Sourcing (étapes MDD, bloc One Shot, types de produits par rayon, « Comment ça marche ») et Entreprises
+      (premier écran, catégories du bandeau, cas d'usage, étapes, garanties du devis, pages pôles) ; nom de marque
+      éventuel de l'activité Entreprises.
+- [ ] **Hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte au-dessus des
+      produits NOVA, § 10 bis) — ou une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
 
 ## 10. État à la fin de la session 2 (3 décembre 2026)
@@ -563,13 +574,44 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
   pratiques / SEO : accueil **94** / 100 / 100 / 69 (LCP 3,1 s) · /sourcing **92** / 100 / 100 / 69 (LCP 3,3 s) ·
   /entreprises **98** / 100 / 100 / 69 (LCP 2,3 s). CLS 0, TBT ≤ 10 ms. SEO 69 = uniquement le `noindex` volontaire.
 
+## 10 quinquies. État à la fin de la session 5 (9 décembre 2026) — corrections avant la mise en ligne
+
+- **Téléphone** 07 44 79 32 41 (+33 7 44 79 32 41 en anglais) partout, ancien numéro introuvable dans le code et les
+  pages ; **WhatsApp** sur ce numéro (bulle, pied de page, bloc contact, barre de devis mobile) avec message pré-rempli
+  FR / EN, nouvel onglet. **LinkedIn** officiel (pied de page, bloc contact, `sameAs`).
+- **Mentions légales** complètes FR / EN (éditeur BSA / BSA GROUP, SARL au capital de 163 640 €, siège à Créteil,
+  SIREN, RCS, TVA, directeur de la publication, hébergeur Vercel Inc. avec l'adresse de vercel.com/legal, propriété
+  intellectuelle, données personnelles) ; **confidentialité** complète (responsable du traitement, durées de
+  conservation, désinscription One Shot) ; **JSON-LD Organization** sur l'accueil.
+- **Titre de l'accueil** : « Équipez vos salariés et faites-leur plaisir. » (2 lignes de 1024 à 1920 px, texte au-dessus
+  des produits NOVA ; « faites-leur » insécable) ; EN inchangé (« Equip and delight your people. », naturel).
+- **Bandeau des marques** : logos monochromes `#1A1A1A` à réserves ajourées, couleur au survol, équilibrage par surface
+  (§ 3, partie C) ; Haribo en SVG vectoriel ; grille du mouvement réduit corrigée (la rangée ne passait pas à la ligne).
+- **Carte** élargie aux pays baltes et à la Pologne, étiquette « Lituanie » au-dessus du pays ; 8 pays noirs en fin
+  d'animation (vérifié).
+- **Bloc One Shot** : photo de la palette à droite (45 %, ≥ 1024 px), au-dessus du formulaire en 16:9 dessous. Écart
+  assumé : avec une photo à 45 %, le formulaire ne peut garder ses 768 px ; il occupe la colonne de gauche (≈ 590 px à
+  1440 px) et ses champs passent sur une colonne quand elle fait moins de 512 px (1024–1279 px).
+- **Apparitions au défilement** fiables (§ 3, A8).
+- Pages rayons et pôles : `export const instant = false` (avertissement de développement des navigations instantanées,
+  sans effet sur le rendu).
+- Vérifications (`next start`, `NEXT_PUBLIC_SITE_ENV=production`, Chrome) : 38 URL × 1440 / 390 px, aucune erreur ni
+  aucun avertissement console, aucun débordement, aucun « 09 70… » ni « TODO » dans le HTML ou le texte visible, liens
+  `tel:`, WhatsApp et LinkedIn corrects ; zéro erreur TypeScript / ESLint.
+- Captures : `docs/captures/session-5/` (bandeau des marques 1440 / 390, survol, les 22 logos ; carte ; One Shot).
+- Lighthouse (URL Vercel, 9 décembre 2026, mobile, une mesure par page) — performance / accessibilité / bonnes
+  pratiques / SEO : accueil **90** / 100 / 100 / 69 (LCP 3,5 s) · /sourcing **93** / 100 / 100 / 69 (LCP 3,2 s) ·
+  /entreprises **91** / 100 / 100 / 69 (LCP 3,5 s). CLS 0, TBT ≤ 10 ms. Logos : 4 SVG monochromes (15 Ko) chargés en
+  mobile, aucun logo couleur. SEO 69 = uniquement le `noindex` volontaire.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
    Apple et Samsung, réponses TODO-RAPHY.
 2. ~~Formulaires~~ — faits en session 4 (Google Sheet via Apps Script, pas de Supabase), en service et testés en
    réel le 4 décembre 2026.
-3. **Mentions légales** (informations de Raphy) ; Confidentialité rédigée en session 4, durées de conservation à fournir.
-4. **Migration du domaine** — checklist prête (`docs/migration-domaine.md`), redirections 301 déjà en place.
+3. ~~Mentions légales et confidentialité~~ — complètes en session 5 (9 décembre 2026).
+4. **Migration du domaine** — checklist prête (`docs/migration-domaine.md`), redirections 301 déjà en place. Au moment
+   de la bascule : poser `NEXT_PUBLIC_SITE_ENV=production` sur Vercel (Production seulement).
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
    existant).
