@@ -332,14 +332,32 @@
   },
   "legal": {
     "title": "Legal notice",
-    "intro": "This page will be completed before the site goes live on bsa-company.com.",
+    "intro": "Legal information about the BSA website and the company that publishes it.",
     "publisher": "Publisher",
+    "identity": {
+      "name": "{legalName} (trading as {tradeName}), a French {legalForm} (limited liability company) with a share capital of €{capital}",
+      "office": "Registered office: {street}, {postalCode} {city}, France",
+      "registry": "Company number (SIREN): {siren} – {rcs}",
+      "vat": "EU VAT number: {vat}",
+      "phone": "Phone: <tel>{phone}</tel>",
+      "email": "Email: <mail>{email}</mail>"
+    },
     "director": "Publication director",
-    "host": "Hosting",
-    "hostValue": "Vercel Inc.",
-    "contact": "Contact",
+    "directorValue": "{name}, Managing Director (gérant)",
+    "host": "Hosting provider",
+    "hostLines": [
+      "Vercel Inc.",
+      "440 N Barranca Avenue #4133, Covina, CA 91723, United States"
+    ],
+    "hostSite": "Website: <link>vercel.com</link>",
+    "ip": "Intellectual property",
+    "ipText": [
+      "The content of this website (text, visuals, BSA logo and visual identity) belongs to BSA unless stated otherwise. Any reproduction, even partial, without written permission is prohibited.",
+      "The brands and logos shown on this website (Barilla, Coca-Cola, Apple, Samsung, etc.) belong to their respective owners; they are mentioned to present the products BSA supplies and do not imply any official partnership.",
+      "Product photos are for illustration purposes only."
+    ],
     "privacy": "Personal data",
-    "privacyText": "This website sets no cookies. Details of the data collected by our forms and of your rights are in our privacy policy.",
+    "privacyText": "This website sets no cookies. Details of the data collected by our forms, how long we keep it and your rights are in our privacy policy.",
     "privacyLink": "Read our privacy policy"
   },
   "notFound": {

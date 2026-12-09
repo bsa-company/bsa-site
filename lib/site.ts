@@ -20,6 +20,25 @@ export const site = {
 } as const;
 
 /**
+ * Identité légale de l'éditeur (validée par BSA le 9 décembre 2026) : mentions légales, confidentialité,
+ * JSON-LD Organization. Les libellés FR / EN sont dans `messages/*.json` → `legal.identity`.
+ */
+export const company = {
+  legalName: "BSA",
+  tradeName: "BSA GROUP",
+  legalForm: "SARL",
+  capital: 163640,
+  street: "70 avenue du Général de Gaulle",
+  postalCode: "94000",
+  city: "Créteil",
+  country: "FR",
+  siren: "843 831 835",
+  rcs: "RCS Créteil",
+  vat: "FR90 843 831 835",
+  director: "Raphael Ayache",
+} as const;
+
+/**
  * Environnement du site (`NEXT_PUBLIC_SITE_ENV`) : `production` sur le vrai domaine, toute autre valeur
  * (ou rien) pour la prévisualisation. En production, tout ce qui attend encore une information de BSA
  * (« TODO-RAPHY ») est masqué automatiquement : questions de FAQ, lignes des mentions légales.

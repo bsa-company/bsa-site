@@ -332,14 +332,32 @@
   },
   "legal": {
     "title": "Mentions légales",
-    "intro": "Cette page sera complétée avant la mise en ligne sur le domaine bsa-company.com.",
+    "intro": "Informations légales sur le site de BSA et sur la société qui l'édite.",
     "publisher": "Éditeur du site",
+    "identity": {
+      "name": "{legalName} (nom commercial : {tradeName}), {legalForm} au capital de {capital} €",
+      "office": "Siège social : {street}, {postalCode} {city}, France",
+      "registry": "SIREN {siren} – {rcs}",
+      "vat": "N° de TVA intracommunautaire : {vat}",
+      "phone": "Téléphone : <tel>{phone}</tel>",
+      "email": "E-mail : <mail>{email}</mail>"
+    },
     "director": "Directeur de la publication",
-    "host": "Hébergement",
-    "hostValue": "Vercel Inc.",
-    "contact": "Contact",
+    "directorValue": "{name}, gérant",
+    "host": "Hébergeur",
+    "hostLines": [
+      "Vercel Inc.",
+      "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis"
+    ],
+    "hostSite": "Site : <link>vercel.com</link>",
+    "ip": "Propriété intellectuelle",
+    "ipText": [
+      "Les contenus du site (textes, visuels, logo et identité graphique de BSA) sont la propriété de BSA, sauf mention contraire. Toute reproduction, même partielle, sans autorisation écrite est interdite.",
+      "Les marques et logos présentés sur le site (Barilla, Coca-Cola, Apple, Samsung, etc.) appartiennent à leurs propriétaires respectifs ; ils sont cités pour présenter les produits que BSA propose, sans impliquer de partenariat officiel.",
+      "Les photos de produits sont des visuels d'illustration."
+    ],
     "privacy": "Données personnelles",
-    "privacyText": "Ce site ne dépose aucun cookie. Le détail des données collectées par nos formulaires et de vos droits figure dans notre politique de confidentialité.",
+    "privacyText": "Ce site ne dépose aucun cookie. Le détail des données collectées par nos formulaires, de leurs durées de conservation et de vos droits figure dans notre politique de confidentialité.",
     "privacyLink": "Lire la politique de confidentialité"
   },
   "notFound": {

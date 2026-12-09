@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "@/components/ui/section-head";
 import { pageMetadata } from "@/lib/seo";
-import { isProductionSite, phoneDisplay, site } from "@/lib/site";
+import { CompanyIdentity } from "@/components/legal/company-identity";
+import { company } from "@/lib/site";
+
+const linkClass = "inline-flex min-h-11 items-center font-semibold text-noir underline underline-offset-4";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -19,48 +23,67 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Mentions légales — gabarit à compléter (session « mentions légales et RGPD »).
- * TODO-RAPHY : raison sociale, forme juridique, capital, siège, RCS, TVA, directeur de la publication.
- * Les informations manquantes sont signalées sur la prévisualisation et masquées en production
- * (`NEXT_PUBLIC_SITE_ENV=production`).
+ * Mentions légales (/mentions-legales, /en/legal-notice) — complètes depuis la session 5 (informations validées par BSA
+ * le 9 décembre 2026). Identité de l'éditeur partagée avec la confidentialité (`CompanyIdentity`, `lib/site.ts`).
+ * Adresse de l'hébergeur : vercel.com/legal (Privacy Notice du 1er juin 2026 et Terms of Service), vérifiée le 9 décembre 2026.
  */
 export default async function LegalPage() {
   const t = await getTranslations("legal");
-  const locale = await getLocale();
+  const external = (chunks: ReactNode) => (
+    <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" className={linkClass}>
+      {chunks}
+    </a>
+  );
 
-  // `todo` : information attendue de BSA (affichée seulement hors production).
-  const all: { label: string; value: string; todo?: string }[] = [
-    { label: t("publisher"), value: "BSA Company", todo: "forme juridique, capital, siège social, RCS, n° de TVA" },
-    { label: t("director"), value: "", todo: "nom du directeur de la publication" },
-    { label: t("host"), value: t("hostValue"), todo: "adresse de l'hébergeur à vérifier" },
-    { label: t("contact"), value: `${phoneDisplay(locale)} · ${site.email}` },
+  const rows: { label: string; value: ReactNode }[] = [
+    { label: t("publisher"), value: <CompanyIdentity className="grid gap-1" /> },
+    { label: t("director"), value: <p>{t("directorValue", { name: company.director })}</p> },
+    {
+      label: t("host"),
+      value: (
+        <ul className="grid gap-1">
+          {(t.raw("hostLines") as string[]).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+          <li>{t.rich("hostSite", { link: external })}</li>
+        </ul>
+      ),
+    },
+    {
+      label: t("ip"),
+      value: (
+        <div className="grid gap-3">
+          {(t.raw("ipText") as string[]).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      ),
+    },
+    {
+      label: t("privacy"),
+      value: (
+        <>
+          <p>{t("privacyText")}</p>
+          <Link href="/confidentialite" className={`${linkClass} mt-1`}>
+            {t("privacyLink")}
+          </Link>
+        </>
+      ),
+    },
   ];
-  const rows = all
-    .map((row) => ({
-      label: row.label,
-      value: isProductionSite || !row.todo ? row.value : [row.value, `TODO-RAPHY (${row.todo})`].filter(Boolean).join(" — "),
-    }))
-    .filter((row) => row.value);
 
   return (
     <section data-theme="clair" className="section-y">
       <div className="container-bsa">
         <SectionHead as="h1" title={t("title")} lead={t("intro")} />
-        <dl className="mt-(--head-gap) grid max-w-3xl border-t border-gris-200">
+        <dl className="mt-(--head-gap) grid max-w-4xl border-t border-gris-200">
           {rows.map((row) => (
-            <div key={row.label} className="grid gap-1 border-b border-gris-200 py-5 md:grid-cols-[14rem_1fr] md:gap-8">
+            <div key={row.label} className="grid gap-2 border-b border-gris-200 py-6 md:grid-cols-[14rem_1fr] md:gap-8">
               <dt className="font-semibold">{row.label}</dt>
               <dd className="text-gris-600">{row.value}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-12 max-w-3xl">
-          <h2 className="type-h3">{t("privacy")}</h2>
-          <p className="mt-3 text-gris-600">{t("privacyText")}</p>
-          <Link href="/confidentialite" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-            {t("privacyLink")}
-          </Link>
-        </div>
       </div>
     </section>
   );

@@ -12,7 +12,7 @@ import { HeroSplit } from "@/components/home/hero-split";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { WhyBsa } from "@/components/home/why-bsa";
 import { RayonsGrid } from "@/components/sourcing/rayons-grid";
-import { pageMetadata } from "@/lib/seo";
+import { jsonLd, organizationJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta");
@@ -29,8 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const t = await getTranslations("rayonsSection");
+  const locale = (await getLocale()) as Locale;
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationJsonLd(locale))} />
       <HeroSplit />
       <BrandsBand />
       <RayonsGrid

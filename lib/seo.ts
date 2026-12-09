@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale, type StaticPathname } from "@/i18n/routing";
-import { isIndexable, site, siteUrl } from "@/lib/site";
+import { company, isIndexable, site, siteUrl } from "@/lib/site";
 
 /** Lien interne typé : chemin fixe, ou page rayon / page pôle avec son segment localisé. */
 export type LocalizedHref =
@@ -90,4 +90,46 @@ export function pageMetadata({
 /** Balise <script type="application/ld+json"> sûre (échappe « < » pour éviter toute injection). */
 export function jsonLd(data: unknown): { __html: string } {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+/**
+ * JSON-LD Organization (accueil FR et EN) : identité légale, coordonnées, horaires, LinkedIn (`sameAs`).
+ * Données dans `lib/site.ts` (`site`, `company`).
+ */
+export function organizationJsonLd(locale: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${siteUrl}/#organisation`,
+    name: site.name,
+    legalName: company.legalName,
+    alternateName: company.tradeName,
+    url: absoluteUrl(locale, "/"),
+    logo: `${siteUrl}/brand/logo-bsa-noir.svg`,
+    email: site.email,
+    telephone: site.phone.international,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: company.street,
+      postalCode: company.postalCode,
+      addressLocality: company.city,
+      addressCountry: company.country,
+    },
+    vatID: company.vat.replace(/\s/g, ""),
+    taxID: company.siren.replace(/\s/g, ""),
+    sameAs: [site.linkedin],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: site.phone.international,
+      email: site.email,
+      availableLanguage: ["French", "English"],
+      hoursAvailable: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        opens: "09:00",
+        closes: "19:00",
+      },
+    },
+  };
 }

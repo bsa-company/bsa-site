@@ -439,7 +439,6 @@ Le domaine `bsa-company.com`, ses DNS, le site actuel et les e-mails.
 - [ ] Validation des **textes nouveaux** : étapes MDD, bloc One Shot, types de produits par rayon, étapes
       « Comment ça marche » adaptées au Sourcing (`messages/*.json`, `sourcingPage`, `rayonPages`).
 - [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
-- [ ] **Mentions légales** (raison sociale, forme, capital, siège, RCS, TVA, directeur de la publication, hébergeur).
 - [ ] **Politique de confidentialité** (rédigée en session 4, `/confidentialite`) : identité de la société et **durée de
       conservation** des demandes de devis et des logos (TODO-RAPHY, masqués en production).
 - [ ] Confirmer l'URL LinkedIn trouvée sur l'ancien site : `https://www.linkedin.com/company/bsa-company/`.
