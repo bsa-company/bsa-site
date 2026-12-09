@@ -7,7 +7,8 @@
  *
  * - Projection azimutale équivalente de Lambert centrée sur 10° E, 52° N (celle de l'EPSG:3035,
  *   la référence pour les cartes de l'Europe) : surfaces justes, peu de déformation.
- * - Cadrage : de l'Irlande à la Lituanie et à la Pologne, de la Norvège au nord du Maroc.
+ * - Cadrage : de l'Irlande aux pays baltes (Lituanie, Lettonie, Estonie) et à la Pologne entiers (session 5),
+ *   de la Norvège au nord du Maroc.
  *   Tout ce qui sort du cadre est coupé (Russie, outre-mer, Canaries, Açores, Svalbard…).
  * - Tracés simplifiés (Douglas-Peucker), coordonnées relatives arrondies : fichier léger.
  */
@@ -34,20 +35,30 @@ const PRODUCTION = [
   { code: "lt", id: "440" },
 ];
 
-/** Étiquettes affichées sur la carte (France, Espagne, Italie, Allemagne) : position en degrés. */
+/**
+ * Étiquettes affichées sur la carte (France, Espagne, Italie, Allemagne, Lituanie) : position en degrés.
+ * `above` : la pastille est posée au-dessus et à gauche du point (coin bas droit sur le point), pour ne pas masquer
+ * un petit pays et ne jamais dépasser le bord droit de la carte (la Lituanie est plus petite que sa pastille :
+ * point = l'angle nord-est de sa frontière).
+ */
 const LABELS = [
   { code: "fr", at: [2.4, 46.9] },
   { code: "es", at: [-3.9, 40.1] },
   { code: "it", at: [12.9, 42.6] },
   { code: "de", at: [10.2, 51.3] },
+  { code: "lt", at: [26.6, 56.3], above: true },
 ];
 
 /** Points qui doivent tenir dans le cadre (le cadrage est calculé à partir d'eux). */
 const FRAME_POINTS = [
   [-10.7, 52.1], // ouest de l'Irlande
   [-8.2, 55.4], // nord de l'Irlande
-  [26.9, 55.6], // est de la Lituanie
-  [24.2, 50.4], // est de la Pologne
+  [27.3, 55.6], // est de la Lituanie
+  [28.6, 56.1], // est de la Lettonie
+  [28.6, 59.4], // nord-est de l'Estonie (Narva)
+  [23.4, 59.8], // côte nord de l'Estonie
+  [24.4, 50.4], // est de la Pologne
+  [23.0, 49.0], // sud-est de la Pologne
   [8.0, 62.6], // Norvège (côte ouest)
   [16.0, 62.6], // Suède
   [-9.6, 35.6], // Atlantique, latitude du nord du Maroc
@@ -186,9 +197,14 @@ for (const country of countries) {
   }
 }
 
-const labels = LABELS.map(({ code, at }) => {
+const labels = LABELS.map(({ code, at, above }) => {
   const [x, y] = projection(at);
-  return { code, x: Math.round((x / WIDTH) * 10000) / 100, y: Math.round((y / HEIGHT) * 10000) / 100 };
+  return {
+    code,
+    x: Math.round((x / WIDTH) * 10000) / 100,
+    y: Math.round((y / HEIGHT) * 10000) / 100,
+    ...(above ? { above: true } : {}),
+  };
 });
 
 // --- 1. SVG statique (public/images/carte-europe.svg) : les tracés, référencés par <use href="…#fr"> ---
@@ -222,8 +238,8 @@ export type ProductionCode = ${PRODUCTION.map((country) => `"${country.code}"`).
 /** Pays de production, dans l'ordre de l'animation (la France d'abord). */
 export const MAP_PRODUCTION: ProductionCode[] = ${JSON.stringify(PRODUCTION.map((country) => country.code))};
 
-/** Étiquettes : position en % de la largeur et de la hauteur de la carte. */
-export const MAP_LABELS: { code: ProductionCode; x: number; y: number }[] = ${JSON.stringify(labels)};
+/** Étiquettes : position en % de la largeur et de la hauteur de la carte (\`above\` : pastille au-dessus et à gauche du point). */
+export const MAP_LABELS: { code: ProductionCode; x: number; y: number; above?: boolean }[] = ${JSON.stringify(labels)};
 `;
 
 const target = path.join(process.cwd(), "components/visuals/europe-map-data.ts");

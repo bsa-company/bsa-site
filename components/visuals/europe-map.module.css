@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Carte de l'Europe « Où nous produisons » (session 2 bis)
+   Carte de l'Europe « Où nous produisons » (session 2 bis ; cadrage élargi aux pays baltes en session 5)
    - pays de production #0A0A0A, autres pays #E5E5E5, frontières 0,5 px #FAFAF8, mer transparente ;
    - au défilement : du gris au noir, un pays après l'autre (80 ms d'écart, la France d'abord) ;
    - survol (souris) d'un pays de la liste ou de la carte : contour blanc 2 px sur la carte,
@@ -60,6 +60,12 @@
   line-height: 1rem;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Petit pays (Lituanie) : pastille au-dessus de sa frontière nord, alignée sur son bord est (ne le masque pas et ne
+   dépasse jamais le bord droit de la carte) */
+.labelAbove {
+  translate: -100% calc(-100% - 2px);
 }
 
 /* Liste des pays : carré noir de 10 px, texte 15 px */

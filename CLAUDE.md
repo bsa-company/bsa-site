@@ -261,9 +261,11 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 - **Bloc d'appel final sombre** (accueil, /sourcing) : photo du camion en gros plan, voile `plein` (75 %).
 - **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
   ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
-- **Carte « Où nous produisons »** (`components/visuals/europe-map.tsx`) : 8 pays de production en `#0A0A0A`, autres
-  pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer transparente ; étiquettes (France, Espagne, Italie, Allemagne) en
-  pastille noire bordée de blanc 1 px, 13 px 600, jamais superposées (vérifié de 320 à 1920 px) ; liste des 8 pays
+- **Carte « Où nous produisons »** (`components/visuals/europe-map.tsx`) : cadrage de l'Irlande aux pays baltes et à la
+  Pologne entiers (session 5) ; 8 pays de production en `#0A0A0A`, autres
+  pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer transparente ; étiquettes (France, Espagne, Italie, Allemagne,
+  Lituanie — celle-ci au-dessus du pays, alignée sur son bord est, pour ne pas le masquer) en
+  pastille noire bordée de blanc 1 px, 13 px 600, jamais superposées ni hors de la carte (vérifié de 320 à 1920 px, FR / EN) ; liste des 8 pays
   (carré noir de 10 px, 15 px) ; survol souris d'un pays de la liste → contour blanc 2 px sur la carte, et inversement
   (soulignement dans la liste) ; au défilement, les pays passent du gris au noir l'un après l'autre (80 ms, la France
   d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`, `aria-label` qui cite les 8 pays.

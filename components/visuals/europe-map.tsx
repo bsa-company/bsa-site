@@ -43,7 +43,7 @@ export async function EuropeMap({ className }: { className?: string }) {
           key={label.code}
           aria-hidden="true"
           data-map-label={label.code}
-          className={styles.label}
+          className={cn(styles.label, label.above && styles.labelAbove)}
           style={{ left: `${label.x}%`, top: `${label.y}%` }}
         >
           {t(`countries.${label.code}`)}
