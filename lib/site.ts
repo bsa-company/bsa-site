@@ -65,22 +65,23 @@ export function mailtoHref(subject: string): string {
 }
 
 /**
- * URL publique du site.
- * - `NEXT_PUBLIC_SITE_URL` si elle est définie (ex. https://bsa-company.com après la migration) ;
- * - sinon l'URL de production Vercel fournie automatiquement au build ;
- * - sinon localhost.
+ * Adresse officielle du site (en ligne depuis le 9 décembre 2026) : `bsa-company.com` redirige en 308 vers elle
+ * (réglage du domaine sur Vercel). C'est le seul hôte ouvert aux moteurs de recherche (`next.config.ts`).
  */
-const vercelProductionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-
-export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (vercelProductionHost ? `https://${vercelProductionHost}` : "http://localhost:3000")
-).replace(/\/$/, "");
+export const OFFICIAL_HOST = "www.bsa-company.com";
 
 /**
- * Le site n'est indexable que sur le vrai domaine (ou si SITE_INDEXABLE=true).
- * L'URL de prévisualisation Vercel reste hors des moteurs de recherche.
+ * URL publique du site : canoniques, hreflang, sitemap, Open Graph (metadataBase), JSON-LD.
+ * Toujours l'adresse officielle, quel que soit l'hôte qui sert la page : une page lue sur une URL *.vercel.app
+ * désigne ainsi l'adresse officielle comme canonique. `NEXT_PUBLIC_SITE_URL` la remplace (tests seulement).
+ * (Plus de repli sur `VERCEL_PROJECT_PRODUCTION_URL` : Vercel y met le domaine le plus court, l'apex, qui redirige.)
  */
-export const isIndexable =
-  process.env.SITE_INDEXABLE === "true" ||
-  /(^|\.)bsa-company\.com$/.test(new URL(siteUrl).hostname);
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? `https://${OFFICIAL_HOST}`).replace(/\/$/, "");
+
+/**
+ * Balise robots des pages et robots.txt, fixés au build : indexables dans le build de production
+ * (`NEXT_PUBLIC_SITE_ENV=production`, environnement Production de Vercel seulement) ou si `SITE_INDEXABLE=true`.
+ * Ce même build est aussi servi par bsa-site-rho.vercel.app : l'en-tête `X-Robots-Tag: noindex, nofollow`, posé
+ * par `next.config.ts` sur tout hôte autre que www.bsa-company.com, le garde hors des moteurs (contenu dupliqué).
+ */
+export const isIndexable = isProductionSite || process.env.SITE_INDEXABLE === "true";

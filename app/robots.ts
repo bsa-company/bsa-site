@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { isIndexable, siteUrl } from "@/lib/site";
 
 /**
- * Sur le vrai domaine (bsa-company.com) : tout est ouvert aux moteurs.
- * Sur l'URL de prévisualisation Vercel : rien n'est indexé.
+ * Build de production (www.bsa-company.com) : tout est ouvert aux moteurs, sitemap cité.
+ * Prévisualisations : rien n'est exploré. Le build de production servi sur bsa-site-rho.vercel.app reste ouvert à
+ * l'exploration (pour que les moteurs y lisent le `X-Robots-Tag: noindex` posé par next.config.ts).
  */
 export default function robots(): MetadataRoute.Robots {
   if (!isIndexable) {
@@ -12,6 +13,5 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
     sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
   };
 }

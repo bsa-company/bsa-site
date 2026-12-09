@@ -3,8 +3,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 /**
  * Redirections 301 des URL de l'ancien site (bsa-company.com, site statique sur Netlify, inventaire du 4 décembre 2026 :
- * docs/migration-domaine.md). Inoffensives tant que le domaine n'est pas branché : ces chemins n'existent pas sur le
- * nouveau site. Les ancres de l'ancien site (#services, #produits…) ne sont jamais envoyées au serveur : rien à
+ * docs/migration-domaine.md), en service depuis la bascule du domaine (9 décembre 2026). Ces chemins n'existent pas sur
+ * le nouveau site. Les ancres de l'ancien site (#services, #produits…) ne sont jamais envoyées au serveur : rien à
  * rediriger. `statusCode: 301` (et non `permanent`, qui produit un 308) comme demandé pour le référencement.
  */
 const OLD_SITE_REDIRECTS: { source: string; destination: string }[] = [
@@ -23,8 +23,24 @@ const OLD_SITE_REDIRECTS: { source: string; destination: string }[] = [
   { source: "/port_bsa.mp4", destination: "/" },
 ];
 
+/**
+ * Indexation réservée à l'adresse officielle. Le même build de production est servi par www.bsa-company.com et par
+ * bsa-site-rho.vercel.app (et chaque déploiement par son URL *.vercel.app) : seul l'hôte de la requête les distingue.
+ * Tout hôte autre que www.bsa-company.com reçoit `X-Robots-Tag: noindex, nofollow` (pages, fichiers, robots.txt,
+ * sitemap). `bsa-company.com` (apex) n'arrive jamais ici : Vercel le redirige en 308 vers www.
+ * La valeur est une expression régulière ancrée (^…$), comparée à l'hôte sans le port.
+ */
+const NOINDEX_OUTSIDE_OFFICIAL_HOST = {
+  source: "/:path*",
+  missing: [{ type: "host" as const, value: "www\\.bsa-company\\.com" }],
+  headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+};
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  async headers() {
+    return [NOINDEX_OUTSIDE_OFFICIAL_HOST];
+  },
   async redirects() {
     return OLD_SITE_REDIRECTS.map((redirect) => ({ ...redirect, statusCode: 301 as const }));
   },
