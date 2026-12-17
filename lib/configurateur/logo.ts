@@ -228,9 +228,36 @@ export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   );
 }
 
-/** Copie réduite (plus grand côté : 800 px), pour retrouver le logo au retour sur la page (stockage de session). */
-export function snapshotLogo(base: HTMLCanvasElement): string {
-  const ratio = Math.min(1, 800 / Math.max(base.width, base.height));
+/**
+ * Logo réduit à une taille exacte en pixels de l'écran (aperçu, session 8) : réductions successives de moitié puis
+ * réduction finale, qualité haute. Un navigateur qui réduit lui-même une image de 1 200 px à 150 px (WebKit, iPhone)
+ * l'adoucit ; l'image ainsi préparée est affichée pixel pour pixel. Jamais d'agrandissement.
+ */
+export function resampleLogo(source: CanvasImageSource, from: { width: number; height: number }, width: number, height: number): Promise<Blob> {
+  let current: CanvasImageSource = source;
+  let currentWidth = from.width;
+  let currentHeight = from.height;
+  const draw = (w: number, h: number) => {
+    const canvas = createCanvas(w, h);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(current, 0, 0, canvas.width, canvas.height);
+    current = canvas;
+    currentWidth = canvas.width;
+    currentHeight = canvas.height;
+    return canvas;
+  };
+  while (currentWidth / 2 >= width && currentHeight / 2 >= height) draw(currentWidth / 2, currentHeight / 2);
+  return canvasToBlob(draw(width, height));
+}
+
+/**
+ * Copie du logo pour le retrouver au retour sur la page (stockage de session) : en pleine définition (1 200 px,
+ * `MAX_SIDE`) pour rester net sur un écran de densité 3, ou réduite (`maxSide`, 800 px) si le stockage est plein.
+ */
+export function snapshotLogo(base: HTMLCanvasElement, maxSide = MAX_SIDE): string {
+  const ratio = Math.min(1, maxSide / Math.max(base.width, base.height));
   const canvas = createCanvas(base.width * ratio, base.height * ratio);
   context(canvas).drawImage(base, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/png");

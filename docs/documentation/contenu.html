@@ -586,9 +586,10 @@
     produit sombre passé en blanc, logo clair sur produit pâle passé en noir).</li>
     <li><strong>Réalisme</strong> : chaque produit a une zone d'impression mesurée sur sa photo
     (<code>lib/configurateur/produits.ts</code>), et la housse et le tapis un plan incliné en 3D. L'image
-    téléchargée (PNG) reproduit exactement l'aperçu.</li>
-    <li><strong>Mémoire locale</strong> : les réglages et une copie réduite du logo (800 px) sont gardés dans le
-    stockage de session de l'onglet (effacés à sa fermeture).</li>
+    téléchargée (PNG) reproduit l'aperçu (même géométrie, même fusion). À l'écran, le logo n'a jamais de flou CSS :
+    il est mis en page à sa taille réelle, et un logo déposé est réduit d'avance à la taille exacte de l'écran.</li>
+    <li><strong>Mémoire locale</strong> : les réglages et une copie du logo (1 200 px, ou 800 px si la place manque)
+    sont gardés dans le stockage de session de l'onglet (effacés à sa fermeture).</li>
     <li><strong>Passage au devis</strong> : le bouton « Demander un devis pour ce pack » ouvre
     <code>/entreprises?pole=logo&amp;pack=…#devis</code> (par exemple <code>pack=mug-face-50_tshirt-coeur-100</code>).
     Le logo est transmis au formulaire par <strong>IndexedDB</strong>, sur l'appareil : le fichier d'origine s'il

@@ -319,7 +319,7 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
 | `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
 | `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
-| `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
+| `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo ; règles de netteté § 4), `use-crisp-logo` (logo déposé réduit à sa taille exacte), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
 | `components/legal/company-identity.tsx` | Identité légale de BSA (raison sociale, SARL, capital, siège, SIREN / RCS, TVA, téléphone, e-mail), partagée par les mentions légales et la confidentialité ; données dans `lib/site.ts` (`company`), aussi utilisées par le JSON-LD Organization de l'accueil (`organizationJsonLd()`, `lib/seo.ts`) |
 | `components/ui/scoped-intl.tsx` | Fournit à un composant client ses seuls messages (`configurateur`, `devisEntreprises`…) sans alourdir les autres pages |
 | `components/ui/form-styles.ts` | Classes partagées des formulaires (libellé, champ, pastille de choix) |
@@ -354,7 +354,8 @@ dans un `Suspense` (pages statiques) :
   blanc (le rouge `#B42318` n'est pas lisible sur le noir).
 - Tests : `npm run test:apps-script` (Code.gs en Node, services Google simulés : `tests/apps-script/fakes.mjs`),
   `npm run mock:apps-script` (faux Apps Script avec redirection 302 comme Google, modes succès / erreur / secret /
-  délai / HTML), `tests/e2e/formulaires.mjs` (Playwright, 84 vérifications FR + EN, voir le guide).
+  délai / HTML), `tests/e2e/formulaires.mjs` (Playwright, 84 vérifications FR + EN, voir le guide),
+  `tests/e2e/nettete-logo.mjs` (netteté du logo du configurateur, WebKit et Chromium « iPhone 15 », session 8).
 
 ### Configurateur « Votre logo partout » (session 3) — `/entreprises/votre-logo`
 
@@ -363,7 +364,8 @@ dans un `Suspense` (pages statiques) :
   ou PNG de 1 200 px s'il dépasse 3 Mo). Fichier contrôlé (PNG, JPG, WEBP, SVG,
   10 Mo, signature réelle du fichier), lu par `URL.createObjectURL`, dessiné dans un canvas (`lib/configurateur/logo.ts`),
   affiché par des `<img>` (jamais de SVG injecté dans le DOM). Stockage de session (sur l'appareil, effacé à la fermeture
-  de l'onglet) : réglages, quantités et copie réduite du logo (800 px) pour les retrouver au retour sur la page.
+  de l'onglet) : réglages, quantités et copie du logo (1 200 px, 800 px si le stockage est plein ; session 8) pour les
+  retrouver au retour sur la page.
 - **Traitement canvas** : rasterisation (plus grand côté 1 200 px, SVG net), « Retirer le fond blanc » (quasi blanc peu
   saturé → transparent, fondu 215–240 ; activé d'office si le logo a un fond blanc opaque), marges transparentes
   retirées, recoloration Blanc / Noir, **encre** (luminance moyenne des pixels visibles hors blanc : foncée < 0,45,
@@ -371,11 +373,20 @@ dans un `Suspense` (pages statiques) :
 - **Réalisme** (`lib/configurateur/produits.ts`) : chaque produit a un plan imprimable (toute la photo, ou plan 3D
   `perspective(<n>cqw) rotateX() rotateY() rotate()` pour la housse et le tapis, ajusté par moindres carrés sur les 4 coins
   détectés, écart ≤ 0,4 %) et des emplacements (zones en % du plan). Logo contenu et centré dans la zone, taille 60–140 %.
-  Produits clairs : `multiply`, 0,95 ; sombres : `screen`, 0,9 ; flou 0,3 px. En « Couleurs d'origine », un logo foncé
+  Produits clairs : `multiply`, 0,95 ; sombres : `screen`, 0,9. En « Couleurs d'origine », un logo foncé
   passe en blanc sur un produit sombre, un logo clair passe en noir sur un produit pâle (mug, t-shirt, tote bag), avec une
-  note sous les pastilles. Fusion, opacité et flou sont portés par le plan (c'est lui qui crée le contexte d'empilement).
-- **Image téléchargée** (`renderPreviewPng`) : PNG à la taille de la photo (1254 px), sans filigrane, même matrice que le CSS
-  (`DOMMatrix` ; perspective rendue par cellules de 1/48), même fusion, flou mis à l'échelle — vérifié identique à l'aperçu.
+  note sous les pastilles.
+- **Netteté à l'écran (session 8, règles OBLIGATOIRES, `product-preview.tsx`)** : le logo est **un seul `<img>`** mis en
+  page à sa taille d'affichage réelle (zone × taille, `logoLayout()` de `produits.ts`) ; fusion et opacité sur l'`<img>`
+  elle-même ; **jamais** de `filter` CSS (WebKit le calcule à basse résolution : logo flou sur iPhone), **jamais**
+  `transform: scale()` pour la taille, **jamais** d'agrandissement par transform, pas de `will-change`. Plans 3D :
+  l'`<img>` porte le transform du plan (origine : centre du plan, en `cqw`), mise en page à 2× (`PLANE_RASTER`) puis
+  réduite par ce transform. Logo déposé (bitmap) : réduit d'avance dans un canvas à sa taille exacte en pixels de
+  l'écran (`use-crisp-logo.ts`, `resampleLogo()`, à partir de la version 1 200 px, jamais agrandi) : WebKit adoucit une
+  image qu'il réduit lui-même fortement (1 200 px → 150 px). Mesure : `tests/e2e/nettete-logo.mjs` (§ 10 octies).
+- **Image téléchargée** (`renderPreviewPng`, inchangée en session 8) : PNG à la taille de la photo (1254 px), sans
+  filigrane, même matrice que le CSS (`DOMMatrix` ; perspective rendue par cellules de 1/48), même fusion, et un léger
+  adoucissement d'impression fait dans le canvas (`PRINT_BLUR`, 0,3 px pour 640 px), absent de l'aperçu à l'écran.
 - **Aperçu sans décalage** (session 4, `components/configurateur/preview-stage.tsx`) : un calque par produit (photo +
   logo ensemble) ; le nouveau produit ne s'affiche qu'une fois sa photo chargée **et décodée** (`onLoad` de next/image),
   fondu enchaîné de 200 ms, roue d'attente après 300 ms ; les 7 autres photos sont préchargées dès que la première est

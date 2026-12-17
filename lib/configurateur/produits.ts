@@ -167,6 +167,57 @@ export function planeTransform(plane: Plane, unit: "cqw" | "px" = "cqw", scale =
   return parts.join(" ");
 }
 
+/**
+ * Mise en page du logo posé sur un plan 3D (housse, tapis) : le logo est mis en page à `PLANE_RASTER` fois sa taille
+ * d'affichage, puis réduit par le transform du plan. WebKit dessine un élément transformé en 3D dans une texture à la
+ * taille de sa mise en page (× densité de l'écran) : la perspective agrandit la partie la plus proche, qui serait
+ * sinon floue. Jamais l'inverse (agrandir par transform).
+ */
+export const PLANE_RASTER: number = 2;
+
+export type LogoLayout = {
+  /** Boîte de l'`<img>` du logo, en % de la photo carrée (= `cqw` : la photo est un conteneur carré). */
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** Plan 3D seulement : transform du plan et son origine (centre du plan), en `cqw`. */
+  transform?: string;
+  transformOrigin?: string;
+};
+
+/**
+ * Boîte du logo dans l'aperçu CSS : la zone de l'emplacement, agrandie ou réduite par `size` autour de son centre,
+ * mise en page à sa taille d'affichage réelle (jamais `transform: scale()` : l'image serait mise en page à une autre
+ * taille puis mise à l'échelle par le moteur de rendu). Sur un plan 3D,
+ * l'`<img>` porte elle-même le transform du plan (même matrice que l'image téléchargée), avec pour origine le centre
+ * du plan, et elle est mise en page à `PLANE_RASTER` fois sa taille (voir plus haut).
+ */
+export function logoLayout(produit: Produit, placement: string | undefined, size: number): LogoLayout {
+  const plane = planeOf(produit);
+  const { zone } = zoneOf(produit, placement);
+  const width = (plane.w * zone.w * size) / 100;
+  const height = (plane.h * zone.h * size) / 100;
+  const left = plane.x + (plane.w * (zone.x + (zone.w * (1 - size)) / 2)) / 100;
+  const top = plane.y + (plane.h * (zone.y + (zone.h * (1 - size)) / 2)) / 100;
+  const transform = planeTransform(plane);
+  if (!transform) return { left, top, width, height };
+  // Centre du plan (origine du transform) ; la boîte agrandie de k autour de lui revient à sa place après scale(1/k).
+  const k = PLANE_RASTER;
+  const cx = plane.x + plane.w / 2;
+  const cy = plane.y + plane.h / 2;
+  const scaledLeft = cx + k * (left - cx);
+  const scaledTop = cy + k * (top - cy);
+  return {
+    left: scaledLeft,
+    top: scaledTop,
+    width: k * width,
+    height: k * height,
+    transform: k === 1 ? transform : `${transform} scale(${1 / k})`,
+    transformOrigin: `${cx - scaledLeft}cqw ${cy - scaledTop}cqw`,
+  };
+}
+
 /** Encre du logo, pour choisir la fusion avec la photo. */
 export type Ink = "fonce" | "clair" | "couleur";
 
@@ -179,7 +230,11 @@ export function logoBlend(
   return { mixBlendMode: ink === "fonce" ? "normal" : "screen", opacity: 0.9 };
 }
 
-/** Flou très léger de l'impression (px CSS, pour un aperçu d'environ 640 px de large). */
+/**
+ * Flou très léger de l'impression, appliqué SEULEMENT à l'image téléchargée (canvas, `renderPreviewPng`), en px
+ * pour une image de 640 px de large (mis à l'échelle). Jamais en `filter` CSS à l'écran : WebKit le calcule à basse
+ * résolution et rend le logo flou sur iPhone (session 8).
+ */
 export const PRINT_BLUR = 0.3;
 export const PRINT_BLUR_REFERENCE = 640;
 

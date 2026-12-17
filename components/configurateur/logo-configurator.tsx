@@ -58,8 +58,8 @@ type BlockKey = "logo" | "color" | "size" | "placement";
 const EXAMPLE: Variants = { original: LOGO_EXEMPLE.noir, blanc: LOGO_EXEMPLE.blanc, noir: LOGO_EXEMPLE.noir, ink: "fonce" };
 const COLORS: Color[] = ["original", "blanc", "noir"];
 
-/** Stockage de session (sur l'appareil uniquement) : réglages, quantités et copie réduite du logo, pour les retrouver
- *  au retour sur la page. Effacé à la fermeture de l'onglet. */
+/** Stockage de session (sur l'appareil uniquement) : réglages, quantités et copie du logo (1 200 px, ou 800 px si le
+ *  stockage est plein), pour les retrouver au retour sur la page. Effacé à la fermeture de l'onglet. */
 const STORAGE = "bsa-configurateur";
 const STORAGE_LOGO = "bsa-configurateur-logo";
 
@@ -230,9 +230,16 @@ export function LogoConfigurator({ sources }: { sources: Record<string, MediaSou
           const name = blob === file ? file.name : `${file.name.replace(/\.[^.]*$/, "") || "logo"}.png`;
           await saveConfiguratorLogo(blob, name);
         })().catch(() => {});
-        try {
-          sessionStorage.setItem(STORAGE_LOGO, JSON.stringify({ name: file.name, data: snapshotLogo(base) }));
-        } catch {
+        // Copie pour le retour sur la page : 1 200 px (net sur iPhone), sinon 800 px si le stockage est plein.
+        const stored = [undefined, 800].some((maxSide) => {
+          try {
+            sessionStorage.setItem(STORAGE_LOGO, JSON.stringify({ name: file.name, data: snapshotLogo(base, maxSide) }));
+            return true;
+          } catch {
+            return false;
+          }
+        });
+        if (!stored) {
           // Stockage plein ou désactivé : le logo reste affiché, il ne sera simplement pas retrouvé au retour.
           try {
             sessionStorage.removeItem(STORAGE_LOGO);

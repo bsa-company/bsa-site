@@ -1,14 +1,10 @@
+"use client";
+
+import { useRef } from "react";
 import Image from "next/image";
+import { useCrispLogo } from "@/components/configurateur/use-crisp-logo";
 import type { MediaSource } from "@/lib/media";
-import {
-  PRINT_BLUR,
-  logoBlend,
-  planeOf,
-  planeTransform,
-  zoneOf,
-  type Ink,
-  type Produit,
-} from "@/lib/configurateur/produits";
+import { logoBlend, logoLayout, type Ink, type Produit } from "@/lib/configurateur/produits";
 import { cn } from "@/lib/utils";
 
 export type PreviewLogo = { src: string; ink: Ink };
@@ -18,10 +14,12 @@ export type PreviewLogo = { src: string; ink: Ink };
  * Carré, fond gris 100 (#F2F2F0, comme les photos) ; sans photo, emplacement provisoire du design system (grain,
  * icône en bas à droite pour ne pas gêner le logo).
  *
- * Le logo est posé sur le plan imprimable du produit (`plane`, transformé en 3D en `cqw` : le carré est un
- * conteneur de taille), dans la zone de l'emplacement, contenu et centré, mis à l'échelle par `size`.
- * Fusion (`multiply` / `screen`), opacité et flou de 0,3 px sont portés par le plan : c'est lui qui crée le
- * contexte d'empilement, le logo se fond donc bien dans la photo.
+ * Le logo est un seul `<img>`, contenu et centré dans la zone de l'emplacement, mis en page à sa taille d'affichage
+ * réelle (zone × `size`, `logoLayout()`) : jamais de `filter` (WebKit le calcule à basse résolution : logo flou sur
+ * iPhone, session 8) ni de `transform: scale()` pour la taille. Sur un plan 3D (housse, tapis), l'`<img>` porte le transform du plan (en `cqw` : le carré est un
+ * conteneur de taille), mise en page à 2 fois sa taille puis réduite par ce transform. Fusion (`multiply` / `screen`)
+ * et opacité sont portées par l'`<img>` elle-même : elle se fond dans la photo (groupe isolé du carré, `isolate`).
+ * Un logo déposé (bitmap) est affiché réduit d'avance à sa taille exacte en pixels de l'écran (`useCrispLogo`).
  */
 export function ProductPreview({
   produit,
@@ -52,9 +50,10 @@ export function ProductPreview({
   onReady?: () => void;
   className?: string;
 }) {
-  const plane = planeOf(produit);
-  const { zone } = zoneOf(produit, placement);
   const blend = logo ? logoBlend(produit.tone, logo.ink) : null;
+  const layout = logo ? logoLayout(produit, placement, size) : null;
+  const logoRef = useRef<HTMLImageElement>(null);
+  const logoSrc = useCrispLogo(logo?.src, logoRef);
   const Icon = produit.icon;
 
   return (
@@ -90,36 +89,28 @@ export function ProductPreview({
           <Icon strokeWidth={1.25} className="size-[14cqw] text-gris-400" />
         </span>
       )}
-      {logo && blend && (
-        <div
-          className="pointer-events-none absolute"
+      {logo && blend && layout && (
+        // Logo local (URL blob ou SVG d'exemple), jamais optimisé par next/image ni injecté dans le DOM.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          ref={logoRef}
+          src={logoSrc}
+          alt=""
+          draggable={false}
+          decoding="async"
+          data-logo=""
+          className="pointer-events-none absolute max-w-none select-none object-contain"
           style={{
-            left: `${plane.x}%`,
-            top: `${plane.y}%`,
-            width: `${plane.w}%`,
-            height: `${plane.h}%`,
-            transform: planeTransform(plane),
+            left: `${layout.left}%`,
+            top: `${layout.top}%`,
+            width: `${layout.width}%`,
+            height: `${layout.height}%`,
+            transform: layout.transform,
+            transformOrigin: layout.transformOrigin,
             mixBlendMode: blend.mixBlendMode,
             opacity: blend.opacity,
-            filter: `blur(${PRINT_BLUR}px)`,
           }}
-        >
-          <div
-            className="absolute"
-            style={{ left: `${zone.x}%`, top: `${zone.y}%`, width: `${zone.w}%`, height: `${zone.h}%` }}
-          >
-            {/* Logo local (URL blob ou SVG d'exemple), jamais optimisé par next/image ni injecté dans le DOM. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={logo.src}
-              alt=""
-              draggable={false}
-              decoding="async"
-              className="size-full select-none object-contain"
-              style={size !== 1 ? { transform: `scale(${size})` } : undefined}
-            />
-          </div>
-        </div>
+        />
       )}
     </div>
   );
