@@ -680,6 +680,32 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
   (à vérifier avec BSA, l'offre Pro permettrait aussi d'inviter des membres et de revenir à n'importe quel
   déploiement) ; les prévisualisations écrivent dans le vrai Google Sheet (variables `APPS_SCRIPT_*` en Preview).
 
+## 10 octies. Session 8 (17 décembre 2026) — logo flou dans le configurateur sur iPhone
+
+- **Cause confirmée** : le `filter: blur(0.3px)` du calque du logo. WebKit le calcule à basse résolution : sur le site
+  en ligne (Playwright WebKit et Chromium, profil « iPhone 15 », DPR 3), la variance du laplacien du logo en WebKit
+  valait 0,28 à 0,65 fois celle de Chromium (médiane 0,51), sur les 8 produits, NOVA et PNG, 100 et 140 %. En retirant
+  ce seul filtre dans la page (mug, 100 %) : WebKit 13,9 → 491,6 (Chromium sans filtre : 495,5). Fusion et opacité ne
+  floutent pas ; `transform: scale()` n'a qu'un effet faible (370 contre 395 à 140 %).
+- **Corrections** (§ 4, « Netteté à l'écran ») : `product-preview.tsx` (un seul `<img>`, sans filtre ni `scale`),
+  `logoLayout()` et `PLANE_RASTER` (`produits.ts`), `use-crisp-logo.ts` + `resampleLogo()` (logo déposé réduit à sa
+  taille exacte : sans cela, WebKit restait à 0,62–0,67 fois Chromium pour un PNG de 1 200 px sur la zone « cœur » à
+  140 %), copie de session à 1 200 px (`logo-configurator.tsx`, `snapshotLogo()`). Démo de /entreprises corrigée par le
+  même composant. Image téléchargée et pack inchangés (PNG téléchargé identique au pixel près, en ligne contre corrigé).
+- **Mesures** (`tests/e2e/nettete-logo.mjs`, résultats et planches dans `docs/captures/session-8/avant/` et `apres/`,
+  comparaison `comparaison-webkit-avant-apres.png`) : netteté WebKit multipliée par 7 à 78 ; rapport WebKit / Chromium
+  de 0,84 à 3,73 (médiane 1,06 ; démo NOVA 0,49 → 1,00) ; WebKit ≥ Chromium dans 19 cas sur 32 (plans 3D : 1,07 à
+  3,73) ; les 13 autres, tous sur des produits à plat, entre 0,84 et 0,99 (0,87 à 0,99 sans l'effet du contraste) :
+  lissage propre à chaque moteur — un décalage d'une fraction de pixel fait varier Chromium de ± 10 %. Image affichée
+  jamais agrandie (≥ 0,99 × sa taille à l'écran). Mesure refaite en ligne après le déploiement : identique.
+- **Non-régression** : boîte projetée du logo identique avant / après en Chromium (8 produits, 60 / 100 / 140 %,
+  390 et 1 440 px : écart ≤ 0,005 % de l'aperçu) ; captures pleine page en ligne contre corrigé (Chromium, 1 440 et
+  390 px, configurateur et /entreprises) : aucun pixel différent hors de l'aperçu du logo. Aucune erreur console.
+  Écart préexistant, non traité : WebKit rend la perspective du tapis un peu moins haute que Chromium (≈ 10 %).
+- **Lighthouse 13.9** (CLI, mobile, www.bsa-company.com, 17 décembre 2026) : configurateur **100** / 100 / 100 / 100
+  (LCP 1,4 s) ; /entreprises **99 à 100** / 100 / 100 / 100 sur 3 passages (LCP 1,4 à 2,1 s, photo du premier écran) ;
+  accueil 100. Lighthouse 12.8 donne 88 à 96 sur toutes les pages, y compris celles non modifiées : comparer à version égale.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
