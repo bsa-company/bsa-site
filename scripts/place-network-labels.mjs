@@ -1,21 +1,29 @@
 #!/usr/bin/env node
-// Placement des noms des 11 pays sur la carte « Un réseau international » (session 10) : pastilles dès 768 px
-// (deux placements : 768–1023 px, calculé sur une carte de 704 px, et dès 1024 px, carte de 960 px) et repères
-// numérotés sous 768 px (carte de 280 px). Recherche en faisceau sous contraintes, sur les vrais tracés :
-// - aucune pastille (ni repère) ne recouvre un autre pays du réseau, une autre pastille ou un trait, ni ne sort de la
-//   carte ; les traits (petits pays) ne se croisent pas et ne passent sur aucune autre pastille ;
-// - grands pays (France, Espagne, Italie, Allemagne, Chine, Vietnam) : pastille sur le pays, ou juste à côté de son
-//   territoire principal (point d'accroche à 3 px au plus) ; repère mobile centré dans le pays ;
-// - petits pays (Portugal, Belgique, Pays-Bas, Pologne, Lituanie) : pastille hors du pays, de préférence en mer,
-//   reliée par un trait de 1 px à un point posé sur le pays ;
-// - largeur des pastilles : la plus grande des deux langues (FR, EN), mesurée sur la page.
-// Ce qui est valide à la plus petite largeur d'une plage l'est au-dessus (pastilles et repères se resserrent sur leur
-// point d'accroche) ; contrôle à toutes les largeurs : tests/e2e/carte-reseau.mjs.
+// Placement des repères numérotés des 23 pays sur la carte « Un réseau international » (session 10, refait en
+// session 12 : plus de pastilles de noms, un repère numéroté par pays à toutes les tailles). Trois placements, chacun
+// calculé à la plus petite largeur de carte de sa plage :
+//   sm : sous 768 px (carte de 280 px, viewport de 320 px), repères de 18 px ;
+//   md : 768 à 1023 px (carte de 704 px), repères de 20 px ;
+//   lg : dès 1024 px (carte de 960 px), repères de 22 px.
+// Recherche en faisceau sous contraintes, sur les vrais tracés (public/images/carte-reseau.svg, dessinés dans un
+// canvas de Chromium à la taille de la carte) :
+// - repère centré sur son pays (centre dans le territoire principal, au plus près de son pôle d'inaccessibilité) quand
+//   son cercle ne touche aucun autre pays du réseau ; sinon (petit pays, voisins trop proches) repère décalé dans une
+//   zone libre (aucun pays du réseau sous le cercle, la mer de préférence), relié par un trait de 1 px qui part d'un
+//   point posé sur le territoire principal du pays ;
+// - aucun repère ne chevauche un autre repère, ne sort de la carte, ni ne couvre un trait (ou son point) ; les traits
+//   ne se croisent pas et ne passent presque sur aucun autre pays du réseau.
+// Ce qui est valide à la plus petite largeur d'une plage l'est au-dessus (les repères gardent leur taille, la carte et
+// les traits grandissent) ; contrôle à toutes les largeurs : tests/e2e/carte-reseau.mjs.
 //
-// Usage (Playwright n'est pas une dépendance du projet) : serveur local lancé, puis
-//   PLAYWRIGHT=~/outils-doc/node_modules node scripts/place-network-labels.mjs http://localhost:3000/sourcing --write
+// Usage (Playwright n'est pas une dépendance du projet ; aucun serveur n'est nécessaire) :
+//   PLAYWRIGHT=~/outils-doc/node_modules node scripts/place-network-labels.mjs --write
 // --write remplace le bloc PLACEMENT de scripts/generate-network-map.mjs (sinon : affichage seulement) ; relancer
-// ensuite node scripts/generate-network-map.mjs. Durée : environ 2 minutes.
+// ensuite node scripts/generate-network-map.mjs. Durée : environ 5 minutes (la plage sm est la plus longue).
+// Options : --seul=sm|md|lg (une seule plage, les autres sont gardées), --essais=12 (redémarrages de la recherche),
+// --croisement=10 (pixels d'autres pays du réseau qu'un trait peut traverser à 280 px ; proportionnel au-dessus),
+// --dump=be,nl (candidats d'un pays, pour le diagnostic).
+// Recherche : recherche locale « min-conflits » (graine fixe, donc résultat reproductible), puis amélioration du coût.
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -25,121 +33,144 @@ const require = createRequire(path.join(process.env.PLAYWRIGHT ?? path.resolve("
 const { chromium } = require("playwright");
 
 const REPO = new URL("..", import.meta.url).pathname;
-const MEASURE_URL = process.argv[2] ?? "http://localhost:3000/sourcing";
 const WRITE = process.argv.includes("--write");
+const GENERATOR = path.join(REPO, "scripts/generate-network-map.mjs");
+const generator = readFileSync(GENERATOR, "utf8");
 const svg = readFileSync(`${REPO}public/images/carte-reseau.svg`, "utf8");
 const paths = Object.fromEntries([...svg.matchAll(/<path id="([^"]+)"[^>]* d="([^"]+)"/g)].map((m) => [m[1], m[2]]));
-const CODES = ["fr", "es", "pt", "it", "de", "be", "nl", "pl", "lt", "cn", "vn"];
-const BIG = new Set(["fr", "es", "it", "de", "cn", "vn"]);
-const NAMES = {
-  fr: ["France", "France"], es: ["Espagne", "Spain"], pt: ["Portugal", "Portugal"], it: ["Italie", "Italy"],
-  de: ["Allemagne", "Germany"], be: ["Belgique", "Belgium"], nl: ["Pays-Bas", "Netherlands"], pl: ["Pologne", "Poland"],
-  lt: ["Lituanie", "Lithuania"], cn: ["Chine", "China"], vn: ["Vietnam", "Vietnam"],
-};
+const [, VBW, VBH] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+// Les 23 pays, dans l'ordre du générateur (= ordre de la liste et des numéros).
+const CODES = [...generator.matchAll(/\{ code: "([a-z]{2})", id: "\d+" \}/g)].map((m) => m[1]);
+const constant = (name) => Number(generator.match(new RegExp(`const ${name} = (-?[\\d.]+);`))[1]);
+const [WEST, EAST, SOUTH, NORTH] = ["WEST", "EAST", "SOUTH", "NORTH"].map(constant);
+if (CODES.length !== 23) throw new Error(`${CODES.length} pays lus dans le générateur`);
+
+const RANGES = [
+  { key: "sm", W: 280, D: 18 },
+  { key: "md", W: 704, D: 20 },
+  { key: "lg", W: 960, D: 22 },
+];
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await page.goto(MEASURE_URL, { waitUntil: "networkidle" });
-const sizes = await page.evaluate((NAMES) => {
-  const ref = document.querySelector("[data-map-label]");
-  const out = {};
-  for (const [code, names] of Object.entries(NAMES)) {
-    const ws = names.map((name) => {
-      const el = ref.cloneNode(true);
-      el.textContent = name;
-      el.style.visibility = "hidden";
-      el.classList.remove("hidden");
-      el.style.display = "block";
-      ref.parentElement.appendChild(el);
-      const r = el.getBoundingClientRect();
-      el.remove();
-      return { w: r.width, h: r.height };
-    });
-    out[code] = { w: Math.ceil(Math.max(ws[0].w, ws[1].w)), h: Math.ceil(ws[0].h), fr: ws[0].w, en: ws[1].w };
-  }
-  return out;
-}, NAMES);
-console.log("pastilles :", JSON.stringify(sizes));
-
+const page = await browser.newPage();
 await page.setContent("<body></body>");
-const result = await page.evaluate(({ paths, CODES, BIG, sizes }) => {
-  const VBW = 1000, VBH = 440;
-  const isBig = new Set(BIG);
+page.on("console", (message) => console.log("  ", message.text()));
 
-  function masks(W) {
-    const H = Math.round((W * VBH) / VBW);
-    const get = (d) => {
-      const c = document.createElement("canvas");
-      c.width = W; c.height = H;
-      const ctx = c.getContext("2d");
-      ctx.scale(W / VBW, H / VBH);
-      ctx.fill(new Path2D(d));
-      const data = ctx.getImageData(0, 0, W, H).data;
-      const m = new Uint8Array(W * H);
-      for (let i = 0; i < W * H; i++) m[i] = data[i * 4 + 3] > 0 ? 1 : 0;
-      return m;
-    };
-    const own = Object.fromEntries(CODES.map((code) => [code, get(paths[code])]));
-    const grey = get(paths.autres);
-    const union = new Uint8Array(W * H);
-    for (const code of CODES) for (let i = 0; i < W * H; i++) union[i] |= own[code][i];
-    const sat = (m) => {
-      const s = new Int32Array((W + 1) * (H + 1));
-      for (let y = 0; y < H; y++) {
-        let row = 0;
-        for (let x = 0; x < W; x++) {
-          row += m[y * W + x];
-          s[(y + 1) * (W + 1) + x + 1] = s[y * (W + 1) + x + 1] + row;
+const results = {};
+process.on("exit", () => {});
+const ONLY = process.argv.find((a) => a.startsWith("--seul="))?.slice(7);
+const DUMP = process.argv.find((a) => a.startsWith("--dump="))?.slice(7).split(",") ?? [];
+const MAX_CROSS_SM = Number(process.argv.find((a) => a.startsWith("--croisement="))?.slice(13) ?? 10);
+const RESTARTS = Number(process.argv.find((a) => a.startsWith("--essais="))?.slice(9) ?? 12);
+for (const range of RANGES) {
+  if (ONLY && range.key !== ONLY) continue;
+  const started = Date.now();
+  const result = await page.evaluate(
+    ({ paths, CODES, VBW, VBH, W, D, DUMP, MAX_CROSS_SM, RESTARTS }) => {
+      const H = Math.round((W * VBH) / VBW);
+      const r = D / 2;
+      const small = W < 500;
+      const MAX_CROSS = small ? MAX_CROSS_SM : Math.round((MAX_CROSS_SM * W) / 280);
+      const DOT_OPTIONS = small ? 3 : 2;
+      const RADIUS_SM = 150;
+      const MAX_CANDS = 3000;
+      const GAP = 1.5; // écart minimal entre deux repères, et entre un repère et un trait (px)
+
+      // --- Masques (couverture > 0 : prudent ; le test compte un pixel à partir de 50 %) ---
+      const raster = (d, threshold = 0) => {
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const ctx = c.getContext("2d");
+        ctx.scale(W / VBW, H / VBH);
+        ctx.fill(new Path2D(d));
+        const data = ctx.getImageData(0, 0, W, H).data;
+        const m = new Uint8Array(W * H);
+        for (let i = 0; i < W * H; i++) m[i] = data[i * 4 + 3] > threshold ? 1 : 0;
+        return m;
+      };
+      const own = Object.fromEntries(CODES.map((code) => [code, raster(paths[code])]));
+      // pixels couverts à 50 % au moins (comme le test) : centre des repères centrés, point des traits
+      const strong = Object.fromEntries(CODES.map((code) => [code, raster(paths[code], 127)]));
+      const grey = raster(paths.autres);
+      // pays du réseau sous chaque pixel (un bit par pays : un pixel de frontière en a plusieurs)
+      const cover = new Uint32Array(W * H);
+      CODES.forEach((code, k) => {
+        const m = own[code];
+        for (let i = 0; i < W * H; i++) if (m[i]) cover[i] |= 1 << k;
+      });
+      const union = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) union[i] = cover[i] ? 1 : 0;
+      const sat = (m) => {
+        const s = new Int32Array((W + 1) * (H + 1));
+        for (let y = 0; y < H; y++) {
+          let row = 0;
+          for (let x = 0; x < W; x++) {
+            row += m[y * W + x];
+            s[(y + 1) * (W + 1) + x + 1] = s[y * (W + 1) + x + 1] + row;
+          }
         }
-      }
-      return s;
-    };
-    const S = { union: sat(union), grey: sat(grey) };
-    for (const code of CODES) S[code] = sat(own[code]);
-    const sum = (s, x0, y0, x1, y1) => {
-      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
-      x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
-      if (x1 <= x0 || y1 <= y0) return 0;
-      return s[y1 * (W + 1) + x1] - s[y0 * (W + 1) + x1] - s[y1 * (W + 1) + x0] + s[y0 * (W + 1) + x0];
-    };
-    // Pôle d'inaccessibilité (distance de chanfrein au bord du pays)
-    const pole = {};
-    const bbox = {};
-    const inner = {};
-    const dout = {};
-    const din = {};
-    for (const code of CODES) {
-      const m = own[code];
-      const dist = new Float32Array(W * H);
-      for (let i = 0; i < W * H; i++) dist[i] = m[i] ? 1e9 : 0;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x; if (!m[i]) continue;
-        const a = x > 0 ? dist[i - 1] + 1 : 1, b = y > 0 ? dist[i - W] + 1 : 1;
-        const c = x > 0 && y > 0 ? dist[i - W - 1] + 1.41 : 1.41, d = x < W - 1 && y > 0 ? dist[i - W + 1] + 1.41 : 1.41;
-        dist[i] = Math.min(dist[i], a, b, c, d);
-      }
-      let best = -1, bx = 0, by = 0, x0 = W, y0 = H, x1 = 0, y1 = 0;
-      for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
-        const i = y * W + x; if (!m[i]) continue;
-        const a = x < W - 1 ? dist[i + 1] + 1 : 1, b = y < H - 1 ? dist[i + W] + 1 : 1;
-        const c = x < W - 1 && y < H - 1 ? dist[i + W + 1] + 1.41 : 1.41, d = x > 0 && y < H - 1 ? dist[i + W - 1] + 1.41 : 1.41;
-        dist[i] = Math.min(dist[i], a, b, c, d);
-      }
-      // pôle du plus grand morceau (la Chine sans Hainan, l'Espagne sans les Canaries…) : la distance la plus grande
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x; if (!m[i]) continue;
-        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
-        if (dist[i] > best) { best = dist[i]; bx = x + 0.5; by = y + 0.5; }
-      }
-      // territoire principal : la partie du pays qui contient son pôle (sans les îles lointaines : Canaries, Corse…)
-      const main = new Uint8Array(W * H);
-      {
-        const startI = Math.floor(by) * W + Math.floor(bx);
-        const stack = [startI];
-        main[startI] = 1;
+        return s;
+      };
+      const sum = (s, x0, y0, x1, y1) => {
+        x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+        x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+        if (x1 <= x0 || y1 <= y0) return 0;
+        return s[y1 * (W + 1) + x1] - s[y0 * (W + 1) + x1] - s[y1 * (W + 1) + x0] + s[y0 * (W + 1) + x0];
+      };
+      const S = { union: sat(union), grey: sat(grey) };
+      for (const code of CODES) S[code] = sat(own[code]);
+      /** Pixels d'un disque (centre c, rayon R) occupés par un pays du réseau (sauf le pays `exceptIndex`). */
+      const disc = (cx, cy, R, exceptIndex = -1) => {
+        const others = exceptIndex < 0 ? 0xffffffff : ~(1 << exceptIndex);
+        let n = 0;
+        for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) {
+          if (y < 0 || y >= H) continue;
+          for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) {
+            if (x < 0 || x >= W) continue;
+            // pixel touché par le disque : distance du centre au carré du pixel < R
+            const dx = Math.max(x - cx, 0, cx - (x + 1));
+            const dy = Math.max(y - cy, 0, cy - (y + 1));
+            if (dx * dx + dy * dy >= R * R) continue;
+            if (cover[y * W + x] & others) n++;
+          }
+        }
+        return n;
+      };
+
+      // --- Distances (chanfrein) : intérieur de chaque pays, territoire principal ---
+      const chamfer = (inside) => {
+        const dist = new Float32Array(W * H);
+        for (let i = 0; i < W * H; i++) dist[i] = inside[i] ? 1e9 : 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const i = y * W + x; if (!inside[i]) continue;
+          const a = x > 0 ? dist[i - 1] + 1 : 1, b = y > 0 ? dist[i - W] + 1 : 1;
+          const c = x > 0 && y > 0 ? dist[i - W - 1] + 1.41 : 1.41, d = x < W - 1 && y > 0 ? dist[i - W + 1] + 1.41 : 1.41;
+          dist[i] = Math.min(dist[i], a, b, c, d);
+        }
+        for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+          const i = y * W + x; if (!inside[i]) continue;
+          const a = x < W - 1 ? dist[i + 1] + 1 : 1, b = y < H - 1 ? dist[i + W] + 1 : 1;
+          const c = x < W - 1 && y < H - 1 ? dist[i + W + 1] + 1.41 : 1.41, d = x > 0 && y < H - 1 ? dist[i + W - 1] + 1.41 : 1.41;
+          dist[i] = Math.min(dist[i], a, b, c, d);
+        }
+        return dist;
+      };
+      const info = {};
+      for (const code of CODES) {
+        const m = strong[code];
+        const dist = chamfer(m);
+        let best = -1, bx = 0, by = 0;
+        for (let i = 0; i < W * H; i++) if (m[i] && dist[i] > best) { best = dist[i]; bx = i % W; by = (i - bx) / W; }
+        // territoire principal : la partie du pays qui contient son pôle (sans les îles lointaines)
+        const main = new Uint8Array(W * H);
+        const stack = [by * W + bx];
+        main[stack[0]] = 1;
+        let x0 = W, y0 = H, x1 = 0, y1 = 0;
         while (stack.length) {
           const i = stack.pop();
           const x = i % W, y = (i - x) / W;
+          x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
           for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
             const nx = x + dx, ny = y + dy;
             if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
@@ -147,293 +178,226 @@ const result = await page.evaluate(({ paths, CODES, BIG, sizes }) => {
             if (m[j] && !main[j]) { main[j] = 1; stack.push(j); }
           }
         }
-      }
-      // distance à l'extérieur : de chaque pixel au pixel le plus proche du territoire principal
-      const out = new Float32Array(W * H);
-      for (let i = 0; i < W * H; i++) out[i] = main[i] ? 0 : 1e9;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const i = y * W + x; if (main[i]) continue;
-        let v = out[i];
-        if (x > 0) v = Math.min(v, out[i - 1] + 1);
-        if (y > 0) v = Math.min(v, out[i - W] + 1);
-        if (x > 0 && y > 0) v = Math.min(v, out[i - W - 1] + 1.41);
-        if (x < W - 1 && y > 0) v = Math.min(v, out[i - W + 1] + 1.41);
-        out[i] = v;
-      }
-      for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
-        const i = y * W + x; if (main[i]) continue;
-        let v = out[i];
-        if (x < W - 1) v = Math.min(v, out[i + 1] + 1);
-        if (y < H - 1) v = Math.min(v, out[i + W] + 1);
-        if (x < W - 1 && y < H - 1) v = Math.min(v, out[i + W + 1] + 1.41);
-        if (x > 0 && y < H - 1) v = Math.min(v, out[i + W - 1] + 1.41);
-        out[i] = v;
-      }
-      dout[code] = out;
-      din[code] = dist;
-      pole[code] = [bx, by, best];
-      bbox[code] = [x0, y0, x1 + 1, y1 + 1];
-      // points intérieurs possibles pour le point du trait (à distance du bord)
-      const minD = Math.min(best * 0.6, W > 500 ? 2.5 : 1.2);
-      const pts = [];
-      const step = W > 500 ? 2 : 1;
-      for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
-        const i = y * W + x; if (m[i] && dist[i] >= minD) pts.push([x + 0.5, y + 0.5]);
-      }
-      inner[code] = pts;
-    }
-    const outAt = (code, x, y) => dout[code][Math.min(H - 1, Math.max(0, Math.floor(y))) * W + Math.min(W - 1, Math.max(0, Math.floor(x)))];
-    const inAt = (code, x, y) => din[code][Math.min(H - 1, Math.max(0, Math.floor(y))) * W + Math.min(W - 1, Math.max(0, Math.floor(x)))];
-    return { W, H, own, grey, union, S, sum, pole, bbox, inner, outAt, inAt };
-  }
-
-  // Géométrie
-  const segInter = (a, b, c, d) => {
-    const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
-    return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
-  };
-  const segBox = (a, b, box, pad) => {
-    const [x0, y0, x1, y1] = [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad];
-    const inside = (p) => p[0] > x0 && p[0] < x1 && p[1] > y0 && p[1] < y1;
-    if (inside(a) || inside(b)) return true;
-    const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-    for (let i = 0; i < 4; i++) if (segInter(a, b, c[i], c[(i + 1) % 4])) return true;
-    return false;
-  };
-  const segPointDist = (a, b, p) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
-    let t = l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0; t = Math.max(0, Math.min(1, t));
-    return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
-  };
-  const boxDist = (a, b) => Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]);
-  // pixels d'autres pays colorés le long d'un segment
-  const lineCost = (M, a, b, code) => {
-    const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]));
-    let c = 0;
-    for (let i = 0; i <= n; i++) {
-      const x = Math.floor(a[0] + ((b[0] - a[0]) * i) / Math.max(n, 1)), y = Math.floor(a[1] + ((b[1] - a[1]) * i) / Math.max(n, 1));
-      if (x < 0 || y < 0 || x >= M.W || y >= M.H) continue;
-      const k = y * M.W + x;
-      if (M.union[k] && !M.own[code][k]) c++;
-    }
-    return c;
-  };
-
-  // ------------------------------------------------------------------ desktop
-  function desktop(W) {
-    const M = masks(W);
-    const cands = {};
-    for (const code of CODES) {
-      const { w, h } = sizes[code];
-      const [px, py] = M.pole[code];
-      const [bx0, by0, bx1, by1] = M.bbox[code];
-      const big = isBig.has(code);
-      const R = (big ? 70 : 220) * (W / 704);
-      const list = [];
-      for (let y = Math.max(1, by0 - R); y <= Math.min(M.H - h - 1, by1 + R); y += 2) {
-        for (let x = Math.max(1, bx0 - R); x <= Math.min(M.W - w - 1, bx1 + R); x += 2) {
-          const box = [x, y, x + w, y + h];
-          const others = M.sum(M.S.union, x - 2, y - 2, x + w + 2, y + h + 2) - M.sum(M.S[code], x - 2, y - 2, x + w + 2, y + h + 2);
-          if (others > 0) continue;
-          const ownIn = M.sum(M.S[code], x, y, x + w, y + h);
-          const grey = M.sum(M.S.grey, x, y, x + w, y + h) / (w * h);
-          if (big) {
-            const near = M.sum(M.S[code], x - 8, y - 8, x + w + 8, y + h + 8) > 0;
-            if (!near) continue;
-            const cx = x + w / 2, cy = y + h / 2;
-            const d = Math.hypot(cx - px, cy - py);
-            const on = ownIn / (w * h);
-            // sur le pays de préférence ; sinon juste à côté
-            // l'Allemagne, entourée de pays du réseau, porte son nom au-dessus (mer du Nord, Danemark, Baltique)
-            const north = code === "de" && W >= 900 && cy > py ? 80 : 0;
-            const cost = d * 1.3 + (on > 0.25 ? 0 : 20) - on * 25 + north;
-            // point d'accroche : centre si posée sur le pays (centre sur le pays), sinon le point de la pastille le plus
-            // proche du pays, à 3 px au plus : la pastille se resserre sur ce point quand la carte grandit
-            let ax, ay;
-            if (on > 0.25 && M.outAt(code, cx, cy) <= 1) { ax = "center"; ay = "middle"; }
-            else {
-              const pts = [
-                ["start", "below", x, y], ["center", "below", x + w / 2, y], ["end", "below", x + w, y],
-                ["start", "middle", x, y + h / 2], ["end", "middle", x + w, y + h / 2],
-                ["start", "above", x, y + h], ["center", "above", x + w / 2, y + h], ["end", "above", x + w, y + h],
-              ];
-              let bestP = null;
-              for (const [px2, py2, qx, qy] of pts) {
-                const dq = M.outAt(code, qx, qy);
-                if (!bestP || dq < bestP.dq) bestP = { ax: px2, ay: py2, dq };
-              }
-              if (bestP.dq > 3) continue;
-              ax = bestP.ax; ay = bestP.ay;
-            }
-            list.push({ code, box, cost, ax, ay });
-          } else {
-            if (ownIn > 0) continue;
-            // point d'accroche : parmi les 8 points du bord, le plus proche du point posé sur le pays
-            const pts = [
-              ["start", "below", x, y], ["center", "below", x + w / 2, y], ["end", "below", x + w, y],
-              ["start", "middle", x, y + h / 2], ["end", "middle", x + w, y + h / 2],
-              ["start", "above", x, y + h], ["center", "above", x + w / 2, y + h], ["end", "above", x + w, y + h],
-            ];
-            let best = null;
-            for (const [ax, ay, qx, qy] of pts) {
-              for (const [dx, dy] of M.inner[code]) {
-                const L = Math.hypot(qx - dx, qy - dy);
-                if (L < 12 || (best && L > best.L + 25)) continue;
-                const cross = lineCost(M, [dx, dy], [qx, qy], code);
-                if (cross > 4) continue;
-                const score = L + cross * 6 + Math.hypot(dx - px, dy - py) * 0.3;
-                if (!best || score < best.score) best = { ax, ay, qx, qy, L, dx, dy, cross, score };
-              }
-            }
-            if (!best) continue;
-            const cost = best.score + grey * 80;
-            list.push({ code, box, cost, ax: best.ax, ay: best.ay, line: [[best.dx, best.dy], [best.qx, best.qy]] });
-          }
+        // points possibles pour le point du trait : dans le territoire principal, loin du bord si possible
+        const minD = Math.min(best * 0.6, small ? 1.2 : 2.5);
+        const dots = [];
+        const step = Math.max(1, Math.round(Math.sqrt(((x1 - x0 + 1) * (y1 - y0 + 1)) / 60)));
+        for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
+          const i = y * W + x;
+          if (main[i] && dist[i] >= minD) dots.push([x + 0.5, y + 0.5, dist[i]]);
         }
+        info[code] = { dist, main, pole: [bx + 0.5, by + 0.5, best], box: [x0, y0, x1 + 1, y1 + 1], dots };
       }
-      list.sort((a, b) => a.cost - b.cost);
-      const kept = [];
-      for (const c of list) {
-        if (kept.some((k) => Math.abs(k.box[0] - c.box[0]) < 4 && Math.abs(k.box[1] - c.box[1]) < 4)) continue;
-        kept.push(c);
-        if (kept.length >= 300) break;
-      }
-      cands[code] = kept;
-    }
-    const compatible = (a, b) => {
-      if (boxDist(a.box, b.box) < 3) return false;
-      if (a.line && segBox(a.line[0], a.line[1], b.box, 2)) return false;
-      if (b.line && segBox(b.line[0], b.line[1], a.box, 2)) return false;
-      if (a.line && b.line && segInter(a.line[0], a.line[1], b.line[0], b.line[1])) return false;
-      if (a.line && b.line && (segPointDist(a.line[0], a.line[1], b.line[0]) < 4 || segPointDist(b.line[0], b.line[1], a.line[0]) < 4)) return false;
-      return true;
-    };
-    return { M: { W: M.W, H: M.H, pole: M.pole }, best: beam(cands, compatible, ["de", "fr", "es", "nl", "be", "pl", "lt", "pt", "it", "cn", "vn"]), counts: Object.fromEntries(CODES.map((c) => [c, cands[c].length])) };
-  }
 
-  // ------------------------------------------------------------------ mobile
-  function mobile() {
-    const M = masks(280);
-    const r = 9;
-    const circleCount = (s, cx, cy) => M.sum(s, cx - r, cy - r, cx + r, cy + r); // approximation par la boîte du cercle
-    const cands = {};
-    for (const code of CODES) {
-      const [px, py] = M.pole[code];
-      const [bx0, by0, bx1, by1] = M.bbox[code];
-      const big = isBig.has(code);
-      const list = [];
-      const R = big ? 4 : 90;
-      for (let cy = Math.max(r + 1, by0 - R); cy <= Math.min(M.H - r - 1, by1 + R); cy += 1) {
-        for (let cx = Math.max(r + 1, bx0 - R); cx <= Math.min(M.W - r - 1, bx1 + R); cx += 1) {
-          const others = circleCount(M.S.union, cx, cy) - circleCount(M.S[code], cx, cy);
-          const ownIn = circleCount(M.S[code], cx, cy);
-          if (big) {
-            if (M.inAt(code, cx, cy) < 1.9) continue; // centré sur le pays, pas sur son bord
-            const cost = Math.hypot(cx - px, cy - py) + others * 1.5;
-            list.push({ code, c: [cx, cy], cost, others });
-          } else {
-            if (others === 0 && M.own[code][Math.floor(cy) * M.W + Math.floor(cx)] && Math.hypot(cx - px, cy - py) < 1.5) {
-              list.push({ code, c: [cx, cy], cost: 0 });
-              continue;
-            }
-            if (others > 0 || ownIn > 0) continue;
-            const grey = circleCount(M.S.grey, cx, cy) / (4 * r * r);
-            let best = null;
-            for (const [dx, dy] of M.inner[code]) {
+      // --- Géométrie ---
+      const segInter = (a, b, c, d) => {
+        const o = (p, q, s) => Math.sign((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]));
+        return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+      };
+      const segPoint = (a, b, p) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+        const t = Math.max(0, Math.min(1, l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0));
+        return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
+      };
+      /** Pixels d'autres pays du réseau sous un segment (le trait), hors de la partie cachée par le repère. */
+      const lineCross = (a, b, k) => {
+        const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2);
+        let c = 0;
+        for (let i = 0; i <= n; i++) {
+          const x = Math.floor(a[0] + ((b[0] - a[0]) * i) / Math.max(n, 1));
+          const y = Math.floor(a[1] + ((b[1] - a[1]) * i) / Math.max(n, 1));
+          if (x < 0 || y < 0 || x >= W || y >= H) continue;
+          if (Math.hypot(x + 0.5 - b[0], y + 0.5 - b[1]) < r) continue;
+          if (cover[y * W + x] & ~(1 << k)) c++;
+        }
+        return c / 2;
+      };
+
+      // --- Candidats de chaque pays ---
+      const cands = {};
+      CODES.forEach((code, k) => {
+        const { dist, main, pole, box, dots } = info[code];
+        const list = [];
+        // 1. Centré : centre dans le territoire principal, cercle sans autre pays du réseau
+        const minIn = small ? 1.5 : 2;
+        for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) {
+          const i = y * W + x;
+          if (!main[i] || dist[i] < minIn) continue;
+          const cx = x + 0.5, cy = y + 0.5;
+          if (cx - r < 1 || cy - r < 1 || cx + r > W - 1 || cy + r > H - 1) continue;
+          if (disc(cx, cy, r + 1, k)) continue;
+          const cost = Math.hypot(cx - pole[0], cy - pole[1]) * 0.6 - Math.min(dist[i], r) * 0.8;
+          list.push({ k, c: [cx, cy], cost, centered: true });
+        }
+        // 2. Décalé : cercle dans une zone libre, trait depuis le territoire principal
+        const R = small ? RADIUS_SM : code === "cn" ? 60 : 240 * (W / 704);
+        const step = small ? 1 : 2;
+        const penalty = small ? 30 : 45;
+        for (let cy = Math.max(r + 1, box[1] - R); cy <= Math.min(H - r - 1, box[3] + R); cy += step) {
+          for (let cx = Math.max(r + 1, box[0] - R); cx <= Math.min(W - r - 1, box[2] + R); cx += step) {
+            if (sum(S.union, cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1) && disc(cx, cy, r + 1.5)) continue;
+            // plusieurs points de départ possibles (angles différents) : un trait peut contourner un autre trait
+            const options = [];
+            let minL = Infinity;
+            for (const [dx, dy] of dots) minL = Math.min(minL, Math.hypot(cx - dx, cy - dy));
+            for (const [dx, dy, dd] of dots) {
               const L = Math.hypot(cx - dx, cy - dy);
-              if (L < r + 5 || (best && L > best.L + 15)) continue;
-              const cross = lineCost(M, [dx, dy], [cx, cy], code);
-              if (cross > 3) continue;
-              const score = L + cross * 5;
-              if (!best || score < best.score) best = { L, dx, dy, score };
+              if (L < r + 6 || L > minL + 25) continue;
+              const cross = lineCross([dx, dy], [cx, cy], k);
+              if (cross > MAX_CROSS) continue;
+              const score = L + cross * 8 + Math.hypot(dx - pole[0], dy - pole[1]) * 0.25 - Math.min(dd, 3);
+              options.push({ L, dx, dy, score, angle: Math.atan2(cy - dy, cx - dx) });
             }
-            if (!best) continue;
-            list.push({ code, c: [cx, cy], cost: best.score + grey * 30, line: [[best.dx, best.dy], [cx, cy]] });
+            if (!options.length) continue;
+            options.sort((a, b) => a.score - b.score);
+            const greyShare = sum(S.grey, cx - r, cy - r, cx + r, cy + r) / (4 * r * r);
+            const chosen = [];
+            for (const o of options) {
+              if (o.score > options[0].score + 25) break;
+              if (chosen.some((q) => Math.abs(q.angle - o.angle) < 0.12)) continue;
+              chosen.push(o);
+              list.push({ k, c: [cx, cy], cost: o.score + greyShare * 12 + penalty, line: [[o.dx, o.dy], [cx, cy]] });
+              if (chosen.length >= DOT_OPTIONS) break;
+            }
           }
         }
-      }
-      // le repère centré sur le pôle, s'il ne couvre aucun voisin, est toujours candidat
-      list.sort((a, b) => a.cost - b.cost);
-      const kept = [];
-      for (const c of list) {
-        if (kept.some((k) => Math.abs(k.c[0] - c.c[0]) < 2 && Math.abs(k.c[1] - c.c[1]) < 2)) continue;
-        kept.push(c);
-        if (kept.length >= 400) break;
-      }
-      cands[code] = kept;
-    }
-    const compatible = (a, b) => {
-      if (Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < 2 * r + 2) return false;
-      if (a.line && segPointDist(a.line[0], a.line[1], b.c) < r + 1.5) return false;
-      if (b.line && segPointDist(b.line[0], b.line[1], a.c) < r + 1.5) return false;
-      if (a.line && b.line && segInter(a.line[0], a.line[1], b.line[0], b.line[1])) return false;
-      if (a.line && b.line && (segPointDist(a.line[0], a.line[1], b.line[0]) < 3 || segPointDist(b.line[0], b.line[1], a.line[0]) < 3)) return false;
-      return true;
-    };
-    return { M: { W: M.W, H: M.H, pole: M.pole }, best: beam(cands, compatible, ["de", "fr", "nl", "be", "pt", "es", "it", "lt", "pl", "cn", "vn"]), counts: Object.fromEntries(CODES.map((c) => [c, cands[c].length])) };
-  }
-
-  function beam(cands, compatible, order) {
-    let states = [{ picks: [], cost: 0 }];
-    for (const code of order) {
-      const next = [];
-      for (const s of states) {
-        for (const c of cands[code]) {
-          if (s.picks.every((p) => compatible(p, c))) next.push({ picks: [...s.picks, c], cost: s.cost + c.cost });
+        list.sort((a, b) => a.cost - b.cost);
+        const kept = [];
+        const spacing = small ? 3 : 4;
+        const taken = new Set();
+        for (const c of list) {
+          const angle = c.line ? Math.round(Math.atan2(c.line[1][1] - c.line[0][1], c.line[1][0] - c.line[0][0]) / 0.12) : "c";
+          const key = `${Math.round(c.c[0] / spacing)},${Math.round(c.c[1] / spacing)},${angle}`;
+          if (taken.has(key)) continue;
+          taken.add(key);
+          kept.push(c);
+          if (kept.length >= (small ? MAX_CANDS : 800)) break;
         }
+        cands[code] = kept;
+      });
+
+      if (DUMP.length) console.log("DUMP " + JSON.stringify(Object.fromEntries(DUMP.map((code) => [code, cands[code].slice(0, 300).map((c) => [c.c, c.line && c.line[0]])]))));
+      const compatible = (a, b) => {
+        if (Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < 2 * r + GAP) return false;
+        if (a.line && segPoint(a.line[0], a.line[1], b.c) < r + GAP) return false;
+        if (b.line && segPoint(b.line[0], b.line[1], a.c) < r + GAP) return false;
+        if (a.line && b.line) {
+          if (segInter(a.line[0], a.line[1], b.line[0], b.line[1])) return false;
+          if (segPoint(a.line[0], a.line[1], b.line[0]) < 4 || segPoint(b.line[0], b.line[1], a.line[0]) < 4) return false;
+        }
+        return true;
+      };
+
+      // --- Recherche locale « min-conflits » (avec bruit et redémarrages), puis amélioration du coût ---
+      const counts = Object.fromEntries(CODES.map((code) => [code, cands[code].length]));
+      for (const code of CODES) if (!cands[code].length) return { failed: code, counts };
+      let seed = 12345;
+      const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+      const n = CODES.length;
+      const lists = CODES.map((code) => cands[code]);
+      const conflictsOf = (k, c, choice) => {
+        let m = 0;
+        for (let j = 0; j < n; j++) if (j !== k && !compatible(lists[j][choice[j]], c)) m++;
+        return m;
+      };
+      const totalCost = (choice) => choice.reduce((t, ci, k) => t + lists[k][ci].cost, 0);
+      let best = null;
+      const SAMPLE = small ? 260 : 160;
+      for (let restart = 0; restart < RESTARTS; restart++) {
+        const choice = lists.map((list) => Math.floor(random() * Math.min(list.length, 20)));
+        let solved = false;
+        let fewest = Infinity, fewestList = [];
+        for (let step = 0; step < (small ? 60000 : 20000); step++) {
+          const conflicted = [];
+          for (let k = 0; k < n; k++) if (conflictsOf(k, lists[k][choice[k]], choice)) conflicted.push(k);
+          if (!conflicted.length) { solved = true; break; }
+          if (conflicted.length < fewest) { fewest = conflicted.length; fewestList = conflicted.map((k) => CODES[k]); }
+          const k = conflicted[Math.floor(random() * conflicted.length)];
+          const list = lists[k];
+          if (random() < 0.04) { choice[k] = Math.floor(random() * list.length); continue; }
+          let bestScore = Infinity, bestIdx = choice[k];
+          const tries = list.length <= SAMPLE ? list.map((_, i) => i) : Array.from({ length: SAMPLE }, () => Math.floor(random() * list.length));
+          for (const ci of tries) {
+            const score = conflictsOf(k, list[ci], choice) * 1000 + list[ci].cost + random() * 5;
+            if (score < bestScore) { bestScore = score; bestIdx = ci; }
+          }
+          choice[k] = bestIdx;
+        }
+        if (!solved) { console.log(`redémarrage ${restart} : pas de solution (au mieux ${fewest} pays en conflit : ${fewestList.join(", ")})`); continue; }
+        // amélioration : chaque pays prend le candidat le moins coûteux compatible avec les autres
+        let improved = true;
+        while (improved) {
+          improved = false;
+          for (let k = 0; k < n; k++) {
+            const list = lists[k];
+            for (let ci = 0; ci < list.length; ci++) {
+              if (list[ci].cost >= list[choice[k]].cost - 0.01) continue;
+              if (!conflictsOf(k, list[ci], choice)) { choice[k] = ci; improved = true; }
+            }
+          }
+        }
+        const cost = totalCost(choice);
+        console.log(`redémarrage ${restart} : coût ${cost.toFixed(1)}`);
+        if (!best || cost < best.cost) best = { cost, picks: choice.map((ci, k) => lists[k][ci]) };
       }
-      next.sort((a, b) => a.cost - b.cost);
-      states = next.slice(0, 2500);
-      if (!states.length) return { failed: code };
-    }
-    return states[0];
-  }
-
-  return { md: desktop(704), lg: desktop(960), mobile: mobile() };
-}, { paths, CODES, BIG: [...BIG], sizes });
-await browser.close();
-
-for (const k of ["md", "lg", "mobile"]) {
-  const r = result[k];
-  if (r.best.failed) {
-    console.error(`${k} : aucune solution (bloqué sur ${r.best.failed})`);
+      if (!best) return { failed: "aucun redémarrage", counts };
+      return {
+        W, H,
+        cost: best.cost,
+        counts,
+        picks: best.picks.map((p) => ({ code: CODES[p.k], c: p.c, line: p.line ?? null })),
+      };
+    },
+    { paths, CODES, VBW, VBH, W: range.W, D: range.D, DUMP, MAX_CROSS_SM, RESTARTS },
+  );
+  if (result.failed) {
+    console.error(`${range.key} : aucune solution (bloqué sur ${result.failed}) ; candidats ${JSON.stringify(result.counts)}`);
+    await browser.close();
     process.exit(1);
   }
-  console.log(`${k} (${r.M.W} × ${r.M.H} px) : coût ${r.best.cost.toFixed(1)}`);
+  const offsets = result.picks.filter((p) => p.line).map((p) => p.code);
+  console.log(
+    `${range.key} (${result.W} × ${result.H} px, repères de ${range.D} px) : coût ${result.cost.toFixed(1)}, ` +
+      `${offsets.length} décalés (${offsets.join(", ")}), ${Math.round((Date.now() - started) / 1000)} s`,
+  );
+  results[range.key] = result;
 }
+await browser.close();
 
 // --- Conversion en degrés (même projection que scripts/generate-network-map.mjs) ---
-const WEST = -12, EAST = 136, SOUTH = 5, NORTH = 62;
 const frame = [];
-for (let lon = WEST; lon <= EAST; lon += 1) frame.push([lon, SOUTH], [lon, NORTH]);
-for (let lat = SOUTH; lat <= NORTH; lat += 1) frame.push([WEST, lat], [EAST, lat]);
+for (let lon = WEST; lon <= EAST; lon += 0.5) frame.push([lon, SOUTH], [lon, NORTH]);
+for (let lat = SOUTH; lat <= NORTH; lat += 0.5) frame.push([WEST, lat], [EAST, lat]);
 const framePoints = { type: "MultiPoint", coordinates: frame };
 const projection = geoNaturalEarth1().rotate([-(WEST + EAST) / 2, 0]);
-projection.fitWidth(1000, framePoints);
+projection.fitWidth(VBW, framePoints);
 const [[fx0, fy0], [fx1, fy1]] = geoPath(projection).bounds(framePoints);
-const HEIGHT = Math.round((fy1 - fy0) * (1000 / (fx1 - fx0)));
-projection.fitExtent([[0, 0], [1000, HEIGHT]], framePoints);
-const deg = (p, W) => projection.invert([(p[0] * 1000) / W, (p[1] * 1000) / W]).map((v) => Math.round(v * 100) / 100);
+const HEIGHT = Math.round((fy1 - fy0) * (VBW / (fx1 - fx0)));
+if (HEIGHT !== VBH) throw new Error(`Hauteur ${HEIGHT} ≠ viewBox ${VBH} : régénérer la carte`);
+projection.fitExtent([[0, 0], [VBW, HEIGHT]], framePoints);
+const deg = (p, W) => projection.invert([(p[0] * VBW) / W, (p[1] * VBW) / W]).map((v) => Math.round(v * 1000) / 1000);
 const fmt = (a) => `[${a[0]}, ${a[1]}]`;
-const byOrder = (a, b) => CODES.indexOf(a.code) - CODES.indexOf(b.code);
 const lines = {};
-for (const k of ["md", "lg"]) {
-  const W = result[k].M.W;
-  lines[k] = [...result[k].best.picks].sort(byOrder).map((p) => {
-    const [bx0, by0, bx1, by1] = p.box;
-    const ax = p.ax === "start" ? bx0 : p.ax === "end" ? bx1 : (bx0 + bx1) / 2;
-    const ay = p.ay === "below" ? by0 : p.ay === "above" ? by1 : (by0 + by1) / 2;
-    return `    { code: "${p.code}", at: ${fmt(deg([ax, ay], W))}, x: "${p.ax}", y: "${p.ay}"${p.line ? `, dot: ${fmt(deg(p.line[0], W))}` : ""} },`;
-  });
+for (const { key } of RANGES) {
+  if (!results[key]) continue;
+  const { W, picks } = results[key];
+  lines[key] = [...picks]
+    .sort((a, b) => CODES.indexOf(a.code) - CODES.indexOf(b.code))
+    .map((p) => `    { code: "${p.code}", at: ${fmt(deg(p.c, W))}${p.line ? `, dot: ${fmt(deg(p.line[0], W))}` : ""} },`);
 }
-lines.mobile = [...result.mobile.best.picks].sort(byOrder).map((p) => `    { code: "${p.code}", at: ${fmt(deg(p.c, result.mobile.M.W))}${p.line ? `, dot: ${fmt(deg(p.line[0], result.mobile.M.W))}` : ""} },`);
-const block = `const PLACEMENT = {\n${["md", "lg", "mobile"].map((k) => `  ${k}: [\n${lines[k].join("\n")}\n  ],`).join("\n")}\n};`;
+// Plages non recalculées (option --seul) : on garde celles du générateur.
+const current = generator.slice(generator.indexOf("const PLACEMENT = {\n"), generator.indexOf("\n};\n", generator.indexOf("const PLACEMENT = {\n")) + 3);
+for (const { key } of RANGES) {
+  if (lines[key]) continue;
+  const match = current.match(new RegExp(`  ${key}: \\[\\n([\\s\\S]*?)\\n?  \\],`));
+  lines[key] = match && match[1].trim() ? match[1].split("\n") : [];
+}
+const block = `const PLACEMENT = {\n${RANGES.map(({ key }) => `  ${key}: [\n${lines[key].join("\n")}${lines[key].length ? "\n" : ""}  ],`).join("\n")}\n};`;
 console.log(block);
 if (WRITE) {
-  const file = path.join(REPO, "scripts/generate-network-map.mjs");
-  const source = readFileSync(file, "utf8");
-  const start = source.indexOf("const PLACEMENT = {\n");
-  const end = source.indexOf("\n};\n", start) + 3;
-  writeFileSync(file, source.slice(0, start) + block + source.slice(end));
+  const generator = readFileSync(GENERATOR, "utf8");
+  const start = generator.indexOf("const PLACEMENT = {\n");
+  const end = generator.indexOf("\n};\n", start) + 3;
+  writeFileSync(GENERATOR, generator.slice(0, start) + block + generator.slice(end));
   console.log("scripts/generate-network-map.mjs mis à jour : lancer node scripts/generate-network-map.mjs");
 }
