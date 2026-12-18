@@ -216,7 +216,7 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
               : "h-(--header-h) bg-blanc-casse",
           )}
         >
-          <div className="container-bsa flex h-full items-center gap-2 lg:gap-6">
+          <div className="container-bsa flex h-full items-center gap-2 md:gap-3 lg:gap-6">
             <button
               type="button"
               onClick={toggleMenu}

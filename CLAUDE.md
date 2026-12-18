@@ -762,6 +762,32 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
   (LCP 1,4 s) ; /entreprises **99 à 100** / 100 / 100 / 100 sur 3 passages (LCP 1,4 à 2,1 s, photo du premier écran) ;
   accueil 100. Lighthouse 12.8 donne 88 à 96 sur toutes les pages, y compris celles non modifiées : comparer à version égale.
 
+## 10 nonies. Session 9 (18 décembre 2026) — nouveau logo BSA Company, marques en couleurs, réseau international
+
+- **Logo** (§ 3, « Logo BSA Company ») : sources dans `brand/bsa-company-2026/`, ancien logo archivé ; versions noires
+  petite taille et « BSA seul » créées (remplissage seul) ; en-tête 40 px (≥ 768 px) / 34 px, pied de page 48 px —
+  hauteurs demandées tenues partout ; écart entre le bouton menu et le logo porté à 12 px de 768 à 1023 px pour la
+  marge de 2 jambages. Marge mesurée (`tests/e2e/marge-logo.mjs`) : 10,2 px requis à 40 px,
+  12,8 à 16,8 px réels ; 8,7 px requis à 34 px, 9,5 px réels (boîte du bouton menu) ; 12,3 px requis au pied de page,
+  33 px et plus. Logo net en WebKit « iPhone 15 » (SVG dans un `<img>`, aucun filtre). Favicon, icônes, image de
+  partage, JSON-LD : § 3.
+- **Bandeau des marques** en couleurs (§ 3, partie C) : 4 logos (14 Ko) chargés en mobile sur l'accueil.
+- **Carte « Un réseau international »** (§ 2, A11) : 11 pays, même section sur l'accueil et /sourcing ; sur l'accueil,
+  « Le groupe » passe en deux colonnes (texte 5/12, chiffres 7/12) puisque la carte en sort.
+- **Textes** : plus aucun « produisons », « pays de production », « Where we produce » ; « de pays de production » →
+  « de pays dans notre réseau » (chiffre clé), FAQ « Des dizaines de pays, dont… ». Phrases non réécrites : § 9.
+- **Contrôles** : tsc, ESLint, build sans erreur ni avertissement ; `tests/e2e/controle-textes.mjs` (38 URL en ligne :
+  aucun mot interdit, Chine / Vietnam seulement dans `#reseau`, aucune référence à l'ancien logo, icônes servies) ;
+  `tests/e2e/carte-reseau.mjs` (4 pages × 13 largeurs : aucun chevauchement) ; 38 URL × 1440 / 390 px en ligne :
+  aucune erreur ni aucun avertissement console, aucune réponse en erreur, aucun débordement ; SVGO : rendu identique
+  au pixel près (Chromium, WebKit). Captures avant / après : `docs/captures/session-9/` (Chromium 1440 et 390, FR et
+  EN, WebKit « iPhone 15 » : en-tête, bandeau, réseau, pied de page, pages entières).
+- **Lighthouse 13.9** (CLI, mobile, www.bsa-company.com, 18 décembre 2026, 2 passages) : accueil **100** / 100 / 100 /
+  100 (LCP 1,4–1,5 s) ; /sourcing **99–100** / 100 / 100 / 100 (LCP 1,5–2,2 s) ; /entreprises **100** / 100 / 100 / 100
+  (LCP 1,5 s). CLS 0, TBT ≤ 10 ms.
+- **Documentation PDF** 1.1 (124 pages, 3,3 Mo) : logo de couverture (version normale noire, ≥ 60 px), parties 1, 3, 5.5
+  et 7.1 mises à jour.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
@@ -775,4 +801,7 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
    (`docs/migration-domaine.md` § 4 à § 7).
 5. Nouvelles photos : `node scripts/optimize-images.mjs <dossier>` puis redéployer (rien à coder pour un emplacement
    existant).
-6. ~~Documentation de passation~~ — PDF faite en session 7 (§ 10 septies). À régénérer quand le site évolue.
+6. ~~Documentation de passation~~ — PDF faite en session 7 (§ 10 septies), version 1.1 en session 9. À régénérer quand
+   le site évolue.
+7. Décisions attendues de BSA après la session 9 (§ 9) : phrases « production / Europe », `/assets/logo-bsa.jpg`,
+   photos du camion à l'ancien logo.
