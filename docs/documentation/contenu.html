@@ -29,7 +29,8 @@
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 9 décembre 2026 (version 1.0). La référence vivante est le fichier
+    <p>Ce PDF est une photographie du projet au 18 décembre 2026 (version 1.1 : nouveau logo BSA Company, marques
+    en couleurs, carte « Un réseau international ») ; la version 1.0 datait du 9 décembre 2026. La référence vivante est le fichier
     <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
     (design system, conventions de code, historique des sessions). En cas de différence, <code>CLAUDE.md</code> fait
     foi. Les guides détaillés sont dans <code>docs/</code> : <code>formulaires-mise-en-place.md</code>,
@@ -92,9 +93,13 @@
   <div class="encadre">
     <span class="encadre-titre">Chiffres autorisés</span>
     <p>Le site n'affiche que des chiffres validés par la direction : 20+ ans d'expérience, des centaines d'usines
-    partenaires, des dizaines de pays de production dont 8 validés (France, Espagne, Portugal, Italie, Allemagne,
-    Belgique, Pays-Bas, Lituanie), des centaines d'enseignes et de clients servis, devis sous 48&nbsp;h ; pour
-    l'univers Entreprises : des dizaines de produits personnalisables, des milliers de salariés déjà équipés.
+    partenaires, des dizaines de pays dans notre réseau dont 11 validés (France, Espagne, Portugal, Italie,
+    Allemagne, Belgique, Pays-Bas, Pologne, Lituanie, Chine, Vietnam), des centaines d'enseignes et de clients
+    servis, devis sous 48&nbsp;h ; pour l'univers Entreprises : des dizaines de produits personnalisables, des
+    milliers de salariés déjà équipés. <strong>BSA ne produit pas</strong> : il achète à des fournisseurs qui
+    produisent dans ces pays. Jamais « nous produisons » ; « nos usines » s'écrit « nos usines partenaires » ;
+    « Chine » et « Vietnam » n'apparaissent que dans la section « Un réseau international » (accueil et
+    <code>/sourcing</code>), jamais dans la partie Entreprises.
     <strong>On n'invente jamais</strong> de client, de témoignage, de chiffre, de logo partenaire ni de
     certification, et on ne déduit jamais un chiffre (par exemple en comptant les pays cités). Ce qui manque reste en
     « TODO-RAPHY » (voir 3.12 et 7.1).</p>
@@ -446,7 +451,7 @@
 │   ├── sitemap.ts, robots.ts, manifest.ts           Pour les moteurs et les mobiles
 │   └── icon.svg, favicon.ico, global-not-found.tsx…
 ├── apps-script/Code.gs       Script Google (copie de référence, sans secret)
-├── brand/logo-bsa/           Sources du logo BSA (ne jamais modifier)
+├── brand/bsa-company-2026/   Sources du logo BSA Company (ne jamais modifier) ; archive-ancien-logo/
 ├── components/               Composants, rangés par zone du site :
 │   ├── ui/ layout/ motion/   boutons, FAQ, en-tête, menus, pied de page, animations
 │   ├── home/ sourcing/ entreprises/ configurateur/  sections des pages
@@ -456,7 +461,7 @@
 ├── lib/                      Données et logique (site.ts, seo.ts, brands.ts…)
 ├── messages/                 fr.json et en.json : TOUS les textes du site
 ├── public/                   Servi tel quel : images/, brands/, brand/, assets/
-├── scripts/                  Images, carte, logos monochromes, documentation
+├── scripts/                  Images, carte du réseau, fichiers du logo, documentation
 ├── tests/                    Tests du script Google, tests Playwright
 ├── next.config.ts            Redirections 301, X-Robots-Tag hors www
 ├── proxy.ts                  Langue + vraies 404 (remplace middleware.ts)
@@ -555,8 +560,14 @@
     <li><strong>Rédaction</strong> : « 48 h » trois fois au maximum par page ; uniquement les chiffres validés.</li>
     <li><strong>Accessibilité</strong> : niveau AA, tout au clavier, zones tactiles ≥ 44 × 44 px, focus visible,
     <code>prefers-reduced-motion</code> respecté.</li>
-    <li><strong>Logo BSA</strong> : <code>public/brand/logo-bsa-noir.svg</code> sur fond clair,
-    <code>logo-bsa-blanc.svg</code> sur fond sombre ; ne jamais modifier ces fichiers.</li>
+    <li><strong>Logo BSA Company</strong> (charte du 10 décembre 2026, sources dans
+    <code>brand/bsa-company-2026/</code>, jamais modifiées) : <strong>noir</strong> sur fond clair,
+    <strong>blanc</strong> sur fond sombre, jamais de violet dans les pages. Marge vide de 2 jambages autour du logo ;
+    le mot COMPANY seulement au-dessus de 32 px de haut (sinon « BSA » seul) ; version « petite taille » sous 60 px ;
+    jamais de cadre, d'ombre, de contour ni de déformation. En-tête : <code>public/brand/bsa-company-noir-petit.svg</code>,
+    40 px de haut dès 768 px, 34 px en mobile ; pied de page : <code>bsa-company-blanc-petit.svg</code>, 48 px.
+    Favicon et icônes : fichiers officiels en couleur. Ces fichiers servis, le PNG du JSON-LD et l'image de partage
+    sont produits par <code>scripts/generate-logo-site.mjs</code>.</li>
   </ul>
 
   <h3 id="images">3.6 Photos et images</h3>
@@ -608,23 +619,28 @@
     Jamais « partenaires », « distributeur officiel » ni « agréé ».</li>
     <li>22 marques, listées dans <code>lib/brands.ts</code> (clé, nom, fichiers, dimensions, correction optique,
     rayons). Sources et dates de chaque logo : <code>docs/marques.md</code>.</li>
-    <li>Le bandeau affiche une version <strong>monochrome <code>#1A1A1A</code></strong> de chaque logo
-    (<code>public/brands/mono/</code>, générée par <code>scripts/generate-brand-mono.mjs</code>), à 70 % d'opacité ;
-    au survol à la souris, le logo d'origine en couleurs apparaît (jamais téléchargé en mobile).</li>
+    <li>Le bandeau affiche <strong>toujours le logo officiel en couleurs d'origine</strong>, à 100 %, sur tous les
+    écrans, sans changement au survol (depuis le 18 décembre 2026). Un logo doit rester lisible sur le fond : si la
+    version officielle est blanche ou trop claire, prendre la version officielle pour fond clair ; ne jamais recolorer
+    un logo de marque. Fichiers : SVG, sinon WebP de 30 Ko au plus (Ariel, Lipton).</li>
     <li>Équilibrage par surface (<code>logoSize()</code>) : 28 à 44 px de haut, 160 px de large au maximum, puis
     correction <code>weight</code> faite à l'œil.</li>
     <li>Défilement en boucle de 40 s, pause au survol ; avec <code>prefers-reduced-motion</code>, grille statique.
     Les pages rayons affichent les marques de leur rayon.</li>
   </ul>
 
-  <h3 id="carte-europe">3.9 Carte de l'Europe « Où nous produisons »</h3>
+  <h3 id="carte-reseau">3.9 Carte « Un réseau international »</h3>
   <ul>
-    <li>Sur l'accueil et <code>/sourcing</code> : carte SVG statique de l'Irlande aux pays baltes, les 8 pays de
-    production en noir, les autres en gris clair, liste des pays à côté.</li>
-    <li>Générée par <code>scripts/generate-europe-map.mjs</code> (Natural Earth, projection de Lambert centrée sur
-    l'Europe) : tracés dans <code>public/images/carte-europe.svg</code>, étiquettes et dimensions dans
-    <code>components/visuals/europe-map-data.ts</code>.</li>
-    <li>Seul un petit composant client (<code>europe-map-scope.tsx</code>) gère l'animation (les pays passent au noir
+    <li>Même section sur l'accueil (sous « Le groupe ») et sur <code>/sourcing</code>
+    (<code>components/sourcing/network-section.tsx</code>) : sur-titre « Notre réseau », titre « Un réseau
+    international. », texte validé et liste des 11 pays (2 colonnes) au-dessus, puis la carte de l'Europe à l'Asie sur
+    toute la largeur du conteneur : les 11 pays en noir, les autres en gris clair.</li>
+    <li>Générée par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projection Natural Earth 1,
+    longitude −12° à 136°, latitude 5° à 62°) : tracés dans <code>public/images/carte-reseau.svg</code>, étiquettes
+    et dimensions dans <code>components/visuals/network-map-data.ts</code>. Étiquettes : France, Espagne, Italie,
+    Allemagne, Pologne, Chine, Vietnam ; sous 768 px, France, Chine et Vietnam seulement. Contrôle des étiquettes :
+    <code>tests/e2e/carte-reseau.mjs</code>.</li>
+    <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation (les pays passent au noir
     l'un après l'autre) et le survol croisé carte / liste. Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
     <li>Changer la liste des pays impose de modifier la carte, sa légende et les textes FR / EN : seulement avec une
     validation écrite de la direction.</li>
@@ -1053,11 +1069,9 @@ git push origin main</pre>
     métadonnées, les attributs <code>on…</code> et les liens externes ; recadrer le <code>viewBox</code> au plus près
     du dessin, sans toucher au dessin ni aux couleurs. L'enregistrer sous
     <code>public/brands/&lt;clé&gt;.svg</code> (clé en minuscules, avec des tirets : <code>bonne-maman</code>).</li>
-    <li>Générer la version monochrome :
-      <pre class="code">node scripts/generate-brand-mono.mjs bonne-maman
-grep -o 'viewBox="[^"]*"' public/brands/bonne-maman.svg   <span class="c"># dimensions</span></pre>
-      Si une partie doit rester ajourée ou pleine, régler <code>OVERRIDES</code> dans le script (couleurs
-      <code>reserve</code> / <code>ink</code>).
+    <li>Vérifier que le logo reste lisible sur fond blanc (sinon, prendre la version officielle pour fond clair ;
+    ne jamais le recolorer), puis relever ses dimensions :
+      <pre class="code">grep -o 'viewBox="[^"]*"' public/brands/bonne-maman.svg   <span class="c"># dimensions</span></pre>
     </li>
     <li>Ajouter la marque dans <code>lib/brands.ts</code>, tableau <code>BRANDS</code> (l'ordre du tableau est l'ordre
     du bandeau) :
@@ -1065,7 +1079,6 @@ grep -o 'viewBox="[^"]*"' public/brands/bonne-maman.svg   <span class="c"># dime
   key: "bonne-maman",
   name: "Bonne Maman",
   file: "/brands/bonne-maman.svg",
-  mono: "/brands/mono/bonne-maman.svg",
   width: 512,
   height: 180,
   weight: 1,
@@ -1076,7 +1089,7 @@ grep -o 'viewBox="[^"]*"' public/brands/bonne-maman.svg   <span class="c"># dime
       <code>hygiene</code>, <code>beaute</code>, <code>entretien</code>.
     </li>
     <li>Vérifier en local sur l'accueil (1440 et 390 px) et sur la page du rayon : taille équilibrée avec les
-    voisins, couleur au survol. Ajuster <code>weight</code> (entre 0,85 et 1,1 environ) à l'œil.</li>
+    voisins. Ajuster <code>weight</code> (entre 0,85 et 1,1 environ) à l'œil.</li>
     <li>Ajouter une ligne dans <code>docs/marques.md</code> (source exacte, date, remarques) et la marque dans le
     classement par rayon.</li>
     <li>Publier :
@@ -1086,8 +1099,9 @@ git commit -m "feat: ajoute Bonne Maman au bandeau des marques"
 git push origin main</pre>
     </li>
   </ol>
-  <p class="petit">Un logo qui n'existe qu'en PNG doit être vectorisé pour sa version monochrome (comme Ariel et
-  Lipton, voir <code>docs/marques.md</code>). Le texte « Et des centaines d'autres marques. » ne change pas.</p>
+  <p class="petit">Un logo qui n'existe qu'en image matricielle est converti en WebP sans perte de 30 Ko au plus
+  (comme Ariel et Lipton, voir <code>docs/marques.md</code>). Le texte « Et des centaines d'autres marques. » ne
+  change pas.</p>
 
   <h3 id="proc-produit-configurateur">5.6 Ajouter un produit au configurateur</h3>
   <p class="duree">2 à 4 heures (développeur)</p>
@@ -1473,7 +1487,7 @@ curl -sI https://bsa-site-rho.vercel.app | grep -i x-robots-tag   <span class="c
       <td>Fichiers officiels <strong>et</strong> confirmation écrite d'Apple et de Samsung autorisant leur usage, puis
       développement</td></tr>
       <tr><td><strong>Logo officiel Lipton</strong> en SVG</td><td>Bandeau des marques, rayon Café et thé</td>
-      <td>Le logo actuel est vectorisé depuis un PNG de 102 × 128 px : remplacer <code>public/brands/lipton.*</code>
+      <td>Le logo actuel est une image de 102 × 128 px (WebP) : remplacer <code>public/brands/lipton.*</code>
       (procédure 5.5)</td></tr>
     </tbody>
   </table>
@@ -1488,6 +1502,15 @@ curl -sI https://bsa-site-rho.vercel.app | grep -i x-robots-tag   <span class="c
     <li>Hauteur du premier écran de l'accueil en desktop (ou une photo Entreprises au format 4:5 avec plus de mur en
     haut).</li>
     <li>Salons, actualités, promotions par période : sections non créées faute de contenu.</li>
+    <li>Phrases gardées en attendant une décision (règle « BSA ne produit pas ») : « Production en France et dans
+    toute l'Europe » (premiers écrans de l'accueil et de <code>/sourcing</code>, bandeau du pied de page),
+    « en France et dans toute l'Europe » (chiffre « pays dans notre réseau », « Pourquoi BSA », « Comment ça marche »,
+    description de <code>/sourcing</code>), « nous lançons la commande ou la production » (étape 4 Sourcing), « Un
+    réseau d'usines qui produit pour vous ».</li>
+    <li><code>/assets/logo-bsa.jpg</code> (ancien logo des signatures d'e-mail et des modèles Brevo) : à remplacer ou
+    à garder.</li>
+    <li>Photos du camion : la remorque porte encore l'ancien logo « BSA » au pochoir ; à régénérer avec le nouveau
+    logo.</li>
   </ul>
 
   <h3 id="securite">7.2 Tâches de sécurité</h3>

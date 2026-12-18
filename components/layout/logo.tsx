@@ -2,12 +2,22 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * Logo BSA (fichiers d'origine, non modifiés) :
- * version noire sur fond clair, version blanche sur fond sombre.
+ * Logo BSA Company (charte du 10 décembre 2026, session 9) : NOIR sur fond clair, BLANC sur fond sombre
+ * (jamais le violet ni le dégradé dans les pages). Fichiers servis : public/brand/, générés depuis
+ * brand/bsa-company-2026/ par scripts/generate-logo-site.mjs (SVGO, tracés intacts).
+ *
+ * Règles de la charte, à respecter à chaque emploi :
+ * - version « petite taille » (coupes plus larges) sous 60 px de haut : c'est le cas partout sur le site
+ *   (en-tête 34 / 40 px, pied de page 48 px) ; au-delà, la version normale (brand/bsa-company-2026/svg/) ;
+ * - le mot COMPANY seulement au-dessus de 32 px de haut ; dessous, « BSA » seul (bsa-seul-*.svg) ;
+ * - marge vide de 2 jambages autour du logo (jambage = fût du B : 20,4 unités pour des capitales de 100 ;
+ *   le viewBox en contient déjà 7,25) : 10 px à 40 px de haut, 12 px à 48 px ;
+ * - jamais de cadre, d'ombre, de contour ni de déformation : la hauteur est fixée par `className`, la largeur suit
+ *   (`w-auto`, proportions du viewBox 273,41 × 159,39).
  */
 const sources = {
-  noir: "/brand/logo-bsa-noir.svg",
-  blanc: "/brand/logo-bsa-blanc.svg",
+  noir: "/brand/bsa-company-noir-petit.svg",
+  blanc: "/brand/bsa-company-blanc-petit.svg",
 } as const;
 
 export function Logo({
@@ -17,6 +27,7 @@ export function Logo({
   alt = "BSA Company",
 }: {
   tone?: "noir" | "blanc";
+  /** Hauteur (et seulement elle), ex. `h-[34px] md:h-10`. */
   className?: string;
   priority?: boolean;
   alt?: string;
@@ -24,14 +35,14 @@ export function Logo({
   return (
     <Image
       src={sources[tone]}
-      width={1860}
-      height={840}
+      width={2734}
+      height={1594}
       alt={alt}
       unoptimized
       preload={priority}
       loading={priority ? "eager" : undefined}
       draggable={false}
-      className={cn("h-auto select-none", className)}
+      className={cn("w-auto max-w-none select-none", className)}
     />
   );
 }

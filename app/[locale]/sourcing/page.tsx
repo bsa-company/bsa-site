@@ -9,7 +9,7 @@ import { DevisSection } from "@/components/sourcing/devis-section";
 import { MddSection } from "@/components/sourcing/mdd-section";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { OneShotBlock } from "@/components/sourcing/oneshot-block";
-import { OriginSection } from "@/components/sourcing/origin-section";
+import { NetworkSection } from "@/components/sourcing/network-section";
 import { RayonsGrid } from "@/components/sourcing/rayons-grid";
 import { SourcingHero } from "@/components/sourcing/sourcing-hero";
 import { pageMetadata } from "@/lib/seo";
@@ -48,7 +48,7 @@ export default async function SourcingPage() {
         </div>
       </section>
       <HowItWorks namespace="sourcingPage.steps" />
-      <OriginSection />
+      <NetworkSection />
       <DevisSection />
       <FaqSection namespace="sourcingPage.faq" structuredData />
       <FinalCta namespace="sourcingPage.cta" />

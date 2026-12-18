@@ -105,7 +105,7 @@ export function organizationJsonLd(locale: Locale) {
     legalName: company.legalName,
     alternateName: company.tradeName,
     url: absoluteUrl(locale, "/"),
-    logo: `${siteUrl}/brand/logo-bsa-noir.svg`,
+    logo: `${siteUrl}/brand/bsa-company-couleur.png`,
     email: site.email,
     telephone: site.phone.international,
     address: {

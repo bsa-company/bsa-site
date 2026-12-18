@@ -23,13 +23,22 @@ Cibles : DRH, office managers, services achats, services généraux.
 
 ### Chiffres validés (les SEULS autorisés)
 
-- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays de production, dont
-  8 validés par la direction (4 décembre 2026) : France, Espagne, Portugal, Italie, Allemagne, Belgique, Pays-Bas,
-  Lituanie** · des centaines d'enseignes et de clients servis · devis sous 48 h.
-  Formulation : « Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne,
-  la Belgique, les Pays-Bas et la Lituanie. » ; version courte : « Production en France et dans toute l'Europe »
-  (EN : « Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands
-  and Lithuania. » / « Made in France and across Europe »). Ne plus écrire « surtout la France, l'Espagne et le Portugal ».
+- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays dans notre réseau, dont
+  11 validés (session 9, 18 décembre 2026) : France, Espagne, Portugal, Italie, Allemagne, Belgique, Pays-Bas,
+  Pologne, Lituanie, Chine, Vietnam** · des centaines d'enseignes et de clients servis · devis sous 48 h.
+  Libellé du chiffre clé : « de pays dans notre réseau » (EN « of countries in our network »).
+- **BSA ne produit pas** (décision de Raphy, session 9) : BSA achète à des fournisseurs qui produisent dans ces pays.
+  Jamais « nous produisons », « où nous produisons », « nos pays de production », « fabriquons », « notre production »
+  (EN « we produce », « where we produce », « our factories ») ; « nos usines » s'écrit **« nos usines partenaires »**
+  (EN « our partner factories »). Montrer la puissance internationale de BSA sans rien qui la minimise : jamais
+  « intermédiaire », « négoce », « revendeur », « nous achetons » dans les textes du Sourcing ou du réseau.
+  Texte de la section réseau (au caractère près) : « Un réseau international. » / « Des fournisseurs partenaires dans
+  des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix. » (EN « An
+  international network. » / « Partner suppliers in dozens of countries, from France to China, to find the best
+  product at the best price. »). Phrases encore à valider (« Production en France et dans toute l'Europe »…) : § 9.
+- **« Chine » et « Vietnam » n'apparaissent QUE dans la carte et la liste du réseau** (section « Un réseau
+  international », accueil et /sourcing, FR et EN). **Jamais dans la partie Entreprises / goodies** (règle d'Isaac :
+  là-bas on dit « nos usines partenaires »). Contrôle : `tests/e2e/controle-textes.mjs`.
 - Entreprises : des dizaines de produits personnalisables · des milliers de salariés déjà équipés.
 
 **N'inventer jamais** de nom de client, témoignage, chiffre, logo partenaire ou certification, et ne jamais
@@ -74,12 +83,12 @@ Centralisées dans `lib/site.ts`
   (chargé à la demande) ; Lenis pour le défilement fluide ;
   GSAP + ScrollTrigger restent disponibles (`components/motion/gsap.ts`, import dynamique) pour la narration au
   défilement des pages univers. `prefers-reduced-motion` toujours respecté.
-- **Carte de l'Europe** (« Où nous produisons », accueil et /sourcing) : SVG statique rendu côté serveur, généré par
-  `scripts/generate-europe-map.mjs` (Natural Earth 1:50m via `world-atlas`, projection azimutale équivalente de Lambert
-  centrée sur 10° E / 52° N, EPSG:3035) : tracés dans `public/images/carte-europe.svg` (39 Ko, mis en cache,
-  référencés par `<use>` pour ne pas alourdir le HTML), dimensions et étiquettes dans
-  `components/visuals/europe-map-data.ts`. Seul un petit composant client (`europe-map-scope.tsx`) gère l'animation et
-  le survol. Le globe cobe (session 1) est supprimé.
+- **Carte du réseau** (« Un réseau international », accueil et /sourcing, session 9 ; remplace la carte de l'Europe) :
+  SVG statique rendu côté serveur, généré par `scripts/generate-network-map.mjs` (Natural Earth 1:50m via
+  `world-atlas`, projection Natural Earth 1 centrée sur 62° E, emprise longitude −12° à 136°, latitude 5° à 62°) :
+  tracés dans `public/images/carte-reseau.svg` (63 Ko, 23 Ko compressé, mis en cache, référencés par `<use>` pour ne
+  pas alourdir le HTML), dimensions et étiquettes dans `components/visuals/network-map-data.ts`. Seul un petit
+  composant client (`network-map-scope.tsx`) gère l'animation et le survol.
 - **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` posée sur Vercel le 9 décembre 2026 (environnement
   Production seulement). Valeur absente (prévisualisations, local) : les questions de FAQ
   sans réponse validée (et les pastilles « TODO-RAPHY ») restent visibles. Avec `production` : elles sont
@@ -277,32 +286,64 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 - **Bloc d'appel final sombre** (accueil, /sourcing) : photo du camion en gros plan, voile `plein` (75 %).
 - **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
   ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
-- **Carte « Où nous produisons »** (`components/visuals/europe-map.tsx`) : cadrage de l'Irlande aux pays baltes et à la
-  Pologne entiers (session 5) ; 8 pays de production en `#0A0A0A`, autres
-  pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer transparente ; étiquettes (France, Espagne, Italie, Allemagne,
-  Lituanie — celle-ci au-dessus du pays, alignée sur son bord est, pour ne pas le masquer) en
-  pastille noire bordée de blanc 1 px, 13 px 600, jamais superposées ni hors de la carte (vérifié de 320 à 1920 px, FR / EN) ; liste des 8 pays
-  (carré noir de 10 px, 15 px) ; survol souris d'un pays de la liste → contour blanc 2 px sur la carte, et inversement
-  (soulignement dans la liste) ; au défilement, les pays passent du gris au noir l'un après l'autre (80 ms, la France
-  d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`, `aria-label` qui cite les 8 pays.
+- **Section « Un réseau international »** (session 9, `components/sourcing/network-section.tsx`, même section sur
+  l'accueil — juste sous « Le groupe », sans marge haute en plus — et sur /sourcing, `id="reseau"`) : sur-titre
+  « Notre réseau », titre, texte et liste au-dessus (720 px au plus, à gauche), puis la carte
+  (`components/visuals/network-map.tsx`) sur **toute la largeur du conteneur**, sans cadre ni carte blanche, ratio de
+  la projection conservé (2,27:1). 11 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer =
+  fond de la section (clair). Chine = territoire ADM0 « CHN » de Natural Earth seul (Taïwan, Hong Kong, Macao gris).
+  Étiquettes en pastille noire bordée de blanc 1 px, 13 px 600 : France, Espagne, Italie, Allemagne, Pologne, Chine,
+  Vietnam à partir de 768 px ; **France, Chine, Vietnam seulement sous 768 px** (positions propres au mobile). Pas de
+  pastille sur Portugal, Belgique, Pays-Bas, Lituanie. Aucune pastille ne se chevauche ni ne sort de la carte, et à
+  partir de 768 px aucune ne masque un petit pays (`tests/e2e/carte-reseau.mjs` : 4 pages × 13 largeurs de 320 à
+  1920 px) ; sous 768 px, la pastille « France », plus large que le pays, recouvre la Belgique et les Pays-Bas
+  (et le Portugal à 320 px). Liste des 11 pays (carré noir de 10 px, 15 px, 2 colonnes : 6 + 5) ; survol souris d'un
+  pays de la liste → contour blanc 2 px sur la carte, et inversement ; au défilement, les pays passent du gris au noir
+  l'un après l'autre (80 ms, la France d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`,
+  `aria-label` « Carte du réseau international de BSA : 11 pays, de la France au Vietnam ».
 
-### Bandeau « Les marques que nous proposons » (partie C, revu en session 5) — `components/brands/`
+### Bandeau « Les marques que nous proposons » (partie C, revu en session 9) — `components/brands/`
 
-Fond blanc, bordures haute et basse gris 200, 112 px au minimum, sur-titre centré. Logos en **version monochrome
-`#1A1A1A` à réserves ajourées** (`public/brands/mono/`, générés par `scripts/generate-brand-mono.mjs` ; seule exception
-à la palette A1, dans les fichiers des logos), opacité 0,7 ; au survol (souris uniquement, 200 ms), logo d'origine en
-couleurs à 100 % (jamais téléchargé en mobile). Plus de `filter: grayscale()`. **Équilibrage par surface**
+Fond blanc, bordures haute et basse gris 200, 112 px au minimum, sur-titre centré. Les 22 logos s'affichent
+**toujours dans leurs couleurs d'origine, à 100 %**, sur tous les écrans (seule exception à la palette A1, dans les
+fichiers des logos) ; **aucun changement au survol** (la pause du défilement au survol reste). Plus de version
+monochrome (`public/brands/mono/` et `scripts/generate-brand-mono.mjs` supprimés en session 9). Un logo doit rester
+lisible sur le fond : si une version officielle est blanche ou trop claire, prendre la version officielle pour fond
+clair de la même marque (source dans `docs/marques.md`) ; **ne jamais recolorer un logo de marque**. Fichiers : SVG en
+priorité, sinon WebP ≤ 30 Ko (Ariel 17 Ko et Lipton 5 Ko, WebP sans perte). **Équilibrage par surface**
 (`logoSize()` de `lib/brands.ts`) : jusqu'à 44 px de haut pour les emblèmes compacts, environ 28 px pour les logotypes
-très larges, 160 px de large au maximum, correction `weight` à l'œil. Espacés de 64 px ; boucle de 40 s, pause au
-survol, fondu de 80 px sur les bords ; mouvement réduit : grille statique (les 22 logos) ; dessous « Et des centaines
-d'autres marques. » (14 px). Même règle pour les logos des pages rayons. `alt` « Logo Barilla » (le logo couleur
-superposé a un `alt` vide), copie de boucle en `aria-hidden`. Sources et méthode : `docs/marques.md`.
+très larges, 160 px de large au maximum, correction `weight` à l'œil (réglée en session 5, inchangée). Espacés de
+64 px ; boucle de 40 s, pause au survol, fondu de 80 px sur les bords ; mouvement réduit : grille statique (les 22
+logos) ; dessous « Et des centaines d'autres marques. » (14 px). Même règle pour les logos des pages rayons. `alt`
+« Logo Barilla », copie de boucle en `aria-hidden`. Sources et méthode : `docs/marques.md`.
 Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « partenaires », « distributeur officiel », « agréé ».
 
-### Logo BSA
+### Logo BSA Company (charte du 10 décembre 2026, intégrée en session 9)
 
-`public/brand/logo-bsa-noir.svg` sur fond clair, `logo-bsa-blanc.svg` sur fond sombre. Ne jamais modifier les
-fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le sélecteur d'univers la remplace.
+- **Sources** : `brand/bsa-company-2026/` (`svg/`, `png/`, `icones/`, « Fiche logo BSA Company.pdf », « A lire - quel
+  fichier utiliser.txt »). **Ne jamais modifier les fichiers officiels**. Seules exceptions, créées en session 9 :
+  `svg/bsa-company-noir-petit.svg` et `svg/bsa-seul-noir.svg`, copies de `bsa-company-couleur-petit.svg` et
+  `bsa-seul-couleur.svg` dont **seul le remplissage change** (dégradé → `#0A0A0A` plein, tracés identiques).
+  L'ancien logo (« BSA » au pochoir dans un cadre) est dans `brand/archive-ancien-logo/` (non servi).
+- **Règles de la charte** : marge vide de 2 jambages autour du logo (jambage = fût du B, 20,4 unités pour des
+  capitales de 100 ; le `viewBox` en contient déjà 7,25) ; le mot COMPANY seulement au-dessus de 32 px de haut,
+  sinon « BSA » seul (`bsa-seul-*`) ; sous 60 px, version « petite taille » (`*-petit`) ; jamais de cadre, d'ombre,
+  de contour ni de déformation.
+- **Sur le site** (décision BSA) : logo **NOIR sur fond clair, BLANC sur fond sombre**, jamais de violet ni de dégradé
+  dans les pages. En-tête : `bsa-company-noir-petit.svg`, **40 px de haut dès 768 px, 34 px en mobile**, largeur
+  automatique ; pied de page : `bsa-company-blanc-petit.svg`, 48 px. Aucun en-tête n'est posé sur un fond sombre ou
+  une photo. Composant `components/layout/logo.tsx` (la hauteur seule est fixée par `className`).
+- **Fichiers servis** (`public/brand/`), produits par `scripts/generate-logo-site.mjs` : les deux SVG petite taille
+  optimisés par SVGO **sans toucher aux tracés** (rendu identique au pixel près, Chromium et WebKit) ;
+  `bsa-company-couleur.png` (1 200 px, fond blanc) pour le JSON-LD Organization ; `public/og-image.png` (1 200 × 630,
+  logo blanc de 260 px de haut sur `#0A0A0A`, ligne « Sourcing pour la grande distribution et équipement des
+  entreprises » en IBM Plex Sans `#A3A3A3`).
+- **Favicon et icônes** : fichiers officiels en couleur (`icones/`), copiés sans retouche : `app/icon.svg`,
+  `app/favicon.ico`, `app/apple-icon.png`, `public/icone-192.png`, `public/icone-512.png` (manifest, sans icône
+  « maskable » : le symbole sort de la zone de sécurité d'un masque rond).
+- **`/assets/logo-bsa.jpg`** (ancien logo, signatures d'e-mail et modèles Brevo) : **conservé tel quel**, décision
+  attendue de BSA (§ 9).
+- Pas de recherche factice : le sélecteur d'univers la remplace.
 
 ## 4. Composants
 
@@ -313,11 +354,12 @@ fichiers du logo (`brand/logo-bsa/` = sources). Pas de recherche factice : le s�
 | `components/ui/accordion.tsx` | FAQ : une question ouverte à la fois, + → ×, hauteur en 250 ms, réponses `inert` fermées |
 | `components/visuals/media.tsx` | Emplacement photo (A2) ; `lib/media.ts` détecte le fichier au build |
 | `components/visuals/art-directed-media.tsx` | Photo de premier écran 16:9 / 4:5 (`<picture>`, préchargement par requête média) |
-| `components/visuals/europe-map.tsx` (+ `europe-map-scope.tsx`, `europe-map-data.ts`, `public/images/carte-europe.svg`) | Carte de l'Europe et liste des pays de production (A11) |
-| `components/brands/*` | Bandeau des marques, logo d'une marque (règle C) |
+| `components/visuals/network-map.tsx` (+ `network-map-scope.tsx`, `network-map-data.ts`, `public/images/carte-reseau.svg`) | Carte « Un réseau international » et liste des 11 pays (A11) |
+| `components/brands/*` | Bandeau des marques, logo d'une marque en couleurs (règle C) |
+| `components/layout/logo.tsx` | Logo BSA Company, noir ou blanc, petite taille (§ 3, Logo) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
-| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `origin-section`, `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
+| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `network-section` (« Un réseau international », accueil et Sourcing), `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
 | `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
 | `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo ; règles de netteté § 4), `use-crisp-logo` (logo déposé réduit à sa taille exacte), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
 | `components/legal/company-identity.tsx` | Identité légale de BSA (raison sociale, SARL, capital, siège, SIREN / RCS, TVA, téléphone, e-mail), partagée par les mentions légales et la confidentialité ; données dans `lib/site.ts` (`company`), aussi utilisées par le JSON-LD Organization de l'accueil (`organizationJsonLd()`, `lib/seo.ts`) |
@@ -407,9 +449,10 @@ dans un `Suspense` (pages statiques) :
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
 
 **Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
-`generate-europe-map.mjs` (régénère la carte ; dépendances de développement `d3-geo`, `topojson-client`, `world-atlas`) ;
-`generate-brand-mono.mjs [clé…]` (versions monochromes des logos de marques, session 5, voir `docs/marques.md`) ;
-`generate-documentation.mjs` (documentation PDF de passation, session 7, voir § 10 septies).
+`generate-network-map.mjs` (régénère la carte du réseau, session 9 ; dépendances de développement `d3-geo`,
+`topojson-client`, `world-atlas`) ; `generate-logo-site.mjs` (fichiers du logo servis, image de partage, session 9 ;
+`DOC_TOOLS` avec playwright, svgo et @fontsource/ibm-plex-sans) ; `generate-documentation.mjs` (documentation PDF de
+passation, session 7, voir § 10 septies).
 
 ## 5. Structure des dossiers
 
@@ -419,15 +462,16 @@ app/
   api/formulaires/     route des formulaires (session 4)
   global-not-found.tsx globals.css sitemap.ts robots.ts manifest.ts icon.svg apple-icon.png favicon.ico
 apps-script/           Code.gs (script Google du compte contact@, sans secret)
-brand/logo-bsa/        sources du logo (ne pas modifier)
+brand/bsa-company-2026/ sources du logo BSA Company (ne pas modifier) ; brand/archive-ancien-logo/ : ancien logo
 components/            ui/, layout/, home/, sourcing/, entreprises/, configurateur/, forms/, legal/, brands/, visuals/, motion/
 docs/                  images-a-generer.md, marques.md, formulaires-mise-en-place.md, migration-domaine.md, documentation/ (PDF de passation, session 7), captures/ (+ reference*, non versionné)
 tests/                 apps-script.test.mjs, apps-script/ (faux services Google, faux serveur), e2e/ (Playwright)
-scripts/               optimize-images.mjs, generate-europe-map.mjs, generate-brand-mono.mjs
+scripts/               optimize-images.mjs, generate-network-map.mjs, generate-logo-site.mjs, generate-documentation.mjs
 i18n/                  routing.ts, navigation.ts, request.ts
 lib/                   site.ts, seo.ts, fonts.ts, rayons.ts (+ pôles), rayon-slugs.ts, pole-slugs.ts, brands.ts, media.ts, universe.ts, utils.ts, devis/, formulaires/, configurateur/
 messages/              fr.json, en.json (tous les textes)
-public/brands/         logos des marques en couleurs (sources : docs/marques.md) ; mono/ : versions monochromes
+public/brands/         logos des marques en couleurs (sources : docs/marques.md)
+public/brand/          logo BSA Company servi (SVG noir et blanc petite taille, PNG couleur du JSON-LD)
 public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/, configurateur/)
 public/assets/         logo-bsa.jpg de l'ancien site, gardé à la même adresse (signatures d'e-mail, modèles Brevo)
 proxy.ts               langue (next-intl) + 404 des rayons inconnus
@@ -441,7 +485,7 @@ proxy.ts               langue (next-intl) + 404 des rayons inconnus
   `common`, `header`, `menu`, `rayons`, `poles`, `devis` (voir `CLIENT_NAMESPACES` dans le layout) ; les autres
   (`configurateur`, `devisEntreprises`) sont fournis localement par `<ScopedIntl>` (chemins imbriqués possibles,
   ex. `configurateur.products`).
-- **Modules CSS** : tous importés aussi dans le layout (`brands`, `hero-split`, `europe-map`) → une seule feuille commune.
+- **Modules CSS** : tous importés aussi dans le layout (`brands`, `hero-split`, `network-map`) → une seule feuille commune.
   Sinon, quand Next précharge une page liée (prefetch), il précharge sa feuille propre sur la page courante qui ne
   l'utilise pas (« preloaded but not used », avertissement console). Ajouter tout nouveau module CSS au layout.
 - Nombres affichés : `formatNumber()` (`lib/utils.ts`) remplace l'espace fine U+202F d'Intl par U+00A0.
@@ -495,6 +539,18 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - [ ] **Hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte au-dessus des
       produits NOVA, § 10 bis) — ou une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
+- [ ] **Phrases non réécrites en session 9** (règle « BSA ne produit pas », § 1 ; propositions dans le rapport de la
+      session 9) : « Production en France et dans toute l'Europe » / « Made in France and across Europe » (premiers
+      écrans de l'accueil et de /sourcing, bandeau du pied de page), « en France et dans toute l'Europe » (sous-titre
+      du chiffre « Des dizaines de pays dans notre réseau », « Pourquoi BSA », étape 2 de « Comment ça marche »,
+      description de /sourcing) — trop restrictif depuis que le réseau va jusqu'en Asie ; « nous lançons la commande ou
+      la production » / « we place the order or start production » (étape 4 Sourcing) ; « Un réseau d'usines qui
+      produit pour vous » / « A factory network that produces for you » ; les mentions de « production » des étapes
+      MDD (l'usine produit : conformes à la règle, gardées).
+- [ ] **`/assets/logo-bsa.jpg`** (ancien logo, signatures d'e-mail et modèles Brevo) : à remplacer par BSA (même
+      adresse, nouveau fichier) ou à garder.
+- [ ] **Photos du camion** (`accueil/sourcing.webp`, `sourcing/hero.webp`, `commun/camion-gros-plan.webp`) : la
+      remorque porte encore l'**ancien logo** « BSA » au pochoir ; à régénérer avec le nouveau logo blanc.
 
 ## 10. État à la fin de la session 2 (3 décembre 2026)
 

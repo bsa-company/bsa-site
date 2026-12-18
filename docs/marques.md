@@ -8,32 +8,31 @@ Formulation obligatoire sur le site : **« Les marques que nous proposons »** (
 - Traitement appliqué à chaque fichier : nettoyage de sécurité (suppression de `script`, `foreignObject`, métadonnées,
   attributs `on*`, liens externes), `viewBox` recadré au plus près du dessin, compactage des espaces.
   **Aucune modification du dessin, des couleurs ni des proportions.**
-- Lipton (SVG à image matricielle intégrée) a été exporté en PNG à 3 × la taille d'affichage. Haribo : depuis la
+- Lipton (SVG à image matricielle intégrée) a été exporté en PNG à 3 × la taille d'affichage (WebP sans perte depuis
+  la session 9, comme Ariel). Haribo : depuis la
   session 5, SVG vectoriel tiré du fichier Commons (lettres, liseré blanc et reflets ; les deux ombres matricielles,
   174 Ko, sont retirées). Ariel : PNG refait en session 5 depuis le fichier 350 × 350 du site (recadré, 127 × 132).
 
-## Versions monochromes (session 5)
+## Affichage en couleurs (session 9, 18 décembre 2026)
 
-Le bandeau et les pages rayons affichent une **version monochrome `#1A1A1A`** de chaque logo
-(`public/brands/mono/<clé>.svg`), à 0,7 d'opacité ; le logo d'origine en couleurs apparaît au survol (desktop,
-souris), et n'est jamais téléchargé en mobile. Le filtre `grayscale()` est abandonné : il transformait les logos à
-pastille (Lipton, Nivea, LU) en pavés gris.
+Le bandeau et les pages rayons affichent **toujours le logo officiel en couleurs d'origine, à 100 %**, sur tous les
+écrans, sans changement au survol (la pause du défilement au survol reste). Les versions monochromes de la session 5
+(`public/brands/mono/`, `scripts/generate-brand-mono.mjs`) sont supprimées.
 
-- **Réserves conservées** : ce qui est blanc dans le logo (texte d'une pastille, liseré) devient **ajouré**
-  (transparent), le reste devient `#1A1A1A` (`scripts/generate-brand-mono.mjs` : le dessin d'origine sert de masque
-  SVG, même `viewBox`, rien n'est redessiné). Réglages : liseré jaune de Bonduelle et signature jaune de LU ajourés,
-  reflets de Haribo supprimés.
-- **Ariel et Lipton** (PNG uniquement) : vectorisés avec potrace (outil de développement, hors dépendances du projet).
-  Ariel depuis le fichier 350 × 350 du site ; Lipton depuis le PNG 102 × 128 (le site liptonteas.com refuse les
-  requêtes automatiques) : la carte, l'anneau et « Lipton » restent lisibles à 44 px, à remplacer par un SVG officiel
-  si BSA l'obtient.
-- **Équilibrage par surface** (`logoSize()` de `lib/brands.ts`) : hauteur = 44 × ratio^-0,4, entre 28 et 44 px,
-  largeur ≤ 160 px, puis correction `weight` à l'œil sur la version monochrome. Emblèmes compacts (LU, Pringles,
+- **Lisibilité** : chaque logo doit rester bien visible sur le fond du bandeau (blanc) et des pages rayons (`#FAFAF8`).
+  Si une version officielle est blanche ou trop claire, prendre la version officielle prévue pour fond clair de la
+  même marque. **Ne jamais recolorer un logo de marque.** Contrôle de la session 9 : les 22 logos sont lisibles sur
+  blanc (Pringles : visage blanc, comme sur les emballages ; sourcils, yeux, moustache et bandeau rouge ressortent).
+- **Poids** : SVG en priorité ; sinon WebP ≤ 30 Ko. Ariel (127 × 132) et Lipton (102 × 128), qui n'existent qu'en
+  image matricielle, sont en **WebP sans perte** (`ariel.webp` 17 Ko, `lipton.webp` 5 Ko ; pixels visibles identiques
+  aux anciens PNG).
+- **Équilibrage par surface** (`logoSize()` de `lib/brands.ts`), inchangé depuis la session 5 : hauteur = 44 ×
+  ratio^-0,4, entre 28 et 44 px, largeur ≤ 160 px, puis correction `weight` à l'œil. Emblèmes compacts (LU, Pringles,
   Lay's, Nivea, Lipton, Ariel) : 40 à 44 px de haut ; logotypes larges (Coca-Cola, Nescafé, Kellogg's…) : 28 à 30 px ;
   Garnier et Ferrero bornés par la largeur de 160 px.
-- Contrôle : `docs/captures/session-5/marques-*.png` (bandeau 1440 et 390 px, survol, les 22 logos).
-- Nouveau logo : déposer le SVG couleur dans `public/brands/`, lancer `node scripts/generate-brand-mono.mjs <clé>`,
-  ajouter la marque dans `lib/brands.ts` (dimensions du `viewBox`, `mono`, `weight`).
+- Contrôle : `docs/captures/session-9/` (bandeau, 1440 et 390 px, Chromium et WebKit).
+- Nouveau logo : déposer le SVG officiel en couleurs dans `public/brands/` (nettoyé, `viewBox` au plus près du
+  dessin), ajouter la marque dans `lib/brands.ts` (dimensions du `viewBox`, `weight`).
 - Date de récupération : **3 décembre 2026**, sauf Pringles et Lindt (**4 décembre 2026**, Brandfetch, téléchargés
   manuellement par BSA).
 
@@ -56,18 +55,18 @@ pastille (Lipton, Nivea, LU) en pavés gris.
 | Coca-Cola | `coca-cola.svg` | https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg | Source indiquée : coca-cola.com. Domaine public. |
 | Red Bull | `red-bull.svg` | https://commons.wikimedia.org/wiki/File:Logo_of_Red_bull.svg | Source indiquée : redbull.com. **Mot-symbole seul**, sans les taureaux ni le soleil (redbull.com refuse les requêtes automatiques). |
 | Nescafé | `nescafe.svg` | https://commons.wikimedia.org/wiki/File:Nescaf%C3%A9_wordmark.svg | Copie du fichier officiel `LOGO-black.svg` de nescafe.com. Domaine public. |
-| Lipton | `lipton.png` | https://www.liptonteas.com/fr/nos-marques/portfolio/lipton/ — symbole `#lipton` de la planche SVG du site (https://www.lipton.com/ redirige vers cette page) | Site officiel (LIPTON Teas and Infusions). Nouveau logo : le fichier Commons s'intitule « Lipton logo (2014-2026) », donc ancien. Exporté en PNG 102 × 128. |
+| Lipton | `lipton.webp` | https://www.liptonteas.com/fr/nos-marques/portfolio/lipton/ — symbole `#lipton` de la planche SVG du site (https://www.lipton.com/ redirige vers cette page) | Site officiel (LIPTON Teas and Infusions). Nouveau logo : le fichier Commons s'intitule « Lipton logo (2014-2026) », donc ancien. Exporté en PNG 102 × 128, puis en WebP sans perte (session 9). |
 | Garnier | `garnier.svg` | https://commons.wikimedia.org/wiki/File:Garnier_wordmark.svg | Source indiquée : garnier.com. Domaine public. |
 | Nivea | `nivea.svg` | https://commons.wikimedia.org/wiki/File:NIVEA_logo_2021.svg | Source indiquée : beiersdorf.com. Domaine public. |
 | Dove | `dove.svg` | https://commons.wikimedia.org/wiki/File:Dove_wordmark.svg | Source indiquée : Dove. **Mot-symbole seul** : la colombe disponible sur Commons est un redessin par un tiers (CC BY-SA), non retenue ; dove.com refuse les requêtes automatiques. |
 | Colgate | `colgate.svg` | https://commons.wikimedia.org/wiki/File:Colgate_logo.svg | Mot-symbole **monochrome** (noir) ; la version blanche sur rectangle rouge n'est pas disponible en accès libre. Domaine public. |
 | Gillette | `gillette.svg` | https://www.gillette.fr/fr-fr — logo SVG de l'en-tête du site (`#brandLogoIcon`) | Site officiel. |
-| Ariel | `ariel.png` | https://www.ariel.co.uk/en-gb/static/images/logo.png (logo de l'en-tête de https://www.ariel.co.uk/en-gb) | Site officiel P&G (ariel.fr présente un certificat invalide). Original 350 × 350 recadré au plus près, 127 × 132 px (session 5). |
+| Ariel | `ariel.webp` | https://www.ariel.co.uk/en-gb/static/images/logo.png (logo de l'en-tête de https://www.ariel.co.uk/en-gb) | Site officiel P&G (ariel.fr présente un certificat invalide). Original 350 × 350 recadré au plus près, 127 × 132 px (session 5), en WebP sans perte depuis la session 9. |
 
 ## Réserves
 
-- **Red Bull, Dove** : mot-symbole seul ; **Colgate** : version monochrome. Acceptables en l'état (le bandeau est
-  monochrome), à remplacer si BSA obtient les fichiers complets.
+- **Red Bull, Dove** : mot-symbole seul ; **Colgate** : version monochrome (noire). À remplacer si BSA obtient les
+  fichiers complets (le bandeau est en couleurs depuis la session 9).
 - Historique : Pringles (aucune source du logo actuel en accès libre) et Lindt (PNG basse définition) étaient en
   attente depuis la session 2 ; fichiers fournis par BSA le 4 décembre 2026.
 

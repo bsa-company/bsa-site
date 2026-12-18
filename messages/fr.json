@@ -210,7 +210,7 @@
       },
       {
         "value": "Des dizaines",
-        "label": "de pays de production",
+        "label": "de pays dans notre réseau",
         "sub": "en France et dans toute l'Europe"
       },
       {
@@ -227,11 +227,12 @@
       }
     ]
   },
-  "productionMap": {
-    "title": "Où nous produisons",
-    "text": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie.",
-    "alt": "Carte de l'Europe. En noir, nos pays de production : la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie.",
-    "listLabel": "Nos pays de production",
+  "networkMap": {
+    "eyebrow": "Notre réseau",
+    "title": "Un réseau international.",
+    "text": "Des fournisseurs partenaires dans des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix.",
+    "alt": "Carte du réseau international de BSA : 11 pays, de la France au Vietnam",
+    "listLabel": "Pays de notre réseau",
     "countries": {
       "fr": "France",
       "es": "Espagne",
@@ -240,7 +241,10 @@
       "de": "Allemagne",
       "be": "Belgique",
       "nl": "Pays-Bas",
-      "lt": "Lituanie"
+      "pl": "Pologne",
+      "lt": "Lituanie",
+      "cn": "Chine",
+      "vn": "Vietnam"
     }
   },
   "images": {
@@ -300,7 +304,7 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
+        "a": "Des dizaines de pays, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
       },
       {
         "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
@@ -458,11 +462,6 @@
           "chip": "Un seul interlocuteur"
         }
       ]
-    },
-    "origin": {
-      "eyebrow": "Notre réseau",
-      "title": "Où nous produisons.",
-      "text": "Des dizaines de pays de production, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie."
     },
     "devis": {
       "eyebrow": "Devis rapide",

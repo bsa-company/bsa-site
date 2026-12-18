@@ -210,7 +210,7 @@
       },
       {
         "value": "Dozens",
-        "label": "of production countries",
+        "label": "of countries in our network",
         "sub": "in France and across Europe"
       },
       {
@@ -227,11 +227,12 @@
       }
     ]
   },
-  "productionMap": {
-    "title": "Where we produce",
-    "text": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
-    "alt": "Map of Europe. In black, our production countries: France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania.",
-    "listLabel": "Our production countries",
+  "networkMap": {
+    "eyebrow": "Our network",
+    "title": "An international network.",
+    "text": "Partner suppliers in dozens of countries, from France to China, to find the best product at the best price.",
+    "alt": "Map of BSA's international network: 11 countries, from France to Vietnam",
+    "listLabel": "Countries in our network",
     "countries": {
       "fr": "France",
       "es": "Spain",
@@ -240,7 +241,10 @@
       "de": "Germany",
       "be": "Belgium",
       "nl": "Netherlands",
-      "lt": "Lithuania"
+      "pl": "Poland",
+      "lt": "Lithuania",
+      "cn": "China",
+      "vn": "Vietnam"
     }
   },
   "images": {
@@ -300,7 +304,7 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania. We work with a network of hundreds of partner factories."
+        "a": "Dozens of countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania. We work with a network of hundreds of partner factories."
       },
       {
         "q": "Can you develop our private-label products?",
@@ -458,11 +462,6 @@
           "chip": "One point of contact"
         }
       ]
-    },
-    "origin": {
-      "eyebrow": "Our network",
-      "title": "Where we produce.",
-      "text": "Dozens of production countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania."
     },
     "devis": {
       "eyebrow": "Quick quote",

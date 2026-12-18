@@ -1,0 +1,20 @@
+LOGO BSA COMPANY : QUEL FICHIER UTILISER
+
+Site, document, présentation          bsa-company-couleur
+Petit format (en-tête, signature)     bsa-company-couleur-petit
+Très petit format                     bsa-seul-couleur (sans le mot COMPANY)
+Sur un fond sombre                    bsa-company-blanc, bsa-company-blanc-petit, bsa-seul-blanc
+Impression en une seule couleur       bsa-company-violet ou bsa-company-noir
+Photo de profil, tampon, icône        symbole-couleur, symbole-blanc, symbole-noir
+Onglet d'un site                      dossier « icones »
+
+Dossier « svg » : pour un imprimeur, un graphiste ou un site. Reste net à toutes les tailles.
+Dossier « png » : pour Word, PowerPoint ou un mail. Fond transparent.
+
+LES RÈGLES
+- Le dégradé va de gauche à droite, de #4324A0 à #A653C5. Il ne change pas.
+- Toujours laisser une marge vide autour du logo.
+- Pas de cadre, d'ombre, de contour ni de déformation. Pas d'autre couleur que le dégradé, le violet, le noir et le blanc.
+
+COULEURS
+Violet profond #4324A0    Violet texte #5A2FA8    Mauve #A653C5    Nuit #0B1F2A    Plâtre #EDE6DF

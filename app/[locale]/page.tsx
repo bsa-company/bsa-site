@@ -11,6 +11,7 @@ import { GroupSection } from "@/components/home/group-section";
 import { HeroSplit } from "@/components/home/hero-split";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { WhyBsa } from "@/components/home/why-bsa";
+import { NetworkSection } from "@/components/sourcing/network-section";
 import { RayonsGrid } from "@/components/sourcing/rayons-grid";
 import { jsonLd, organizationJsonLd, pageMetadata } from "@/lib/seo";
 
@@ -49,6 +50,8 @@ export default async function HomePage() {
       <EntreprisesPoles />
       <HowItWorks />
       <GroupSection />
+      {/* Même fond que « Le groupe » : pas de marge haute en plus (l'écart entre les deux reste celui de deux sections) */}
+      <NetworkSection className="pt-0" />
       <WhyBsa />
       <FaqSection />
       <FinalCta />

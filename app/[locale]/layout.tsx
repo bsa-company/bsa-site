@@ -17,7 +17,7 @@ import "../globals.css";
 // (prefetch), il précharge aussi sa feuille propre sur la page courante, qui ne l'utilise pas (avertissement console).
 import "@/components/brands/brands.module.css";
 import "@/components/home/hero-split.module.css";
-import "@/components/visuals/europe-map.module.css";
+import "@/components/visuals/network-map.module.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

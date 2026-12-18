@@ -181,10 +181,13 @@ function typographie(html) {
 }
 
 const content = typographie(readFileSync(join(DIR, "contenu.html"), "utf8"));
-const logo = readFileSync(join(ROOT, "public/brand/logo-bsa-noir.svg"), "utf8")
+// Couverture : logo de 52 mm de large (≈ 114 px de haut), donc la version normale (charte : « petite taille » sous 60 px),
+// officielle, noire ; ses identifiants sont préfixés pour ne pas entrer en conflit avec les autres SVG du document.
+const logo = readFileSync(join(ROOT, "brand/bsa-company-2026/svg/bsa-company-noir.svg"), "utf8")
   .replace(/<\?xml[^>]*>/, "")
   .replace(/<title>[^<]*<\/title>/, "")
-  .replace(/ width="\d+" height="\d+"/, ' role="img" aria-label="BSA Company"');
+  .replace(/id="([^"]+)"/g, 'id="logo-$1"')
+  .replace(/url\(#([^)]+)\)/g, "url(#logo-$1)");
 
 // Annexes : arborescence + fichiers clés.
 const tree = repositoryTree();
@@ -243,8 +246,8 @@ const cover = `
     comptes, formulaires, procédures, dépannage et code.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>1.0</dd></div>
-    <div><dt>Date</dt><dd>9 décembre 2026</dd></div>
+    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Date</dt><dd>18 décembre 2026</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
     <div><dt>Dépôt</dt><dd>https://github.com/bsa-company/bsa-site</dd></div>
@@ -260,7 +263,7 @@ const page = (pages) => `<!doctype html>
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 1.0, 9 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 1.1, 18 décembre 2026.">
 <style>
 /*FONTS*/
 ${css}
@@ -349,7 +352,7 @@ for (let index = 1; index <= doc.numPages; index++) {
   const text = (await pdfPage.getTextContent()).items.map((item) => item.str).join(" ");
   fullText += `\n${text}`;
   // En-tête et numéro de page mis à part, une page doit avoir du texte.
-  const meaningful = text.replace("BSA – Documentation site", "").replace(/Version 1\.0 · 9 décembre 2026/, "").replace(/\d+/g, "").trim();
+  const meaningful = text.replace("BSA – Documentation site", "").replace(/Version 1\.1 · 18 décembre 2026/, "").replace(/\d+/g, "").trim();
   if (!meaningful) blankPages.push(index);
 }
 const textFile = join(tmpdir(), "documentation-site-bsa-texte.txt");

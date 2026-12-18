@@ -27,7 +27,10 @@ Dans le HTML, chaque emplacement porte `data-image-slot="…"` (colonne « Empla
   la direction (les marques citées dans `docs/marques.md`). L'univers Entreprises utilise une marque fictive
   (« NOVA ») pour illustrer la personnalisation.
 - **Logo BSA** : les générateurs déforment les logos. Générer une zone vierge, puis incruster le vrai logo depuis
-  `brand/logo-bsa/png/logo-bsa-blanc-2048.png` (fond sombre) ou `logo-bsa-noir-2048.png` (fond clair).
+  `brand/bsa-company-2026/png/bsa-company-blanc.png` (fond sombre) ou `bsa-company-noir.png` (fond clair), en
+  respectant la charte (marge de 2 jambages, version « petite taille » sous 60 px de haut).
+  **Session 9** : les photos du camion (`accueil/sourcing.webp`, `sourcing/hero.webp`, `commun/camion-gros-plan.webp`)
+  portent encore l'**ancien logo** « BSA » au pochoir (`brand/archive-ancien-logo/`) : à régénérer avec le nouveau.
 - **Textes alternatifs** : FR et EN, descriptifs, dans `messages/*.json` → `images.*`.
 
 ---

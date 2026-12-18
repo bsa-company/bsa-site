@@ -37,7 +37,7 @@ export async function SiteFooter() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-4">
             <Link href="/" aria-label={t("common.homeLink")} className="inline-block">
-              <Logo tone="blanc" alt="" className="w-28" />
+              <Logo tone="blanc" alt="" className="h-12" />
             </Link>
             <p className="mt-6 max-w-sm text-[1.25rem] leading-7 text-white">{t("footer.tagline")}</p>
             <ul className="mt-7 flex gap-2.5">

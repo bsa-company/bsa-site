@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
-/** Repris de brand/logo-bsa/favicon/site.webmanifest. */
+/**
+ * Icônes officielles du logo BSA Company (brand/bsa-company-2026/icones/, copiées sans retouche, session 9).
+ * Pas d'icône « maskable » : le symbole des fichiers officiels n'est pas dans la zone de sécurité d'un masque rond.
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "BSA Company",
@@ -11,9 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#fcfcfb",
     theme_color: "#0e0f12",
     icons: [
-      { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icone-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icone-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
     ],
   };
 }

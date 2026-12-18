@@ -232,7 +232,7 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
             </button>
 
             <Link href="/" onClick={closeMenu} aria-label={t("common.homeLink")} className="flex min-h-11 shrink-0 items-center rounded-field">
-              <Logo priority alt="" className="w-[4.25rem] lg:w-[5.25rem]" />
+              <Logo priority alt="" className="h-[34px] md:h-10" />
             </Link>
 
             <UniverseSwitch current={universe} onNavigate={closeMenu} className="hidden flex-1 lg:block lg:max-w-[38rem]" />
