@@ -1,12 +1,25 @@
 /**
  * BSA Company — formulaires du site → Google Sheet « Demandes site BSA » (compte contact@bsa-company.com).
  *
- * Publié en « application web » (Exécuter en tant que : moi / Accès : tout le monde). La route du site
- * (/api/formulaires, sur Vercel) envoie ici chaque demande déjà contrôlée ; ce script :
+ * Publié en « application web » (Exécuter en tant que : moi / Accès : tout le monde). Les routes du site (sur Vercel)
+ * envoient ici chaque demande déjà contrôlée ; ce script :
  *   1. vérifie le secret partagé (Propriétés du script → SECRET) ;
  *   2. enregistre le logo éventuel dans le dossier Drive privé « Logos devis site BSA » ;
  *   3. ajoute une ligne en bas de l'onglet du formulaire ;
  *   4. envoie un e-mail d'alerte à contact@ (« Répondre à » = l'e-mail du visiteur).
+ *
+ * Formulaires (`form`) et onglets :
+ *   - sourcing    → « Devis Sourcing »  (route /api/formulaires, devis Sourcing) ;
+ *   - oneshot     → « One Shot »        (route /api/formulaires, inscription One Shot) ;
+ *   - demande     → « Demandes Entreprises » (route /api/demande, session 12) : formulaire unique de la partie
+ *                   Entreprises (devis, catalogue à vos couleurs, échantillons, rappel, objet sur mesure, dossier
+ *                   fournisseur, accès à l'espace client, question). Objet et corps de l'alerte construits par la route
+ *                   (corps complet de la demande, dont le JSON) ; logo enregistré dans Drive et joint à l'alerte s'il
+ *                   fait au plus 3 Mo. DÉDOUBLONNAGE : une demande dont l'identifiant figure déjà dans la colonne
+ *                   « Identifiant » n'est pas réenregistrée (ni ligne, ni logo, ni e-mail) : réponse {ok:true, doublon:true} ;
+ *   - entreprises → « Devis Entreprises » : ancien devis Entreprises (sessions 4 à 11), gardé pour l'historique et pour
+ *                   la compatibilité ; le site ne l'écrit plus depuis la session 12.
+ * Tout onglet manquant est créé à la première demande (et par initialiser()).
  *
  * AUCUN SECRET DANS CE FICHIER : il est versionné dans un dépôt PUBLIC (apps-script/Code.gs).
  * Propriétés du script (Paramètres du projet → Propriétés du script) :
@@ -23,6 +36,10 @@ var NOM_DOSSIER_LOGOS = "Logos devis site BSA";
 var DESTINATAIRE_PAR_DEFAUT = "contact@bsa-company.com";
 var FUSEAU = "Europe/Paris";
 var LONGUEUR_MAX_CELLULE = 5000;
+/** Corps d'une alerte « demande » : 50 000 caractères au plus. */
+var LONGUEUR_MAX_CORPS = 50000;
+/** Logo joint à l'alerte d'une « demande » s'il fait au plus 3 Mo (octets décodés) ; il est enregistré dans Drive dans tous les cas. */
+var LOGO_MAX_JOINT = 3 * 1024 * 1024;
 
 /** Onglets du classeur : clé du formulaire → nom de l'onglet, titre de l'alerte, colonnes [clé, en-tête]. */
 var ONGLETS = {
@@ -80,6 +97,37 @@ var ONGLETS = {
       ["page", "Page d'origine"],
     ],
   },
+  demande: {
+    nom: "Demandes Entreprises",
+    alerte: "Demande du site",
+    colonnes: [
+      ["horodatage", "Date et heure"],
+      ["type", "Type"],
+      ["langue", "Langue"],
+      ["nom", "Nom et prénom"],
+      ["societe", "Société"],
+      ["fonction", "Fonction"],
+      ["email", "E-mail"],
+      ["telephone", "Téléphone"],
+      ["site", "Site web"],
+      ["salaries", "Salariés"],
+      ["poles", "Pôles"],
+      ["produits", "Produits et quantités"],
+      ["adresses", "Nombre d'adresses"],
+      ["date", "Date souhaitée"],
+      ["adresseEchantillons", "Adresse échantillons"],
+      ["moment", "Moment de l'appel"],
+      ["message", "Message"],
+      ["resume", "Résumé (sélection / pack / objet)"],
+      ["logo", "Logo (lien Drive)"],
+      ["page", "Page"],
+      ["arrivee", "Page d'arrivée"],
+      ["provenance", "Provenance"],
+      ["utm", "utm"],
+      ["identifiant", "Identifiant"],
+      ["statut", "Statut"],
+    ],
+  },
 };
 
 /* ==========================================================================
@@ -113,7 +161,14 @@ function analyserRequete(contenu) {
   if (!donnees || typeof donnees !== "object") return { ok: false, error: "invalid" };
   if (!Object.prototype.hasOwnProperty.call(ONGLETS, donnees.form)) return { ok: false, error: "invalid" };
   if (!donnees.fields || typeof donnees.fields !== "object") return { ok: false, error: "invalid" };
+  // Formulaire unique Entreprises : l'identifiant de la demande (UUID créé par le site) sert au dédoublonnage.
+  if (donnees.form === "demande" && !identifiantValide(donnees.fields.identifiant)) return { ok: false, error: "invalid" };
   return { ok: true, donnees: donnees };
+}
+
+/** Identifiant d'une demande (UUID créé par le site à l'affichage du formulaire). */
+function identifiantValide(identifiant) {
+  return typeof identifiant === "string" && /^[A-Za-z0-9-]{8,100}$/.test(identifiant.trim());
 }
 
 /** Ligne de l'onglet, dans l'ordre des colonnes. `horodatage` est une date (format de colonne JJ/MM/AAAA HH:MM). */
@@ -184,6 +239,77 @@ function corpsAlerte(formulaire, champs, dateTexte, lienLogo, lienClasseur) {
     echapperHtml(NOM_CLASSEUR) +
     " »</a></p><p style=\"color:#525252\">Répondez directement à cet e-mail pour écrire au visiteur.</p>";
   return { texte: texte, html: html };
+}
+
+/** Texte sans apostrophe anti-formule ni retour à la ligne (objet d'un e-mail). */
+function texteSimple(valeur) {
+  return String(valeur === undefined || valeur === null ? "" : valeur)
+    .replace(/^'/, "")
+    .replace(/[\r\n\t]+/g, " ")
+    .trim();
+}
+
+/**
+ * Objet de l'alerte d'une demande, construit par le script (repli si la route n'en envoie pas de valable) :
+ * « Demande du site · Devis · BSA Essai · 6f1c2a7e » (société, sinon e-mail ; 8 premiers caractères de l'identifiant).
+ */
+function objetDemande(champs) {
+  var type = texteSimple(champs.type) || "Demande";
+  var qui = texteSimple(champs.societe) || texteSimple(champs.email) || "—";
+  var identifiant = texteSimple(champs.identifiant).slice(0, 8) || "—";
+  return ["Demande du site", type.slice(0, 60), qui.slice(0, 100), identifiant].join(" · ");
+}
+
+/** Objet reçu de la route s'il est valable (chaîne non vide, 200 caractères au plus), sinon objetDemande(). */
+function objetAlerteDemande(objetRecu, champs) {
+  if (typeof objetRecu === "string") {
+    var objet = texteSimple(objetRecu);
+    if (objet && objet.length <= 200) return objet;
+  }
+  return objetDemande(champs);
+}
+
+/**
+ * Corps (texte brut) de l'alerte d'une demande : le corps construit par la route (toutes les réponses puis
+ * « Données complètes : » et le JSON), 50 000 caractères au plus ; à défaut, une ligne par colonne remplie.
+ * Puis le lien Drive du logo s'il existe, une ligne vide et le lien du classeur.
+ */
+function corpsDemande(corpsRecu, champs, lienLogo, lienClasseur) {
+  var texte = typeof corpsRecu === "string" ? corpsRecu.trim() : "";
+  if (!texte) {
+    var lignes = [];
+    ONGLETS.demande.colonnes.forEach(function (colonne) {
+      var cle = colonne[0];
+      if (cle === "horodatage" || cle === "statut" || cle === "logo") return;
+      var valeur = String(champs[cle] === undefined || champs[cle] === null ? "" : champs[cle]).replace(/^'/, "");
+      if (valeur) lignes.push(colonne[1] + " : " + valeur);
+    });
+    texte = ["Nouvelle demande reçue sur le site (" + ONGLETS.demande.nom + ").", ""].concat(lignes).join("\n");
+  }
+  texte = texte.slice(0, LONGUEUR_MAX_CORPS);
+  if (lienLogo) texte += "\n\nLogo (lien Drive) : " + lienLogo;
+  return texte + "\n\nToutes les demandes : " + lienClasseur;
+}
+
+/** Le logo d'une demande est joint à l'alerte s'il fait au plus 3 Mo. */
+function logoAJoindre(nombreOctets) {
+  return typeof nombreOctets === "number" && nombreOctets > 0 && nombreOctets <= LOGO_MAX_JOINT;
+}
+
+/** Numéro (à partir de 1) de la colonne d'une clé dans un onglet. */
+function numeroColonne(formulaire, cle) {
+  var colonnes = ONGLETS[formulaire].colonnes;
+  for (var i = 0; i < colonnes.length; i++) if (colonnes[i][0] === cle) return i + 1;
+  return 0;
+}
+
+/** Vrai si l'identifiant figure déjà dans une ligne de l'onglet (dédoublonnage des demandes). */
+function identifiantDejaVu(valeurs, identifiant) {
+  var cherche = String(identifiant).trim();
+  for (var i = 0; i < valeurs.length; i++) {
+    if (String(valeurs[i][0]).replace(/^'/, "").trim() === cherche) return true;
+  }
+  return false;
 }
 
 /** Nom du fichier du logo dans Drive : « 2026-12-04 14h30 – Société – logo.png ». */
@@ -266,7 +392,7 @@ function dossierLogos() {
 }
 
 /**
- * À lancer UNE fois depuis l'éditeur (bouton « Exécuter ») : crée les 3 onglets et le dossier des logos,
+ * À lancer UNE fois depuis l'éditeur (bouton « Exécuter ») : crée les 4 onglets et le dossier des logos,
  * renomme le classeur, règle son fuseau horaire, mémorise SHEET_ID et FOLDER_ID. Sans risque si on le relance.
  */
 function initialiser() {
@@ -302,7 +428,65 @@ function doGet() {
   return reponseJson({ ok: true, service: "Formulaires du site BSA", info: "Envoyez les demandes en POST." });
 }
 
-/** Réception d'une demande envoyée par la route /api/formulaires du site. */
+/**
+ * Demande du formulaire unique Entreprises (route /api/demande) :
+ *   1. sous le verrou : si l'identifiant est déjà dans l'onglet → {ok:true, doublon:true}, rien d'autre ;
+ *   2. logo enregistré dans Drive (un échec n'empêche pas d'enregistrer la demande) ;
+ *   3. ligne en bas de l'onglet « Demandes Entreprises » ;
+ *   4. hors verrou : alerte (objet et corps de la route, Répondre à = visiteur, logo joint s'il fait au plus 3 Mo).
+ */
+function enregistrerDemande(classeur, donnees, maintenant) {
+  var champs = donnees.fields;
+  var identifiant = String(champs.identifiant).trim();
+  var lienLogo = "";
+  var pieceJointe = null;
+
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(20000);
+  try {
+    var feuille = classeur.getSheetByName(ONGLETS.demande.nom) || preparerOnglet(classeur, "demande");
+    var derniere = feuille.getLastRow();
+    if (derniere > 1) {
+      var valeurs = feuille.getRange(2, numeroColonne("demande", "identifiant"), derniere - 1, 1).getValues();
+      if (identifiantDejaVu(valeurs, identifiant)) return { ok: true, doublon: true };
+    }
+
+    if (donnees.logo && donnees.logo.base64) {
+      try {
+        var octets = Utilities.base64Decode(donnees.logo.base64);
+        var nom = nomFichierLogo(Utilities.formatDate(maintenant, FUSEAU, "yyyy-MM-dd HH'h'mm"), champs.societe, donnees.logo.name);
+        var blob = Utilities.newBlob(octets, donnees.logo.mimeType || "application/octet-stream", nom);
+        if (logoAJoindre(octets.length)) pieceJointe = blob;
+        lienLogo = dossierLogos().createFile(blob).getUrl();
+      } catch (erreurLogo) {
+        lienLogo = "Logo reçu mais non enregistré (" + erreurLogo.message + ")";
+      }
+    }
+
+    feuille.appendRow(construireLigne("demande", champs, maintenant, lienLogo));
+    feuille.getRange(feuille.getLastRow(), 1).setNumberFormat("dd/mm/yyyy hh:mm");
+  } finally {
+    verrou.releaseLock();
+  }
+
+  // Alerte e-mail : un échec (quota) n'annule pas la demande, déjà enregistrée.
+  try {
+    var message = {
+      to: destinataires(proprietes().getProperty("DESTINATAIRE")),
+      subject: objetAlerteDemande(donnees.objet, champs),
+      body: corpsDemande(donnees.corps, champs, lienLogo, classeur.getUrl()),
+      name: "Site BSA",
+    };
+    if (emailValide(champs.email)) message.replyTo = champs.email;
+    if (pieceJointe) message.attachments = [pieceJointe];
+    MailApp.sendEmail(message);
+  } catch (erreurMail) {
+    console.error("Alerte e-mail non envoyée : " + erreurMail.message);
+  }
+  return { ok: true };
+}
+
+/** Réception d'une demande envoyée par une route du site (/api/formulaires, /api/demande). */
 function doPost(e) {
   var analyse = analyserRequete(e && e.postData ? e.postData.contents : "");
   if (!analyse.ok) return reponseJson(analyse);
@@ -317,6 +501,9 @@ function doPost(e) {
     var maintenant = new Date();
     var dateTexte = Utilities.formatDate(maintenant, FUSEAU, "dd/MM/yyyy HH:mm");
     var classeur = ouvrirClasseur();
+
+    // Formulaire unique Entreprises (route /api/demande) : dédoublonnage, logo joint, objet et corps de la route.
+    if (formulaire === "demande") return reponseJson(enregistrerDemande(classeur, donnees, maintenant));
 
     // 1. Logo (devis Entreprises) : un échec n'empêche pas d'enregistrer la demande.
     var lienLogo = "";

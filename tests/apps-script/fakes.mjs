@@ -1,6 +1,7 @@
 // Faux services Google (SpreadsheetApp, DriveApp, MailApp, PropertiesService…) en mémoire, pour exécuter
 // apps-script/Code.gs dans Node : tests unitaires (tests/apps-script.test.mjs) et faux serveur Apps Script
 // (tests/apps-script/mock-server.mjs). Seules les méthodes utilisées par Code.gs sont imitées.
+// MailApp.sendEmail garde le message tel quel (pièces jointes comprises : `attachments`, blobs de Utilities.newBlob).
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -25,6 +26,13 @@ class FakeRange {
     this.sheet.formats.push({ row: this.row, column: this.column, rows: this.rows, format });
     return this;
   }
+  /** Valeurs de la plage (cases vides : ""), comme Range.getValues() de Google. */
+  getValues() {
+    this.sheet.reads.push({ row: this.row, column: this.column, rows: this.rows, columns: this.columns });
+    return Array.from({ length: this.rows }, (_, i) =>
+      Array.from({ length: this.columns }, (_, j) => this.sheet.rows[this.row + i - 1]?.[this.column + j - 1] ?? ""),
+    );
+  }
 }
 
 class FakeSheet {
@@ -34,6 +42,7 @@ class FakeSheet {
     this.frozen = 0;
     this.bold = false;
     this.formats = [];
+    this.reads = [];
   }
   getName() {
     return this.name;

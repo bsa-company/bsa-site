@@ -1,8 +1,25 @@
 # Formulaires du site → Google Sheet : mise en place
 
-Ce qu'on obtient : chaque formulaire envoyé sur le site (devis Sourcing, devis Entreprises, inscription One Shot) ajoute
-une ligne dans un Google Sheet du compte **contact@bsa-company.com**. Le logo joint à un devis Entreprises est rangé
-dans un dossier Google Drive privé, et un e-mail d'alerte part vers contact@.
+Ce qu'on obtient : chaque formulaire envoyé sur le site (devis Sourcing, inscription One Shot, et depuis la session 12
+le formulaire unique de la partie Entreprises : devis, catalogue à vos couleurs, échantillons, rappel, objet sur mesure,
+dossier fournisseur, accès à l'espace client, question) ajoute une ligne dans un Google Sheet du compte
+**contact@bsa-company.com**. Le logo joint à une demande Entreprises est rangé dans un dossier Google Drive privé, et un
+e-mail d'alerte part vers contact@.
+
+Onglets du Google Sheet « Demandes site BSA » :
+
+| Onglet | Rempli par |
+|---|---|
+| Devis Sourcing | formulaire de devis de /sourcing et des pages rayons |
+| One Shot | inscription aux opportunités One Shot |
+| Demandes Entreprises | formulaire unique de la partie Entreprises (session 12) : une colonne « Type » (Devis, Catalogue à vos couleurs, Échantillons, Rappel, Objet sur mesure, Dossier fournisseur, Accès à l'espace client, Question) et une colonne « Identifiant » |
+| Devis Entreprises | ancien devis Entreprises (jusqu'à la session 11) : gardé pour l'historique, plus écrit par le site |
+
+Dans « Demandes Entreprises », une demande envoyée deux fois (même « Identifiant », par exemple après « Réessayer ») ne
+donne qu'**une** ligne et **un** e-mail. L'alerte d'une demande Entreprises a pour objet
+« Demande du site · {type} · {société} · {début de l'identifiant} », contient toutes les réponses puis
+« Données complètes : » (la demande au format JSON), et le logo en pièce jointe s'il fait 3 Mo au plus (il est aussi
+rangé dans Drive, lien dans la colonne « Logo (lien Drive) »).
 
 **Tant que ces étapes ne sont pas faites, rien n'est cassé** : les formulaires ouvrent un e-mail pré-rempli, comme avant.
 
@@ -57,8 +74,8 @@ Durée : 15 minutes environ. Il faut : un ordinateur, le mot de passe de contact
    une boutique.)
 7. Cliquez sur **Autoriser**.
 8. En bas, le « Journal d'exécution » affiche « Classeur prêt » et « Dossier des logos ». Revenez sur l'onglet du
-   Google Sheet : il s'appelle maintenant « Demandes site BSA » et contient 3 onglets (Devis Sourcing, Devis
-   Entreprises, One Shot). Le dossier « Logos devis site BSA » est apparu dans Google Drive.
+   Google Sheet : il s'appelle maintenant « Demandes site BSA » et contient 4 onglets (Devis Sourcing, Devis
+   Entreprises, One Shot, Demandes Entreprises). Le dossier « Logos devis site BSA » est apparu dans Google Drive.
 
 ## 5. Déployer le script en application web
 
@@ -93,8 +110,9 @@ Durée : 15 minutes environ. Il faut : un ordinateur, le mot de passe de contact
 4. Vérifiez le Google Sheet : une ligne est apparue en bas de l'onglet **Devis Sourcing**.
 5. Vérifiez la boîte contact@ : un e-mail « [Site] Devis Sourcing – … » est arrivé. Cliquez sur **Répondre** : le
    destinataire est l'adresse saisie dans le formulaire.
-6. Recommencez sur https://www.bsa-company.com/entreprises (formulaire de devis, joignez un logo) : le lien du logo
-   s'affiche dans la colonne « Logo (lien Drive) » et dans l'e-mail.
+6. Recommencez sur https://www.bsa-company.com/entreprises (formulaire « Votre demande », type « Un devis », joignez
+   un logo) : une ligne apparaît dans l'onglet **Demandes Entreprises**, le lien du logo s'affiche dans la colonne
+   « Logo (lien Drive) » et dans l'e-mail « Demande du site · Devis · … », qui a le logo en pièce jointe.
 7. Recommencez avec le bloc noir « Opportunités One Shot » de la page /sourcing.
 8. Supprimez les lignes de test dans le Sheet : clic droit sur le numéro de la ligne → **Supprimer la ligne**.
 
@@ -109,6 +127,23 @@ Par défaut, les alertes partent vers contact@bsa-company.com.
 3. **Enregistrer les propriétés du script**. C'est immédiat, rien à redéployer.
 
 Pour revenir à contact@ : supprimez la propriété `DESTINATAIRE` (icône corbeille).
+
+## Mettre à jour le script déjà en ligne (session 12 : onglet « Demandes Entreprises »)
+
+Le script est déjà en service : on remplace son code et on publie une **nouvelle version du même déploiement**.
+L'adresse du script (`APPS_SCRIPT_URL`) ne change pas : rien à faire sur Vercel.
+
+1. Ouvrez le Google Sheet « Demandes site BSA » avec le compte **contact@bsa-company.com**, puis **Extensions** →
+   **Apps Script**.
+2. Remplacez tout le code de `Code.gs` par la nouvelle version (étapes 2.3 à 2.6), puis **Enregistrer le projet**.
+3. Choisissez la fonction **initialiser** dans la liste déroulante et cliquez sur **Exécuter** : elle crée l'onglet
+   « Demandes Entreprises » (les onglets et les lignes existants ne sont pas touchés ; sans risque si on la relance).
+   Si Google demande une autorisation, refaites 4.4 à 4.7.
+4. **Déployer** → **Gérer les déploiements** → crayon **Modifier** (sur le déploiement existant) → Version :
+   **Nouvelle version** → **Déployer**. Ne créez **pas** un « Nouveau déploiement » (autre adresse).
+5. Vérification : ouvrez l'adresse du script dans un nouvel onglet : elle affiche toujours `{"ok":true,…}`.
+
+Les formulaires Devis Sourcing et One Shot continuent d'écrire dans leurs onglets, exactement comme avant.
 
 ## Redéployer le script après une modification de `Code.gs`
 
@@ -158,9 +193,12 @@ Diagnostic sans passer par le site : dans l'éditeur, choisissez la fonction **t
 
 ## Pour les développeurs
 
-- Code : `app/api/formulaires/route.ts` (route Node, validation zod, anti-spam), `lib/formulaires/` (envoi, contrôle
-  des fichiers, transfert du logo du configurateur par IndexedDB), `lib/devis/submit.ts` (point d'envoi unique, mode de
-  secours mailto), `apps-script/Code.gs` (script, sans secret).
+- Code : `app/api/formulaires/route.ts` (route Node, validation zod, anti-spam : devis Sourcing et One Shot),
+  `app/api/demande/route.ts` (formulaire unique Entreprises, session 12 : envoie au script le formulaire `demande`, avec
+  `fields` — colonnes de l'onglet « Demandes Entreprises » —, `objet`, `corps` et `logo`), `lib/formulaires/` (envoi,
+  contrôle des fichiers, transfert du logo du configurateur par IndexedDB), `lib/devis/submit.ts`, `apps-script/Code.gs`
+  (script, sans secret ; dédoublonnage des demandes sur la colonne « Identifiant », sous verrou, avant
+  l'enregistrement du logo).
 - Le mode serveur est actif quand `APPS_SCRIPT_URL` **et** `APPS_SCRIPT_SECRET` sont définis **au moment du build**
   (d'où le redéploiement de l'étape 6). La route renvoie aussi `fallback` si elles manquent à l'exécution.
 - Anti-spam : champ piège `website` (rempli → « succès » sans rien enregistrer), 3 s au minimum entre l'affichage et
@@ -170,6 +208,7 @@ Diagnostic sans passer par le site : dans l'éditeur, choisissez la fonction **t
   ```bash
   npm run test:apps-script                       # Code.gs en Node, services Google simulés
   npm run mock:apps-script                       # faux Apps Script sur http://localhost:4010/exec
+                                                 # (GET /__state : onglets et e-mails ; GET /__journal : corps reçus)
   APPS_SCRIPT_URL=http://localhost:4010/exec APPS_SCRIPT_SECRET=secret-de-test-assez-long-0123456789 \
     npm run build && npx next start -p 3100       # site en mode serveur
   npm run dev                                    # site en mode de secours (sans APPS_SCRIPT_URL), port 3000
