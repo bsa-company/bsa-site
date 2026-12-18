@@ -57,3 +57,6 @@ next-env.d.ts
 
 # Fiche du logo BSA Company (prénom et carte de visite d'exemple) : gardée en local seulement (session 10)
 /brand/bsa-company-2026/Fiche logo BSA Company.pdf
+
+# Documents d'Isaac sur la partie goodies et la plateforme interne (session 12) : jamais dans le dépôt public
+/docs/goodies/
