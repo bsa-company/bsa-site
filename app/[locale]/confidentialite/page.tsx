@@ -4,6 +4,8 @@ import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "@/components/ui/section-head";
 import { pageMetadata } from "@/lib/seo";
 import { CompanyIdentity } from "@/components/legal/company-identity";
+import { conditionMet } from "@/lib/goodies/conditions";
+import { PRIVACY_NOTICE_VERSION } from "@/lib/goodies/config";
 import { site } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,8 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-/** `identity` : la section affiche l'identité légale de BSA (`CompanyIdentity`, partagée avec les mentions légales). */
-type PrivacySection = { title: string; text?: string; identity?: boolean; items: string[]; text2?: string };
+/**
+ * `identity` : la section affiche l'identité légale de BSA (`CompanyIdentity`, partagée avec les mentions légales).
+ * Une phrase peut porter une condition (`{ si: "plateforme", texte }`, session 12) : le paragraphe « Destinataires »
+ * de la plateforme BSA n'apparaît qu'en phase 2 (lib/goodies/conditions.ts).
+ */
+type PrivacyItem = string | { si: string; texte: string };
+type PrivacySection = { title: string; text?: string; identity?: boolean; items: PrivacyItem[]; text2?: string };
 
 /** Adresse e-mail et site de la CNIL rendus cliquables dans un texte. */
 function linkify(text: string) {
@@ -47,13 +54,22 @@ function linkify(text: string) {
  */
 export default async function PrivacyPage() {
   const t = await getTranslations("privacy");
-  const sections = t.raw("sections") as PrivacySection[];
+  const locale = await getLocale();
+  const sections = (t.raw("sections") as PrivacySection[]).map((section) => ({
+    ...section,
+    items: section.items
+      .filter((item) => typeof item === "string" || conditionMet(item.si))
+      .map((item) => (typeof item === "string" ? item : item.texte)),
+  }));
+  // « Mise à jour le … » : date de la version de la mention affichée sous les formulaires (PRIVACY_NOTICE_VERSION).
+  const updated = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${PRIVACY_NOTICE_VERSION}T00:00:00Z`),
+  );
 
   return (
     <section data-theme="clair" className="section-y">
       <div className="container-bsa">
         <SectionHead as="h1" title={t("title")} lead={t("intro")} />
-        <p className="mt-4 type-small text-gris-600">{t("updated")}</p>
         <div className="mt-(--head-gap) grid max-w-3xl gap-10 border-t border-gris-200 pt-10">
           {sections.map((section) => (
             <div key={section.title}>
@@ -74,6 +90,7 @@ export default async function PrivacyPage() {
             </div>
           ))}
         </div>
+        <p className="mt-10 max-w-3xl border-t border-gris-200 pt-6 type-small text-gris-600">{t("updated", { date: updated })}</p>
       </div>
     </section>
   );

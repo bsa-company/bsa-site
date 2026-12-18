@@ -43,21 +43,27 @@ export const GOODIES_ONLINE_DATE = "2026-12-18";
  * Guides publiés (D10). Les chiffres des guides 1 et 2 sont relus sur la source officielle le jour de la publication :
  * un guide dont un chiffre ne peut pas être confirmé n'est pas publié (404, absent du menu, du pied de page, du sitemap).
  */
-// Relecture du 18 décembre 2026 (session 12) :
-// - guide 1 (URSSAF) NON publié : PMSS 2026 (4 005 €), seuil 2026 (200 €) et PMSS 2027 (4 075 €, arrêté du
-//   18 novembre 2026, JORF du 28 novembre 2026) confirmés, mais « 204 € à partir du 1er janvier 2027 » n'apparaît sur
-//   aucune page officielle (urssaf.fr n'affiche que « 200 € en 2026 »).
-// - guide 2 (TVA) NON publié : le BOFiP (BOI-TVA-DED-30-30-50, https://bofip.impots.gouv.fr/bofip/1196-PGP.html/
-//   identifiant=BOI-TVA-DED-30-30-50-20130326) renvoie à l'article 28-00 A de l'annexe IV sans donner de montant ;
-//   impots.gouv.fr (« Comment déduire la TVA sur mes achats ? », modifiée le 14/10/2026) indique encore 65 € TTC ;
-//   Légifrance refuse les accès automatisés. « 73 € TTC » n'a donc pas pu être confirmé.
-// - guide 3 (BAT) publié : aucun chiffre.
-// Pour publier un guide : relire ses chiffres sur la source officielle, mettre la date dans GUIDES_UPDATED, passer à true.
-export const GUIDES_PUBLISHED: Record<"urssaf" | "tva" | "bat", boolean> = { urssaf: false, tva: false, bat: true };
+// Session 12 : les 3 guides sont publiés avec les chiffres exacts du cahier d'Isaac, qui les vérifie lui-même (décision
+// du 18 décembre 2026, qui remplace la règle « ne pas publier un guide dont un chiffre n'est pas confirmé »). Écarts
+// relevés le jour même et signalés à Isaac, sans rien changer sur le site : « 204 € à partir du 1er janvier 2027 »
+// n'était encore publié sur aucune page officielle (urssaf.fr : « 200 € en 2026 » ; PMSS 2027 de 4 075 € fixé par
+// l'arrêté du 18 novembre 2026) ; la page impots.gouv.fr « Comment déduire la TVA sur mes achats ? » indiquait 65 € TTC
+// au lieu de 73 €. Page du BOFiP citée par le guide 2 : BOI-TVA-DED-30-30-50.
+export const GUIDES_PUBLISHED: Record<"urssaf" | "tva" | "bat", boolean> = { urssaf: true, tva: true, bat: true };
 
-/** Date « Mis à jour le » de chaque guide (date de la relecture des chiffres sur la source officielle). */
+/** Date « Mis à jour le » de chaque guide : date de mise en ligne (à ajuster le jour de la mise en ligne). */
 export const GUIDES_UPDATED: Record<"urssaf" | "tva" | "bat", string> = {
   urssaf: "2026-12-18",
   tva: "2026-12-18",
   bat: "2026-12-18",
 };
+
+/**
+ * Documents fournisseur confirmés par Raphaël (point 8), avec leur date (AAAA-MM-JJ) : page « Achats et conformité ».
+ * Libellés possibles (cahier des pages, D7) : Extrait Kbis, Attestation de vigilance URSSAF, Attestation de régularité
+ * fiscale, Attestation d'assurance responsabilité civile professionnelle, RIB, Conditions générales de vente.
+ */
+export const ACHATS_DOCUMENTS: { fr: string; en: string; date: string }[] = [];
+
+/** Phrases sur le mode et le délai de paiement données par Raphaël (point 9), FR et EN. Vide en attendant. */
+export const ACHATS_PAIEMENT: { fr: string; en: string }[] = [];

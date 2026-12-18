@@ -4,8 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { Media } from "@/components/visuals/media";
 import { ACCUEIL_ENTREPRISES_IMAGE, ACCUEIL_SOURCING_IMAGE, getMedia } from "@/lib/media";
-import { devisHref } from "@/lib/rayons";
-import { mailtoHref } from "@/lib/site";
+import { devisEntreprisesHref, devisHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 import styles from "./hero-split.module.css";
 
@@ -107,9 +106,10 @@ export async function HeroSplit() {
                         {t("common.quote")}
                       </Link>
                     ) : (
-                      <a href={mailtoHref(t("common.quoteSubjectEntreprises"))} className={quoteClass}>
+                      // Session 12 (C1) : le devis Entreprises mène au formulaire de /entreprises (plus d'e-mail pré-rempli).
+                      <Link href={devisEntreprisesHref()} className={quoteClass}>
                         {t("common.quote")}
-                      </a>
+                      </Link>
                     )}
                   </div>
 

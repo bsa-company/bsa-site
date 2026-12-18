@@ -27,12 +27,18 @@ export function LogoAttachment({
   error,
   onSelect,
   onRemove,
+  label,
+  help,
 }: {
   id: string;
   attachment: Attachment | null;
   error: AttachmentError | null;
   onSelect: (file: File) => void;
   onRemove: () => void;
+  /** Libellé propre au formulaire (formulaire unique, session 12 : « Un fichier : croquis, photo ou logo »). */
+  label?: string;
+  /** Aide ajoutée sous les formats acceptés. */
+  help?: string;
 }) {
   const t = useTranslations("formulaires.logo");
   const td = useTranslations("devis");
@@ -50,7 +56,7 @@ export function LogoAttachment({
   return (
     <div className="md:col-span-2">
       <p id={`${id}-libelle`} className={labelClass}>
-        {t("label")}
+        {label ?? t("label")}
         <span className="font-normal text-gris-600"> ({td("optional")})</span>
       </p>
 
@@ -116,6 +122,12 @@ export function LogoAttachment({
           </label>
           <p id={hintId} className="type-small text-gris-600">
             {t("formats")}
+            {help && (
+              <>
+                <br />
+                {help}
+              </>
+            )}
           </p>
         </div>
       )}

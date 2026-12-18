@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { hasLocale } from "next-intl";
 import { routing, type Locale } from "@/i18n/routing";
 import { PolePage } from "@/components/entreprises/pole-page";
+import { GoodiesPage } from "@/components/goodies/page-goodies";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { POLES, devisEntreprisesHref, poleBySlug, poleHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
@@ -36,7 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/entrepri
   const resolved = await resolve(params);
   if (!resolved) return {};
   const { locale, pole } = resolved;
-  const t = await getTranslations({ locale, namespace: `polePages.${pole.key}` });
+  // Session 12 : le pôle logo est la page goodies (cahier des pages, C3).
+  const t = await getTranslations({ locale, namespace: pole.key === "logo" ? "goodies" : `polePages.${pole.key}` });
   const meta = await getTranslations({ locale, namespace: "meta" });
   return pageMetadata({
     locale,
@@ -54,7 +56,7 @@ export default async function PoleRoute({ params }: PageProps<"/[locale]/entrepr
 
   return (
     <>
-      <PolePage pole={pole} />
+      {pole.key === "logo" ? <GoodiesPage /> : <PolePage pole={pole} />}
       <MobileQuoteBar
         quoteHref={devisEntreprisesHref(pole.key)}
         configurator={pole.key === "logo"}

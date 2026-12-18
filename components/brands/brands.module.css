@@ -36,7 +36,8 @@
   animation: defile 40s linear infinite;
 }
 
-.marquee:hover .track {
+.marquee:hover .track,
+.marquee:focus-within .track {
   animation-play-state: paused;
 }
 

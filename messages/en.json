@@ -1692,5 +1692,495 @@
     },
     "honeypot": "Leave this field empty",
     "contactLine": "Would you rather talk to someone? Call us on <link>{phone}</link>."
+  },
+  "goodies": {
+    "metaTitle": "Promotional products and branded merchandise for companies",
+    "metaDescription": "Promotional products, branded merchandise and corporate gifts with your logo, made to order in our partner factories. Free catalogue in your colours, branded sample on request.",
+    "crumb": "Promotional products",
+    "eyebrow": "Business",
+    "title": "Promotional products with your logo",
+    "lead": "We customise all kinds of items for your events, your teams and your clients: promotional products, corporate gifts, welcome kits. No set catalogue: everything is made to measure, whatever the item or the design.",
+    "familiesTitle": "Product categories",
+    "seeCount": "{count, plural, one {View the item: {famille}} other {View all # items: {famille}}}",
+    "marquage": {
+      "eyebrow": "Branding",
+      "title": "Branding techniques",
+      "text": "The technique depends on the item, its material and your logo. We recommend the right technique and state it in the quote.",
+      "colTechnique": "Technique",
+      "colObjets": "For which items"
+    }
+  },
+  "catalogue": {
+    "metaTitle": "Catalogue of promotional products with your logo",
+    "metaDescription": "The items in our catalogue, with your logo, by category. Free catalogue in your colours, and a custom-made item if the one you want does not exist.",
+    "eyebrow": "Promotional products",
+    "title": "Catalogue of promotional products",
+    "leadNoPrice": "The items in our catalogue, with your logo. Prices on request.",
+    "leadPrice": "The items in our catalogue, with your logo. Prices shown excl. VAT; the quote prevails.",
+    "familyLink": "{famille} ({count})",
+    "familiesLabel": "Catalogue categories",
+    "fallbackTitle": "Items to try with your logo",
+    "fallbackText": "Ask for the catalogue in your colours to receive a full selection.",
+    "famille": {
+      "metaTitle": "{famille}: promotional products with your logo",
+      "metaDescription": "{famille}: {count, plural, one {# item} other {# items}} to brand with your logo, for promotional products, welcome kits and corporate gifts. Free catalogue in your colours.",
+      "eyebrow": "Catalogue",
+      "lead": "The items in the {famille} category, with your logo.",
+      "noPrice": "Prices on request.",
+      "price": "Prices shown excl. VAT; the quote prevails.",
+      "others": "Other categories"
+    }
+  },
+  "fiche": {
+    "metaTitle": "{name} with your logo for companies",
+    "descStart": "{name} with your logo",
+    "descMaterial": ", made of {material}",
+    "descMiddle": ", for promotional products, welcome kits and corporate gifts.",
+    "descNoPrice": "Price on request.",
+    "descPrice": "From {price} excl. VAT per unit.",
+    "descEnd": "Free catalogue in your colours, branded sample on request.",
+    "leadStart": "{name} with your logo",
+    "leadMaterial": ", made of {material}",
+    "leadMarking": "; branding: {marking}",
+    "leadEnd": ". Minimum order: {moq}.",
+    "moqUnits": "{n} units",
+    "moqOnRequest": "on request",
+    "altPhoto": "{name}, unbranded",
+    "altPreview": "{name} with your logo (preview)",
+    "previewCaption": "Preview with your logo.",
+    "specs": {
+      "ref": "Reference",
+      "family": "Category",
+      "material": "Material",
+      "format": "Size",
+      "marking": "Branding",
+      "markingNull": "Technique recommended in the quote",
+      "moq": "Minimum order",
+      "moqValue": "{n} units",
+      "lead": "Indicative lead time",
+      "leadValue": "{n} days",
+      "onRequest": "On request",
+      "price": "Price"
+    },
+    "buttons": {
+      "quote": "Request a quote",
+      "tryLogo": "Try it with my logo",
+      "catalogue": "Get this item in a catalogue in your colours"
+    },
+    "sample": "On request, you approve a branded sample before any production starts.",
+    "sameFamily": "In the same category",
+    "seeFamily": "View the {famille} category"
+  },
+  "selection": {
+    "metaTitle": "My selection",
+    "metaDescription": "The items you have set aside, with a quantity per item, to request a quote.",
+    "crumb": "My selection",
+    "eyebrow": "Promotional products",
+    "title": "My selection",
+    "lead": "The items you have set aside, with a quantity per item. Your selection stays in this browser: it is only sent if you request a quote.",
+    "ref": "Ref. {ref}",
+    "qty": "Quantity",
+    "qtyPlaceholder": "To be confirmed",
+    "qtyError": "Please enter a whole number between 1 and 1,000,000.",
+    "remove": "Remove",
+    "retired": "This item is no longer in the catalogue.",
+    "count": "{n, plural, one {# item in your selection.} other {# items in your selection.}}",
+    "noPayment": "No online payment: your contact at BSA sends you a quote.",
+    "quote": "Request a quote for my selection",
+    "catalogue": "Get my selection in a catalogue in your colours",
+    "clear": "Clear my selection",
+    "clearConfirm": "Confirm: clear my selection",
+    "empty": "Your selection is empty. Add items from their catalogue page.",
+    "viewCatalogue": "View the catalogue"
+  },
+  "surMesure": {
+    "metaTitle": "Custom-made promotional products for companies",
+    "metaDescription": "We have the item with your logo made, even if it does not exist yet: shape, material, colour, branding and packaging chosen with you. Branded sample on request, print proof before production.",
+    "crumb": "Custom-made",
+    "eyebrow": "Promotional products",
+    "title": "Custom-made items: how an order works",
+    "lead": "No set catalogue: everything is made to measure, whatever the item or the design. If the item you want does not exist, we have it made.",
+    "cta": "Request a custom-made item",
+    "choose": {
+      "title": "What you choose",
+      "items": [
+        {
+          "title": "Shape",
+          "text": "The shape and dimensions of the item."
+        },
+        {
+          "title": "Material",
+          "text": "The material, to suit the use and the budget."
+        },
+        {
+          "title": "Colour",
+          "text": "The colours of the item, following your brand guidelines."
+        },
+        {
+          "title": "Branding",
+          "text": "The technique, size and position of your logo."
+        },
+        {
+          "title": "Packaging",
+          "text": "The packaging of each item."
+        }
+      ]
+    },
+    "send": {
+      "title": "What to send us",
+      "items": [
+        "A sketch, a photo or a reference item.",
+        "The quantities you want.",
+        "The date you want delivery by.",
+        "Your logo, preferably as SVG, PDF, AI or EPS."
+      ]
+    },
+    "form": {
+      "eyebrow": "Custom-made",
+      "title": "Request a custom-made item",
+      "lead": "Describe the item: your contact at BSA will reply by email.",
+      "phone": "To discuss it by phone, call us on <tel>{phone}</tel>."
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Your questions about custom-made items.",
+      "items": [
+        {
+          "q": "Do we need a detailed sketch?",
+          "a": "No. A photo, a reference item or a description is enough to start. We then prepare the mock-ups with your logo."
+        },
+        {
+          "q": "Can we see the item before production?",
+          "a": "Yes. On request, you approve a branded sample before any production starts."
+        },
+        {
+          "q": "What is the minimum quantity for a custom-made item?",
+          "a": "It depends on the item, the material and the branding. It is stated in the quote."
+        }
+      ]
+    }
+  },
+  "occasions": {
+    "eyebrow": "Promotional products",
+    "itemsTitle": "The most requested items for this occasion",
+    "faqEyebrow": "FAQ",
+    "faqTitle": "Your questions",
+    "kits": {
+      "crumb": "Welcome kits",
+      "metaTitle": "Welcome kits for new employees, with your logo",
+      "metaDescription": "Welcome kits with your logo for your new employees: bottle, mug, notebook, hoodie, bag. Free catalogue in your colours, branded sample on request.",
+      "title": "Welcome kits for new employees",
+      "lead": "BSA customises the welcome kits, also called onboarding kits, that companies give to their new employees. You choose the items and the quantities; we brand them with your logo.",
+      "faq": [
+        {
+          "q": "What should go into a welcome kit?",
+          "a": "The most requested are the bottle, the mug, the notebook, the pen, the power bank, the hoodie and the backpack. We suggest a selection to fit your budget and your teams."
+        },
+        {
+          "q": "Can we see the kit before ordering?",
+          "a": "Yes. The configurator shows your logo on the items straight away. On request, you approve a branded sample before any production starts.",
+          "liens": [
+            {
+              "texte": "The configurator",
+              "href": "/en/business/your-logo"
+            }
+          ]
+        },
+        {
+          "q": "What is the minimum quantity for a kit?",
+          "a": "It depends on the items and the branding. It is stated in the quote."
+        },
+        {
+          "q": "Can the kits be delivered to several sites?",
+          "a": "Give the number of delivery addresses in your request: the quote sets out the delivery terms."
+        }
+      ]
+    },
+    "seminaires": {
+      "crumb": "Seminars and events",
+      "metaTitle": "Promotional products for seminars and corporate events",
+      "metaDescription": "Branded items with your logo for your seminars, conventions and company parties: tote bags, T-shirts, notebooks, pens, bottles. Quote based on your quantities and your date.",
+      "title": "Branded items for your seminars and internal events",
+      "lead": "We customise the items for your seminars, conventions and company parties, with your logo. Give the date of your event in your request.",
+      "faq": [
+        {
+          "q": "When should we order for an event?",
+          "a": "The lead time depends on the item, the quantity and the transport. Give the date of your event in your request: the quote states the possible delivery date."
+        },
+        {
+          "q": "Can the event name and date be printed?",
+          "a": "Yes. The branding reproduces the artwork you send us: logo, event name, date. You approve it on the print proof before production.",
+          "liens": [
+            {
+              "texte": "the print proof",
+              "href": "/en/guides/print-proof-bat",
+              "si": "guideBat"
+            }
+          ]
+        },
+        {
+          "q": "Can you deliver to the event venue?",
+          "a": "Give the delivery address in your request: the quote sets out the delivery terms."
+        }
+      ]
+    },
+    "salons": {
+      "crumb": "Trade shows",
+      "metaTitle": "Trade show giveaways with your logo",
+      "metaDescription": "Giveaways with your logo for your trade show stand: tote bags, pens, notebooks, bottles, in volume. Prices on request, branded sample on request.",
+      "title": "Giveaways for trade shows",
+      "lead": "We customise the giveaways handed out on your stand, with your logo, in volume. Give the quantities and the date of the show in your request.",
+      "faq": [
+        {
+          "q": "Which giveaways work on a stand?",
+          "a": "The most requested are the tote bag, the pen, the notebook, the bottle and the power bank. We suggest a selection to fit your budget and the number of visitors you expect."
+        },
+        {
+          "q": "How does the price change with the quantity?",
+          "a": "The price depends on the item, the quantity and the branding. If you are weighing several quantities, list them all in your request."
+        },
+        {
+          "q": "Can you deliver to the show venue?",
+          "a": "Give the delivery address in your request: the quote sets out the delivery terms."
+        }
+      ]
+    },
+    "finAnnee": {
+      "crumb": "End-of-year gifts",
+      "metaTitle": "End-of-year gifts for employees and works councils",
+      "metaDescription": "End-of-year gifts with your logo for your employees, from the company or the works council (CSE): puffer jackets, hoodies, flasks, mugs. Free catalogue in your colours.",
+      "title": "End-of-year gifts for employees",
+      "lead": "We customise the end-of-year gifts given to employees by the company or by the works council (CSE). Useful gifts with your logo that your people keep.",
+      "faq": [
+        {
+          "q": "What is the URSSAF limit for gifts to employees?",
+          "a": "Gifts and vouchers given by the works council (CSE), or by the employer where there is no CSE, are exempt from social contributions if their total over the year does not exceed, per employee, 5% of the monthly Social Security ceiling: €200 in 2026, €204 from 1 January 2027. Above that, per-event conditions apply: see our guide.",
+          "liens": [
+            {
+              "texte": "our guide",
+              "href": "/en/guides/urssaf-limit-employee-gifts",
+              "si": "guideUrssaf"
+            }
+          ]
+        },
+        {
+          "q": "What is the last date to order for a December delivery?",
+          "a": "The deadline depends on the item, the quantity and the transport. Give your preferred delivery date in your request: the quote states whether it can be met."
+        },
+        {
+          "q": "Can you deliver the gifts to several sites?",
+          "a": "Give the number of delivery addresses in your request: the quote sets out the delivery terms."
+        },
+        {
+          "q": "Can the works council (CSE) order directly?",
+          "a": "Yes. The works council (CSE) can request a quote and order in its own name, just like the company."
+        }
+      ]
+    },
+    "affaires": {
+      "crumb": "Corporate gifts",
+      "metaTitle": "Corporate gifts with your logo for clients and partners",
+      "metaDescription": "Corporate gifts with your logo for your clients and partners, chosen with you and made to order in our partner factories. Free catalogue in your colours.",
+      "title": "Corporate gifts for your clients and partners",
+      "lead": "We customise the corporate gifts you give to your clients and partners. You choose the item and the budget; we brand it with your logo.",
+      "faq": [
+        {
+          "q": "Can VAT on corporate gifts be recovered?",
+          "a": "Under French rules, yes, if the value of the gifts given to the same recipient does not exceed €73 including VAT over the year. Above that, the VAT cannot be recovered: see our guide.",
+          "liens": [
+            {
+              "texte": "our guide",
+              "href": "/en/guides/vat-on-corporate-gifts",
+              "si": "guideTva"
+            }
+          ]
+        },
+        {
+          "q": "Can you deliver to each client's own address?",
+          "a": "Give the number of delivery addresses in your request: the quote sets out the delivery terms."
+        },
+        {
+          "q": "Can we choose the packaging?",
+          "a": "Yes. The packaging is chosen like the item: specify it in your request."
+        }
+      ]
+    }
+  },
+  "achats": {
+    "metaTitle": "Onboarding BSA as a supplier: documents and terms",
+    "metaDescription": "The documents BSA sends your procurement team to be onboarded as a supplier of promotional products, and the ordering terms.",
+    "crumb": "Procurement and compliance",
+    "eyebrow": "Procurement",
+    "title": "Onboarding BSA as a supplier",
+    "lead": "We send your procurement team the documents required to onboard a supplier.",
+    "cta": "Request the supplier file",
+    "documentsTitle": "The documents we provide",
+    "documentLine": "{document}, valid as of {date}",
+    "identityTitle": "Company details",
+    "identity": [
+      "BSA (trading name: BSA GROUP), SARL (limited company) with a share capital of €163,640",
+      "Registered office: 70 avenue du Général de Gaulle, 94000 Créteil, France",
+      "SIREN 843 831 835 – Créteil Trade and Companies Register",
+      "EU VAT number: FR90 843 831 835"
+    ],
+    "orderingTitle": "Ordering terms",
+    "ordering": "You accept the quote online, with your purchase order number if your company uses one. No payment is taken online.",
+    "form": {
+      "eyebrow": "Procurement",
+      "title": "Request the supplier file",
+      "lead": "List the documents your procurement team requires, or the link to your supplier portal."
+    }
+  },
+  "catalogueCouleurs": {
+    "metaTitle": "Promotional products catalogue in your colours, free",
+    "metaDescription": "Receive a selection of items with your logo and in your colours, free of charge and with no commitment. Give your company and its website: we prepare your catalogue.",
+    "crumb": "Catalogue in your colours",
+    "eyebrow": "Promotional products",
+    "title": "Catalogue in your colours",
+    "lead": "We prepare a selection of items with your logo, free of charge and with no commitment.",
+    "validated": "Full catalogue in your colours, free of charge and with no commitment.",
+    "receiveTitle": "What you receive",
+    "receive": [
+      "A selection of items shown with your logo and in your colours.",
+      "Free of charge and with no commitment.",
+      "Sent by your contact at BSA, by email."
+    ],
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Your questions",
+      "items": [
+        {
+          "q": "Do we need to send our logo?",
+          "a": "No. Your company website is enough: we find your logo and colours there. You can also attach your logo."
+        },
+        {
+          "q": "Does the catalogue commit us to order?",
+          "a": "No. The catalogue in your colours is free of charge and with no commitment."
+        }
+      ]
+    }
+  },
+  "monEspace": {
+    "metaTitle": "Access your client area",
+    "metaDescription": "Get the link to your BSA client area by email: your quotes, your orders and their stages.",
+    "crumb": "Client area",
+    "eyebrow": "Client area",
+    "title": "Your client area",
+    "lead": "Your quotes, your orders and their stages are in your client area. Enter your email address: if it matches a client account, your contact at BSA sends you your link.",
+    "password": "If you have a password:",
+    "signIn": "Sign in"
+  },
+  "guides": {
+    "index": {
+      "metaTitle": "Guides for buyers of promotional products and corporate gifts",
+      "metaDescription": "The rules and steps to know before ordering promotional products, gifts for employees or corporate gifts, with their official source.",
+      "title": "Guides for buyers",
+      "lead": "The rules and steps to know before ordering promotional products, gifts for employees or corporate gifts. Each guide gives its official source and its update date."
+    },
+    "eyebrow": "Guide",
+    "byline": "Updated on {date} · {author}",
+    "team": "By the BSA Company team",
+    "sourceTitle": "Source",
+    "disclaimer": "This guide sums up the general rule. For a specific case, the authorities or your accountant prevail.",
+    "othersTitle": "Other guides",
+    "urssaf": {
+      "metaTitle": "URSSAF limit on gifts to employees in 2026 and 2027",
+      "metaDescription": "Gifts and vouchers to employees in France: exempt from social contributions up to 5% of the monthly Social Security ceiling, €200 in 2026 and €204 in 2027. Rules and official source.",
+      "title": "URSSAF limit on gifts to employees in 2026 and 2027",
+      "crumb": "URSSAF limit",
+      "lead": "In France, gifts and vouchers given to employees are exempt from social contributions if their total does not exceed, per employee and per calendar year, 5% of the monthly Social Security ceiling: €200 in 2026 and €204 from 1 January 2027.",
+      "sections": [
+        {
+          "title": "Who it applies to",
+          "text": "The rule covers gifts and vouchers given by the works council (CSE), or by the employer where there is no CSE. In a company of at least 50 employees with a CSE, gifts given directly by the employer do not benefit from this rule."
+        },
+        {
+          "title": "The amounts",
+          "table": {
+            "head": [
+              "Year",
+              "Monthly Social Security ceiling",
+              "Threshold (5%)"
+            ],
+            "rows": [
+              [
+                "2026",
+                "€4,005",
+                "€200"
+              ],
+              [
+                "2027",
+                "€4,075",
+                "€204"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Above the annual threshold",
+          "text": "If the annual threshold is exceeded, a gift can still be exempt under three conditions: it is linked to an event on the list set by URSSAF (for example a birth, a marriage, Christmas or the start of the school year), its use relates to that event, and its value does not exceed 5% of the monthly Social Security ceiling per event. For Christmas, the threshold applies per employee and per child; for the start of the school year, per child."
+        },
+        {
+          "title": "If the limit is exceeded",
+          "text": "The threshold is not an allowance: if it is exceeded and the conditions are not met, the whole amount is subject to contributions, not only the part above it."
+        }
+      ],
+      "sourceLabel": "urssaf.fr (in French): CSE benefits exempt from contributions under conditions",
+      "sourceUrl": "https://www.urssaf.fr/accueil/employeur/gerer-entreprise/comite-social-et-economique/prestations-cse-exo-conditions.html",
+      "primary": "View end-of-year gifts",
+      "secondary": "Request a quote"
+    },
+    "tva": {
+      "metaTitle": "VAT on corporate gifts in France: the €73 limit",
+      "metaDescription": "In France, VAT on a corporate gift can be recovered if the gifts given to the same recipient do not exceed €73 including VAT per year. Rules and official source.",
+      "title": "VAT on corporate gifts: recoverable up to €73 including VAT per recipient per year",
+      "crumb": "VAT on corporate gifts",
+      "lead": "In France, VAT on corporate gifts can be recovered if the value of the gifts given to the same recipient does not exceed €73 including VAT per year.",
+      "sections": [
+        {
+          "title": "Several gifts to the same person",
+          "text": "The threshold applies to all the gifts given to the same recipient during the year."
+        },
+        {
+          "title": "Above €73 including VAT",
+          "text": "If this amount is exceeded, the VAT cannot be recovered, not even on the part below €73."
+        },
+        {
+          "title": "VAT and taxable profit",
+          "text": "The €73 threshold concerns VAT. Deducting the cost of the gift from taxable profit follows other rules: the gift must be made in the company's interest."
+        }
+      ],
+      "sourceLabel": "BOFiP (in French): VAT on goods given free of charge",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/1196-PGP.html/identifiant=BOI-TVA-DED-30-30-50-20130326",
+      "primary": "View corporate gifts",
+      "secondary": "Request a quote"
+    },
+    "bat": {
+      "metaTitle": "The print proof (BAT): what it is and what it commits you to",
+      "metaDescription": "The print proof (BAT) is the final mock-up of the branded item, approved in writing before production. What it shows, who approves it, what it commits you to.",
+      "title": "The print proof (BAT): what it is, who approves it, what it commits you to",
+      "crumb": "Print proof",
+      "lead": "The print proof (bon à tirer, BAT) is the final mock-up of the branded item, which you approve in writing before production.",
+      "sections": [
+        {
+          "title": "What the proof shows",
+          "text": "The item and its colour, the position of the logo, its size, its colours and the branding technique."
+        },
+        {
+          "title": "Who approves it",
+          "text": "The person placing the order, or someone they appoint. Approval is given in writing."
+        },
+        {
+          "title": "What it commits you to",
+          "text": "Production starts after your written approval. The item is made to match the approved proof: a mistake visible on the proof (spelling, colour, position) appears on the whole run. Check it before approving it."
+        },
+        {
+          "title": "Proof and sample",
+          "text": "The proof is an image. The sample is a real branded item. On request, you approve a branded sample before any production starts."
+        }
+      ],
+      "primary": "Request a quote",
+      "secondary": "See how an order works"
+    }
   }
 }

@@ -30,6 +30,15 @@ const OLD_SITE_REDIRECTS: { source: string; destination: string }[] = [
  * sitemap). `bsa-company.com` (apex) n'arrive jamais ici : Vercel le redirige en 308 vers www.
  * La valeur est une expression régulière ancrée (^…$), comparée à l'hôte sans le port.
  */
+/**
+ * Session 12 (cahier des pages, E10) : la page Personnalisation devient la page goodies. 301 (et non `permanent`, qui
+ * produit un 308) ; les paramètres d'adresse sont conservés.
+ */
+const GOODIES_REDIRECTS: { source: string; destination: string }[] = [
+  { source: "/entreprises/personnalisation", destination: "/entreprises/goodies" },
+  { source: "/en/business/custom-merchandise", destination: "/en/business/promotional-products" },
+];
+
 const NOINDEX_OUTSIDE_OFFICIAL_HOST = {
   source: "/:path*",
   missing: [{ type: "host" as const, value: "www\\.bsa-company\\.com" }],
@@ -42,7 +51,15 @@ const nextConfig: NextConfig = {
     return [NOINDEX_OUTSIDE_OFFICIAL_HOST];
   },
   async redirects() {
-    return OLD_SITE_REDIRECTS.map((redirect) => ({ ...redirect, statusCode: 301 as const }));
+    return [...OLD_SITE_REDIRECTS, ...GOODIES_REDIRECTS].map((redirect) => ({ ...redirect, statusCode: 301 as const }));
+  },
+  // Photos du catalogue de la plateforme BSA (session 12) : affichées par <img srcset> sans l'optimiseur de Vercel ;
+  // déclarées au cas où next/image serait utilisé ailleurs.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "app.78-232-56-50.sslip.io", pathname: "/m/**" },
+      { protocol: "https", hostname: "app.bsa-company.com", pathname: "/m/**" },
+    ],
   },
   partialPrefetching: true,
   poweredByHeader: false,

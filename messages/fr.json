@@ -1692,5 +1692,495 @@
     },
     "honeypot": "Ne remplissez pas ce champ",
     "contactLine": "Vous préférez parler à quelqu'un ? Appelez-nous au <link>{phone}</link>."
+  },
+  "goodies": {
+    "metaTitle": "Goodies et objets publicitaires personnalisés pour les entreprises",
+    "metaDescription": "Goodies, objets publicitaires et cadeaux d'affaires à votre logo, fabriqués sur mesure dans nos usines partenaires. Catalogue à vos couleurs offert, échantillon marqué sur demande.",
+    "crumb": "Goodies et objets publicitaires",
+    "eyebrow": "Entreprises",
+    "title": "Goodies et objets publicitaires à votre logo",
+    "lead": "Nous personnalisons tous types d'objets pour vos événements, vos équipes et vos clients : goodies, cadeaux d'affaires, kits d'accueil. Aucun catalogue imposé : tout se fait sur mesure, quel que soit l'objet ou le design.",
+    "familiesTitle": "Les familles de produits",
+    "seeCount": "{count, plural, one {Voir l'objet : {famille}} other {Voir les # objets : {famille}}}",
+    "marquage": {
+      "eyebrow": "Marquage",
+      "title": "Techniques de marquage",
+      "text": "La technique dépend de l'objet, de sa matière et de votre logo. Nous vous conseillons la technique adaptée et l'indiquons dans le devis.",
+      "colTechnique": "Technique",
+      "colObjets": "Pour quels objets"
+    }
+  },
+  "catalogue": {
+    "metaTitle": "Catalogue d'objets personnalisés à votre logo",
+    "metaDescription": "Les objets de notre catalogue, à votre logo, classés par famille. Catalogue à vos couleurs offert, et objet sur mesure si celui que vous voulez n'existe pas.",
+    "eyebrow": "Goodies et objets publicitaires",
+    "title": "Catalogue d'objets personnalisés",
+    "leadNoPrice": "Les objets de notre catalogue, à votre logo. Prix sur devis.",
+    "leadPrice": "Les objets de notre catalogue, à votre logo. Prix indiqués hors taxes ; le devis fait foi.",
+    "familyLink": "{famille} ({count})",
+    "familiesLabel": "Familles du catalogue",
+    "fallbackTitle": "Objets à essayer avec votre logo",
+    "fallbackText": "Demandez le catalogue à vos couleurs pour recevoir une sélection complète.",
+    "famille": {
+      "metaTitle": "{famille} : objets personnalisés à votre logo",
+      "metaDescription": "{famille} : {count, plural, one {# objet} other {# objets}} à personnaliser à votre logo, pour vos goodies, kits d'accueil et cadeaux d'affaires. Catalogue à vos couleurs offert.",
+      "eyebrow": "Catalogue",
+      "lead": "Les objets de la famille {famille}, à votre logo.",
+      "noPrice": "Prix sur devis.",
+      "price": "Prix indiqués hors taxes ; le devis fait foi.",
+      "others": "Les autres familles"
+    }
+  },
+  "fiche": {
+    "metaTitle": "{name} à votre logo pour les entreprises",
+    "descStart": "{name} à votre logo",
+    "descMaterial": ", en {material}",
+    "descMiddle": ", pour vos goodies, kits d'accueil et cadeaux d'affaires.",
+    "descNoPrice": "Prix sur devis.",
+    "descPrice": "À partir de {price} HT l'unité.",
+    "descEnd": "Catalogue à vos couleurs offert, échantillon marqué sur demande.",
+    "leadStart": "{name} à votre logo",
+    "leadMaterial": ", en {material}",
+    "leadMarking": ", marquage {marking}",
+    "leadEnd": ". Minimum de commande : {moq}.",
+    "moqUnits": "{n} pièces",
+    "moqOnRequest": "sur devis",
+    "altPhoto": "{name}, sans marquage",
+    "altPreview": "{name} avec votre logo (aperçu)",
+    "previewCaption": "Aperçu avec votre logo.",
+    "specs": {
+      "ref": "Référence",
+      "family": "Famille",
+      "material": "Matière",
+      "format": "Format",
+      "marking": "Marquage",
+      "markingNull": "Technique conseillée dans le devis",
+      "moq": "Minimum de commande",
+      "moqValue": "{n} pièces",
+      "lead": "Délai indicatif",
+      "leadValue": "{n} jours",
+      "onRequest": "Sur devis",
+      "price": "Prix"
+    },
+    "buttons": {
+      "quote": "Demander un devis",
+      "tryLogo": "Essayer avec mon logo",
+      "catalogue": "Recevoir cet objet dans un catalogue à vos couleurs"
+    },
+    "sample": "Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication.",
+    "sameFamily": "Dans la même famille",
+    "seeFamily": "Voir la famille {famille}"
+  },
+  "selection": {
+    "metaTitle": "Ma sélection",
+    "metaDescription": "Les objets que vous avez mis de côté, avec une quantité par objet, pour demander un devis.",
+    "crumb": "Ma sélection",
+    "eyebrow": "Goodies et objets publicitaires",
+    "title": "Ma sélection",
+    "lead": "Les objets que vous avez mis de côté, avec une quantité par objet. Votre sélection reste dans ce navigateur : elle n'est envoyée que si vous demandez un devis.",
+    "ref": "Réf. {ref}",
+    "qty": "Quantité",
+    "qtyPlaceholder": "À préciser",
+    "qtyError": "Indiquez un nombre entier entre 1 et 1 000 000.",
+    "remove": "Retirer",
+    "retired": "Cet objet n'est plus au catalogue.",
+    "count": "{n, plural, one {# objet dans votre sélection.} other {# objets dans votre sélection.}}",
+    "noPayment": "Aucun paiement en ligne : votre interlocuteur vous envoie un devis.",
+    "quote": "Demander un devis pour ma sélection",
+    "catalogue": "Recevoir ma sélection dans un catalogue à vos couleurs",
+    "clear": "Vider ma sélection",
+    "clearConfirm": "Confirmer : vider ma sélection",
+    "empty": "Votre sélection est vide. Ajoutez des objets depuis leur fiche du catalogue.",
+    "viewCatalogue": "Voir le catalogue"
+  },
+  "surMesure": {
+    "metaTitle": "Objets publicitaires sur mesure pour les entreprises",
+    "metaDescription": "Nous faisons fabriquer l'objet à votre logo qui n'existe pas encore : forme, matière, couleur, marquage et emballage choisis avec vous. Échantillon marqué sur demande, BAT avant fabrication.",
+    "crumb": "Sur mesure",
+    "eyebrow": "Goodies et objets publicitaires",
+    "title": "Objets sur mesure : comment se passe une commande",
+    "lead": "Aucun catalogue imposé : tout se fait sur mesure, quel que soit l'objet ou le design. Si l'objet que vous voulez n'existe pas, nous le faisons fabriquer.",
+    "cta": "Demander un objet sur mesure",
+    "choose": {
+      "title": "Ce que vous choisissez",
+      "items": [
+        {
+          "title": "Forme",
+          "text": "La forme et les dimensions de l'objet."
+        },
+        {
+          "title": "Matière",
+          "text": "La matière, selon l'usage et le budget."
+        },
+        {
+          "title": "Couleur",
+          "text": "Les couleurs de l'objet, d'après votre charte."
+        },
+        {
+          "title": "Marquage",
+          "text": "La technique, la taille et l'emplacement de votre logo."
+        },
+        {
+          "title": "Emballage",
+          "text": "L'emballage de chaque objet."
+        }
+      ]
+    },
+    "send": {
+      "title": "Ce qu'il faut nous envoyer",
+      "items": [
+        "Un croquis, une photo ou un objet de référence.",
+        "Les quantités souhaitées.",
+        "La date à laquelle vous voulez être livré.",
+        "Votre logo, de préférence en SVG, PDF, AI ou EPS."
+      ]
+    },
+    "form": {
+      "eyebrow": "Sur mesure",
+      "title": "Demander un objet sur mesure",
+      "lead": "Décrivez l'objet : votre interlocuteur vous répond par e-mail.",
+      "phone": "Pour en parler de vive voix, appelez-nous au <tel>{phone}</tel>."
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Vos questions sur le sur mesure.",
+      "items": [
+        {
+          "q": "Faut-il un croquis précis ?",
+          "a": "Non. Une photo, un objet de référence ou une description suffit pour commencer. Nous préparons ensuite les maquettes à votre logo."
+        },
+        {
+          "q": "Peut-on voir l'objet avant la fabrication ?",
+          "a": "Oui. Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication."
+        },
+        {
+          "q": "Quelle quantité minimum pour un objet sur mesure ?",
+          "a": "Elle dépend de l'objet, de la matière et du marquage. Elle est indiquée dans le devis."
+        }
+      ]
+    }
+  },
+  "occasions": {
+    "eyebrow": "Goodies et objets publicitaires",
+    "itemsTitle": "Les objets les plus demandés pour cette occasion",
+    "faqEyebrow": "FAQ",
+    "faqTitle": "Vos questions",
+    "kits": {
+      "crumb": "Kits d'accueil",
+      "metaTitle": "Kits d'accueil et de bienvenue pour nouveaux collaborateurs",
+      "metaDescription": "Kits d'accueil à votre logo pour vos nouveaux collaborateurs : gourde, mug, carnet, sweat, sac. Catalogue à vos couleurs offert, échantillon marqué sur demande.",
+      "title": "Kits d'accueil pour les nouveaux collaborateurs",
+      "lead": "BSA personnalise les kits d'accueil, aussi appelés kits de bienvenue, que les entreprises remettent à leurs nouveaux collaborateurs. Vous choisissez les objets et les quantités, nous les personnalisons à votre logo.",
+      "faq": [
+        {
+          "q": "Quels objets mettre dans un kit d'accueil ?",
+          "a": "Les plus demandés sont la gourde, le mug, le carnet, le stylo, la batterie externe, le sweat et le sac à dos. Nous vous proposons une sélection selon votre budget et vos équipes."
+        },
+        {
+          "q": "Peut-on voir le kit avant de le commander ?",
+          "a": "Oui. Le configurateur affiche votre logo tout de suite sur les objets. Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication.",
+          "liens": [
+            {
+              "texte": "Le configurateur",
+              "href": "/entreprises/votre-logo"
+            }
+          ]
+        },
+        {
+          "q": "Quelle quantité minimum pour un kit ?",
+          "a": "Elle dépend des objets et du marquage. Elle est indiquée dans le devis."
+        },
+        {
+          "q": "Les kits peuvent-ils être livrés sur plusieurs sites ?",
+          "a": "Indiquez le nombre d'adresses de livraison dans votre demande : le devis précise les conditions de livraison."
+        }
+      ]
+    },
+    "seminaires": {
+      "crumb": "Séminaires et événements",
+      "metaTitle": "Goodies pour séminaires et événements d'entreprise",
+      "metaDescription": "Objets personnalisés à votre logo pour vos séminaires, conventions et fêtes d'entreprise : tote bags, t-shirts, carnets, stylos, gourdes. Devis selon vos quantités et votre date.",
+      "title": "Objets personnalisés pour vos séminaires et événements internes",
+      "lead": "Nous personnalisons les objets de vos séminaires, conventions et fêtes d'entreprise, à votre logo. Indiquez la date de votre événement dans votre demande.",
+      "faq": [
+        {
+          "q": "Quand faut-il commander pour un événement ?",
+          "a": "Le délai dépend de l'objet, de la quantité et du transport. Indiquez la date de votre événement dans votre demande : le devis précise la date de livraison possible."
+        },
+        {
+          "q": "Peut-on marquer le nom et la date de l'événement ?",
+          "a": "Oui. Le marquage reprend le visuel que vous nous transmettez : logo, nom de l'événement, date. Vous le validez sur le BAT avant la fabrication.",
+          "liens": [
+            {
+              "texte": "le BAT",
+              "href": "/guides/bon-a-tirer-bat",
+              "si": "guideBat"
+            }
+          ]
+        },
+        {
+          "q": "Pouvez-vous livrer sur le lieu de l'événement ?",
+          "a": "Indiquez l'adresse de livraison dans votre demande : le devis précise les conditions de livraison."
+        }
+      ]
+    },
+    "salons": {
+      "crumb": "Salons professionnels",
+      "metaTitle": "Goodies pour salons professionnels, à votre logo",
+      "metaDescription": "Goodies à votre logo pour votre stand de salon professionnel : tote bags, stylos, carnets, gourdes, en quantité. Prix sur devis, échantillon marqué sur demande.",
+      "title": "Goodies pour salons professionnels",
+      "lead": "Nous personnalisons les goodies distribués sur votre stand, à votre logo, en quantité. Indiquez les quantités et la date du salon dans votre demande.",
+      "faq": [
+        {
+          "q": "Quels goodies distribuer sur un stand ?",
+          "a": "Les plus demandés sont le tote bag, le stylo, le carnet, la gourde et la batterie externe. Nous vous proposons une sélection selon votre budget et le nombre de visiteurs attendus."
+        },
+        {
+          "q": "Comment le prix évolue-t-il avec la quantité ?",
+          "a": "Le prix dépend de l'objet, de la quantité et du marquage. Si vous hésitez entre plusieurs quantités, indiquez-les toutes dans votre demande."
+        },
+        {
+          "q": "Pouvez-vous livrer sur le lieu du salon ?",
+          "a": "Indiquez l'adresse de livraison dans votre demande : le devis précise les conditions de livraison."
+        }
+      ]
+    },
+    "finAnnee": {
+      "crumb": "Cadeaux de fin d'année",
+      "metaTitle": "Cadeaux de fin d'année pour les salariés et le CSE",
+      "metaDescription": "Cadeaux de fin d'année à votre logo pour vos salariés, offerts par l'entreprise ou le CSE : doudounes, sweats, thermos, mugs. Catalogue à vos couleurs offert.",
+      "title": "Cadeaux de fin d'année pour les salariés",
+      "lead": "Nous personnalisons les cadeaux de fin d'année offerts aux salariés par l'entreprise ou par le CSE. Des cadeaux utiles, à votre logo, que vos salariés gardent.",
+      "faq": [
+        {
+          "q": "Quel est le plafond URSSAF pour un cadeau aux salariés ?",
+          "a": "Les cadeaux et bons d'achat attribués par le CSE, ou par l'employeur en l'absence de CSE, sont exonérés de cotisations si leur montant total sur l'année ne dépasse pas, par salarié, 5 % du plafond mensuel de la Sécurité sociale : 200 € en 2026, 204 € à partir du 1er janvier 2027. Au-delà, des conditions par événement s'appliquent : voir notre guide.",
+          "liens": [
+            {
+              "texte": "notre guide",
+              "href": "/guides/plafond-urssaf-cadeaux-salaries",
+              "si": "guideUrssaf"
+            }
+          ]
+        },
+        {
+          "q": "Jusqu'à quelle date commander pour une livraison en décembre ?",
+          "a": "La date limite dépend de l'objet, de la quantité et du transport. Indiquez votre date de livraison souhaitée dans votre demande : le devis précise si elle peut être tenue."
+        },
+        {
+          "q": "Pouvez-vous livrer les cadeaux sur plusieurs sites ?",
+          "a": "Indiquez le nombre d'adresses de livraison dans votre demande : le devis précise les conditions de livraison."
+        },
+        {
+          "q": "Le CSE peut-il commander directement ?",
+          "a": "Oui. Le CSE peut demander un devis et commander à son nom, comme l'entreprise."
+        }
+      ]
+    },
+    "affaires": {
+      "crumb": "Cadeaux d'affaires",
+      "metaTitle": "Cadeaux d'affaires personnalisés pour clients et partenaires",
+      "metaDescription": "Cadeaux d'affaires à votre logo pour vos clients et partenaires, choisis avec vous et fabriqués sur mesure dans nos usines partenaires. Catalogue à vos couleurs offert.",
+      "title": "Cadeaux d'affaires pour vos clients et partenaires",
+      "lead": "Nous personnalisons les cadeaux d'affaires que vous offrez à vos clients et partenaires. Vous choisissez l'objet et le budget, nous le personnalisons à votre logo.",
+      "faq": [
+        {
+          "q": "La TVA sur les cadeaux d'affaires est-elle récupérable ?",
+          "a": "Oui, si la valeur des cadeaux offerts à un même bénéficiaire ne dépasse pas 73 € TTC sur l'année. Au-delà, la TVA n'est pas récupérable : voir notre guide.",
+          "liens": [
+            {
+              "texte": "notre guide",
+              "href": "/guides/tva-cadeaux-d-affaires",
+              "si": "guideTva"
+            }
+          ]
+        },
+        {
+          "q": "Pouvez-vous livrer chaque client à son adresse ?",
+          "a": "Indiquez le nombre d'adresses de livraison dans votre demande : le devis précise les conditions de livraison."
+        },
+        {
+          "q": "Peut-on choisir l'emballage ?",
+          "a": "Oui. L'emballage se choisit comme l'objet : précisez-le dans votre demande."
+        }
+      ]
+    }
+  },
+  "achats": {
+    "metaTitle": "Référencer BSA comme fournisseur : documents et conditions",
+    "metaDescription": "Les documents que BSA transmet à votre service achats pour être référencé comme fournisseur de goodies et d'objets publicitaires, et les conditions de commande.",
+    "crumb": "Achats et conformité",
+    "eyebrow": "Achats",
+    "title": "Référencer BSA comme fournisseur",
+    "lead": "Nous transmettons à votre service achats les documents demandés pour référencer un fournisseur.",
+    "cta": "Demander le dossier fournisseur",
+    "documentsTitle": "Les documents que nous transmettons",
+    "documentLine": "{document}, à jour au {date}",
+    "identityTitle": "Identité de la société",
+    "identity": [
+      "BSA (nom commercial : BSA GROUP), SARL au capital de 163 640 €",
+      "Siège social : 70 avenue du Général de Gaulle, 94000 Créteil, France",
+      "SIREN 843 831 835 – RCS Créteil",
+      "N° de TVA intracommunautaire : FR90 843 831 835"
+    ],
+    "orderingTitle": "Conditions de commande",
+    "ordering": "Vous acceptez le devis en ligne, avec votre numéro de bon de commande si votre entreprise en utilise un. Aucun paiement n'est demandé en ligne.",
+    "form": {
+      "eyebrow": "Achats",
+      "title": "Demander le dossier fournisseur",
+      "lead": "Indiquez les documents demandés par votre service achats ou le lien de votre portail fournisseur."
+    }
+  },
+  "catalogueCouleurs": {
+    "metaTitle": "Catalogue de goodies à vos couleurs, offert",
+    "metaDescription": "Recevez une sélection d'objets à votre logo et à vos couleurs, offerte et sans engagement. Indiquez votre société et son site web : nous préparons votre catalogue.",
+    "crumb": "Catalogue à vos couleurs",
+    "eyebrow": "Goodies et objets publicitaires",
+    "title": "Catalogue à vos couleurs",
+    "lead": "Nous préparons une sélection d'objets à votre logo, offerte et sans engagement.",
+    "validated": "Catalogue complet à vos couleurs, offert et sans engagement.",
+    "receiveTitle": "Ce que vous recevez",
+    "receive": [
+      "Une sélection d'objets présentés avec votre logo et vos couleurs.",
+      "Offerte et sans engagement.",
+      "Envoyée par votre interlocuteur, par e-mail."
+    ],
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Vos questions",
+      "items": [
+        {
+          "q": "Faut-il envoyer son logo ?",
+          "a": "Non. Le site web de votre entreprise suffit : nous y retrouvons votre logo et vos couleurs. Vous pouvez aussi joindre votre logo."
+        },
+        {
+          "q": "Le catalogue engage-t-il à commander ?",
+          "a": "Non. Le catalogue à vos couleurs est offert et sans engagement."
+        }
+      ]
+    }
+  },
+  "monEspace": {
+    "metaTitle": "Accéder à votre espace client",
+    "metaDescription": "Recevez par e-mail le lien vers votre espace client BSA : vos devis, vos commandes et leurs étapes.",
+    "crumb": "Espace client",
+    "eyebrow": "Espace client",
+    "title": "Votre espace client",
+    "lead": "Vos devis, vos commandes et leurs étapes sont dans votre espace client. Indiquez votre adresse e-mail : si elle correspond à un compte client, votre interlocuteur vous envoie votre lien.",
+    "password": "Vous avez un mot de passe :",
+    "signIn": "Se connecter"
+  },
+  "guides": {
+    "index": {
+      "metaTitle": "Guides pour les acheteurs de goodies et de cadeaux d'entreprise",
+      "metaDescription": "Les règles et les étapes à connaître avant de commander des goodies, des cadeaux aux salariés ou des cadeaux d'affaires, avec leur source officielle.",
+      "title": "Guides pour les acheteurs",
+      "lead": "Les règles et les étapes à connaître avant de commander des goodies, des cadeaux aux salariés ou des cadeaux d'affaires. Chaque guide indique sa source officielle et sa date de mise à jour."
+    },
+    "eyebrow": "Guide",
+    "byline": "Mis à jour le {date} · {author}",
+    "team": "Par l'équipe BSA Company",
+    "sourceTitle": "Source",
+    "disclaimer": "Ce guide résume la règle générale. Pour un cas particulier, l'administration ou votre expert-comptable fait foi.",
+    "othersTitle": "Les autres guides",
+    "urssaf": {
+      "metaTitle": "Plafond URSSAF des cadeaux aux salariés en 2026 et 2027",
+      "metaDescription": "Cadeaux et bons d'achat aux salariés : exonérés de cotisations jusqu'à 5 % du plafond mensuel de la Sécurité sociale, soit 200 € en 2026 et 204 € en 2027. Règles et source officielle.",
+      "title": "Plafond URSSAF des cadeaux aux salariés en 2026 et 2027",
+      "crumb": "Plafond URSSAF",
+      "lead": "Les cadeaux et bons d'achat offerts aux salariés sont exonérés de cotisations sociales si leur montant total ne dépasse pas, par salarié et par année civile, 5 % du plafond mensuel de la Sécurité sociale : 200 € en 2026 et 204 € à partir du 1er janvier 2027.",
+      "sections": [
+        {
+          "title": "Qui est concerné",
+          "text": "Cette règle vise les cadeaux et bons d'achat attribués par le CSE, ou par l'employeur en l'absence de CSE. Dans une entreprise d'au moins 50 salariés dotée d'un CSE, les cadeaux offerts directement par l'employeur ne bénéficient pas de cette règle."
+        },
+        {
+          "title": "Les montants",
+          "table": {
+            "head": [
+              "Année",
+              "Plafond mensuel de la Sécurité sociale",
+              "Seuil (5 %)"
+            ],
+            "rows": [
+              [
+                "2026",
+                "4 005 €",
+                "200 €"
+              ],
+              [
+                "2027",
+                "4 075 €",
+                "204 €"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Au-delà du seuil annuel",
+          "text": "Si le seuil annuel est dépassé, un cadeau peut rester exonéré à trois conditions : il est lié à un événement de la liste fixée par l'URSSAF (par exemple la naissance, le mariage, Noël ou la rentrée scolaire), son usage est en rapport avec cet événement, et son montant ne dépasse pas 5 % du plafond mensuel de la Sécurité sociale par événement. Pour Noël, ce seuil s'apprécie par salarié et par enfant ; pour la rentrée scolaire, par enfant."
+        },
+        {
+          "title": "En cas de dépassement",
+          "text": "Le seuil n'est pas une franchise : s'il est dépassé et que les conditions ne sont pas remplies, la totalité du montant est soumise à cotisations, pas seulement la part qui dépasse."
+        }
+      ],
+      "sourceLabel": "urssaf.fr : Les prestations du CSE exonérées de cotisations sous conditions",
+      "sourceUrl": "https://www.urssaf.fr/accueil/employeur/gerer-entreprise/comite-social-et-economique/prestations-cse-exo-conditions.html",
+      "primary": "Voir les cadeaux de fin d'année",
+      "secondary": "Demander un devis"
+    },
+    "tva": {
+      "metaTitle": "TVA sur les cadeaux d'affaires : la limite de 73 € TTC",
+      "metaDescription": "La TVA sur un cadeau d'affaires est récupérable si les cadeaux offerts à un même bénéficiaire ne dépassent pas 73 € TTC par an. Règles et source officielle.",
+      "title": "TVA sur les cadeaux d'affaires : récupérable jusqu'à 73 € TTC par bénéficiaire et par an",
+      "crumb": "TVA des cadeaux d'affaires",
+      "lead": "La TVA sur les cadeaux d'affaires est récupérable si la valeur des cadeaux offerts à un même bénéficiaire ne dépasse pas 73 € TTC par an.",
+      "sections": [
+        {
+          "title": "Plusieurs cadeaux à la même personne",
+          "text": "Le seuil s'apprécie sur l'ensemble des cadeaux offerts à un même bénéficiaire au cours de l'année."
+        },
+        {
+          "title": "Au-delà de 73 € TTC",
+          "text": "Si ce montant est dépassé, la TVA n'est pas récupérable, même pour la part inférieure à 73 €."
+        },
+        {
+          "title": "TVA et résultat imposable",
+          "text": "Le seuil de 73 € concerne la TVA. La déduction du coût du cadeau du résultat imposable suit d'autres règles : le cadeau doit être fait dans l'intérêt de l'entreprise."
+        }
+      ],
+      "sourceLabel": "BOFiP : TVA, exclusion du droit à déduction des biens cédés sans rémunération",
+      "sourceUrl": "https://bofip.impots.gouv.fr/bofip/1196-PGP.html/identifiant=BOI-TVA-DED-30-30-50-20130326",
+      "primary": "Voir les cadeaux d'affaires",
+      "secondary": "Demander un devis"
+    },
+    "bat": {
+      "metaTitle": "Le bon à tirer (BAT) : définition, validation, engagement",
+      "metaDescription": "Le BAT est la maquette finale de l'objet marqué, validée par écrit avant la fabrication. Ce qu'il montre, qui le valide, ce qu'il engage.",
+      "title": "Le bon à tirer (BAT) : ce que c'est, qui le valide, ce qu'il engage",
+      "crumb": "Bon à tirer",
+      "lead": "Le bon à tirer (BAT) est la maquette finale de l'objet marqué, que vous validez par écrit avant la fabrication.",
+      "sections": [
+        {
+          "title": "Ce que montre le BAT",
+          "text": "L'objet et sa couleur, la position du logo, sa taille, ses couleurs et la technique de marquage."
+        },
+        {
+          "title": "Qui le valide",
+          "text": "La personne qui passe la commande, ou celle qu'elle désigne. La validation se fait par écrit."
+        },
+        {
+          "title": "Ce qu'il engage",
+          "text": "La fabrication démarre après votre validation écrite. L'objet est fabriqué conforme au BAT validé : une erreur visible sur le BAT (orthographe, couleur, position) se retrouve sur toute la série. Relisez-le avant de le valider."
+        },
+        {
+          "title": "BAT et échantillon",
+          "text": "Le BAT est une image. L'échantillon est un objet réel marqué. Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication."
+        }
+      ],
+      "primary": "Demander un devis",
+      "secondary": "Voir comment se passe une commande"
+    }
   }
 }
