@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et dans toute l'Europe. Devis sans créer de compte."
+      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et à l'international. Devis sans créer de compte."
     },
     "entreprises": {
       "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
@@ -141,7 +141,7 @@
       "cta": "Découvrir le sourcing",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
-        "Production en France et dans toute l'Europe"
+        "Un réseau international d'usines partenaires"
       ]
     },
     "entreprises": {
@@ -179,7 +179,7 @@
       },
       {
         "title": "Nous cherchons pour vous",
-        "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et dans toute l'Europe.",
+        "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et à l'international.",
         "chip": "Des centaines d'usines"
       },
       {
@@ -210,8 +210,7 @@
       },
       {
         "value": "Des dizaines",
-        "label": "de pays dans notre réseau",
-        "sub": "en France et dans toute l'Europe"
+        "label": "de pays dans notre réseau"
       },
       {
         "value": "Des centaines",
@@ -278,7 +277,7 @@
     "items": [
       {
         "title": "Un réseau d'usines qui produit pour vous.",
-        "text": "Des centaines d'usines partenaires, en France et dans toute l'Europe. Nous savons qui fabrique quoi, et à quel prix."
+        "text": "Des centaines d'usines partenaires, en France et à l'international. Nous savons qui fabrique quoi, et à quel prix."
       },
       {
         "title": "Votre marque au premier plan.",
@@ -304,7 +303,7 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "Des dizaines de pays, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
+        "a": "Des dizaines de pays, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas, la Pologne et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
       },
       {
         "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
@@ -332,7 +331,7 @@
     "legal": "Mentions légales",
     "privacy": "Confidentialité",
     "rights": "Tous droits réservés.",
-    "strip": "Enseignes et entreprises · Production en France et dans toute l'Europe"
+    "strip": "Enseignes et entreprises · Un réseau international d'usines partenaires"
   },
   "legal": {
     "title": "Mentions légales",
@@ -382,7 +381,7 @@
       "cta": "Voir les rayons",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
-        "Production en France et dans toute l'Europe"
+        "Un réseau international d'usines partenaires"
       ],
       "statsLabel": "BSA en chiffres",
       "stats": [
@@ -448,7 +447,7 @@
         },
         {
           "title": "Nous cherchons pour vous",
-          "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et dans toute l'Europe.",
+          "text": "Nous consultons notre réseau de centaines d'usines partenaires, en France et à l'international.",
           "chip": "Des centaines d'usines"
         },
         {
@@ -458,7 +457,7 @@
         },
         {
           "title": "Vous validez, nous lançons",
-          "text": "Vous validez le devis, nous lançons la commande ou la production. Vous gardez le même interlocuteur jusqu'au bout.",
+          "text": "Vous validez le devis, nous lançons la commande auprès de l'usine partenaire. Vous gardez le même interlocuteur jusqu'au bout.",
           "chip": "Un seul interlocuteur"
         }
       ]

@@ -54,3 +54,6 @@ next-env.d.ts
 
 # copie locale de l'archive du logo (les sources versionnées sont dans brand/logo-bsa/)
 /logo-bsa/
+
+# Fiche du logo BSA Company (prénom et carte de visite d'exemple) : gardée en local seulement (session 10)
+/brand/bsa-company-2026/Fiche logo BSA Company.pdf

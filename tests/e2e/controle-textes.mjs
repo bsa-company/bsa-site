@@ -1,5 +1,6 @@
 // Contrôle des textes et du logo sur toutes les URL du sitemap (session 9), FR et EN.
-// - HTML brut (fetch) : zéro « produisons », « pays de production », « Where we produce », « TODO » ; aucune
+// - HTML brut (fetch) : zéro « produisons », « pays de production », « Where we produce », « Production en France »,
+//   « dans toute l'Europe », « across Europe » (session 10), « TODO » ; aucune
 //   référence à l'ancien logo (logo-bsa*, android-chrome*, brands/mono) ; « Chine », « China », « Vietnam » seulement
 //   sur l'accueil et /sourcing (FR et EN) ;
 // - texte affiché (Playwright, Chromium) des pages qui ont la section réseau : « Chine » / « China » / « Vietnam »
@@ -17,7 +18,18 @@ const { chromium } = require("playwright");
 const BASE = (process.argv[2] ?? "https://www.bsa-company.com").replace(/\/$/, "");
 const OFFICIAL = "https://www.bsa-company.com";
 
-const FORBIDDEN = [/produisons/i, /pays de production/i, /where we produce/i, /TODO/, /logo-bsa/, /android-chrome/, /brands\/mono/];
+const FORBIDDEN = [
+  /produisons/i,
+  /pays de production/i,
+  /where we produce/i,
+  /Production en France/i,
+  /dans toute l(?:'|&#x27;|’)Europe/i,
+  /across Europe/i,
+  /TODO/,
+  /logo-bsa/,
+  /android-chrome/,
+  /brands\/mono/,
+];
 const ASIA = /Chine|China|Vietnam/;
 const NETWORK_PAGES = new Set(["/", "/en", "/sourcing", "/en/sourcing"]);
 

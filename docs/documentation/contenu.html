@@ -29,8 +29,9 @@
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 18 décembre 2026 (version 1.1 : nouveau logo BSA Company, marques
-    en couleurs, carte « Un réseau international ») ; la version 1.0 datait du 9 décembre 2026. La référence vivante est le fichier
+    <p>Ce PDF est une photographie du projet au 18 décembre 2026 (version 1.2 : les 11 pays nommés sur la carte,
+    textes « réseau international » ; version 1.1 du même jour : nouveau logo BSA Company, marques en couleurs, carte
+    « Un réseau international » ; version 1.0 : 9 décembre 2026). La référence vivante est le fichier
     <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
     (design system, conventions de code, historique des sessions). En cas de différence, <code>CLAUDE.md</code> fait
     foi. Les guides détaillés sont dans <code>docs/</code> : <code>formulaires-mise-en-place.md</code>,
@@ -635,11 +636,16 @@
     (<code>components/sourcing/network-section.tsx</code>) : sur-titre « Notre réseau », titre « Un réseau
     international. », texte validé et liste des 11 pays (2 colonnes) au-dessus, puis la carte de l'Europe à l'Asie sur
     toute la largeur du conteneur : les 11 pays en noir, les autres en gris clair.</li>
+    <li>Les 11 pays sont nommés à toutes les tailles, sans recouvrement : dès 768 px, une pastille par pays (sur le
+    pays ou juste à côté pour les grands ; dans une zone libre, reliée au pays par un trait de 1 px et un point, pour le
+    Portugal, la Belgique, les Pays-Bas, la Pologne et la Lituanie) ; sous 768 px, des repères numérotés de 1 à 11,
+    repris dans la liste. Les positions sont calculées par <code>scripts/place-network-labels.mjs</code> et rangées
+    dans <code>scripts/generate-network-map.mjs</code> ; le survol à la souris et le toucher relient la carte et la
+    liste.</li>
     <li>Générée par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projection Natural Earth 1,
-    longitude −12° à 136°, latitude 5° à 62°) : tracés dans <code>public/images/carte-reseau.svg</code>, étiquettes
-    et dimensions dans <code>components/visuals/network-map-data.ts</code>. Étiquettes : France, Espagne, Italie,
-    Allemagne, Pologne, Chine, Vietnam ; sous 768 px, France, Chine et Vietnam seulement. Contrôle des étiquettes :
-    <code>tests/e2e/carte-reseau.mjs</code>.</li>
+    longitude −12° à 136°, latitude 5° à 62°) : tracés dans <code>public/images/carte-reseau.svg</code>, positions
+    des noms et dimensions dans <code>components/visuals/network-map-data.ts</code>. Contrôle (au pixel près, de 320 à
+    1920 px, FR et EN) : <code>tests/e2e/carte-reseau.mjs</code>.</li>
     <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation (les pays passent au noir
     l'un après l'autre) et le survol croisé carte / liste. Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
     <li>Changer la liste des pays impose de modifier la carte, sa légende et les textes FR / EN : seulement avec une
@@ -1502,15 +1508,12 @@ curl -sI https://bsa-site-rho.vercel.app | grep -i x-robots-tag   <span class="c
     <li>Hauteur du premier écran de l'accueil en desktop (ou une photo Entreprises au format 4:5 avec plus de mur en
     haut).</li>
     <li>Salons, actualités, promotions par période : sections non créées faute de contenu.</li>
-    <li>Phrases gardées en attendant une décision (règle « BSA ne produit pas ») : « Production en France et dans
-    toute l'Europe » (premiers écrans de l'accueil et de <code>/sourcing</code>, bandeau du pied de page),
-    « en France et dans toute l'Europe » (chiffre « pays dans notre réseau », « Pourquoi BSA », « Comment ça marche »,
-    description de <code>/sourcing</code>), « nous lançons la commande ou la production » (étape 4 Sourcing), « Un
-    réseau d'usines qui produit pour vous ».</li>
-    <li><code>/assets/logo-bsa.jpg</code> (ancien logo des signatures d'e-mail et des modèles Brevo) : à remplacer ou
-    à garder.</li>
-    <li>Photos du camion : la remorque porte encore l'ancien logo « BSA » au pochoir ; à régénérer avec le nouveau
-    logo.</li>
+    <li>Photos du camion à l'ancien logo, que BSA régénère (même nom de fichier) :
+    <code>public/images/accueil/sourcing.webp</code> (premier écran de l'accueil et de <code>/sourcing</code> en
+    mobile), <code>public/images/sourcing/hero.webp</code> (premier écran de <code>/sourcing</code> dès 1024 px),
+    <code>public/images/commun/camion-gros-plan.webp</code> (bloc d'appel final de l'accueil, de <code>/sourcing</code>
+    et de <code>/entreprises</code>). <code>/assets/logo-bsa.jpg</code> (signatures d'e-mail, Brevo) reste tel
+    quel.</li>
   </ul>
 
   <h3 id="securite">7.2 Tâches de sécurité</h3>

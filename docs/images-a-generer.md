@@ -29,8 +29,15 @@ Dans le HTML, chaque emplacement porte `data-image-slot="…"` (colonne « Empla
 - **Logo BSA** : les générateurs déforment les logos. Générer une zone vierge, puis incruster le vrai logo depuis
   `brand/bsa-company-2026/png/bsa-company-blanc.png` (fond sombre) ou `bsa-company-noir.png` (fond clair), en
   respectant la charte (marge de 2 jambages, version « petite taille » sous 60 px de haut).
-  **Session 9** : les photos du camion (`accueil/sourcing.webp`, `sourcing/hero.webp`, `commun/camion-gros-plan.webp`)
-  portent encore l'**ancien logo** « BSA » au pochoir (`brand/archive-ancien-logo/`) : à régénérer avec le nouveau.
+  **Photos à l'ancien logo** (inventaire de la session 10 ; la remorque porte « BSA » au pochoir dans un cadre,
+  `brand/archive-ancien-logo/`) : BSA les régénère avec le nouveau logo blanc, même nom de fichier :
+  | Fichier | Format | Où elle s'affiche |
+  |---|---|---|
+  | `public/images/accueil/sourcing.webp` | WebP 1122 × 1402 (4:5) | Premier écran de l'accueil, panneau Sourcing (toutes tailles) ; premier écran de /sourcing sous 1024 px |
+  | `public/images/sourcing/hero.webp` | WebP 1672 × 941 (16:9) | Premier écran de /sourcing dès 1024 px |
+  | `public/images/commun/camion-gros-plan.webp` | WebP 1672 × 941 (16:9) | Bloc d'appel final (voile noir 75 %) de l'accueil, de /sourcing et de /entreprises |
+
+  Aucune autre image de `public/images/` (rayons, pôles, configurateur, photo Entreprises) ne montre l'ancien logo.
 - **Textes alternatifs** : FR et EN, descriptifs, dans `messages/*.json` → `images.*`.
 
 ---

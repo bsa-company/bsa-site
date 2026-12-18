@@ -7,7 +7,7 @@
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and across Europe. Quotes with no account required."
+      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and internationally. Quotes with no account required."
     },
     "entreprises": {
       "title": "Equipment for companies: your logo everywhere, supplies and tech",
@@ -141,7 +141,7 @@
       "cta": "Explore sourcing",
       "checks": [
         "Quote within 48 hours, no account required",
-        "Made in France and across Europe"
+        "An international network of partner factories"
       ]
     },
     "entreprises": {
@@ -179,7 +179,7 @@
       },
       {
         "title": "We search for you",
-        "text": "We consult our network of hundreds of partner factories, in France and across Europe.",
+        "text": "We consult our network of hundreds of partner factories, in France and internationally.",
         "chip": "Hundreds of factories"
       },
       {
@@ -210,8 +210,7 @@
       },
       {
         "value": "Dozens",
-        "label": "of countries in our network",
-        "sub": "in France and across Europe"
+        "label": "of countries in our network"
       },
       {
         "value": "Hundreds",
@@ -278,7 +277,7 @@
     "items": [
       {
         "title": "A factory network that produces for you.",
-        "text": "Hundreds of partner factories, in France and across Europe. We know who makes what, and at what price."
+        "text": "Hundreds of partner factories, in France and internationally. We know who makes what, and at what price."
       },
       {
         "title": "Your brand comes first.",
@@ -304,7 +303,7 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "Dozens of countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands and Lithuania. We work with a network of hundreds of partner factories."
+        "a": "Dozens of countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands, Poland and Lithuania. We work with a network of hundreds of partner factories."
       },
       {
         "q": "Can you develop our private-label products?",
@@ -332,7 +331,7 @@
     "legal": "Legal notice",
     "privacy": "Privacy",
     "rights": "All rights reserved.",
-    "strip": "Retailers and companies · Made in France and across Europe"
+    "strip": "Retailers and companies · An international network of partner factories"
   },
   "legal": {
     "title": "Legal notice",
@@ -382,7 +381,7 @@
       "cta": "See the aisles",
       "checks": [
         "Quote within 48 hours, no account required",
-        "Made in France and across Europe"
+        "An international network of partner factories"
       ],
       "statsLabel": "BSA in figures",
       "stats": [
@@ -448,7 +447,7 @@
         },
         {
           "title": "We search for you",
-          "text": "We consult our network of hundreds of partner factories, in France and across Europe.",
+          "text": "We consult our network of hundreds of partner factories, in France and internationally.",
           "chip": "Hundreds of factories"
         },
         {
@@ -458,7 +457,7 @@
         },
         {
           "title": "You approve, we launch",
-          "text": "You approve the quote, we place the order or start production. You keep the same contact all the way through.",
+          "text": "You approve the quote, we place the order with the partner factory. You keep the same contact all the way through.",
           "chip": "One point of contact"
         }
       ]

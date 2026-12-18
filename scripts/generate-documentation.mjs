@@ -246,7 +246,7 @@ const cover = `
     comptes, formulaires, procédures, dépannage et code.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Version</dt><dd>1.2</dd></div>
     <div><dt>Date</dt><dd>18 décembre 2026</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
@@ -263,7 +263,7 @@ const page = (pages) => `<!doctype html>
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 1.1, 18 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 1.2, 18 décembre 2026.">
 <style>
 /*FONTS*/
 ${css}
@@ -352,7 +352,7 @@ for (let index = 1; index <= doc.numPages; index++) {
   const text = (await pdfPage.getTextContent()).items.map((item) => item.str).join(" ");
   fullText += `\n${text}`;
   // En-tête et numéro de page mis à part, une page doit avoir du texte.
-  const meaningful = text.replace("BSA – Documentation site", "").replace(/Version 1\.1 · 18 décembre 2026/, "").replace(/\d+/g, "").trim();
+  const meaningful = text.replace("BSA – Documentation site", "").replace(/Version 1\.2 · 18 décembre 2026/, "").replace(/\d+/g, "").trim();
   if (!meaningful) blankPages.push(index);
 }
 const textFile = join(tmpdir(), "documentation-site-bsa-texte.txt");

@@ -39,32 +39,61 @@ const NETWORK = [
 ];
 
 /**
- * Étiquettes (France, Espagne, Italie, Allemagne, Pologne, Chine, Vietnam ; pas de pastille sur les petits pays :
- * Portugal, Belgique, Pays-Bas, Lituanie, qui sont dans la liste). Point d'accroche en degrés, puis position de la
- * pastille par rapport au point :
- * - `x` : "center" (centrée), "start" (la pastille part du point vers la droite), "end" (elle finit sur le point) ;
- * - `y` : "middle", "above" (au-dessus du point), "below" (au-dessous).
- * `mobile` : position sous 768 px, où seules France, Chine et Vietnam sont affichées (les autres s'y chevauchent).
- * Positions choisies pour qu'aucune pastille ne se chevauche ni ne sorte de la carte, de 320 à 1920 px (FR et EN),
- * et, à partir de 768 px, qu'aucune ne masque un petit pays du réseau ; contrôle : tests/e2e/carte-reseau.mjs.
+ * Noms des 11 pays sur la carte (session 10), positions calculées par scripts/place-network-labels.mjs (recherche
+ * sous contraintes sur les vrais tracés, noms FR et EN) puis contrôlées par tests/e2e/carte-reseau.mjs.
+ *
+ * - `md` (768 à 1023 px, calculé sur une carte de 704 px) et `lg` (dès 1024 px, carte de 960 px) : une pastille par
+ *   pays. `at` = point d'accroche en degrés ; `x` / `y` = position de la pastille par rapport au point
+ *   ("start" : elle part du point vers la droite, "end" : elle finit sur le point, "below" : elle commence au point
+ *   et descend, "above" : elle finit au point). Grands pays (France, Espagne, Italie, Allemagne, Chine, Vietnam) :
+ *   pastille sur le pays ou juste à côté. Petits pays (Portugal, Belgique, Pays-Bas, Pologne, Lituanie) : pastille
+ *   dans une zone libre, reliée au pays par un trait de 1 px qui va de `dot` (point posé sur le pays) à `at`.
+ * - `mobile` (sous 768 px, calculé sur une carte de 280 px) : repère numéroté de 18 px centré en `at` ; `dot` : le
+ *   repère est décalé (il couvrirait un pays voisin) et relié au pays par le même trait.
+ * Les tailles ne bougent pas quand la carte grandit : ce qui est valide à la plus petite largeur de chaque plage
+ * l'est aussi au-dessus (pastilles et repères se resserrent sur leur point d'accroche, traits fixes).
  */
-const LABELS = [
-  // France : centrée sur le pays. Sous 768 px (carte de 280 à 730 px de large), la pastille est plus large que la France
-  // et recouvre forcément un voisin : un peu plus au nord, elle épargne le Portugal (la Belgique et les Pays-Bas,
-  // minuscules à cette taille, restent dessous).
-  { code: "fr", desktop: { at: [2.4, 46.5], x: "center", y: "middle" }, mobile: { at: [2.4, 48.0], x: "center", y: "middle" } },
-  // Espagne : depuis la frontière portugaise, vers l'est (ne masque pas le Portugal)
-  { code: "es", desktop: { at: [-5.0, 40.0], x: "start", y: "middle" } },
-  // Italie : depuis la dorsale de la botte, vers l'Adriatique
-  { code: "it", desktop: { at: [13.0, 42.4], x: "start", y: "middle" } },
-  // Allemagne : au-dessus du pays (mer du Nord, Danemark), sans toucher les Pays-Bas ni la Lituanie
-  { code: "de", desktop: { at: [9.6, 55.0], x: "center", y: "above" } },
-  // Pologne : centrée sur le sud du pays, sous la Lituanie
-  { code: "pl", desktop: { at: [19.3, 51.0], x: "center", y: "middle" } },
-  { code: "cn", desktop: { at: [103.5, 35.0], x: "center", y: "middle" }, mobile: { at: [103.5, 35.0], x: "center", y: "middle" } },
-  // Vietnam : sur la mer de Chine méridionale (desktop) ; à l'ouest de la partie étroite du pays (mobile)
-  { code: "vn", desktop: { at: [108.6, 14.0], x: "start", y: "middle" }, mobile: { at: [106.4, 16.5], x: "end", y: "middle" } },
-];
+const PLACEMENT = {
+  md: [
+    { code: "fr", at: [-1.43, 46.81], x: "center", y: "middle" },
+    { code: "es", at: [-6.51, 38.39], x: "start", y: "below" },
+    { code: "pt", at: [-5.09, 31.89], x: "center", y: "below", dot: [-8.14, 37.4] },
+    { code: "it", at: [10.45, 42.4], x: "start", y: "below" },
+    { code: "de", at: [13.73, 48.66], x: "start", y: "below" },
+    { code: "be", at: [-2.62, 52.81], x: "end", y: "middle", dot: [4.14, 50.63] },
+    { code: "nl", at: [-0.39, 56.26], x: "end", y: "above", dot: [5.34, 52.71] },
+    { code: "pl", at: [19.8, 55.49], x: "end", y: "above", dot: [19.32, 53.28] },
+    { code: "lt", at: [27.09, 55.1], x: "start", y: "above", dot: [23.97, 55.2] },
+    { code: "cn", at: [107.85, 32.25], x: "center", y: "middle" },
+    { code: "vn", at: [107.66, 15.47], x: "end", y: "above" },
+  ],
+  lg: [
+    { code: "fr", at: [0.61, 46.91], x: "center", y: "middle" },
+    { code: "es", at: [0.5, 40.25], x: "center", y: "middle" },
+    { code: "pt", at: [-10.87, 44.2], x: "center", y: "above", dot: [-8.28, 41.32] },
+    { code: "it", at: [9.45, 44.94], x: "start", y: "middle" },
+    { code: "de", at: [9.32, 55.21], x: "center", y: "above" },
+    { code: "be", at: [-3.81, 53.24], x: "end", y: "below", dot: [3.23, 50.94] },
+    { code: "nl", at: [0.71, 54.92], x: "end", y: "above", dot: [5.12, 52.61] },
+    { code: "pl", at: [27.25, 45.28], x: "start", y: "below", dot: [22.12, 49.57] },
+    { code: "lt", at: [25.03, 56.63], x: "center", y: "above", dot: [23.92, 55.28] },
+    { code: "cn", at: [108.02, 32.23], x: "center", y: "middle" },
+    { code: "vn", at: [107.82, 16.94], x: "end", y: "above" },
+  ],
+  mobile: [
+    { code: "fr", at: [1.29, 46.07] },
+    { code: "es", at: [-2.65, 37.81] },
+    { code: "pt", at: [-8.82, 31], dot: [-8.54, 37.58] },
+    { code: "it", at: [15.33, 41.46] },
+    { code: "de", at: [10.39, 53.14] },
+    { code: "be", at: [-11.46, 51.23], dot: [2.9, 50.99] },
+    { code: "nl", at: [-4.23, 57.01], dot: [4.38, 51.94] },
+    { code: "pl", at: [31.35, 46.07], dot: [23.62, 50.52] },
+    { code: "lt", at: [32.35, 57.01], dot: [24.41, 54.82] },
+    { code: "cn", at: [108.13, 32.36] },
+    { code: "vn", at: [107.84, 14.21] },
+  ],
+};
 
 /** Emprise demandée : longitude −12° à 136°, latitude 5° à 62° (contour échantillonné tous les degrés). */
 const WEST = -12;
@@ -206,20 +235,25 @@ for (const country of NETWORK) {
   if (!network[country.id]) throw new Error(`Pays introuvable dans Natural Earth : ${country.code} (${country.id})`);
 }
 
-const anchor = ({ at, x, y }) => {
+const point = (at) => {
   const [px, py] = projection(at);
-  return {
-    left: Math.round((px / WIDTH) * 10000) / 100,
-    top: Math.round((py / HEIGHT) * 10000) / 100,
-    x,
-    y,
-  };
+  return { left: Math.round((px / WIDTH) * 10000) / 100, top: Math.round((py / HEIGHT) * 10000) / 100 };
 };
-const labels = LABELS.map(({ code, desktop, mobile }) => ({
-  code,
-  desktop: anchor(desktop),
-  ...(mobile ? { mobile: anchor(mobile) } : {}),
-}));
+const placement = Object.fromEntries(
+  Object.entries(PLACEMENT).map(([range, items]) => [
+    range,
+    items.map(({ code, at, x, y, dot }) => ({
+      code,
+      at: point(at),
+      ...(x ? { x, y } : {}),
+      ...(dot ? { dot: point(dot) } : {}),
+    })),
+  ]),
+);
+for (const range of Object.keys(placement)) {
+  const codes = placement[range].map((item) => item.code).sort().join();
+  if (codes !== NETWORK.map((country) => country.code).sort().join()) throw new Error(`Placement ${range} incomplet`);
+}
 
 // --- 1. SVG statique (public/images/carte-reseau.svg) : les tracés, référencés par <use href="…#fr"> ---
 // Aucun remplissage imposé au rendu : couleurs, frontières et contour de survol viennent du <use> (héritage).
@@ -252,19 +286,33 @@ export type NetworkCode = ${NETWORK.map((country) => `"${country.code}"`).join("
 /** Pays du réseau, dans l'ordre de la liste et de l'animation (la France d'abord). */
 export const MAP_NETWORK: NetworkCode[] = ${JSON.stringify(NETWORK.map((country) => country.code))};
 
-export type LabelAnchor = {
-  /** Point d'accroche, en % de la largeur et de la hauteur de la carte. */
+export type MapPoint = {
+  /** Position en % de la largeur et de la hauteur de la carte. */
   left: number;
   top: number;
-  /** Position de la pastille par rapport au point. */
-  x: "center" | "start" | "end";
-  y: "middle" | "above" | "below";
 };
 
-/** Étiquette : position à partir de 768 px, et sous 768 px (\`mobile\` absent : pastille masquée sous 768 px). */
-export type MapLabel = { code: NetworkCode; desktop: LabelAnchor; mobile?: LabelAnchor };
+/** Pastille (768 px et plus) : point d'accroche, position de la pastille par rapport à lui, trait éventuel. */
+export type MapLabel = {
+  code: NetworkCode;
+  at: MapPoint;
+  x: "center" | "start" | "end";
+  y: "middle" | "above" | "below";
+  /** Petit pays : point posé sur le pays, relié à \`at\` par un trait de 1 px. */
+  dot?: MapPoint;
+};
 
-export const MAP_LABELS: MapLabel[] = ${JSON.stringify(labels)};
+/** Repère numéroté (sous 768 px) : centre du cercle, et point posé sur le pays s'il est décalé. */
+export type MapMarker = { code: NetworkCode; at: MapPoint; dot?: MapPoint };
+
+/** De 768 à 1023 px (calculé sur une carte de 704 px). */
+export const MAP_LABELS_MD: MapLabel[] = ${JSON.stringify(placement.md)};
+
+/** Dès 1024 px (calculé sur une carte de 960 px). */
+export const MAP_LABELS_LG: MapLabel[] = ${JSON.stringify(placement.lg)};
+
+/** Sous 768 px (calculé sur une carte de 280 px). */
+export const MAP_MARKERS: MapMarker[] = ${JSON.stringify(placement.mobile)};
 `;
 
 const target = path.join(process.cwd(), "components/visuals/network-map-data.ts");

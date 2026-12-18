@@ -36,7 +36,7 @@
     padding-bottom: 6mm;
   }
   @bottom-left {
-    content: "Version 1.1 · 18 décembre 2026";
+    content: "Version 1.2 · 18 décembre 2026";
     font: 400 7.5pt/1 var(--texte);
     color: var(--gris-400);
     vertical-align: top;

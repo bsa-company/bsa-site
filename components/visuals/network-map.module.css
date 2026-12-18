@@ -3,8 +3,8 @@
    - les 11 pays du réseau #0A0A0A, autres pays #E5E5E5, frontières 0,5 px #FAFAF8, mer transparente
      (= le fond de la section) ;
    - au défilement : du gris au noir, un pays après l'autre (80 ms d'écart, la France d'abord) ;
-   - survol (souris) d'un pays de la liste ou de la carte : contour blanc 2 px sur la carte,
-     soulignement dans la liste.
+   - survol (souris) ou toucher d'un pays de la liste, de la carte, de sa pastille ou de son repère : contour blanc
+     2 px sur la carte, soulignement dans la liste.
    ========================================================================== */
 
 .map {
@@ -47,14 +47,11 @@
   opacity: 1;
 }
 
-/* Étiquettes (France, Espagne, Italie, Allemagne, Pologne, Chine, Vietnam ; sous 768 px : France, Chine, Vietnam) :
-   pastille noire bordée de blanc 1 px, posée par rapport à son point d'accroche (variables posées par le composant ;
-   `-m` : position sous 768 px) */
+/* Noms des pays (session 10). Dès 768 px : une pastille noire bordée de blanc 1 px par pays (position et décalage
+   posés par le composant, deux placements : 768–1023 px et dès 1024 px). Sous 768 px : repères numérotés.
+   Les classes d'affichage (`hidden md:block`…) viennent de Tailwind : ne pas poser de `display` sur `.label`. */
 .label {
   position: absolute;
-  left: var(--left-m, var(--left));
-  top: var(--top-m, var(--top));
-  translate: var(--tx-m, var(--tx)) var(--ty-m, var(--ty));
   padding: 5px 10px;
   border: 1px solid var(--color-blanc);
   border-radius: var(--radius-pill);
@@ -64,14 +61,63 @@
   font-weight: 600;
   line-height: 1rem;
   white-space: nowrap;
+}
+
+/* Repère numéroté (sous 768 px) : cercle de 18 px, fond noir, contour blanc 1,5 px, chiffre blanc 600 11 px */
+.marker,
+.number {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-blanc);
+  border-radius: var(--radius-pill);
+  background: var(--color-noir);
+  color: var(--color-blanc);
+  font-size: 0.6875rem; /* 11 px */
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.marker {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+/* Traits des petits pays : 1 px #0A0A0A, point plein de 4 px posé sur le pays (liseré blanc : visible sur le noir) */
+.leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
   pointer-events: none;
+}
+.line {
+  stroke: var(--color-noir);
+  stroke-width: 1px;
+}
+.dot {
+  fill: var(--color-noir);
+}
+.dotRing {
+  fill: var(--color-blanc);
+}
+
+/* Pastilles, traits et repères : fondu de 200 ms après leur pays (posé par le script seulement) */
+.fade {
+  transition: opacity 200ms var(--ease-bsa) calc(var(--i, 0) * 80ms + 450ms);
+}
+[data-map-state="attente"] .fade {
+  opacity: 0;
+  transition: none;
 }
 
 @media (min-width: 48rem) {
-  .label {
-    left: var(--left);
-    top: var(--top);
-    translate: var(--tx) var(--ty);
+  .marker {
+    display: none;
   }
 }
 
@@ -91,26 +137,37 @@
   font-size: 0.9375rem; /* 15 px */
   line-height: 1.375rem;
 }
-.item span {
+.name {
   text-decoration-line: underline;
   text-decoration-color: transparent;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   transition: text-decoration-color 150ms var(--ease-bsa);
 }
+/* Dès 768 px : carré noir de 10 px ; sous 768 px : le numéro du repère de la carte */
 .item::before {
   content: "";
+  display: none;
   width: 10px;
   height: 10px;
   flex: none;
   background: var(--color-noir);
 }
-.item[data-hover] span {
+.item[data-hover] .name {
   text-decoration-color: currentColor;
+}
+@media (min-width: 48rem) {
+  .item::before {
+    display: block;
+  }
+  .number {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .country {
+  .country,
+  .fade {
     transition: none;
   }
 }

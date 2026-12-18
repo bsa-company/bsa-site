@@ -35,7 +35,14 @@ Cibles : DRH, office managers, services achats, services généraux.
   Texte de la section réseau (au caractère près) : « Un réseau international. » / « Des fournisseurs partenaires dans
   des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix. » (EN « An
   international network. » / « Partner suppliers in dozens of countries, from France to China, to find the best
-  product at the best price. »). Phrases encore à valider (« Production en France et dans toute l'Europe »…) : § 9.
+  product at the best price. »). Session 10 (décisions de BSA) : « Un réseau international d'usines partenaires »
+  (EN « An international network of partner factories ») à la place de « Production en France et dans toute
+  l'Europe » ; « en France et à l'international » (EN « in France and internationally ») à la place de « en France et
+  dans toute l'Europe » ; plus de sous-titre sous le chiffre « pays dans notre réseau » ; « nous lançons la commande
+  auprès de l'usine partenaire » (EN « we place the order with the partner factory ») ; FAQ « Des dizaines de pays,
+  dont… les Pays-Bas, la Pologne et la Lituanie » (ni Chine ni Vietnam). On garde « Un réseau d'usines qui produit
+  pour vous » et les textes et étapes MDD (c'est l'usine qui produit). Interdits : « Production en France »,
+  « dans toute l'Europe », « across Europe » (`tests/e2e/controle-textes.mjs`).
 - **« Chine » et « Vietnam » n'apparaissent QUE dans la carte et la liste du réseau** (section « Un réseau
   international », accueil et /sourcing, FR et EN). **Jamais dans la partie Entreprises / goodies** (règle d'Isaac :
   là-bas on dit « nos usines partenaires »). Contrôle : `tests/e2e/controle-textes.mjs`.
@@ -283,7 +290,7 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   glyphes, halo compris, 390 / 1024 / 1280 / 1440 px, FR et EN, accueil, /sourcing, /entreprises) : **5,41:1 au pire**.
 - **Pages rayons** : photo carrée à droite (desktop, 50 %, arrondi 16 px), texte à gauche sur fond noir ; en mobile,
   photo 1:1 au-dessus du texte.
-- **Bloc d'appel final sombre** (accueil, /sourcing) : photo du camion en gros plan, voile `plein` (75 %).
+- **Bloc d'appel final sombre** (accueil, /sourcing, /entreprises) : photo du camion en gros plan, voile `plein` (75 %).
 - **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
   ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
 - **Section « Un réseau international »** (session 9, `components/sourcing/network-section.tsx`, même section sur
@@ -292,13 +299,27 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   (`components/visuals/network-map.tsx`) sur **toute la largeur du conteneur**, sans cadre ni carte blanche, ratio de
   la projection conservé (2,27:1). 11 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer =
   fond de la section (clair). Chine = territoire ADM0 « CHN » de Natural Earth seul (Taïwan, Hong Kong, Macao gris).
-  Étiquettes en pastille noire bordée de blanc 1 px, 13 px 600 : France, Espagne, Italie, Allemagne, Pologne, Chine,
-  Vietnam à partir de 768 px ; **France, Chine, Vietnam seulement sous 768 px** (positions propres au mobile). Pas de
-  pastille sur Portugal, Belgique, Pays-Bas, Lituanie. Aucune pastille ne se chevauche ni ne sort de la carte, et à
-  partir de 768 px aucune ne masque un petit pays (`tests/e2e/carte-reseau.mjs` : 4 pages × 13 largeurs de 320 à
-  1920 px) ; sous 768 px, la pastille « France », plus large que le pays, recouvre la Belgique et les Pays-Bas
-  (et le Portugal à 320 px). Liste des 11 pays (carré noir de 10 px, 15 px, 2 colonnes : 6 + 5) ; survol souris d'un
-  pays de la liste → contour blanc 2 px sur la carte, et inversement ; au défilement, les pays passent du gris au noir
+  **Les 11 pays sont nommés à toutes les tailles, sans aucun recouvrement** (session 10), positions calculées par
+  `scripts/place-network-labels.mjs` (recherche sous contraintes sur les vrais tracés, noms FR et EN) et rangées dans
+  `scripts/generate-network-map.mjs` (`PLACEMENT`) :
+  - **dès 768 px** : une pastille noire bordée de blanc 1 px (13 px 600) par pays ; deux placements, 768–1023 px et
+    dès 1024 px. Grands pays (France, Espagne, Italie, Allemagne, Chine, Vietnam) : pastille sur le pays ou juste à
+    côté (de 768 à 1023 px, « Allemagne » est au sud-est du pays : au-dessus, elle bloquait les Pays-Bas ou touchait la
+    Lituanie). Petits pays (Portugal, Belgique, Pays-Bas, Pologne, Lituanie) : pastille dans une zone libre (mer de
+    préférence : Atlantique, mer du Nord, Baltique, mer Noire ; sinon un pays hors réseau), reliée au pays par un trait
+    de 1 px `#0A0A0A` terminé par un point plein de 4 px posé sur le pays (liseré blanc de 1 px pour rester visible
+    sur le noir) ;
+  - **sous 768 px** : pas de pastilles ; repères numérotés (cercle de 18 px, fond `#0A0A0A`, contour 1,5 px blanc,
+    chiffre blanc 600 11 px) centrés sur le pays ; les petits pays dont le cercle couvrirait un voisin sont décalés
+    hors des pays du réseau, avec le même trait. La liste reprend les numéros (même cercle, à la place du carré noir) ;
+  - aucune pastille ni aucun repère ne recouvre un autre pays du réseau, une autre pastille ou un trait, ni ne sort de
+    la carte ; les traits ne se croisent pas (`tests/e2e/carte-reseau.mjs`, au pixel près sur les tracés redessinés :
+    4 pages × 13 largeurs de 320 à 1920 px, FR et EN) ; ce qui est valide à la plus petite largeur d'une plage l'est
+    au-dessus (pastilles et repères se resserrent sur leur point d'accroche, traits fixes en %).
+  Liste des 11 pays (2 colonnes : 6 + 5 ; carré noir de 10 px dès 768 px, numéro dessous) ; survol souris **ou toucher**
+  (session 10) d'un pays de la liste, de la carte, de sa pastille ou de son repère → contour blanc 2 px sur la carte et
+  soulignement dans la liste (un second tap, ou un tap ailleurs, l'efface) ; pastilles, traits et repères apparaissent
+  en fondu de 200 ms après leur pays. Au défilement, les pays passent du gris au noir
   l'un après l'autre (80 ms, la France d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`,
   `aria-label` « Carte du réseau international de BSA : 11 pays, de la France au Vietnam ».
 
@@ -320,8 +341,9 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 
 ### Logo BSA Company (charte du 10 décembre 2026, intégrée en session 9)
 
-- **Sources** : `brand/bsa-company-2026/` (`svg/`, `png/`, `icones/`, « Fiche logo BSA Company.pdf », « A lire - quel
-  fichier utiliser.txt »). **Ne jamais modifier les fichiers officiels**. Seules exceptions, créées en session 9 :
+- **Sources** : `brand/bsa-company-2026/` (`svg/`, `png/`, `icones/`, « A lire - quel fichier utiliser.txt » ; la
+  « Fiche logo BSA Company.pdf », qui montre un prénom et une carte de visite d'exemple, est gardée **en local
+  seulement** depuis la session 10 : retirée du dépôt, dans `.gitignore`). **Ne jamais modifier les fichiers officiels**. Seules exceptions, créées en session 9 :
   `svg/bsa-company-noir-petit.svg` et `svg/bsa-seul-noir.svg`, copies de `bsa-company-couleur-petit.svg` et
   `bsa-seul-couleur.svg` dont **seul le remplissage change** (dégradé → `#0A0A0A` plein, tracés identiques).
   L'ancien logo (« BSA » au pochoir dans un cadre) est dans `brand/archive-ancien-logo/` (non servi).
@@ -341,8 +363,8 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 - **Favicon et icônes** : fichiers officiels en couleur (`icones/`), copiés sans retouche : `app/icon.svg`,
   `app/favicon.ico`, `app/apple-icon.png`, `public/icone-192.png`, `public/icone-512.png` (manifest, sans icône
   « maskable » : le symbole sort de la zone de sécurité d'un masque rond).
-- **`/assets/logo-bsa.jpg`** (ancien logo, signatures d'e-mail et modèles Brevo) : **conservé tel quel**, décision
-  attendue de BSA (§ 9).
+- **`/assets/logo-bsa.jpg`** (ancien logo, signatures d'e-mail et modèles Brevo) : **on n'y touche pas** (décision de
+  BSA, session 10).
 - Pas de recherche factice : le sélecteur d'univers la remplace.
 
 ## 4. Composants
@@ -450,7 +472,8 @@ dans un `Suspense` (pages statiques) :
 
 **Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
 `generate-network-map.mjs` (régénère la carte du réseau, session 9 ; dépendances de développement `d3-geo`,
-`topojson-client`, `world-atlas`) ; `generate-logo-site.mjs` (fichiers du logo servis, image de partage, session 9 ;
+`topojson-client`, `world-atlas`) ; `place-network-labels.mjs` (placement des noms des pays de la carte, session 10 ;
+Playwright, serveur local lancé, `--write` met à jour `generate-network-map.mjs`) ; `generate-logo-site.mjs` (fichiers du logo servis, image de partage, session 9 ;
 `DOC_TOOLS` avec playwright, svgo et @fontsource/ibm-plex-sans) ; `generate-documentation.mjs` (documentation PDF de
 passation, session 7, voir § 10 septies).
 
@@ -539,18 +562,13 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - [ ] **Hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte au-dessus des
       produits NOVA, § 10 bis) — ou une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
-- [ ] **Phrases non réécrites en session 9** (règle « BSA ne produit pas », § 1 ; propositions dans le rapport de la
-      session 9) : « Production en France et dans toute l'Europe » / « Made in France and across Europe » (premiers
-      écrans de l'accueil et de /sourcing, bandeau du pied de page), « en France et dans toute l'Europe » (sous-titre
-      du chiffre « Des dizaines de pays dans notre réseau », « Pourquoi BSA », étape 2 de « Comment ça marche »,
-      description de /sourcing) — trop restrictif depuis que le réseau va jusqu'en Asie ; « nous lançons la commande ou
-      la production » / « we place the order or start production » (étape 4 Sourcing) ; « Un réseau d'usines qui
-      produit pour vous » / « A factory network that produces for you » ; les mentions de « production » des étapes
-      MDD (l'usine produit : conformes à la règle, gardées).
-- [ ] **`/assets/logo-bsa.jpg`** (ancien logo, signatures d'e-mail et modèles Brevo) : à remplacer par BSA (même
-      adresse, nouveau fichier) ou à garder.
-- [ ] **Photos du camion** (`accueil/sourcing.webp`, `sourcing/hero.webp`, `commun/camion-gros-plan.webp`) : la
-      remorque porte encore l'**ancien logo** « BSA » au pochoir ; à régénérer avec le nouveau logo blanc.
+- [ ] **Photos à l'ancien logo** (la remorque du camion porte « BSA » au pochoir dans un cadre) : BSA les régénère
+      (`docs/images-a-generer.md`, même nom de fichier, puis `node scripts/optimize-images.mjs`) :
+      `public/images/accueil/sourcing.webp` (WebP 1122 × 1402, 4:5 : premier écran de l'accueil, panneau Sourcing ;
+      premier écran de /sourcing sous 1024 px), `public/images/sourcing/hero.webp` (WebP 1672 × 941, 16:9 : premier
+      écran de /sourcing dès 1024 px), `public/images/commun/camion-gros-plan.webp` (WebP 1672 × 941, 16:9 : bloc
+      d'appel final de l'accueil, de /sourcing et de /entreprises, sous un voile noir à 75 %). Aucune autre image de
+      `public/images/` ne montre l'ancien logo.
 
 ## 10. État à la fin de la session 2 (3 décembre 2026)
 
@@ -803,5 +821,5 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
    existant).
 6. ~~Documentation de passation~~ — PDF faite en session 7 (§ 10 septies), version 1.1 en session 9. À régénérer quand
    le site évolue.
-7. Décisions attendues de BSA après la session 9 (§ 9) : phrases « production / Europe », `/assets/logo-bsa.jpg`,
-   photos du camion à l'ancien logo.
+7. ~~Décisions de la session 9~~ — prises en session 10 (phrases, `/assets/logo-bsa.jpg` gardé). Reste : les
+   3 photos du camion à l'ancien logo, que BSA régénère (§ 9).
