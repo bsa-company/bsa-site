@@ -230,7 +230,7 @@
     "eyebrow": "Notre réseau",
     "title": "Un réseau international.",
     "text": "Des fournisseurs partenaires dans des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix.",
-    "alt": "Carte du réseau international de BSA : 11 pays, de la France au Vietnam",
+    "alt": "Carte du réseau international de BSA : 23 pays, de l'Europe au Japon",
     "listLabel": "Pays de notre réseau",
     "countries": {
       "fr": "France",
@@ -240,10 +240,22 @@
       "de": "Allemagne",
       "be": "Belgique",
       "nl": "Pays-Bas",
+      "gb": "Royaume-Uni",
+      "ch": "Suisse",
+      "at": "Autriche",
+      "dk": "Danemark",
       "pl": "Pologne",
       "lt": "Lituanie",
+      "hu": "Hongrie",
+      "hr": "Croatie",
+      "gr": "Grèce",
+      "ma": "Maroc",
+      "tn": "Tunisie",
       "cn": "Chine",
-      "vn": "Vietnam"
+      "vn": "Vietnam",
+      "th": "Thaïlande",
+      "kr": "Corée du Sud",
+      "jp": "Japon"
     }
   },
   "images": {

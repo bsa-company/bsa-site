@@ -230,7 +230,7 @@
     "eyebrow": "Our network",
     "title": "An international network.",
     "text": "Partner suppliers in dozens of countries, from France to China, to find the best product at the best price.",
-    "alt": "Map of BSA's international network: 11 countries, from France to Vietnam",
+    "alt": "Map of BSA's international network: 23 countries, from Europe to Japan",
     "listLabel": "Countries in our network",
     "countries": {
       "fr": "France",
@@ -240,10 +240,22 @@
       "de": "Germany",
       "be": "Belgium",
       "nl": "Netherlands",
+      "gb": "United Kingdom",
+      "ch": "Switzerland",
+      "at": "Austria",
+      "dk": "Denmark",
       "pl": "Poland",
       "lt": "Lithuania",
+      "hu": "Hungary",
+      "hr": "Croatia",
+      "gr": "Greece",
+      "ma": "Morocco",
+      "tn": "Tunisia",
       "cn": "China",
-      "vn": "Vietnam"
+      "vn": "Vietnam",
+      "th": "Thailand",
+      "kr": "South Korea",
+      "jp": "Japan"
     }
   },
   "images": {
