@@ -2,8 +2,9 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * Logo BSA Company (charte du 10 décembre 2026, session 9) : NOIR sur fond clair, BLANC sur fond sombre
- * (jamais le violet ni le dégradé dans les pages). Fichiers servis : public/brand/, générés depuis
+ * Logo BSA Company (charte du 10 décembre 2026, session 9) : VIOLET PLEIN #4324A0 sur fond clair (décision de Raphy,
+ * session 12 ; couleur officielle de la charte, jamais le dégradé), BLANC sur fond sombre. #4324A0 sert UNIQUEMENT au
+ * logo : aucun autre élément du site n'utilise de violet. Fichiers servis : public/brand/, générés depuis
  * brand/bsa-company-2026/ par scripts/generate-logo-site.mjs (SVGO, tracés intacts).
  *
  * Règles de la charte, à respecter à chaque emploi :
@@ -16,17 +17,17 @@ import { cn } from "@/lib/utils";
  *   (`w-auto`, proportions du viewBox 273,41 × 159,39).
  */
 const sources = {
-  noir: "/brand/bsa-company-noir-petit.svg",
+  violet: "/brand/bsa-company-violet-petit.svg",
   blanc: "/brand/bsa-company-blanc-petit.svg",
 } as const;
 
 export function Logo({
-  tone = "noir",
+  tone = "violet",
   className,
   priority = false,
   alt = "BSA Company",
 }: {
-  tone?: "noir" | "blanc";
+  tone?: "violet" | "blanc";
   /** Hauteur (et seulement elle), ex. `h-[34px] md:h-10`. */
   className?: string;
   priority?: boolean;

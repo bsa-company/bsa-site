@@ -6,14 +6,17 @@
 //                             fond transparent remplacé par du blanc ;
 //   3. public/og-image.png  : image de partage 1 200 × 630 : logo blanc de 260 px de haut, centré, sur #0A0A0A,
 //                             une ligne de texte dessous (IBM Plex Sans, #A3A3A3).
-// Les versions noires « petite taille » et « BSA seul » (bsa-company-noir-petit.svg, bsa-seul-noir.svg) sont dans
-// brand/bsa-company-2026/svg/ : copies des versions couleur dont seul le remplissage change (dégradé → #0A0A0A).
+// Les versions noires « petite taille » et « BSA seul » (bsa-company-noir-petit.svg, bsa-seul-noir.svg, session 9) et
+// violettes (bsa-company-violet-petit.svg, bsa-seul-violet.svg, session 12) sont dans brand/bsa-company-2026/svg/ :
+// copies des versions couleur dont seul le remplissage change (dégradé → #0A0A0A ou #4324A0, tracés identiques).
+// Depuis la session 12 (décision de Raphy), le logo est VIOLET PLEIN #4324A0 sur fond clair, BLANC sur fond sombre.
 //
 // Outils (hors dépendances du projet, comme pour la documentation PDF) : playwright, svgo et la police IBM Plex Sans,
 // dans le dossier désigné par DOC_TOOLS ; sharp vient de Next.
 //
 //   npm i --prefix ~/outils-doc playwright svgo @fontsource/ibm-plex-sans && npx --prefix ~/outils-doc playwright install chromium
-//   DOC_TOOLS=~/outils-doc node scripts/generate-logo-site.mjs
+//   DOC_TOOLS=~/outils-doc node scripts/generate-logo-site.mjs          (tout)
+//   DOC_TOOLS=~/outils-doc node scripts/generate-logo-site.mjs --svg    (étape 1 seulement : SVG servis)
 import { readFileSync, writeFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -34,8 +37,9 @@ const size = (file) => `${(statSync(file).size / 1024).toFixed(1)} Ko`;
 
 /* ---------- 1. SVG servis ---------- */
 
-/** Versions utilisées par le site : en-tête (fond clair), pied de page et en-têtes sombres. */
-const SERVED = ["bsa-company-noir-petit", "bsa-company-blanc-petit"];
+/** Versions utilisées par le site : en-tête (fond clair, violet plein depuis la session 12), pied de page (fond sombre). */
+const SERVED = ["bsa-company-violet-petit", "bsa-company-blanc-petit"];
+const SVG_ONLY = process.argv.includes("--svg");
 
 const svgoConfig = {
   multipass: false,
@@ -67,6 +71,8 @@ for (const name of SERVED) {
   if (paths(source) !== paths(data)) throw new Error(`${name} : SVGO a modifié les tracés`);
   console.log(`public/brand/${name}.svg : ${Buffer.byteLength(source)} → ${Buffer.byteLength(data)} octets (tracés identiques)`);
 }
+
+if (SVG_ONLY) process.exit(0);
 
 /* ---------- 2. Logo couleur pour le JSON-LD (Google) ---------- */
 
