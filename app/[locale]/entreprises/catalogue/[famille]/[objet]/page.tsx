@@ -144,8 +144,9 @@ export default async function FicheObjetPage({ params }: { params: Params }) {
           <div className="mt-4 grid gap-10 md:mt-6 lg:grid-cols-2 lg:gap-16">
             {object.photo && (
               <div className="grid content-start gap-6">
-                <div className="relative overflow-hidden rounded-card bg-gris-100">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* <picture> : React n'ajoute pas de <link rel="preload"> implicite pour une image qu'il contient ; sinon cet
+                    indice arriverait aussi sur les pages qui préchargent la fiche (catalogue, familles) sans y être utilisé. */}
+                <picture className="relative block overflow-hidden rounded-card bg-gris-100">
                   <img
                     src={object.photo.w900}
                     srcSet={`${object.photo.w480} 480w, ${object.photo.w900} 900w, ${object.photo.hd} ${object.photo.width}w`}
@@ -157,7 +158,7 @@ export default async function FicheObjetPage({ params }: { params: Params }) {
                     alt={t("altPhoto", { name })}
                     className="h-auto w-full"
                   />
-                </div>
+                </picture>
                 <ApercuLogo object={object} alt={t("altPreview", { name })} caption={t("previewCaption")} />
               </div>
             )}

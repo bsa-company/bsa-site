@@ -672,12 +672,14 @@ export function LogoConfigurator({
                           src={item.object.photo.w160}
                           alt=""
                           loading="eager"
+                          // Priorité basse : pas de <link rel="preload"> implicite de React (voir components/goodies/blocs.tsx).
+                          fetchPriority="low"
                           decoding="async"
                           draggable={false}
                           className="absolute inset-0 size-full object-cover"
                         />
                       ) : source ? (
-                        <Image src={source.src} alt="" fill sizes="72px" loading="eager" className="object-cover" />
+                        <Image src={source.src} alt="" fill sizes="72px" loading="eager" fetchPriority="low" className="object-cover" />
                       ) : (
                         <item.produit.icon aria-hidden="true" className="absolute inset-0 m-auto size-7 text-gris-400" strokeWidth={1.25} />
                       )}

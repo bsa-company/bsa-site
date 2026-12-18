@@ -271,6 +271,9 @@ export async function ObjectCard({
           width={photo.width}
           height={photo.height}
           loading={eager ? "eager" : "lazy"}
+          // Priorité basse : sans elle, React ajoute un <link rel="preload"> pour chaque image en chargement immédiat,
+          // et ces indices arrivent aussi sur les pages qui préchargent celle-ci (avertissement « preloaded but not used »).
+          fetchPriority={eager ? "low" : undefined}
           alt=""
           className="card-zoom absolute inset-0 size-full object-contain"
         />
@@ -298,6 +301,7 @@ export async function FallbackCard({ id, heading = "h3", eager = false }: { id: 
           width={1254}
           height={1254}
           loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "low" : undefined}
           alt=""
           className="card-zoom absolute inset-0 size-full object-contain"
         />
