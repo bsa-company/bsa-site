@@ -562,13 +562,8 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - [ ] **Hauteur du premier écran de l'accueil** en desktop (plus haute que l'écran pour garder le texte au-dessus des
       produits NOVA, § 10 bis) — ou une photo Entreprises 4:5 avec plus de mur en haut.
 - [ ] Salons, actualités, promotions par période (sections de la référence non reprises faute de contenu).
-- [ ] **Photos à l'ancien logo** (la remorque du camion porte « BSA » au pochoir dans un cadre) : BSA les régénère
-      (`docs/images-a-generer.md`, même nom de fichier, puis `node scripts/optimize-images.mjs`) :
-      `public/images/accueil/sourcing.webp` (WebP 1122 × 1402, 4:5 : premier écran de l'accueil, panneau Sourcing ;
-      premier écran de /sourcing sous 1024 px), `public/images/sourcing/hero.webp` (WebP 1672 × 941, 16:9 : premier
-      écran de /sourcing dès 1024 px), `public/images/commun/camion-gros-plan.webp` (WebP 1672 × 941, 16:9 : bloc
-      d'appel final de l'accueil, de /sourcing et de /entreprises, sous un voile noir à 75 %). Aucune autre image de
-      `public/images/` ne montre l'ancien logo.
+- [x] **Photos à l'ancien logo** : remplacées en session 11 par les versions au nouveau logo fournies par BSA
+      (`docs/images-a-generer.md`).
 
 ## 10. État à la fin de la session 2 (3 décembre 2026)
 
@@ -827,6 +822,14 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
   (LCP 1,5 s, CLS 0, TBT ≤ 10 ms).
 - Documentation PDF **1.2**.
 
+## 10 undecies. Session 11 (18 décembre 2026) — photos du camion au nouveau logo
+
+- `public/images/accueil/sourcing.webp`, `sourcing/hero.webp`, `commun/camion-gros-plan.webp` remplacées (mêmes noms,
+  cadrages et dimensions ; sources livrées plus petites, agrandies avant `optimize-images.mjs`, voir
+  `docs/images-a-generer.md`). Aucun code ni texte modifié. Miniatures floues régénérées au build (vérifié dans le HTML).
+- Captures avant / après : `docs/captures/session-11/` (premiers écrans de l'accueil et de /sourcing, bloc d'appel
+  final de l'accueil, /sourcing et /entreprises ; 1440 et 390 px).
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
@@ -842,5 +845,5 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
    existant).
 6. ~~Documentation de passation~~ — PDF faite en session 7 (§ 10 septies), version 1.1 en session 9. À régénérer quand
    le site évolue.
-7. ~~Décisions de la session 9~~ — prises en session 10 (phrases, `/assets/logo-bsa.jpg` gardé). Reste : les
-   3 photos du camion à l'ancien logo, que BSA régénère (§ 9).
+7. ~~Décisions de la session 9~~ — prises en session 10 (phrases, `/assets/logo-bsa.jpg` gardé) ; photos du camion
+   au nouveau logo intégrées en session 11.

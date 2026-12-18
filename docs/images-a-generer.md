@@ -29,15 +29,19 @@ Dans le HTML, chaque emplacement porte `data-image-slot="…"` (colonne « Empla
 - **Logo BSA** : les générateurs déforment les logos. Générer une zone vierge, puis incruster le vrai logo depuis
   `brand/bsa-company-2026/png/bsa-company-blanc.png` (fond sombre) ou `bsa-company-noir.png` (fond clair), en
   respectant la charte (marge de 2 jambages, version « petite taille » sous 60 px de haut).
-  **Photos à l'ancien logo** (inventaire de la session 10 ; la remorque porte « BSA » au pochoir dans un cadre,
-  `brand/archive-ancien-logo/`) : BSA les régénère avec le nouveau logo blanc, même nom de fichier :
+  **Photos du camion au nouveau logo** (session 11, 18 décembre 2026) : les 3 photos qui portaient l'ancien logo
+  (« BSA » au pochoir dans un cadre) sont remplacées par les versions de BSA où seul le logo de la remorque change
+  (`~/Desktop/bsa-images/nouveau-logo/`, logo BSA Company blanc). Mêmes fichiers servis, cadrages et dimensions :
   | Fichier | Format | Où elle s'affiche |
   |---|---|---|
-  | `public/images/accueil/sourcing.webp` | WebP 1122 × 1402 (4:5) | Premier écran de l'accueil, panneau Sourcing (toutes tailles) ; premier écran de /sourcing sous 1024 px |
-  | `public/images/sourcing/hero.webp` | WebP 1672 × 941 (16:9) | Premier écran de /sourcing dès 1024 px |
-  | `public/images/commun/camion-gros-plan.webp` | WebP 1672 × 941 (16:9) | Bloc d'appel final (voile noir 75 %) de l'accueil, de /sourcing et de /entreprises |
+  | `public/images/accueil/sourcing.webp` | WebP 1122 × 1402 (4:5), 76 Ko | Premier écran de l'accueil, panneau Sourcing (toutes tailles) ; premier écran de /sourcing sous 1024 px |
+  | `public/images/sourcing/hero.webp` | WebP 1672 × 941 (16:9), 78 Ko | Premier écran de /sourcing dès 1024 px |
+  | `public/images/commun/camion-gros-plan.webp` | WebP 1672 × 941 (16:9), 103 Ko | Bloc d'appel final (voile noir 75 %) de l'accueil, de /sourcing et de /entreprises |
 
-  Aucune autre image de `public/images/` (rayons, pôles, configurateur, photo Entreprises) ne montre l'ancien logo.
+  Les fichiers livrés étaient plus petits (980 × 1225 et 1456 × 819, WebP sous une extension .png) : ils ont été
+  agrandis aux dimensions ci-dessus (Lanczos, recadrage de 1 px au plus) dans un dossier temporaire, puis passés par
+  `node scripts/optimize-images.mjs` (WebP qualité 82) ; les originaux ne sont pas modifiés. Miniatures floues
+  régénérées au build (`lib/media.ts`). Plus aucune image de `public/images/` ne montre l'ancien logo.
 - **Textes alternatifs** : FR et EN, descriptifs, dans `messages/*.json` → `images.*`.
 
 ---
@@ -46,11 +50,11 @@ Dans le HTML, chaque emplacement porte `data-image-slot="…"` (colonne « Empla
 
 | Emplacement | Fichier | Source livrée | Ratio · taille | Où | État |
 |---|---|---|---|---|---|
-| `accueil-sourcing` | `public/images/accueil/sourcing.webp` | `bsa-sourcing-accueil-4x5.png` | 4:5 · 1122 × 1402 | Accueil, panneau Sourcing ; `/sourcing` sous 1024 px | **intégrée** |
+| `accueil-sourcing` | `public/images/accueil/sourcing.webp` | `bsa-sourcing-accueil-4x5.png` | 4:5 · 1122 × 1402 | Accueil, panneau Sourcing ; `/sourcing` sous 1024 px | **intégrée** (nouveau logo, session 11) |
 | `accueil-entreprises` | `public/images/accueil/entreprises.webp` | `bsa-entreprises-accueil-4x5.png` | 4:5 · 1122 × 1402 | Accueil, panneau Entreprises ; `/entreprises` sous 1280 px | **intégrée** |
-| `sourcing-hero` | `public/images/sourcing/hero.webp` | `bsa-sourcing-hero-16x9.png` | 16:9 · 1672 × 941 | `/sourcing`, à partir de 1024 px | **intégrée** |
+| `sourcing-hero` | `public/images/sourcing/hero.webp` | `bsa-sourcing-hero-16x9.png` | 16:9 · 1672 × 941 | `/sourcing`, à partir de 1024 px | **intégrée** (nouveau logo, session 11) |
 | `entreprises-hero` | `public/images/entreprises/hero.webp` | `bsa-entreprises-hero-16x9.png` | 16:9 · 1672 × 941 | `/entreprises`, à partir de 1280 px | **intégrée** |
-| `cta-camion` | `public/images/commun/camion-gros-plan.webp` | `bsa-camion-gros-plan-16x9.png` | 16:9 · 1672 × 941 | Fond du bloc d'appel final (accueil, `/sourcing`), voile noir 75 % | **intégrée** |
+| `cta-camion` | `public/images/commun/camion-gros-plan.webp` | `bsa-camion-gros-plan-16x9.png` | 16:9 · 1672 × 941 | Fond du bloc d'appel final (accueil, `/sourcing`, `/entreprises`), voile noir 75 % | **intégrée** (nouveau logo, session 11) |
 
 Zones utiles et traitements :
 - **Panneaux de l'accueil (4:5)** : texte en haut (blanc dans le ciel, voile noir 55 % → 0 % au milieu ; noir sur le
