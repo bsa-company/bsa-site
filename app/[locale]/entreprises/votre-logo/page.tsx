@@ -3,9 +3,14 @@ import { ChevronRight } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { LogoConfigurator } from "@/components/configurateur/logo-configurator";
+import {
+  LogoConfigurator,
+  type ConfiguratorFamily,
+  type ConfiguratorObject,
+} from "@/components/configurateur/logo-configurator";
 import { ScopedIntl } from "@/components/ui/scoped-intl";
-import { PRODUITS } from "@/lib/configurateur/produits";
+import { PRODUITS, type ProduitKey } from "@/lib/configurateur/produits";
+import { getCatalogue } from "@/lib/goodies/catalogue";
 import { getMedia } from "@/lib/media";
 import { absoluteUrl, jsonLd, pageMetadata } from "@/lib/seo";
 
@@ -22,21 +27,48 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Configurateur « Votre logo partout » (/entreprises/votre-logo, /en/business/your-logo) — session 3.
- * Page statique : les photos des produits sont lues au build (`getMedia`), le configurateur est un composant client
- * qui ne reçoit que ses propres messages.
+ * Configurateur « Votre logo partout » (/entreprises/votre-logo, /en/business/your-logo) — session 3, branché sur le
+ * catalogue de la plateforme en session 12 (C4.3).
+ * Page statique : les photos des 8 objets de secours sont lues au build (`getMedia`) ; le catalogue (phase 2) est lu
+ * par `getCatalogue()` (cache d'une heure, étiquette `catalogue`). Le configurateur est un composant client qui ne
+ * reçoit que ses propres messages et, en mode catalogue, les objets qui ont une photo et une zone d'impression.
  */
 export default async function ConfigurateurPage() {
   const t = await getTranslations("configurateur");
-  const tp = await getTranslations("poles");
   const locale = (await getLocale()) as Locale;
   const entries = await Promise.all(PRODUITS.map(async (produit) => [produit.key, await getMedia(produit.image)] as const));
   const sources = Object.fromEntries(entries);
 
+  // Noms FR et EN des 8 objets de secours : écrits dans le pack (bsa:pack:v1), lus par le formulaire dans sa langue.
+  const [productsFr, productsEn] = await Promise.all(
+    (["fr", "en"] as const).map((code) => getTranslations({ locale: code, namespace: "configurateur.products" })),
+  );
+  const names = Object.fromEntries(
+    PRODUITS.map((produit) => [produit.key, { fr: productsFr(`${produit.key}.name`), en: productsEn(`${produit.key}.name`) }]),
+  ) as Record<ProduitKey, { fr: string; en: string }>;
+
+  // Mode catalogue (C4.3) : objets avec photo et zone d'impression, dans l'ordre reçu ; sinon mode secours.
+  const catalogue = await getCatalogue();
+  const objects: ConfiguratorObject[] = (catalogue?.objects ?? []).flatMap((object) =>
+    object.photo && object.printZone
+      ? [
+          {
+            key: object.ref,
+            name: object.name,
+            nameEn: object.nameEn,
+            family: object.family,
+            photo: object.photo,
+            printZone: object.printZone,
+          },
+        ]
+      : [],
+  );
+  const families: ConfiguratorFamily[] = (catalogue?.families ?? []).map(({ slug, name, nameEn }) => ({ slug, name, nameEn }));
+
   const crumbs = [
     { name: t("home"), url: absoluteUrl(locale, "/") },
     { name: t("entreprises"), url: absoluteUrl(locale, "/entreprises") },
-    { name: tp("logo.title"), url: absoluteUrl(locale, "/entreprises/votre-logo") },
+    { name: t("crumb"), url: absoluteUrl(locale, "/entreprises/votre-logo") },
   ];
 
   return (
@@ -61,7 +93,7 @@ export default async function ConfigurateurPage() {
               <ChevronRight className="size-3.5" />
             </li>
             <li aria-current="page" className="text-noir">
-              {tp("logo.title")}
+              {t("crumb")}
             </li>
           </ol>
         </nav>
@@ -75,7 +107,7 @@ export default async function ConfigurateurPage() {
         </header>
 
         <ScopedIntl namespaces={["configurateur", "common"]}>
-          <LogoConfigurator sources={sources} />
+          <LogoConfigurator sources={sources} names={names} catalogue={objects.length ? { objects, families } : null} />
         </ScopedIntl>
       </div>
 
