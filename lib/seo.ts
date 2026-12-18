@@ -7,7 +7,9 @@ import { company, isIndexable, site, siteUrl } from "@/lib/site";
 export type LocalizedHref =
   | StaticPathname
   | { pathname: "/sourcing/[rayon]"; params: { rayon: string } }
-  | { pathname: "/entreprises/[pole]"; params: { pole: string } };
+  | { pathname: "/entreprises/[pole]"; params: { pole: string } }
+  | { pathname: "/entreprises/catalogue/[famille]"; params: { famille: string } }
+  | { pathname: "/entreprises/catalogue/[famille]/[objet]"; params: { famille: string; objet: string } };
 
 /** Le lien d'une page peut dépendre de la langue (segment localisé des pages rayons). */
 export type HrefForLocale = LocalizedHref | ((locale: Locale) => LocalizedHref);

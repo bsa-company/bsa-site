@@ -17,7 +17,7 @@ export function LocaleSwitch({ className, tone = "clair" }: { className?: string
   const t = useTranslations("header");
   const locale = useLocale() as Locale;
   const pathname = usePathname();
-  const params = useParams<{ rayon?: string; pole?: string }>();
+  const params = useParams<{ rayon?: string; pole?: string; famille?: string; objet?: string }>();
 
   return (
     <div

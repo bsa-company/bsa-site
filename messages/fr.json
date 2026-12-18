@@ -2,16 +2,16 @@
   "meta": {
     "siteName": "BSA Company",
     "home": {
-      "title": "BSA Company | Sourcing pour la grande distribution et équipement des entreprises",
-      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : votre logo sur tout, fournitures, Apple et Samsung."
+      "title": "BSA Company | Sourcing grande distribution, goodies et équipement des entreprises",
+      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : goodies et objets publicitaires à votre logo, fournitures, Apple et Samsung."
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
       "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et à l'international. Devis sans créer de compte."
     },
     "entreprises": {
-      "title": "Équipement des entreprises : votre logo partout, fournitures et tech",
-      "description": "Gourdes, mugs, doudounes, housses d'ordinateur à votre logo. Café et consommables livrés selon votre consommation. Revendeur Apple et Samsung."
+      "title": "Goodies, fournitures et tech pour les entreprises",
+      "description": "Goodies et objets publicitaires à votre logo, cadeaux d'affaires, kits d'accueil, fournitures du bureau et tech Apple et Samsung. Catalogue à vos couleurs offert."
     },
     "legal": {
       "title": "Mentions légales",
@@ -23,7 +23,7 @@
     "ogAlt": "Logo BSA Company",
     "configurateur": {
       "title": "Votre logo partout : essayez votre logo sur nos produits",
-      "description": "Déposez votre logo et voyez-le tout de suite sur nos mugs, gourdes, t-shirts, sweats, doudounes, tote bags, housses et tapis de souris. Rien n'est envoyé : tout reste sur votre appareil."
+      "description": "Déposez votre logo et voyez-le tout de suite sur nos goodies : mugs, gourdes, textile, sacs et accessoires. Rien n'est envoyé : tout reste sur votre appareil."
     },
     "privacy": {
       "title": "Politique de confidentialité | BSA Company",
@@ -90,9 +90,27 @@
       "featuredTitle": "Voyez votre logo sur nos produits.",
       "featuredText": "Déposez votre logo : il s'affiche tout de suite sur nos mugs, gourdes, textiles et accessoires. Rien n'est envoyé.",
       "featuredCta": "Essayer avec mon logo",
-      "configurator": "Votre logo partout : le configurateur"
+      "configurator": "Votre logo partout : le configurateur",
+      "links": {
+        "all": "Tout l'univers Entreprises",
+        "goodies": "Goodies et objets publicitaires",
+        "catalogue": "Catalogue",
+        "surMesure": "Sur mesure",
+        "kits": "Kits d'accueil",
+        "seminaires": "Séminaires et événements",
+        "salons": "Salons professionnels",
+        "finAnnee": "Cadeaux de fin d'année",
+        "affaires": "Cadeaux d'affaires",
+        "supplies": "Fournitures et consommables",
+        "tech": "Apple et Samsung",
+        "achats": "Achats et conformité",
+        "configurator": "Votre logo partout : le configurateur"
+      }
     },
-    "quoteShort": "Devis"
+    "quoteShort": "Devis",
+    "selection": "Ma sélection ({n})",
+    "selectionAria": "Ma sélection, {n, plural, one {# objet} other {# objets}}",
+    "clientArea": "Espace client"
   },
   "menu": {
     "home": "Accueil",
@@ -114,10 +132,10 @@
   },
   "poles": {
     "logo": {
-      "tag": "Personnalisation",
-      "title": "Votre logo partout",
+      "tag": "Goodies",
+      "title": "Goodies et objets publicitaires",
       "text": "Gourdes, mugs, doudounes, housses d'ordinateur, tapis de souris, textile : tout le matériel à votre logo.",
-      "nav": "Personnalisation"
+      "nav": "Goodies et objets publicitaires"
     },
     "supplies": {
       "tag": "Fournitures",
@@ -146,7 +164,7 @@
     },
     "entreprises": {
       "eyebrow": "Pour les entreprises",
-      "title": "Équipez vos salariés et faites-⁠leur plaisir.",
+      "title": "Goodies, fournitures et tech pour vos équipes, à votre logo.",
       "lead": "Votre logo sur tout le matériel, les fournitures du bureau et la tech Apple et Samsung.",
       "cta": "Découvrir l'offre",
       "checks": [
@@ -303,7 +321,13 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "Des dizaines de pays, dont la France, l'Espagne, le Portugal, l'Italie, l'Allemagne, la Belgique, les Pays-Bas, la Pologne et la Lituanie. Nous travaillons avec un réseau de centaines d'usines partenaires."
+        "a": "Des dizaines de pays en Europe, au Maghreb et en Asie. Retrouvez les principaux sur la carte de notre réseau.",
+        "liens": [
+          {
+            "texte": "la carte de notre réseau",
+            "href": "#reseau"
+          }
+        ]
       },
       {
         "q": "Pouvez-vous développer nos produits à marque de distributeur ?",
@@ -311,7 +335,13 @@
       },
       {
         "q": "Que proposez-vous aux entreprises ?",
-        "a": "Votre logo sur tout le matériel (gourdes, mugs, doudounes, housses d'ordinateur, textile…), les fournitures et consommables livrés selon votre consommation, et le matériel Apple et Samsung."
+        "a": "Des goodies, objets publicitaires et cadeaux d'affaires à votre logo, fabriqués sur mesure, les fournitures et consommables livrés selon votre consommation, et le matériel Apple et Samsung. Nos réponses sur les goodies sont dans la FAQ Entreprises.",
+        "liens": [
+          {
+            "texte": "la FAQ Entreprises",
+            "href": "/entreprises#faq"
+          }
+        ]
       },
       {
         "q": "Comment vous joindre ?",
@@ -331,7 +361,8 @@
     "legal": "Mentions légales",
     "privacy": "Confidentialité",
     "rights": "Tous droits réservés.",
-    "strip": "Enseignes et entreprises · Un réseau international d'usines partenaires"
+    "strip": "Enseignes et entreprises · Un réseau international d'usines partenaires",
+    "guides": "Guides pour les acheteurs"
   },
   "legal": {
     "title": "Mentions légales",
@@ -716,7 +747,7 @@
     "hero": {
       "eyebrow": "Entreprises · Pour vos équipes",
       "title": "Équipez vos salariés, à vos couleurs.",
-      "lead": "Le matériel à votre logo, les fournitures du bureau et la tech Apple et Samsung.",
+      "lead": "Goodies et objets publicitaires à votre logo, fournitures du bureau et tech Apple et Samsung.",
       "checks": [
         "Des dizaines de produits personnalisables",
         "Revendeur Apple et Samsung"
@@ -767,8 +798,16 @@
           "text": "Tote bags, t-shirts, carnets et stylos à vos couleurs, pour tous les participants."
         },
         {
+          "title": "Salons professionnels",
+          "text": "Tote bags, stylos, gourdes et carnets à votre logo, en quantité, pour les visiteurs de votre stand."
+        },
+        {
           "title": "Cadeaux de fin d'année",
           "text": "Doudounes, sweats, thermos : des cadeaux utiles, à votre logo, que vos salariés gardent."
+        },
+        {
+          "title": "Cadeaux d'affaires",
+          "text": "Des cadeaux utiles à votre logo pour vos clients et partenaires, choisis avec vous selon votre budget."
         },
         {
           "title": "Équipement tech des équipes",
@@ -1033,7 +1072,8 @@
       "user": "Aperçu : votre logo sur {product}, emplacement {placement}",
       "example": "Aperçu : le logo d'exemple NOVA sur {product}, emplacement {placement}"
     },
-    "fileName": "apercu-logo-{product}.png"
+    "fileName": "apercu-logo-{product}.png",
+    "crumb": "Votre logo partout"
   },
   "polePages": {
     "breadcrumb": "Fil d'Ariane",
@@ -1188,7 +1228,7 @@
   "privacy": {
     "title": "Politique de confidentialité",
     "intro": "Quelles données BSA Company collecte sur ce site, pourquoi, pendant combien de temps et comment exercer vos droits.",
-    "updated": "Dernière mise à jour : 9 décembre 2026.",
+    "updated": "Mise à jour le {date}",
     "sections": [
       {
         "title": "Responsable du traitement",
@@ -1201,9 +1241,10 @@
         "text": "Nous ne collectons que ce que vous saisissez dans nos formulaires :",
         "items": [
           "Devis Sourcing : nom, société, enseigne, e-mail, téléphone, rayon, type de demande, volumes estimés et message.",
-          "Devis Entreprises : nom, société, fonction, e-mail, téléphone, nombre de salariés, pôles concernés, produits et quantités, date souhaitée, message et, si vous le joignez, votre logo.",
+          "Demandes Entreprises (devis, catalogue à vos couleurs, échantillons, rappel, objet sur mesure, dossier fournisseur, accès à l'espace client, question) : selon la demande, nom, société, fonction, e-mail, téléphone, site web de l'entreprise, nombre de salariés, pôles concernés, produits et quantités, nombre d'adresses de livraison, date souhaitée, adresse de livraison des échantillons, moment souhaité pour l'appel, message et, si vous le joignez, votre logo ou un fichier.",
           "Inscription One Shot : e-mail et, si vous les indiquez, nom, société et enseigne.",
-          "Avec chaque envoi, nous enregistrons aussi la date, la langue du site et la page d'où il est parti."
+          "Avec chaque envoi, nous enregistrons aussi la date, la langue du site et la page d'où il est parti.",
+          "Avec votre demande, nous enregistrons la page d'où vous l'envoyez, la première page de votre visite, le site qui vous a mené chez nous et les paramètres de campagne de l'adresse (utm). Aucun cookie n'est utilisé pour cela."
         ]
       },
       {
@@ -1217,6 +1258,10 @@
       {
         "title": "Qui y a accès",
         "items": [
+          {
+            "si": "plateforme",
+            "texte": "Les demandes envoyées depuis nos formulaires, et le fichier que vous y joignez, sont enregistrés dans la plateforme BSA, notre outil interne de suivi des clients, hébergé par Scaleway à Paris (France). Seule l'équipe BSA y a accès."
+          },
           "Seule l'équipe de BSA Company a accès à vos demandes.",
           "Elles sont enregistrées dans un compte Google de BSA Company (Google Sheets pour les demandes, Google Drive pour les logos, Gmail pour l'alerte envoyée à l'équipe). Le site est hébergé par Vercel.",
           "Ces prestataires peuvent traiter des données hors de l'Union européenne, avec les garanties prévues par le RGPD (clauses contractuelles types, cadre de protection des données UE–États-Unis)."
@@ -1225,9 +1270,8 @@
       {
         "title": "Combien de temps nous les gardons",
         "items": [
-          "Demandes de devis : 3 ans à compter du dernier contact.",
-          "Logos joints aux demandes de devis : supprimés au plus tard 12 mois après la demande en l'absence de commande.",
-          "Inscriptions One Shot : jusqu'à votre désinscription, et au plus 3 ans sans interaction de votre part."
+          "Nous conservons une demande et ses pièces jointes 3 ans après notre dernier échange avec vous, puis nous les supprimons.",
+          "Inscriptions One Shot : jusqu'à votre désinscription, et au plus 3 ans sans interaction de votre part."
         ]
       },
       {
@@ -1247,11 +1291,18 @@
         ]
       },
       {
-        "title": "Votre logo dans le configurateur",
+        "title": "Stockage sur votre appareil",
         "items": [
           "Le logo que vous déposez dans le configurateur « Votre logo partout » est traité uniquement dans votre navigateur : il n'est pas envoyé à BSA.",
-          "Une copie reste sur votre appareil (stockage du navigateur) : vous retrouvez ainsi vos réglages et pouvez, si vous le souhaitez, la joindre à une demande de devis. Elle est effacée quand vous retirez le logo, et au plus tard 24 h après son dépôt.",
-          "Votre logo n'est transmis que si vous le joignez à une demande de devis Entreprises : il est alors enregistré dans un dossier Google Drive privé de BSA Company."
+          "Le configurateur garde votre logo dans votre navigateur, pour l'afficher sur nos objets d'une page à l'autre. Votre sélection d'objets est gardée de la même façon. Ces données ne quittent votre appareil que si vous les joignez à une demande. Vous pouvez les effacer avec les boutons « Retirer » et « Vider ma sélection », ou en effaçant les données du site dans votre navigateur.",
+          {
+            "si": "!plateforme",
+            "texte": "Votre logo n'est transmis que si vous le joignez à une demande : il est alors enregistré dans un dossier Google Drive privé de BSA Company."
+          },
+          {
+            "si": "plateforme",
+            "texte": "Votre logo n'est transmis que si vous le joignez à une demande : il est alors enregistré dans la plateforme BSA."
+          }
         ]
       },
       {
@@ -1261,5 +1312,385 @@
         ]
       }
     ]
+  },
+  "goodiesCommun": {
+    "crumbs": {
+      "aria": "Fil d'Ariane",
+      "home": "Accueil",
+      "entreprises": "Entreprises",
+      "catalogue": "Catalogue",
+      "guides": "Guides"
+    },
+    "carte": {
+      "priceFrom": "À partir de {price} HT l'unité, pour {minQty} pièces",
+      "priceOnRequest": "Prix sur devis",
+      "tryLogo": "Essayer avec mon logo"
+    },
+    "prix": {
+      "eyebrow": "Prix",
+      "title": "Prix, quantités et délais",
+      "p1": "Le prix dépend de l'objet, de la quantité et du marquage. Nous travaillons directement avec les usines, sans intermédiaire. Cela nous permet de proposer des prix très compétitifs.",
+      "p2": "Les minimums de commande et les délais dépendent de l'objet et du marquage. Ils sont précisés dans chaque devis.",
+      "p3": "Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication.",
+      "quote": "Demander un devis",
+      "catalogue": "Voir le catalogue",
+      "caption": "Minimums et délais indicatifs par famille",
+      "colFamily": "Famille",
+      "colMoq": "Minimum de commande",
+      "colLead": "Délai indicatif",
+      "moqFrom": "à partir de {n} pièces",
+      "leadRange": "{min} à {max} jours",
+      "leadOne": "{n} jours",
+      "onRequest": "Sur devis",
+      "note": "Valeurs indicatives. Le devis fait foi."
+    },
+    "commande": {
+      "eyebrow": "Comment ça marche",
+      "title": "Comment se passe une commande",
+      "lead": "Sans créer de compte. Un seul interlocuteur, du début à la fin.",
+      "items": [
+        {
+          "title": "Votre besoin",
+          "text": "Les objets, les quantités, la date et votre logo : par le formulaire, par téléphone ou par e-mail.",
+          "chip": "Sans créer de compte"
+        },
+        {
+          "title": "Sélection et maquettes à votre logo",
+          "text": "Nous vous proposons une sélection d'objets, avec des maquettes à votre logo.",
+          "chip": "Maquettes à votre logo"
+        },
+        {
+          "title": "Devis",
+          "text": "Vous recevez un devis pour les objets et les quantités choisis.",
+          "chip": "Proposition chiffrée"
+        },
+        {
+          "title": "Échantillon marqué, sur demande",
+          "text": "Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication.",
+          "chip": "Sur demande"
+        },
+        {
+          "title": "Bon à tirer (BAT)",
+          "text": "Vous validez la maquette finale : position, taille et couleurs du logo.",
+          "chip": "Validation écrite"
+        },
+        {
+          "title": "Fabrication et livraison",
+          "text": "La fabrication démarre après votre validation écrite du BAT. Nous livrons à l'adresse indiquée dans le devis.",
+          "chip": "Un seul interlocuteur"
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "Votre devis, à vos couleurs.",
+      "lead": "Décrivez votre besoin : votre interlocuteur vous répond avec une sélection, des maquettes à votre logo et un devis.",
+      "quote": "Demander un devis",
+      "catalogue": "Recevoir le catalogue à vos couleurs",
+      "call": "Appeler le {phone}"
+    },
+    "absent": {
+      "long": "Aucun catalogue imposé : si l'objet que vous voulez n'existe pas, nous le faisons fabriquer.",
+      "short": "Un objet absent de la liste : nous le faisons fabriquer.",
+      "link": "Demander un objet sur mesure"
+    },
+    "selection": {
+      "add": "Ajouter à ma sélection",
+      "remove": "Retirer de ma sélection",
+      "added": "Ajouté à votre sélection.",
+      "view": "Voir ma sélection",
+      "removed": "Retiré de votre sélection.",
+      "full": "Votre sélection compte déjà 50 objets. Demandez un devis pour cette sélection avant d'en ajouter d'autres.",
+      "unavailable": "Votre navigateur ne permet pas de garder une sélection. Demandez un devis directement."
+    },
+    "buttons": {
+      "catalogueCouleurs": "Recevoir le catalogue à vos couleurs",
+      "quote": "Demander un devis",
+      "tryLogo": "Essayer avec mon logo",
+      "viewCatalogue": "Voir le catalogue",
+      "viewWholeCatalogue": "Voir tout le catalogue"
+    }
+  },
+  "faqGoodies": {
+    "entreprises": {
+      "eyebrow": "FAQ Entreprises",
+      "title": "Vos questions sur l'équipement de vos équipes."
+    },
+    "goodies": {
+      "eyebrow": "FAQ",
+      "title": "Vos questions sur les goodies et objets publicitaires."
+    },
+    "items": [
+      {
+        "id": "objets",
+        "q": "Quels objets pouvez-vous personnaliser ?",
+        "a": "Nous personnalisons tous types d'objets pour vos événements, vos équipes et vos clients : goodies, cadeaux d'affaires, kits d'accueil. Aucun catalogue imposé : tout se fait sur mesure, quel que soit l'objet ou le design. Si l'objet que vous voulez n'existe pas, nous le faisons fabriquer.",
+        "liens": [
+          {
+            "texte": "nous le faisons fabriquer",
+            "href": "/entreprises/sur-mesure"
+          }
+        ]
+      },
+      {
+        "id": "logo",
+        "q": "Puis-je voir mon logo sur les objets avant de commander ?",
+        "a": "Oui. Le configurateur affiche votre logo tout de suite, sans rien envoyer. Sur demande, nous vous envoyons un catalogue à vos couleurs, offert et sans engagement, puis les maquettes avec le devis.",
+        "liens": [
+          {
+            "texte": "Le configurateur",
+            "href": "/entreprises/votre-logo"
+          },
+          {
+            "texte": "un catalogue à vos couleurs",
+            "href": "/entreprises/catalogue-a-vos-couleurs"
+          }
+        ]
+      },
+      {
+        "id": "echantillon",
+        "q": "Peut-on recevoir un échantillon avant de commander ?",
+        "a": "Oui. Sur demande, vous validez un échantillon marqué avant tout lancement de fabrication. Votre interlocuteur vous en indique les conditions avec le devis."
+      },
+      {
+        "id": "bat",
+        "q": "Qu'est-ce que le BAT ?",
+        "a": "Le bon à tirer est la maquette finale de l'objet marqué : position, taille et couleurs du logo. La fabrication démarre après votre validation écrite.",
+        "liens": [
+          {
+            "texte": "Le bon à tirer",
+            "href": "/guides/bon-a-tirer-bat",
+            "si": "guideBat"
+          }
+        ]
+      },
+      {
+        "id": "minimum",
+        "q": "Quelle quantité minimum ?",
+        "a": "Elle dépend de l'objet et du marquage. Elle est indiquée dans le devis, et sur la fiche de l'objet quand elle est publiée.",
+        "liens": [
+          {
+            "texte": "la fiche de l'objet",
+            "href": "/entreprises/catalogue",
+            "si": "catalogue"
+          }
+        ]
+      },
+      {
+        "id": "delais",
+        "q": "Quels sont les délais ?",
+        "a": "Ils dépendent de l'objet, de la quantité et du transport. Ils sont précisés dans le devis. Indiquez votre date de livraison souhaitée dans votre demande.",
+        "liens": [
+          {
+            "texte": "votre demande",
+            "href": "/entreprises#devis"
+          }
+        ]
+      },
+      {
+        "id": "marquage",
+        "q": "Quelles techniques de marquage proposez-vous ?",
+        "a": "La technique dépend de l'objet, de sa matière et de votre logo. Nous vous conseillons la technique adaptée et l'indiquons dans le devis."
+      },
+      {
+        "id": "prix",
+        "q": "Comment est calculé le prix ?",
+        "a": "Il dépend de l'objet, de la quantité, du marquage et de la livraison. Nous travaillons directement avec les usines, sans intermédiaire. Cela nous permet de proposer des prix très compétitifs."
+      },
+      {
+        "id": "sites",
+        "q": "Pouvez-vous livrer plusieurs sites ?",
+        "a": "Indiquez le nombre d'adresses de livraison dans votre demande : le devis précise les conditions de livraison."
+      },
+      {
+        "id": "paiement",
+        "q": "Comment se passent la commande et le paiement ?",
+        "a": "Vous acceptez le devis en ligne, avec votre numéro de bon de commande si votre entreprise en utilise un. Aucun paiement n'est demandé en ligne."
+      },
+      {
+        "id": "fournisseur",
+        "si": "!achats",
+        "q": "Comment référencer BSA comme fournisseur ?",
+        "a": "Nous transmettons à votre service achats les documents demandés pour référencer un fournisseur. Indiquez-les dans votre demande de devis ou écrivez-nous à contact@bsa-company.com.",
+        "liens": [
+          {
+            "texte": "contact@bsa-company.com",
+            "href": "mailto:contact@bsa-company.com"
+          }
+        ]
+      },
+      {
+        "id": "fournisseur",
+        "si": "achats",
+        "q": "Comment référencer BSA comme fournisseur ?",
+        "a": "Les documents sont listés sur la page Achats et conformité. Nous les transmettons à votre service achats sur demande.",
+        "liens": [
+          {
+            "texte": "Achats et conformité",
+            "href": "/entreprises/achats-et-conformite"
+          }
+        ]
+      },
+      {
+        "id": "suivi",
+        "q": "Comment suivre ma commande ?",
+        "a": "Dans votre espace client : vos devis, vos commandes et leurs étapes (à lancer, en fabrication, expédiée, livrée).",
+        "liens": [
+          {
+            "texte": "votre espace client",
+            "href": "/entreprises/mon-espace"
+          }
+        ]
+      }
+    ]
+  },
+  "demande": {
+    "requiredNote": "Les champs marqués d'un * sont obligatoires.",
+    "required": "(obligatoire)",
+    "optional": "(facultatif)",
+    "typeLegend": "Votre demande",
+    "types": {
+      "devis": "Un devis",
+      "catalogue": "Le catalogue à vos couleurs",
+      "echantillons": "Des échantillons",
+      "rappel": "Être rappelé",
+      "question": "Une question"
+    },
+    "updated": "Formulaire mis à jour : {label}.",
+    "fields": {
+      "name": "Nom et prénom",
+      "company": "Société",
+      "role": "Fonction",
+      "email": "E-mail professionnel",
+      "phone": "Téléphone",
+      "companySite": "Site web de l'entreprise",
+      "headcount": "Nombre de salariés",
+      "poles": "Pôles concernés",
+      "products": "Produits souhaités et quantités",
+      "productsEchantillons": "Objets souhaités en échantillon",
+      "productsSurMesure": "Quantités souhaitées",
+      "addresses": "Nombre d'adresses de livraison",
+      "date": "Date de livraison souhaitée",
+      "shippingAddress": "Adresse de livraison des échantillons",
+      "moment": "Moment souhaité pour l'appel",
+      "message": "Message",
+      "messageSurMesure": "Décrivez l'objet",
+      "messageQuestion": "Votre question",
+      "messageDossier": "Documents demandés",
+      "logo": "Votre logo",
+      "logoSurMesure": "Un fichier : croquis, photo ou logo"
+    },
+    "placeholders": {
+      "role": "Ex. : office manager, DRH, achats",
+      "companySite": "Ex. : www.entreprise.fr",
+      "headcount": "Choisissez une tranche",
+      "products": "Ex. : 200 gourdes, 200 sweats, 50 mugs",
+      "moment": "Ex. : demain matin, jeudi après 14 h",
+      "messageDevis": "Votre besoin, vos délais, le nombre de sites à livrer…",
+      "messageSurMesure": "Forme, matière, couleur, marquage, emballage, usage",
+      "messageDossier": "Les documents ou formulaires demandés par votre service achats"
+    },
+    "help": {
+      "companySite": "Il nous sert à retrouver votre logo et vos couleurs.",
+      "addresses": "1 si tout est livré au même endroit.",
+      "logoSurMesure": "Pour plusieurs fichiers, envoyez-les en réponse à notre e-mail."
+    },
+    "headcounts": {
+      "lt50": "Moins de 50",
+      "50-250": "50 à 250",
+      "250-1000": "250 à 1 000",
+      "1000-5000": "1 000 à 5 000",
+      "gt5000": "Plus de 5 000"
+    },
+    "poles": {
+      "logo": "Goodies et objets publicitaires",
+      "supplies": "Fournitures",
+      "tech": "Tech"
+    },
+    "errors": {
+      "nameRequired": "Indiquez votre nom.",
+      "companyRequired": "Indiquez le nom de votre entreprise.",
+      "emailRequired": "Indiquez votre adresse e-mail.",
+      "emailFormat": "Saisissez une adresse e-mail valide (ex. : nom@entreprise.fr).",
+      "phoneFormat": "Saisissez un numéro de téléphone valide.",
+      "phoneRequired": "Indiquez un numéro où vous rappeler.",
+      "siteFormat": "Adresse du site à vérifier (exemple : www.entreprise.fr).",
+      "siteOrLogo": "Indiquez le site de votre entreprise ou joignez votre logo.",
+      "headcount": "Choisissez le nombre de salariés.",
+      "poles": "Choisissez au moins un pôle.",
+      "need": "Décrivez votre besoin ou indiquez les produits souhaités (10 caractères au minimum).",
+      "addresses": "Indiquez un nombre entier entre 1 et 10 000.",
+      "dateInvalid": "Saisissez une date valide.",
+      "datePast": "Choisissez une date à venir.",
+      "shippingRequired": "Indiquez l'adresse de livraison des échantillons.",
+      "messageSurMesure": "Décrivez l'objet souhaité.",
+      "messageQuestion": "Écrivez votre question.",
+      "max": "{n} caractères au plus.",
+      "logoTooLarge": "Fichier trop lourd (3 Mo max) : envoyez-le à contact@bsa-company.com après votre demande.",
+      "logoFormat": "Format non accepté : choisissez un fichier PNG, JPG, WEBP, SVG, PDF, AI ou EPS.",
+      "summary": "Votre sélection n'a pas pu être lue. Retirez-la ou modifiez-la."
+    },
+    "submit": {
+      "devis": "Envoyer ma demande de devis",
+      "catalogue": "Demander mon catalogue à mes couleurs",
+      "echantillons": "Demander des échantillons",
+      "rappel": "Demander à être rappelé",
+      "objet_sur_mesure": "Envoyer ma demande d'objet sur mesure",
+      "dossier_fournisseur": "Demander le dossier fournisseur",
+      "acces_espace": "Recevoir mon lien",
+      "question": "Envoyer ma question"
+    },
+    "states": {
+      "sending": "Envoi…",
+      "sendingLive": "Envoi en cours…",
+      "fieldErrors": "Vérifiez les champs signalés.",
+      "rate": "Trop de demandes en peu de temps. Réessayez dans une minute.",
+      "error": "L'envoi n'a pas fonctionné. Vos réponses sont conservées : vous pouvez réessayer, ou nous écrire à <mail>contact@bsa-company.com</mail> ou nous appeler au <tel>07 44 79 32 41</tel>.",
+      "retry": "Réessayer",
+      "mailto": "Votre e-mail est prêt dans votre messagerie."
+    },
+    "success": {
+      "title": "Demande reçue.",
+      "text": "Votre interlocuteur vous répond par e-mail.",
+      "textRappel": "Votre interlocuteur vous rappelle au numéro indiqué.",
+      "textAcces": "Si cette adresse est celle d'un compte client, votre interlocuteur vous envoie votre lien par e-mail.",
+      "phone": "Vous pouvez aussi nous appeler au <tel>07 44 79 32 41</tel>, du lundi au vendredi, de 9 h à 19 h.",
+      "again": "Envoyer une autre demande",
+      "tryLogo": "Essayer avec mon logo",
+      "viewCatalogue": "Voir le catalogue",
+      "signIn": "Se connecter avec un mot de passe",
+      "selectionKept": "Votre sélection reste enregistrée dans ce navigateur.",
+      "clearSelection": "Vider ma sélection"
+    },
+    "summary": {
+      "titleSelection": "Votre sélection",
+      "titlePack": "Votre pack du configurateur",
+      "titleObjet": "Objet choisi",
+      "ref": "Réf. {ref}",
+      "qty": "{qty} pièces",
+      "qtyUnknown": "Quantité à préciser",
+      "placement": "Emplacement : {label}",
+      "settings": "Couleur du logo : {color} · Taille : {size} %",
+      "colors": {
+        "original": "Couleurs d'origine",
+        "blanc": "Blanc",
+        "noir": "Noir"
+      },
+      "editSelection": "Modifier ma sélection",
+      "editPack": "Modifier le pack",
+      "viewObjet": "Voir la fiche",
+      "retired": "Cet objet n'est plus au catalogue.",
+      "logo": "Votre logo sera joint à la demande.",
+      "logoRemove": "Retirer",
+      "logoAlt": "Votre logo"
+    },
+    "logo": {
+      "choose": "Choisir un fichier",
+      "help": "PNG, JPG, WEBP, SVG, PDF, AI ou EPS · 3 Mo maximum",
+      "remove": "Retirer",
+      "selected": "Fichier choisi : {name}"
+    },
+    "honeypot": "Ne remplissez pas ce champ",
+    "contactLine": "Vous préférez parler à quelqu'un ? Appelez-nous au <link>{phone}</link>."
   }
 }

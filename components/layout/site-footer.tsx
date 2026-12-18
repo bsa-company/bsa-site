@@ -4,7 +4,9 @@ import type { Locale } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { LinkedInIcon, WhatsAppIcon } from "@/components/ui/brand-icons";
-import { POLES, RAYONS, poleHref, rayonHref } from "@/lib/rayons";
+import { ESPACE_CLIENT_URL, GUIDES_PUBLISHED } from "@/lib/goodies/config";
+import { ENTREPRISES_MENU } from "@/lib/goodies/menu";
+import { RAYONS, rayonHref } from "@/lib/rayons";
 import { phoneDisplay, site, whatsappHref } from "@/lib/site";
 
 async function buildYear() {
@@ -109,13 +111,21 @@ export async function SiteFooter() {
                 </Link>
               </h2>
               <ul className="mt-1 grid gap-1 md:mt-4 md:gap-3">
-                {POLES.map((pole) => (
-                  <li key={pole.key}>
-                    <Link href={poleHref(pole, locale)} className={linkClass}>
-                      {t(`poles.${pole.key}.nav`)}
+                {/* Session 12 (C0) : les liens 2 à 12 du menu Entreprises, puis les guides, puis le configurateur. */}
+                {ENTREPRISES_MENU.filter((entry) => entry.key !== "all" && entry.key !== "configurator").map((entry) => (
+                  <li key={entry.key}>
+                    <Link href={entry.href(locale)} className={linkClass}>
+                      {t(`header.megaEntreprises.links.${entry.label}`)}
                     </Link>
                   </li>
                 ))}
+                {Object.values(GUIDES_PUBLISHED).some(Boolean) && (
+                  <li>
+                    <Link href="/guides" className={linkClass}>
+                      {t("footer.guides")}
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link href="/entreprises/votre-logo" className={linkClass}>
                     {t("common.tryLogo")}
@@ -134,6 +144,11 @@ export async function SiteFooter() {
                   {site.email}
                 </a>
                 <span className="text-[0.9375rem] text-gris-400">{t("common.hours")}</span>
+                {ESPACE_CLIENT_URL && (
+                  <a href={`${ESPACE_CLIENT_URL}/connexion`} className={linkClass}>
+                    {t("header.clientArea")}
+                  </a>
+                )}
               </address>
             </div>
           </div>

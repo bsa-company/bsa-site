@@ -2,16 +2,16 @@
   "meta": {
     "siteName": "BSA Company",
     "home": {
-      "title": "BSA Company | Sourcing for retail chains and equipment for companies",
-      "description": "For more than 20 years, BSA has been sourcing competitive products and developing private labels for retail chains, in grocery and household & personal care. And equipping companies: your logo on everything, office supplies, Apple and Samsung."
+      "title": "BSA Company | Retail sourcing, promotional products and business equipment",
+      "description": "For more than 20 years, BSA has sourced competitive products and developed private labels for retailers, in grocery and household products. We also equip companies: promotional products with your logo, office supplies, Apple and Samsung."
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
       "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and internationally. Quotes with no account required."
     },
     "entreprises": {
-      "title": "Equipment for companies: your logo everywhere, supplies and tech",
-      "description": "Bottles, mugs, puffer jackets and laptop sleeves with your logo. Coffee and office supplies delivered as you use them. Apple and Samsung reseller."
+      "title": "Promotional products, supplies and tech for companies",
+      "description": "Promotional products and branded merchandise with your logo, corporate gifts, welcome kits, office supplies and Apple and Samsung tech. Free catalogue in your colours."
     },
     "legal": {
       "title": "Legal notice",
@@ -23,7 +23,7 @@
     "ogAlt": "BSA Company logo",
     "configurateur": {
       "title": "Your logo everywhere: try your logo on our products",
-      "description": "Drop your logo and see it straight away on our mugs, bottles, T-shirts, hoodies, puffer jackets, tote bags, laptop sleeves and mouse mats. Nothing is uploaded: everything stays on your device."
+      "description": "Drop your logo and see it straight away on our promotional products: mugs, bottles, clothing, bags and accessories. Nothing is uploaded: everything stays on your device."
     },
     "privacy": {
       "title": "Privacy policy | BSA Company",
@@ -90,9 +90,27 @@
       "featuredTitle": "See your logo on our products.",
       "featuredText": "Drop your logo: it appears straight away on our mugs, bottles, clothing and accessories. Nothing is uploaded.",
       "featuredCta": "Try it with my logo",
-      "configurator": "Your logo everywhere: the configurator"
+      "configurator": "Your logo everywhere: the configurator",
+      "links": {
+        "all": "Business overview",
+        "goodies": "Promotional products",
+        "catalogue": "Catalogue",
+        "surMesure": "Custom-made",
+        "kits": "Welcome kits",
+        "seminaires": "Seminars and events",
+        "salons": "Trade shows",
+        "finAnnee": "End-of-year gifts",
+        "affaires": "Corporate gifts",
+        "supplies": "Office supplies",
+        "tech": "Apple and Samsung",
+        "achats": "Procurement and compliance",
+        "configurator": "Your logo everywhere: the configurator"
+      }
     },
-    "quoteShort": "Quote"
+    "quoteShort": "Quote",
+    "selection": "My selection ({n})",
+    "selectionAria": "My selection, {n, plural, one {# item} other {# items}}",
+    "clientArea": "Client area"
   },
   "menu": {
     "home": "Home",
@@ -114,10 +132,10 @@
   },
   "poles": {
     "logo": {
-      "tag": "Custom merchandise",
-      "title": "Your logo everywhere",
+      "tag": "Branded merchandise",
+      "title": "Promotional products",
       "text": "Bottles, mugs, puffer jackets, laptop sleeves, mouse mats, clothing: every item with your logo.",
-      "nav": "Custom merchandise"
+      "nav": "Promotional products"
     },
     "supplies": {
       "tag": "Supplies",
@@ -146,7 +164,7 @@
     },
     "entreprises": {
       "eyebrow": "For companies",
-      "title": "Equip and delight your people.",
+      "title": "Promotional products, supplies and tech for your teams, with your logo.",
       "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
       "cta": "Explore the offer",
       "checks": [
@@ -303,7 +321,13 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "Dozens of countries, including France, Spain, Portugal, Italy, Germany, Belgium, the Netherlands, Poland and Lithuania. We work with a network of hundreds of partner factories."
+        "a": "Dozens of countries across Europe, North Africa and Asia. See the main ones on our network map.",
+        "liens": [
+          {
+            "texte": "our network map",
+            "href": "#reseau"
+          }
+        ]
       },
       {
         "q": "Can you develop our private-label products?",
@@ -311,7 +335,13 @@
       },
       {
         "q": "What do you offer companies?",
-        "a": "Your logo on every item (bottles, mugs, puffer jackets, laptop sleeves, clothing…), office supplies delivered as you use them, and Apple and Samsung hardware."
+        "a": "Promotional products, branded merchandise and corporate gifts with your logo, made to order; office supplies and consumables delivered as you use them; and Apple and Samsung equipment. Our answers about promotional products are in the Business FAQ.",
+        "liens": [
+          {
+            "texte": "the Business FAQ",
+            "href": "/en/business#faq"
+          }
+        ]
       },
       {
         "q": "How can I reach you?",
@@ -331,7 +361,8 @@
     "legal": "Legal notice",
     "privacy": "Privacy",
     "rights": "All rights reserved.",
-    "strip": "Retailers and companies · An international network of partner factories"
+    "strip": "Retailers and companies · An international network of partner factories",
+    "guides": "Buyer guides"
   },
   "legal": {
     "title": "Legal notice",
@@ -716,7 +747,7 @@
     "hero": {
       "eyebrow": "Business · For your teams",
       "title": "Equip your people, in your colours.",
-      "lead": "Items with your logo, office supplies and Apple and Samsung tech.",
+      "lead": "Promotional products with your logo, office supplies and Apple and Samsung tech.",
       "checks": [
         "Dozens of customisable products",
         "Apple and Samsung reseller"
@@ -767,8 +798,16 @@
           "text": "Tote bags, T-shirts, notebooks and pens in your colours, for every participant."
         },
         {
+          "title": "Trade shows",
+          "text": "Tote bags, pens, bottles and notebooks with your logo, in volume, for the visitors to your stand."
+        },
+        {
           "title": "End-of-year gifts",
           "text": "Puffer jackets, hoodies, flasks: useful gifts with your logo that your people will keep."
+        },
+        {
+          "title": "Corporate gifts",
+          "text": "Useful gifts with your logo for your clients and partners, chosen with you to fit your budget."
         },
         {
           "title": "Tech for your teams",
@@ -1033,7 +1072,8 @@
       "user": "Preview: your logo on {product}, {placement} position",
       "example": "Preview: the NOVA sample logo on {product}, {placement} position"
     },
-    "fileName": "logo-preview-{product}.png"
+    "fileName": "logo-preview-{product}.png",
+    "crumb": "Your logo everywhere"
   },
   "polePages": {
     "breadcrumb": "Breadcrumb",
@@ -1188,7 +1228,7 @@
   "privacy": {
     "title": "Privacy policy",
     "intro": "What data BSA Company collects on this website, why, for how long, and how to exercise your rights.",
-    "updated": "Last updated: 9 December 2026.",
+    "updated": "Last updated on {date}",
     "sections": [
       {
         "title": "Data controller",
@@ -1201,9 +1241,10 @@
         "text": "We only collect what you enter in our forms:",
         "items": [
           "Sourcing quote: name, company, retail chain, email, phone, aisle, type of request, estimated volumes and message.",
-          "Business quote: name, company, job title, email, phone, number of employees, offers needed, products and quantities, preferred date, message and, if you attach it, your logo.",
+          "Business requests (quote, catalogue in your colours, samples, call back, custom-made item, supplier file, client area access, question): depending on the request, name, company, job title, email, phone, company website, number of employees, offers needed, products and quantities, number of delivery addresses, preferred date, delivery address for the samples, best time to call, message and, if you attach it, your logo or a file.",
           "One Shot sign-up: email and, if you provide them, name, company and retail chain.",
-          "With each submission, we also record the date, the language of the site and the page it was sent from."
+          "With each submission, we also record the date, the language of the site and the page it was sent from.",
+          "With your request, we record the page you sent it from, the first page of your visit, the website that referred you and the campaign parameters of the address (utm). No cookie is used for this."
         ]
       },
       {
@@ -1217,6 +1258,10 @@
       {
         "title": "Who can see it",
         "items": [
+          {
+            "si": "plateforme",
+            "texte": "Requests sent through our forms, and any file you attach, are stored in the BSA platform, our internal client management tool, hosted by Scaleway in Paris (France). Only the BSA team has access to it."
+          },
           "Only the BSA Company team has access to your requests.",
           "They are stored in a BSA Company Google account (Google Sheets for requests, Google Drive for logos, Gmail for the alert sent to the team). The website is hosted by Vercel.",
           "These providers may process data outside the European Union, with the safeguards required by the GDPR (standard contractual clauses, EU–US Data Privacy Framework)."
@@ -1225,8 +1270,7 @@
       {
         "title": "How long we keep it",
         "items": [
-          "Quote requests: 3 years from the last contact.",
-          "Logos attached to quote requests: deleted no later than 12 months after the request if no order is placed.",
+          "We keep a request and its attachments for 3 years after our last exchange with you, then delete them.",
           "One Shot sign-ups: until you unsubscribe, and for no more than 3 years without any interaction from you."
         ]
       },
@@ -1247,11 +1291,18 @@
         ]
       },
       {
-        "title": "Your logo in the configurator",
+        "title": "Storage on your device",
         "items": [
           "The logo you drop into the “Your logo everywhere” configurator is processed in your browser only: it is not sent to BSA.",
-          "A copy stays on your device (browser storage) so you can find your settings again and, if you wish, attach it to a quote request. It is deleted when you remove the logo, and no later than 24 hours after you added it.",
-          "Your logo is only sent if you attach it to a business quote request: it is then saved in a private BSA Company Google Drive folder."
+          "The configurator keeps your logo in your browser so that it can show it on our items from one page to the next. Your selection of items is kept the same way. This data only leaves your device if you attach it to a request. You can delete it with the “Remove” and “Clear my selection” buttons, or by clearing the site's data in your browser.",
+          {
+            "si": "!plateforme",
+            "texte": "Your logo is only sent if you attach it to a request: it is then saved in a private BSA Company Google Drive folder."
+          },
+          {
+            "si": "plateforme",
+            "texte": "Your logo is only sent if you attach it to a request: it is then saved in the BSA platform."
+          }
         ]
       },
       {
@@ -1261,5 +1312,385 @@
         ]
       }
     ]
+  },
+  "goodiesCommun": {
+    "crumbs": {
+      "aria": "Breadcrumb",
+      "home": "Home",
+      "entreprises": "Business",
+      "catalogue": "Catalogue",
+      "guides": "Guides"
+    },
+    "carte": {
+      "priceFrom": "From {price} excl. VAT per unit, for {minQty} units",
+      "priceOnRequest": "Price on request",
+      "tryLogo": "Try it with my logo"
+    },
+    "prix": {
+      "eyebrow": "Pricing",
+      "title": "Prices, quantities and lead times",
+      "p1": "The price depends on the item, the quantity and the branding. We work directly with the factories, with no middleman. This allows us to offer very competitive prices.",
+      "p2": "Minimum order quantities and lead times depend on the item and the branding. They are set out in each quote.",
+      "p3": "On request, you approve a branded sample before any production starts.",
+      "quote": "Request a quote",
+      "catalogue": "View the catalogue",
+      "caption": "Indicative minimums and lead times by category",
+      "colFamily": "Category",
+      "colMoq": "Minimum order",
+      "colLead": "Indicative lead time",
+      "moqFrom": "from {n} units",
+      "leadRange": "{min} to {max} days",
+      "leadOne": "{n} days",
+      "onRequest": "On request",
+      "note": "Indicative values. The quote prevails."
+    },
+    "commande": {
+      "eyebrow": "How it works",
+      "title": "How an order works",
+      "lead": "No account required. One point of contact, from start to finish.",
+      "items": [
+        {
+          "title": "Your brief",
+          "text": "The items, the quantities, the date and your logo: through the form, by phone or by email.",
+          "chip": "No account required"
+        },
+        {
+          "title": "Selection and mock-ups with your logo",
+          "text": "We suggest a selection of items, with mock-ups featuring your logo.",
+          "chip": "Mock-ups with your logo"
+        },
+        {
+          "title": "Quote",
+          "text": "You receive a quote for the items and quantities you chose.",
+          "chip": "Priced proposal"
+        },
+        {
+          "title": "Branded sample, on request",
+          "text": "On request, you approve a branded sample before any production starts.",
+          "chip": "On request"
+        },
+        {
+          "title": "Print proof (BAT)",
+          "text": "You approve the final mock-up: position, size and colours of the logo.",
+          "chip": "Written approval"
+        },
+        {
+          "title": "Production and delivery",
+          "text": "Production starts after your written approval of the proof. We deliver to the address stated in the quote.",
+          "chip": "One point of contact"
+        }
+      ]
+    },
+    "cta": {
+      "eyebrow": "Contact",
+      "title": "Your quote, in your colours.",
+      "lead": "Tell us what you need: your contact at BSA replies with a selection, mock-ups with your logo and a quote.",
+      "quote": "Request a quote",
+      "catalogue": "Get the catalogue in your colours",
+      "call": "Call {phone}"
+    },
+    "absent": {
+      "long": "No set catalogue: if the item you want does not exist, we have it made.",
+      "short": "An item missing from the list: we have it made.",
+      "link": "Request a custom-made item"
+    },
+    "selection": {
+      "add": "Add to my selection",
+      "remove": "Remove from my selection",
+      "added": "Added to your selection.",
+      "view": "View my selection",
+      "removed": "Removed from your selection.",
+      "full": "Your selection already holds 50 items. Request a quote for it before adding more.",
+      "unavailable": "Your browser cannot keep a selection. Request a quote directly."
+    },
+    "buttons": {
+      "catalogueCouleurs": "Get the catalogue in your colours",
+      "quote": "Request a quote",
+      "tryLogo": "Try it with my logo",
+      "viewCatalogue": "View the catalogue",
+      "viewWholeCatalogue": "View the whole catalogue"
+    }
+  },
+  "faqGoodies": {
+    "entreprises": {
+      "eyebrow": "Business FAQ",
+      "title": "Your questions about equipping your teams."
+    },
+    "goodies": {
+      "eyebrow": "FAQ",
+      "title": "Your questions about promotional products."
+    },
+    "items": [
+      {
+        "id": "objets",
+        "q": "Which items can you customise?",
+        "a": "We customise all kinds of items for your events, your teams and your clients: promotional products, corporate gifts, welcome kits. No set catalogue: everything is made to measure, whatever the item or the design. If the item you want does not exist, we have it made.",
+        "liens": [
+          {
+            "texte": "we have it made",
+            "href": "/en/business/custom-made"
+          }
+        ]
+      },
+      {
+        "id": "logo",
+        "q": "Can I see my logo on the items before ordering?",
+        "a": "Yes. The configurator shows your logo straight away, without uploading anything. On request, we send you a catalogue in your colours, free of charge and with no commitment, then the mock-ups with the quote.",
+        "liens": [
+          {
+            "texte": "The configurator",
+            "href": "/en/business/your-logo"
+          },
+          {
+            "texte": "a catalogue in your colours",
+            "href": "/en/business/catalogue-in-your-colours"
+          }
+        ]
+      },
+      {
+        "id": "echantillon",
+        "q": "Can we get a sample before ordering?",
+        "a": "Yes. On request, you approve a branded sample before any production starts. Your contact at BSA tells you the terms with the quote."
+      },
+      {
+        "id": "bat",
+        "q": "What is a print proof (BAT)?",
+        "a": "The print proof (bon à tirer, BAT) is the final mock-up of the branded item: position, size and colours of the logo. Production starts after your written approval.",
+        "liens": [
+          {
+            "texte": "The print proof",
+            "href": "/en/guides/print-proof-bat",
+            "si": "guideBat"
+          }
+        ]
+      },
+      {
+        "id": "minimum",
+        "q": "What is the minimum order quantity?",
+        "a": "It depends on the item and the branding. It is stated in the quote, and on the item page once it is published.",
+        "liens": [
+          {
+            "texte": "the item page",
+            "href": "/en/business/catalogue",
+            "si": "catalogue"
+          }
+        ]
+      },
+      {
+        "id": "delais",
+        "q": "What are the lead times?",
+        "a": "They depend on the item, the quantity and the transport. They are set out in the quote. Give your preferred delivery date in your request.",
+        "liens": [
+          {
+            "texte": "your request",
+            "href": "/en/business#devis"
+          }
+        ]
+      },
+      {
+        "id": "marquage",
+        "q": "Which branding techniques do you offer?",
+        "a": "The technique depends on the item, its material and your logo. We recommend the right technique and state it in the quote."
+      },
+      {
+        "id": "prix",
+        "q": "How is the price calculated?",
+        "a": "It depends on the item, the quantity, the branding and the delivery. We work directly with the factories, with no middleman. This allows us to offer very competitive prices."
+      },
+      {
+        "id": "sites",
+        "q": "Can you deliver to several sites?",
+        "a": "Give the number of delivery addresses in your request: the quote sets out the delivery terms."
+      },
+      {
+        "id": "paiement",
+        "q": "How do ordering and payment work?",
+        "a": "You accept the quote online, with your purchase order number if your company uses one. No payment is taken online."
+      },
+      {
+        "id": "fournisseur",
+        "si": "!achats",
+        "q": "How do we onboard BSA as a supplier?",
+        "a": "We send your procurement team the documents required to onboard a supplier. List them in your quote request or write to contact@bsa-company.com.",
+        "liens": [
+          {
+            "texte": "contact@bsa-company.com",
+            "href": "mailto:contact@bsa-company.com"
+          }
+        ]
+      },
+      {
+        "id": "fournisseur",
+        "si": "achats",
+        "q": "How do we onboard BSA as a supplier?",
+        "a": "The documents are listed on the Procurement and compliance page. We send them to your procurement team on request.",
+        "liens": [
+          {
+            "texte": "Procurement and compliance",
+            "href": "/en/business/procurement-and-compliance"
+          }
+        ]
+      },
+      {
+        "id": "suivi",
+        "q": "How do I track my order?",
+        "a": "In your client area: your quotes, your orders and their stages (to be launched, in production, shipped, delivered).",
+        "liens": [
+          {
+            "texte": "your client area",
+            "href": "/en/business/client-area"
+          }
+        ]
+      }
+    ]
+  },
+  "demande": {
+    "requiredNote": "Fields marked with * are required.",
+    "required": "(required)",
+    "optional": "(optional)",
+    "typeLegend": "Your request",
+    "types": {
+      "devis": "A quote",
+      "catalogue": "The catalogue in your colours",
+      "echantillons": "Samples",
+      "rappel": "A call back",
+      "question": "A question"
+    },
+    "updated": "Form updated: {label}.",
+    "fields": {
+      "name": "Full name",
+      "company": "Company",
+      "role": "Job title",
+      "email": "Work email",
+      "phone": "Phone",
+      "companySite": "Company website",
+      "headcount": "Number of employees",
+      "poles": "Offers you need",
+      "products": "Products and quantities",
+      "productsEchantillons": "Items wanted as samples",
+      "productsSurMesure": "Quantities wanted",
+      "addresses": "Number of delivery addresses",
+      "date": "Preferred delivery date",
+      "shippingAddress": "Delivery address for the samples",
+      "moment": "Best time to call",
+      "message": "Message",
+      "messageSurMesure": "Describe the item",
+      "messageQuestion": "Your question",
+      "messageDossier": "Documents required",
+      "logo": "Your logo",
+      "logoSurMesure": "One file: sketch, photo or logo"
+    },
+    "placeholders": {
+      "role": "E.g. office manager, HR director, procurement",
+      "companySite": "E.g. www.company.com",
+      "headcount": "Choose a range",
+      "products": "E.g. 200 bottles, 200 hoodies, 50 mugs",
+      "moment": "E.g. tomorrow morning, Thursday after 2 pm",
+      "messageDevis": "Your needs, your deadlines, the number of sites to deliver to…",
+      "messageSurMesure": "Shape, material, colour, branding, packaging, use",
+      "messageDossier": "The documents or forms your procurement team requires"
+    },
+    "help": {
+      "companySite": "We use it to find your logo and brand colours.",
+      "addresses": "1 if everything goes to the same place.",
+      "logoSurMesure": "For several files, send them in reply to our email."
+    },
+    "headcounts": {
+      "lt50": "Fewer than 50",
+      "50-250": "50 to 250",
+      "250-1000": "250 to 1,000",
+      "1000-5000": "1,000 to 5,000",
+      "gt5000": "More than 5,000"
+    },
+    "poles": {
+      "logo": "Promotional products",
+      "supplies": "Supplies",
+      "tech": "Tech"
+    },
+    "errors": {
+      "nameRequired": "Please enter your name.",
+      "companyRequired": "Please enter your company name.",
+      "emailRequired": "Please enter your email address.",
+      "emailFormat": "Please enter a valid email address (e.g. name@company.com).",
+      "phoneFormat": "Please enter a valid phone number.",
+      "phoneRequired": "Please enter a number we can call you on.",
+      "siteFormat": "Please check the website address (e.g. www.company.com).",
+      "siteOrLogo": "Please enter your company website or attach your logo.",
+      "headcount": "Please choose the number of employees.",
+      "poles": "Please choose at least one offer.",
+      "need": "Describe what you need or list the products you want (at least 10 characters).",
+      "addresses": "Please enter a whole number between 1 and 10,000.",
+      "dateInvalid": "Please enter a valid date.",
+      "datePast": "Please choose a future date.",
+      "shippingRequired": "Please enter the delivery address for the samples.",
+      "messageSurMesure": "Please describe the item you want.",
+      "messageQuestion": "Please write your question.",
+      "max": "{n} characters at most.",
+      "logoTooLarge": "File too large (3 MB max): send it to contact@bsa-company.com after your request.",
+      "logoFormat": "Format not accepted: choose a PNG, JPG, WEBP, SVG, PDF, AI or EPS file.",
+      "summary": "Your selection could not be read. Remove or edit it."
+    },
+    "submit": {
+      "devis": "Send my quote request",
+      "catalogue": "Request my catalogue in my colours",
+      "echantillons": "Request samples",
+      "rappel": "Request a call back",
+      "objet_sur_mesure": "Send my custom-made request",
+      "dossier_fournisseur": "Request the supplier file",
+      "acces_espace": "Get my link",
+      "question": "Send my question"
+    },
+    "states": {
+      "sending": "Sending…",
+      "sendingLive": "Sending your request…",
+      "fieldErrors": "Please check the fields marked.",
+      "rate": "Too many requests in a short time. Please try again in a minute.",
+      "error": "Sending failed. Your answers have been kept: you can try again, or email <mail>contact@bsa-company.com</mail> or call <tel>+33 7 44 79 32 41</tel>.",
+      "retry": "Try again",
+      "mailto": "Your email is ready in your mail app."
+    },
+    "success": {
+      "title": "Request received.",
+      "text": "Your contact at BSA will reply by email.",
+      "textRappel": "Your contact at BSA will call you back on the number you gave.",
+      "textAcces": "If this address belongs to a client account, your contact at BSA will email you your link.",
+      "phone": "You can also call us on <tel>+33 7 44 79 32 41</tel>, Monday to Friday, 9 am – 7 pm (Paris time).",
+      "again": "Send another request",
+      "tryLogo": "Try it with my logo",
+      "viewCatalogue": "View the catalogue",
+      "signIn": "Sign in with a password",
+      "selectionKept": "Your selection is still saved in this browser.",
+      "clearSelection": "Clear my selection"
+    },
+    "summary": {
+      "titleSelection": "Your selection",
+      "titlePack": "Your configurator pack",
+      "titleObjet": "Selected item",
+      "ref": "Ref. {ref}",
+      "qty": "{qty} units",
+      "qtyUnknown": "Quantity to be confirmed",
+      "placement": "Position: {label}",
+      "settings": "Logo colour: {color} · Size: {size} %",
+      "colors": {
+        "original": "Original colours",
+        "blanc": "White",
+        "noir": "Black"
+      },
+      "editSelection": "Edit my selection",
+      "editPack": "Edit the pack",
+      "viewObjet": "View the item page",
+      "retired": "This item is no longer in the catalogue.",
+      "logo": "Your logo will be attached to your request.",
+      "logoRemove": "Remove",
+      "logoAlt": "Your logo"
+    },
+    "logo": {
+      "choose": "Choose a file",
+      "help": "PNG, JPG, WEBP, SVG, PDF, AI or EPS · 3 MB max",
+      "remove": "Remove",
+      "selected": "Selected file: {name}"
+    },
+    "honeypot": "Leave this field empty",
+    "contactLine": "Would you rather talk to someone? Call us on <link>{phone}</link>."
   }
 }

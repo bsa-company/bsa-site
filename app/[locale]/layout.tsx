@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { OrigineRecorder } from "@/components/goodies/origine";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -69,6 +70,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </a>
           <SmoothScroll />
           <RevealObserver />
+          <OrigineRecorder />
           <SiteHeader announcement={<AnnouncementBar />} />
           <main id="contenu" tabIndex={-1} className="outline-none">
             {children}

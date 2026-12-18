@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, Building2, Stamp, Store } from "lucide-react";
+import { ArrowRight, Building2, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
-import { POLES, RAYONS, poleHref, rayonByKey, rayonHref } from "@/lib/rayons";
+import { ENTREPRISES_MENU } from "@/lib/goodies/menu";
+import { RAYONS, rayonByKey, rayonHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
 const linkClass =
@@ -66,28 +67,17 @@ export function MegaPanel({
                     </Link>
                   </li>
                 ))
-              : [
-                  ...POLES.map((pole) => (
-                    <li key={pole.key}>
-                      <Link href={poleHref(pole, locale)} onClick={onNavigate} className={linkClass}>
-                        <span aria-hidden="true" className={iconBoxClass}>
-                          <pole.icon className="size-4" strokeWidth={1.75} />
-                        </span>
-                        {t(`poles.${pole.key}.nav`)}
-                        <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
-                      </Link>
-                    </li>
-                  )),
-                  <li key="configurateur">
-                    <Link href="/entreprises/votre-logo" onClick={onNavigate} className={linkClass}>
+              : ENTREPRISES_MENU.filter((entry) => entry.key !== "all").map((entry) => (
+                  <li key={entry.key}>
+                    <Link href={entry.href(locale)} onClick={onNavigate} className={linkClass}>
                       <span aria-hidden="true" className={iconBoxClass}>
-                        <Stamp className="size-4" strokeWidth={1.75} />
+                        <entry.icon className="size-4" strokeWidth={1.75} />
                       </span>
-                      {t("header.megaEntreprises.configurator")}
+                      {t(`header.megaEntreprises.links.${entry.label}`)}
                       <ArrowRight aria-hidden="true" className="arrow-slide ml-auto size-4" />
                     </Link>
-                  </li>,
-                ]}
+                  </li>
+                ))}
           </ul>
         </div>
 

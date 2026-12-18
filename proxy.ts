@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { CONFIGURATEUR_SLUGS, POLE_SLUGS } from "./lib/pole-slugs";
+import { ACHATS_PUBLISHED, GUIDES_PUBLISHED, PLATFORM_ON } from "./lib/goodies/config";
+import { ACHATS_SLUGS, CONFIGURATEUR_SLUGS, GOODIES_PAGE_SLUGS, GUIDE_SLUGS, POLE_SLUGS } from "./lib/pole-slugs";
 import { RAYON_SLUGS } from "./lib/rayon-slugs";
 
 const intl = createMiddleware(routing);
@@ -11,10 +12,26 @@ const SLUGS = {
   en: new Set<string>(Object.values(RAYON_SLUGS).map((slug) => slug.en)),
 };
 
-/** Segments valides sous /entreprises (FR) et /en/business (EN) : les 3 pôles et le configurateur. */
+/**
+ * Segments valides sous /entreprises (FR) et /en/business (EN) : les 3 pôles, le configurateur, les pages goodies
+ * (session 12) et « Achats et conformité » si elle est publiée.
+ */
+const ENTREPRISES_PAGES = [
+  ...Object.values(POLE_SLUGS),
+  CONFIGURATEUR_SLUGS,
+  ...Object.values(GOODIES_PAGE_SLUGS),
+  ...(ACHATS_PUBLISHED ? [ACHATS_SLUGS] : []),
+];
 const ENTREPRISES_SLUGS = {
-  fr: new Set<string>([...Object.values(POLE_SLUGS).map((slug) => slug.fr), CONFIGURATEUR_SLUGS.fr]),
-  en: new Set<string>([...Object.values(POLE_SLUGS).map((slug) => slug.en), CONFIGURATEUR_SLUGS.en]),
+  fr: new Set<string>(ENTREPRISES_PAGES.map((slug) => slug.fr)),
+  en: new Set<string>(ENTREPRISES_PAGES.map((slug) => slug.en)),
+};
+
+/** Guides publiés (lib/goodies/config.ts) : les autres répondent 404. */
+const GUIDES = Object.entries(GUIDE_SLUGS).filter(([key]) => GUIDES_PUBLISHED[key as keyof typeof GUIDES_PUBLISHED]);
+const GUIDE_SET = {
+  fr: new Set<string>(GUIDES.map(([, slug]) => slug.fr)),
+  en: new Set<string>(GUIDES.map(([, slug]) => slug.en)),
 };
 
 /**
@@ -36,6 +53,18 @@ export default function proxy(request: NextRequest) {
     if (!ENTREPRISES_SLUGS[locale].has(decodeURIComponent(pole[1]))) {
       return notFound(request, locale, "entreprises", pole[1]);
     }
+  }
+  // Familles et fiches du catalogue : seulement en phase 2 (catalogue de la plateforme). En phase 1, 404.
+  if (!PLATFORM_ON && /^(?:\/en\/business|\/entreprises)\/catalogue\/.+/.test(pathname)) {
+    const locale = pathname.startsWith("/en/") ? "en" : "fr";
+    // Trois segments après « catalogue » : aucune route ne correspond, la route attrape-tout répond 404.
+    return notFound(request, locale, "entreprises/catalogue/introuvable", "introuvable");
+  }
+  // Guides : seulement ceux qui sont publiés.
+  const guide = pathname.match(/^(?:\/(en))?\/guides\/([^/]+)\/?$/);
+  if (guide) {
+    const locale = (guide[1] ?? "fr") as keyof typeof GUIDE_SET;
+    if (!GUIDE_SET[locale].has(decodeURIComponent(guide[2]))) return notFound(request, locale, "guides", guide[2]);
   }
   return intl(request);
 }

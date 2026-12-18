@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { useId, useState, type ReactNode } from "react";
-import { ArrowRight, ChevronDown, Phone, Stamp } from "lucide-react";
+import { ArrowRight, ChevronDown, Phone, UserRound } from "lucide-react";
 import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -11,7 +11,10 @@ import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { UniverseSwitch } from "@/components/layout/universe-switch";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { buttonVariants } from "@/components/ui/button";
-import { POLES, RAYONS, poleHref, rayonHref } from "@/lib/rayons";
+import { SelectionCounter } from "@/components/goodies/selection-counter";
+import { ESPACE_CLIENT_URL } from "@/lib/goodies/config";
+import { ENTREPRISES_MENU } from "@/lib/goodies/menu";
+import { RAYONS, rayonHref } from "@/lib/rayons";
 import { phoneDisplay, site } from "@/lib/site";
 import type { Universe } from "@/lib/universe";
 import { cn } from "@/lib/utils";
@@ -67,6 +70,15 @@ function Section({
           <ul className="pb-3">{children}</ul>
         </div>
       </div>
+    </li>
+  );
+}
+
+/** Entrée « Ma sélection ({n}) » du menu mobile : présente seulement à partir d'un objet. */
+function SelectionEntry({ onClose }: { onClose: () => void }) {
+  return (
+    <li className="empty:hidden">
+      <SelectionCounter onNavigate={onClose} className={subLinkClass} />
     </li>
   );
 }
@@ -138,26 +150,30 @@ export function MobileMenu({
                     ))}
                   </Section>
                   <Section label={t("common.entreprises")} defaultOpen={universe === "entreprises"}>
+                    {/* Session 12 (A6, C0) : « Ma sélection ({n}) » en tête de la liste, « Espace client » en bas. */}
+                    <SelectionEntry onClose={onClose} />
                     <li>
                       <Link href="/entreprises" onClick={onClose} className={subLinkClass}>
                         {t("header.megaEntreprises.all")}
                         <ArrowRight aria-hidden="true" className="ml-auto size-4" />
                       </Link>
                     </li>
-                    {POLES.map((pole) => (
-                      <li key={pole.key}>
-                        <Link href={poleHref(pole, locale)} onClick={onClose} className={subLinkClass}>
-                          <pole.icon aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
-                          {t(`poles.${pole.key}.nav`)}
+                    {ENTREPRISES_MENU.filter((entry) => entry.key !== "all").map((entry) => (
+                      <li key={entry.key}>
+                        <Link href={entry.href(locale)} onClick={onClose} className={subLinkClass}>
+                          <entry.icon aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
+                          {t(`header.megaEntreprises.links.${entry.label}`)}
                         </Link>
                       </li>
                     ))}
-                    <li>
-                      <Link href="/entreprises/votre-logo" onClick={onClose} className={subLinkClass}>
-                        <Stamp aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
-                        {t("header.megaEntreprises.configurator")}
-                      </Link>
-                    </li>
+                    {ESPACE_CLIENT_URL && (
+                      <li>
+                        <a href={`${ESPACE_CLIENT_URL}/connexion`} className={subLinkClass}>
+                          <UserRound aria-hidden="true" className="size-4 text-gris-600" strokeWidth={1.75} />
+                          {t("header.clientArea")}
+                        </a>
+                      </li>
+                    )}
                   </Section>
                   {anchors.map((anchor) => (
                     <li key={anchor.id} className="border-b border-gris-200">

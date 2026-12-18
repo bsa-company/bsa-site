@@ -11,11 +11,14 @@ import type { Locale } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { MegaPanel } from "@/components/layout/mega-menu";
+import { SelectionCounter } from "@/components/goodies/selection-counter";
 import { UniverseSwitch } from "@/components/layout/universe-switch";
 import { useFocusTrap } from "@/components/layout/use-focus-trap";
 import { useHomeAnchor } from "@/components/layout/use-home-anchor";
 import { useLenis } from "@/components/motion/smooth-scroll";
 import { buttonVariants } from "@/components/ui/button";
+import { ESPACE_CLIENT_URL } from "@/lib/goodies/config";
+import { isGoodiesPath } from "@/lib/goodies/menu";
 import { devisEntreprisesHref, devisHref, poleBySlug, rayonBySlug } from "@/lib/rayons";
 import { phoneDisplay, site } from "@/lib/site";
 import { universeOf } from "@/lib/universe";
@@ -61,16 +64,18 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   /* Lien « Demander un devis » : le formulaire de l'univers en cours (Sourcing : rayon pré-sélectionné sur une page
-     rayon ; Entreprises : pôle pré-coché sur une page pôle), le bloc contact de l'accueil ailleurs. */
+     rayon ; Entreprises : pôle pré-coché sur une page pôle ; partie goodies, session 12 : « Goodies et objets
+     publicitaires » coché, /entreprises?pole=logo#devis), le bloc contact de l'accueil ailleurs. */
   const currentRayon = params.rayon ? rayonBySlug(locale, params.rayon) : undefined;
   const currentPole = params.pole ? poleBySlug(locale, params.pole) : undefined;
+  const quotePole = isGoodiesPath(pathname, currentPole?.key) ? "logo" : currentPole?.key;
   const quoteLink = (className: string, children: ReactNode) =>
     universe === "sourcing" ? (
       <Link href={devisHref(currentRayon?.key)} onClick={closeMenu} className={className}>
         {children}
       </Link>
     ) : universe === "entreprises" ? (
-      <Link href={devisEntreprisesHref(currentPole?.key)} onClick={closeMenu} className={className}>
+      <Link href={devisEntreprisesHref(quotePole)} onClick={closeMenu} className={className}>
         {children}
       </Link>
     ) : (
@@ -238,6 +243,16 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
             <UniverseSwitch current={universe} onNavigate={closeMenu} className="hidden flex-1 lg:block lg:max-w-[38rem]" />
 
             <div className="ml-auto flex items-center gap-3">
+              {/* Session 12 (A6, C0) : « Ma sélection ({n}) » puis « Espace client », juste avant le numéro, même style. */}
+              <SelectionCounter className={cn(buttonVariants({ variant: "secondaire" }), "hidden lg:inline-flex")} />
+              {ESPACE_CLIENT_URL && (
+                <a
+                  href={`${ESPACE_CLIENT_URL}/connexion`}
+                  className={cn(buttonVariants({ variant: "secondaire" }), "hidden lg:inline-flex")}
+                >
+                  {t("header.clientArea")}
+                </a>
+              )}
               <a
                 href={site.phone.href}
                 aria-label={`${t("common.call")} : ${phoneDisplay(locale)}`}
