@@ -967,35 +967,43 @@
     "products": {
       "mug": {
         "name": "Mug",
-        "alt": "a white mug"
+        "alt": "a white mug",
+        "label": "White mug"
       },
       "gourde": {
         "name": "Bottle",
-        "alt": "a black bottle"
+        "alt": "a black bottle",
+        "label": "Black bottle"
       },
       "tshirt": {
         "name": "T-shirt",
-        "alt": "a white T-shirt"
+        "alt": "a white T-shirt",
+        "label": "White T-shirt"
       },
       "sweat": {
         "name": "Hoodie",
-        "alt": "a black hoodie"
+        "alt": "a black hoodie",
+        "label": "Black hoodie"
       },
       "doudoune": {
         "name": "Puffer jacket",
-        "alt": "a black puffer jacket"
+        "alt": "a black puffer jacket",
+        "label": "Black puffer jacket"
       },
       "totebag": {
         "name": "Tote bag",
-        "alt": "an off-white tote bag"
+        "alt": "an off-white tote bag",
+        "label": "Ecru tote bag"
       },
       "housse": {
         "name": "Laptop sleeve",
-        "alt": "a grey laptop sleeve"
+        "alt": "a grey laptop sleeve",
+        "label": "Grey laptop sleeve"
       },
       "tapis": {
         "name": "Mouse mat",
-        "alt": "a black mouse mat"
+        "alt": "a black mouse mat",
+        "label": "Black mouse mat"
       }
     },
     "placements": {
@@ -1017,7 +1025,7 @@
       "hint": "or click to choose a file",
       "active": "Release to drop your logo",
       "formats": "PNG, JPG, WEBP or SVG · 10 MB max",
-      "privacy": "Your logo stays on your device. It is only sent if you attach it to a quote request.",
+      "privacy": "Your logo stays on your device. It is only sent if you attach it to a request.",
       "replace": "Replace",
       "remove": "Remove",
       "loading": "Reading your logo…",
@@ -1043,11 +1051,12 @@
       "pack": "See the full pack",
       "download": "Download the preview",
       "quote": "Request a quote for this pack",
-      "back": "Back to the preview"
+      "back": "Back to the preview",
+      "pdf": "Get this pack as a PDF in your colours"
     },
     "pack": {
       "title": "Your full pack",
-      "lead": "Your 8 products with your logo. Enter the quantities you want, then request your quote.",
+      "lead": "Your {n} items with your logo. Enter the quantities you want, then request your quote.",
       "decrease": "Remove one item: {product}",
       "increase": "Add one item: {product}",
       "quantity": "Quantity: {product}",
@@ -1073,7 +1082,11 @@
       "example": "Preview: the NOVA sample logo on {product}, {placement} position"
     },
     "fileName": "logo-preview-{product}.png",
-    "crumb": "Your logo everywhere"
+    "crumb": "Your logo everywhere",
+    "photoAlt": {
+      "user": "{name} with your logo",
+      "example": "{name} with the NOVA sample logo"
+    }
   },
   "polePages": {
     "breadcrumb": "Breadcrumb",

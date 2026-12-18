@@ -967,35 +967,43 @@
     "products": {
       "mug": {
         "name": "Mug",
-        "alt": "un mug blanc"
+        "alt": "un mug blanc",
+        "label": "Mug blanc"
       },
       "gourde": {
         "name": "Gourde",
-        "alt": "une gourde noire"
+        "alt": "une gourde noire",
+        "label": "Gourde noire"
       },
       "tshirt": {
         "name": "T-shirt",
-        "alt": "un t-shirt blanc"
+        "alt": "un t-shirt blanc",
+        "label": "T-shirt blanc"
       },
       "sweat": {
         "name": "Sweat",
-        "alt": "un sweat à capuche noir"
+        "alt": "un sweat à capuche noir",
+        "label": "Sweat à capuche noir"
       },
       "doudoune": {
         "name": "Doudoune",
-        "alt": "une doudoune noire"
+        "alt": "une doudoune noire",
+        "label": "Doudoune noire"
       },
       "totebag": {
         "name": "Tote bag",
-        "alt": "un tote bag écru"
+        "alt": "un tote bag écru",
+        "label": "Tote bag écru"
       },
       "housse": {
         "name": "Housse d'ordinateur",
-        "alt": "une housse d'ordinateur grise"
+        "alt": "une housse d'ordinateur grise",
+        "label": "Housse d'ordinateur grise"
       },
       "tapis": {
         "name": "Tapis de souris",
-        "alt": "un tapis de souris noir"
+        "alt": "un tapis de souris noir",
+        "label": "Tapis de souris noir"
       }
     },
     "placements": {
@@ -1017,7 +1025,7 @@
       "hint": "ou cliquez pour choisir un fichier",
       "active": "Relâchez pour déposer votre logo",
       "formats": "PNG, JPG, WEBP ou SVG · 10 Mo maximum",
-      "privacy": "Votre logo reste sur votre appareil. Il n'est envoyé que si vous le joignez à une demande de devis.",
+      "privacy": "Votre logo reste sur votre appareil. Il n'est envoyé que si vous le joignez à une demande.",
       "replace": "Remplacer",
       "remove": "Retirer",
       "loading": "Lecture du logo…",
@@ -1043,11 +1051,12 @@
       "pack": "Voir le pack complet",
       "download": "Télécharger l'aperçu",
       "quote": "Demander un devis pour ce pack",
-      "back": "Retour à l'aperçu"
+      "back": "Retour à l'aperçu",
+      "pdf": "Recevoir ce pack en PDF à vos couleurs"
     },
     "pack": {
       "title": "Votre pack complet",
-      "lead": "Vos 8 produits à votre logo. Indiquez les quantités souhaitées, puis demandez votre devis.",
+      "lead": "Vos {n} objets à votre logo. Indiquez les quantités souhaitées, puis demandez votre devis.",
       "decrease": "Retirer un article : {product}",
       "increase": "Ajouter un article : {product}",
       "quantity": "Quantité : {product}",
@@ -1073,7 +1082,11 @@
       "example": "Aperçu : le logo d'exemple NOVA sur {product}, emplacement {placement}"
     },
     "fileName": "apercu-logo-{product}.png",
-    "crumb": "Votre logo partout"
+    "crumb": "Votre logo partout",
+    "photoAlt": {
+      "user": "{name} avec votre logo",
+      "example": "{name} avec le logo d'exemple NOVA"
+    }
   },
   "polePages": {
     "breadcrumb": "Fil d'Ariane",

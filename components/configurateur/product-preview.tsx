@@ -29,6 +29,7 @@ export function ProductPreview({
   size = 1,
   sizes,
   alt,
+  photoAlt = "",
   eager = false,
   priority = false,
   onReady,
@@ -43,6 +44,8 @@ export function ProductPreview({
   sizes: string;
   /** Texte alternatif de l'aperçu entier (sinon décoratif). */
   alt?: string;
+  /** Texte alternatif de la photo (« Mug blanc avec votre logo », C4.2.3 de la session 12). */
+  photoAlt?: string;
   eager?: boolean;
   /** Image principale de la page (LCP) : chargement immédiat, priorité haute. */
   priority?: boolean;
@@ -72,7 +75,7 @@ export function ProductPreview({
       {source ? (
         <Image
           src={source.src}
-          alt=""
+          alt={photoAlt}
           fill
           sizes={sizes}
           loading={eager || priority ? "eager" : "lazy"}
