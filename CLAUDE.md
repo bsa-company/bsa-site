@@ -806,6 +806,27 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - **Documentation PDF** 1.1 (124 pages, 3,3 Mo) : logo de couverture (version normale noire, ≥ 60 px), parties 1, 3, 5.5
   et 7.1 mises à jour.
 
+## 10 decies. Session 10 (18 décembre 2026) — finitions de la session 9
+
+- **Textes** validés par BSA (§ 1) : « Un réseau international d'usines partenaires » (premiers écrans de l'accueil et
+  de /sourcing, bandeau du pied de page), « en France et à l'international » (« Pourquoi BSA », étape 2 de « Comment ça
+  marche », description et meta de /sourcing), sous-titre du chiffre « pays dans notre réseau » retiré, « nous lançons
+  la commande auprès de l'usine partenaire », Pologne dans la FAQ. `/assets/logo-bsa.jpg` : on n'y touche pas.
+- **Carte** (§ 3, A11) : les 11 pays nommés à toutes les tailles — pastilles et traits dès 768 px (deux placements),
+  repères numérotés et liste numérotée sous 768 px, toucher en plus du survol, fondu de 200 ms ; placement calculé
+  (`scripts/place-network-labels.mjs`), contrôle au pixel près (`tests/e2e/carte-reseau.mjs`, 58 contrôles : 4 pages ×
+  13 largeurs, apparition, survol, toucher, en local et en ligne).
+- **Fiche logo PDF** retirée du dépôt (`git rm --cached`, `.gitignore`) ; elle reste dans l'historique git des commits
+  de la session 9.
+- **Photos à l'ancien logo** : inventaire au § 9 et dans `docs/images-a-generer.md` (3 photos du camion).
+- **Contrôles en ligne** : `tests/e2e/controle-textes.mjs` (38 URL : aucun « Production en France », « dans toute
+  l'Europe », « across Europe », Chine / Vietnam seulement dans `#reseau`) ; 38 URL × 1440 / 390 px sans erreur ni
+  avertissement console ni débordement. Captures : `docs/captures/session-10/` (section réseau, 320 / 390 / 768 / 1024 /
+  1440 / 1920 px, FR et EN, WebKit « iPhone 15 »).
+- **Lighthouse 13.9** (CLI, mobile, www.bsa-company.com, 2 passages) : accueil et /sourcing **100** / 100 / 100 / 100
+  (LCP 1,5 s, CLS 0, TBT ≤ 10 ms).
+- Documentation PDF **1.2**.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
