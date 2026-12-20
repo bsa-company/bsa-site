@@ -17,15 +17,22 @@ Rayons validés : Épicerie salée, Épicerie sucrée, Boissons, Apéritif, Caf�
 MDD, One Shot (`lib/rayons.ts`).
 
 **Entreprises** (nouvelle activité, pas encore de nom de marque) : équipement des entreprises.
-Trois pôles : personnalisation de tout le matériel au logo de l'entreprise ; fournitures et consommables de bureau
-(café…) livrés selon la consommation ; tech (revendeur Apple et Samsung).
-Cibles : DRH, office managers, services achats, services généraux.
+Trois pôles : goodies et objets publicitaires au logo de l'entreprise (« Personnalisation » jusqu'à la session 11) ;
+fournitures et consommables de bureau (café…) livrés selon la consommation ; tech (revendeur Apple et Samsung).
+Cibles : DRH, office managers, services achats, services généraux, élus de CSE.
+**Partie goodies (session 12)** : cahier des charges d'Isaac (deux documents, `docs/goodies/`, **hors du dépôt public**,
+`.gitignore`) : pages goodies, catalogue, familles, fiches, Ma sélection, sur mesure, 5 pages d'occasion, catalogue à vos
+couleurs, espace client, guides, formulaire unique, et branchement à la **plateforme BSA** d'Isaac (CRM interne, lot 2).
+Ses textes s'affichent au caractère près ; aucun prix, minimum ou délai écrit en dur (« Sur devis » tant que le
+catalogue de la plateforme n'a pas de chiffre validé).
 
 ### Chiffres validés (les SEULS autorisés)
 
 - Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays dans notre réseau, dont
-  11 validés (session 9, 18 décembre 2026) : France, Espagne, Portugal, Italie, Allemagne, Belgique, Pays-Bas,
-  Pologne, Lituanie, Chine, Vietnam** · des centaines d'enseignes et de clients servis · devis sous 48 h.
+  23 sur la carte (session 12, décision de Raphy), dans cet ordre : France, Espagne, Portugal, Italie, Allemagne,
+  Belgique, Pays-Bas, Royaume-Uni, Suisse, Autriche, Danemark, Pologne, Lituanie, Hongrie, Croatie, Grèce, Maroc,
+  Tunisie, Chine, Vietnam, Thaïlande, Corée du Sud, Japon** (11 en session 9) · des centaines d'enseignes et de clients
+  servis · devis sous 48 h.
   Libellé du chiffre clé : « de pays dans notre réseau » (EN « of countries in our network »).
 - **BSA ne produit pas** (décision de Raphy, session 9) : BSA achète à des fournisseurs qui produisent dans ces pays.
   Jamais « nous produisons », « où nous produisons », « nos pays de production », « fabriquons », « notre production »
@@ -42,11 +49,22 @@ Cibles : DRH, office managers, services achats, services généraux.
   auprès de l'usine partenaire » (EN « we place the order with the partner factory ») ; FAQ « Des dizaines de pays,
   dont… les Pays-Bas, la Pologne et la Lituanie » (ni Chine ni Vietnam). On garde « Un réseau d'usines qui produit
   pour vous » et les textes et étapes MDD (c'est l'usine qui produit). Interdits : « Production en France »,
-  « dans toute l'Europe », « across Europe » (`tests/e2e/controle-textes.mjs`).
+  « dans toute l'Europe », « across Europe » (`tests/e2e/controle-textes.mjs`), sauf la réponse de FAQ de la
+  session 12 : « Où sont fabriqués les produits ? » → FR « Des dizaines de pays en Europe, au Maghreb et en Asie.
+  Retrouvez les principaux sur la carte de notre réseau. » / EN « Dozens of countries across Europe, North Africa and
+  Asia. See the main ones on our network map. » (« la carte de notre réseau » = lien vers `#reseau`). Elle n'existe que
+  dans la FAQ de l'accueil (celle de /sourcing n'a pas cette question ; l'accueil n'a pas de JSON-LD FAQPage).
 - **« Chine » et « Vietnam » n'apparaissent QUE dans la carte et la liste du réseau** (section « Un réseau
   international », accueil et /sourcing, FR et EN). **Jamais dans la partie Entreprises / goodies** (règle d'Isaac :
-  là-bas on dit « nos usines partenaires »). Contrôle : `tests/e2e/controle-textes.mjs`.
+  là-bas on dit « nos usines partenaires ») : ni « Chine », ni « chinois », ni « China », ni « Made in China ».
+  Contrôles : `tests/e2e/controle-textes.mjs`, `tests/e2e/goodies.mjs`.
 - Entreprises : des dizaines de produits personnalisables · des milliers de salariés déjà équipés.
+- Goodies (cahier d'Isaac) : phrases validées par Raphaël reprises telles quelles (« Nous personnalisons tous types
+  d'objets… », « Aucun catalogue imposé… », « Nous travaillons directement avec les usines, sans intermédiaire… »,
+  « Catalogue complet à vos couleurs, offert et sans engagement. », « Sur demande, vous validez un échantillon
+  marqué… », « Un seul interlocuteur, du début à la fin. »). Guides : chiffres du cahier d'Isaac (200 € en 2026, 204 € à
+  partir du 1er janvier 2027, plafonds 4 005 € et 4 075 €, 73 € TTC), publiés sur sa décision (il les vérifie de son
+  côté) ; écarts relevés le 18 décembre 2026 : § 10 duodecies.
 
 **N'inventer jamais** de nom de client, témoignage, chiffre, logo partenaire ou certification, et ne jamais
 **déduire** un chiffre (ex. compter les pays cités). Ce qui manque reste en `TODO-RAPHY` (voir §9).
@@ -74,7 +92,15 @@ Centralisées dans `lib/site.ts`
   | Pages rayons (×10) | `/sourcing/epicerie-salee`… | `/en/sourcing/savoury-grocery`… |
   | Entreprises | `/entreprises` | `/en/business` |
   | Configurateur « Votre logo partout » | `/entreprises/votre-logo` | `/en/business/your-logo` |
-  | Pages pôles (×3) | `/entreprises/personnalisation`, `/fournitures`, `/tech` | `/en/business/custom-merchandise`, `/office-supplies`, `/tech` |
+  | Pages pôles (×3) : goodies (session 12, 301 depuis `/entreprises/personnalisation`), fournitures, tech | `/entreprises/goodies`, `/fournitures`, `/tech` | `/en/business/promotional-products` (301 depuis `/custom-merchandise`), `/office-supplies`, `/tech` |
+  | Catalogue, familles, fiches (familles et fiches : phase 2 seulement) | `/entreprises/catalogue` (`/[famille]`, `/[famille]/[objet]`) | `/en/business/catalogue` (mêmes slugs) |
+  | Ma sélection (noindex) | `/entreprises/ma-selection` | `/en/business/my-selection` |
+  | Sur mesure | `/entreprises/sur-mesure` | `/en/business/custom-made` |
+  | Occasions (×5) | `/entreprises/kits-d-accueil`, `/seminaires-et-evenements`, `/salons-professionnels`, `/cadeaux-de-fin-d-annee`, `/cadeaux-d-affaires` | `/en/business/welcome-kits`, `/seminars-and-events`, `/trade-shows`, `/end-of-year-gifts`, `/corporate-gifts` |
+  | Achats et conformité (404 tant que `ACHATS_PUBLISHED` est faux) | `/entreprises/achats-et-conformite` | `/en/business/procurement-and-compliance` |
+  | Catalogue à vos couleurs | `/entreprises/catalogue-a-vos-couleurs` | `/en/business/catalogue-in-your-colours` |
+  | Espace client (noindex) | `/entreprises/mon-espace` | `/en/business/client-area` |
+  | Guides (index + 3) | `/guides`, `/guides/plafond-urssaf-cadeaux-salaries`, `/tva-cadeaux-d-affaires`, `/bon-a-tirer-bat` | `/en/guides`, `/urssaf-limit-employee-gifts`, `/vat-on-corporate-gifts`, `/print-proof-bat` |
   | Mentions légales | `/mentions-legales` | `/en/legal-notice` |
   | Confidentialité (session 4, complétée en session 5) | `/confidentialite` | `/en/privacy` |
 
@@ -85,17 +111,25 @@ Centralisées dans `lib/site.ts`
   rayon diffuserait sa coquille avant `notFound()` et répondrait 200 à la première visite). Même principe pour les
   pages pôles : segments dans `lib/pole-slugs.ts` (`poleHref(pole, locale)`, `poleBySlug()`), `equivalentHref()` gère
   aussi `/entreprises/[pole]` ; `/entreprises/votre-logo` est une route statique, prioritaire sur `[pole]`.
+  Session 12 : le pôle `logo` a pour slugs `goodies` / `promotional-products` et rend la page goodies
+  (`components/goodies/page-goodies.tsx`) ; les autres pages goodies sont des routes statiques (segments dans
+  `lib/pole-slugs.ts`, `GOODIES_PAGE_SLUGS`, `ACHATS_SLUGS`, `GUIDE_SLUGS`), sauf familles et fiches (`[famille]`,
+  `[famille]/[objet]`, même slug dans les deux langues). `proxy.ts` répond 404 aux segments inconnus, à « Achats » non
+  publiée, aux guides non publiés, aux familles et fiches en phase 1 ; en phase 2 il lit une petite table du catalogue
+  (`lib/goodies/familles.ts`, 10 min en mémoire) : famille ou objet inconnu → vraie 404, fiche avec une autre famille →
+  308 vers l'adresse canonique (sans cela, Cache Components répondrait 200 avant `notFound()` / `permanentRedirect`).
 - **Animations** : CSS pour l'essentiel (survol des cartes, panneaux du premier écran, bandeau des marques,
   apparition des sections `[data-reveal]` + `components/motion/reveal.tsx`, méga-menus) ; Motion pour le menu mobile
   (chargé à la demande) ; Lenis pour le défilement fluide ;
   GSAP + ScrollTrigger restent disponibles (`components/motion/gsap.ts`, import dynamique) pour la narration au
   défilement des pages univers. `prefers-reduced-motion` toujours respecté.
-- **Carte du réseau** (« Un réseau international », accueil et /sourcing, session 9 ; remplace la carte de l'Europe) :
+- **Carte du réseau** (« Un réseau international », accueil et /sourcing, session 9, 23 pays depuis la session 12) :
   SVG statique rendu côté serveur, généré par `scripts/generate-network-map.mjs` (Natural Earth 1:50m via
-  `world-atlas`, projection Natural Earth 1 centrée sur 62° E, emprise longitude −12° à 136°, latitude 5° à 62°) :
-  tracés dans `public/images/carte-reseau.svg` (63 Ko, 23 Ko compressé, mis en cache, référencés par `<use>` pour ne
-  pas alourdir le HTML), dimensions et étiquettes dans `components/visuals/network-map-data.ts`. Seul un petit
-  composant client (`network-map-scope.tsx`) gère l'animation et le survol.
+  `world-atlas`, projection Natural Earth 1 centrée sur 64° E, emprise longitude −19° à 147°, latitude 4,5° à 70°,
+  viewBox 1000 × 444 ; Maroc coupé du Sahara occidental sur la frontière de 27° 40′ N) : tracés dans
+  `public/images/carte-reseau.svg` (67 Ko, 24 Ko compressé, mis en cache, référencés par `<use>` pour ne pas alourdir
+  le HTML), dimensions et repères dans `components/visuals/network-map-data.ts`. Seul un petit composant client
+  (`network-map-scope.tsx`) gère l'animation et le survol.
 - **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` posée sur Vercel le 9 décembre 2026 (environnement
   Production seulement). Valeur absente (prévisualisations, local) : les questions de FAQ
   sans réponse validée (et les pastilles « TODO-RAPHY ») restent visibles. Avec `production` : elles sont
@@ -115,13 +149,33 @@ Centralisées dans `lib/site.ts`
   `X-Robots-Tag: noindex, nofollow` sur **toute requête dont l'hôte n'est pas `www.bsa-company.com`** (le build de
   production est aussi servi par `bsa-site-rho.vercel.app` ; son `robots.txt` reste ouvert pour que ce `noindex`
   soit lu). Redirections 301 des URL de l'ancien site dans `next.config.ts` (`OLD_SITE_REDIRECTS`,
-  `statusCode: 301`).
+  `statusCode: 301`). Session 12 : `GOODIES_REDIRECTS` (301 de l'ancienne page Personnalisation, paramètres gardés) ;
+  `images.remotePatterns` : `app.78-232-56-50.sslip.io` et `app.bsa-company.com` (photos du catalogue, affichées par
+  `<img srcset>` sans l'optimiseur de Vercel).
+- **Partie goodies : phase 1 / phase 2 (session 12)**. `PLATFORM_ON` = `BSA_API_URL` et `BSA_SITE_SECRET` posées
+  (`lib/goodies/config.ts`, lu côté serveur seulement ; aucune variable `NEXT_PUBLIC_`). **Phase 1, en ligne** : aucune
+  variable BSA_* sur Vercel ; le formulaire unique part vers le script Google (onglet « Demandes Entreprises ») ;
+  catalogue en mode secours (les 8 objets du configurateur, pas de familles ni de fiches). **Phase 2** (lot 2, code
+  écrit et testé avec la fausse plateforme `tests/mock-plateforme/`) : `/api/demande` envoie le logo puis la demande à
+  la plateforme (signature HMAC, `lib/bsa/*` = copies exactes de l'annexe d'Isaac, zod/v3), le script Google sert de
+  secours (401, 409, 5xx, plateforme injoignable, 2e « trop de demandes ») ; le catalogue (`lib/goodies/catalogue.ts`,
+  « use cache », étiquette `catalogue`, 1 h) nourrit catalogue, familles, fiches, bandeau, configurateur et sitemap ;
+  `/api/revalidate` (appel signé de la plateforme) invalide l'étiquette (`revalidateTag("catalogue", "max")`).
+  Réglages : `ACHATS_PUBLISHED` faux, `ESPACE_CLIENT_URL` vide, `INTERLOCUTEUR` et `GUIDE_AUTHOR` null,
+  `PRIVACY_NOTICE_VERSION` = date de mise en ligne, `GUIDES_PUBLISHED`, `OCCASION_REFS`, `ACHATS_DOCUMENTS`.
+  Écarts imposés par Next 16 au code d'Isaac : pas d'export `runtime` (interdit avec Cache Components), `revalidateTag`
+  avec son 2e argument, pas de `revalidate` / `dynamicParams` de segment (« use cache » + `cacheLife` à la place),
+  `generateStaticParams` avec une valeur de remplacement quand le catalogue est vide.
 - **Formulaires (session 4)** : route `app/api/formulaires/route.ts` (Node par défaut : avec Cache Components, l'export
   `runtime` est **interdit**) → script Google Apps Script du compte contact@ (`apps-script/Code.gs`, versionné **sans
   secret**) → Google Sheet « Demandes site BSA » (onglets Devis Sourcing / Devis Entreprises / One Shot), logos dans le
   dossier Drive privé « Logos devis site BSA », alerte e-mail. Variables `APPS_SCRIPT_URL` + `APPS_SCRIPT_SECRET`
   (Vercel, et `.env.local` non versionné) ; lues **au build** par les composants serveur (`formsServerMode()`) :
   absentes → **mode de secours** (e-mail pré-rempli, comportement d'avant). Mise en place : `docs/formulaires-mise-en-place.md`.
+  Session 12 : le devis Entreprises devient le **formulaire unique** (`/api/demande`, type « demande » du script,
+  onglet « Demandes Entreprises », dédoublonnage sur l'identifiant, logo joint à l'alerte s'il fait moins de 3 Mo ;
+  l'onglet « Devis Entreprises » est gardé pour l'historique et n'est plus écrit). Devis Sourcing et One Shot : inchangés
+  (même route `/api/formulaires`, mêmes onglets), ils n'iront jamais vers la plateforme.
 - **Statistiques** : Vercel Web Analytics (sans cookie), `<Analytics />` dans le layout, rendu seulement si
   `NEXT_PUBLIC_VERCEL_ANALYTICS=1` (sinon son script répondrait 404 tant que Web Analytics n'est pas activé sur Vercel).
   **Activé le 4 décembre 2026** (Web Analytics + variable en Production seulement : rien sur les prévisualisations).
@@ -159,7 +213,9 @@ La palette Tailwind par défaut est supprimée (`--color-*: initial`) : `text-bl
 | `blanc` (alias `white`) | `#FFFFFF` | cartes, boutons sur fond sombre |
 | `erreur` / `succes` | `#B42318` / `#1F7A4D` | **uniquement** les états de formulaire |
 
-INTERDIT : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. Seuls dégradés permis : les voiles
+INTERDIT : violet, indigo, marron, vert, bleu, orange, rose, tout dégradé coloré. **Seule exception (session 12) : le
+violet plein #4324A0 du logo BSA Company sur fond clair**, dans le fichier du logo lui-même ; aucun autre élément du
+site (texte, bouton, lien, fond, bordure) n'utilise de violet. Seuls dégradés permis : les voiles
 des photos (noir ou blanc, utilitaires `veil-*`, voir A11). Transparences dérivées autorisées quand la règle les prévoit (blanc à 6 %, noir à 4 %,
 blanc à 40 %, blanc à 92 %, `rgba(250,250,248,.85)`).
 Ambiances de section : `data-theme="clair" | "gris" | "blanc" | "sombre"` (variables `--bg`, `--fg`, `--fg-muted`,
@@ -229,7 +285,15 @@ positionné par rapport au bloc fixe : l'`overflow: hidden` de la 2e ligne ne le
 souligné (2 px, noir). Mobile : en-tête 60 px (menu, logo, bouton devis compact) ; menu plein écran en accordéon,
 sélecteur [Sourcing | Entreprises] et FR/EN en haut, téléphone et « Demander un devis » en bas.
 « Demander un devis » mène au formulaire de `/sourcing` dans l'univers Sourcing (rayon pré-sélectionné sur une page
-rayon), au bloc contact de l'accueil ailleurs.
+rayon), au bloc contact de l'accueil ailleurs. Session 12 : sur toutes les pages goodies (goodies, catalogue, familles,
+fiches, Ma sélection, sur mesure, occasions, catalogue à vos couleurs, configurateur, guides),
+`/entreprises?pole=logo#devis` (`isGoodiesPath()`, `lib/goodies/menu.ts`) ; les guides font partie de l'univers
+Entreprises. « Ma sélection ({n}) » (à partir d'un objet, rendu dans le navigateur) puis « Espace client » (si
+`ESPACE_CLIENT_URL`) juste avant le téléphone, même style (bouton secondaire) ; en mobile, en tête et en bas de la liste
+Entreprises du menu. Vérifié de 1024 à 1440 px, FR et EN, avec « Ma sélection (12) » : aucun débordement.
+Menu Entreprises (méga-menu, menu mobile, pied de page) : liste unique `ENTREPRISES_MENU` (`lib/goodies/menu.ts`),
+13 liens dans l'ordre du cahier (14 avec « Achats et conformité ») ; pied de page : les liens 2 à 12, puis « Guides pour
+les acheteurs », puis « Essayer avec mon logo ».
 
 ### A8. Animations
 
@@ -293,35 +357,28 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 - **Bloc d'appel final sombre** (accueil, /sourcing, /entreprises) : photo du camion en gros plan, voile `plein` (75 %).
 - **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
   ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
-- **Section « Un réseau international »** (session 9, `components/sourcing/network-section.tsx`, même section sur
-  l'accueil — juste sous « Le groupe », sans marge haute en plus — et sur /sourcing, `id="reseau"`) : sur-titre
-  « Notre réseau », titre, texte et liste au-dessus (720 px au plus, à gauche), puis la carte
-  (`components/visuals/network-map.tsx`) sur **toute la largeur du conteneur**, sans cadre ni carte blanche, ratio de
-  la projection conservé (2,27:1). 11 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`, mer =
-  fond de la section (clair). Chine = territoire ADM0 « CHN » de Natural Earth seul (Taïwan, Hong Kong, Macao gris).
-  **Les 11 pays sont nommés à toutes les tailles, sans aucun recouvrement** (session 10), positions calculées par
-  `scripts/place-network-labels.mjs` (recherche sous contraintes sur les vrais tracés, noms FR et EN) et rangées dans
-  `scripts/generate-network-map.mjs` (`PLACEMENT`) :
-  - **dès 768 px** : une pastille noire bordée de blanc 1 px (13 px 600) par pays ; deux placements, 768–1023 px et
-    dès 1024 px. Grands pays (France, Espagne, Italie, Allemagne, Chine, Vietnam) : pastille sur le pays ou juste à
-    côté (de 768 à 1023 px, « Allemagne » est au sud-est du pays : au-dessus, elle bloquait les Pays-Bas ou touchait la
-    Lituanie). Petits pays (Portugal, Belgique, Pays-Bas, Pologne, Lituanie) : pastille dans une zone libre (mer de
-    préférence : Atlantique, mer du Nord, Baltique, mer Noire ; sinon un pays hors réseau), reliée au pays par un trait
-    de 1 px `#0A0A0A` terminé par un point plein de 4 px posé sur le pays (liseré blanc de 1 px pour rester visible
-    sur le noir) ;
-  - **sous 768 px** : pas de pastilles ; repères numérotés (cercle de 18 px, fond `#0A0A0A`, contour 1,5 px blanc,
-    chiffre blanc 600 11 px) centrés sur le pays ; les petits pays dont le cercle couvrirait un voisin sont décalés
-    hors des pays du réseau, avec le même trait. La liste reprend les numéros (même cercle, à la place du carré noir) ;
-  - aucune pastille ni aucun repère ne recouvre un autre pays du réseau, une autre pastille ou un trait, ni ne sort de
-    la carte ; les traits ne se croisent pas (`tests/e2e/carte-reseau.mjs`, au pixel près sur les tracés redessinés :
-    4 pages × 13 largeurs de 320 à 1920 px, FR et EN) ; ce qui est valide à la plus petite largeur d'une plage l'est
-    au-dessus (pastilles et repères se resserrent sur leur point d'accroche, traits fixes en %).
-  Liste des 11 pays (2 colonnes : 6 + 5 ; carré noir de 10 px dès 768 px, numéro dessous) ; survol souris **ou toucher**
-  (session 10) d'un pays de la liste, de la carte, de sa pastille ou de son repère → contour blanc 2 px sur la carte et
-  soulignement dans la liste (un second tap, ou un tap ailleurs, l'efface) ; pastilles, traits et repères apparaissent
-  en fondu de 200 ms après leur pays. Au défilement, les pays passent du gris au noir
-  l'un après l'autre (80 ms, la France d'abord), rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`,
-  `aria-label` « Carte du réseau international de BSA : 11 pays, de la France au Vietnam ».
+- **Section « Un réseau international »** (session 9, 23 pays depuis la session 12, `components/sourcing/network-section.tsx`,
+  même section sur l'accueil — juste sous « Le groupe », sans marge haute en plus — et sur /sourcing, `id="reseau"`) :
+  sur-titre « Notre réseau », titre « Un réseau international. » et texte au-dessus (720 px au plus, à gauche), puis la
+  carte (`components/visuals/network-map.tsx`) sur **toute la largeur du conteneur**, sans cadre, ratio de la projection
+  conservé (2,25:1), puis la liste numérotée. 23 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`,
+  mer = fond de la section. Chine = territoire ADM0 « CHN » seul (Taïwan, Hong Kong, Macao gris).
+  **Plus aucune pastille de nom** : à toutes les tailles, chaque pays porte un **repère numéroté** (cercle `#0A0A0A`,
+  contour 1,5 px blanc, chiffre blanc IBM Plex Sans 600) : 22 px / 12 px dès 1024 px, 20 px / 11 px de 768 à 1023 px,
+  18 px / 11 px sous 768 px ; centré sur le pays, ou décalé dans une zone libre avec le trait de 1 px `#0A0A0A` et le
+  point de 4 px (liseré blanc). Placement calculé par `scripts/place-network-labels.mjs` (Chromium seul, graine fixe,
+  ≈ 5 min, `--write`) et rangé dans `scripts/generate-network-map.mjs` (`PLACEMENT`), trois plages calculées à leur
+  plus petite largeur : sous 768 px (carte de 280 px à 320 px de large) 21 repères décalés sur 23 ; 768–1023 px : 8 ;
+  dès 1024 px : 6. Aucun repère ne se chevauche, ne recouvre un pays du réseau ni un trait, ne sort de la carte ; les
+  traits ne se croisent pas (`tests/e2e/carte-reseau.mjs`, 60 contrôles : 4 pages × 13 largeurs de 320 à 1920 px, FR
+  et EN, apparition, survol, toucher). Écart connu : à 320 px, quelques traits passent sur un pays voisin du réseau
+  (jusqu'à 10 px), par exemple celui de l'Espagne sur le Maroc ; aucune solution valide avec une limite plus stricte.
+  Liste numérotée (même cercle à gauche de chaque nom) : 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous
+  (14/20 px sous 768 px pour que « United Kingdom » tienne à 320 px). Survol souris ou toucher croisé carte ↔ liste
+  (contour blanc 2 px, soulignement), fondu de 200 ms ; au défilement, les pays passent du gris au noir l'un après
+  l'autre (40 ms, la France d'abord) ; rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`,
+  `aria-label` « Carte du réseau international de BSA : 23 pays, de l'Europe au Japon » (EN « Map of BSA's
+  international network: 23 countries, from Europe to Japan »).
 
 ### Bandeau « Les marques que nous proposons » (partie C, revu en session 9) — `components/brands/`
 
@@ -346,17 +403,25 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
   seulement** depuis la session 10 : retirée du dépôt, dans `.gitignore`). **Ne jamais modifier les fichiers officiels**. Seules exceptions, créées en session 9 :
   `svg/bsa-company-noir-petit.svg` et `svg/bsa-seul-noir.svg`, copies de `bsa-company-couleur-petit.svg` et
   `bsa-seul-couleur.svg` dont **seul le remplissage change** (dégradé → `#0A0A0A` plein, tracés identiques).
+  Session 12 : `svg/bsa-company-violet-petit.svg` et `svg/bsa-seul-violet.svg`, copies des versions « couleur » dont
+  seul le remplissage dégradé devient `#4324A0` plein (tracés identiques à ceux des versions noires, vérifié).
   L'ancien logo (« BSA » au pochoir dans un cadre) est dans `brand/archive-ancien-logo/` (non servi).
 - **Règles de la charte** : marge vide de 2 jambages autour du logo (jambage = fût du B, 20,4 unités pour des
   capitales de 100 ; le `viewBox` en contient déjà 7,25) ; le mot COMPANY seulement au-dessus de 32 px de haut,
   sinon « BSA » seul (`bsa-seul-*`) ; sous 60 px, version « petite taille » (`*-petit`) ; jamais de cadre, d'ombre,
   de contour ni de déformation.
-- **Sur le site** (décision BSA) : logo **NOIR sur fond clair, BLANC sur fond sombre**, jamais de violet ni de dégradé
-  dans les pages. En-tête : `bsa-company-noir-petit.svg`, **40 px de haut dès 768 px, 34 px en mobile**, largeur
-  automatique ; pied de page : `bsa-company-blanc-petit.svg`, 48 px. Aucun en-tête n'est posé sur un fond sombre ou
-  une photo. Composant `components/layout/logo.tsx` (la hauteur seule est fixée par `className`).
-- **Fichiers servis** (`public/brand/`), produits par `scripts/generate-logo-site.mjs` : les deux SVG petite taille
-  optimisés par SVGO **sans toucher aux tracés** (rendu identique au pixel près, Chromium et WebKit) ;
+- **Sur le site** (décision de Raphy, session 12) : logo **VIOLET PLEIN #4324A0 sur fond clair** (couleur officielle de
+  la charte, jamais le dégradé), **BLANC sur fond sombre** (pied de page, blocs sombres). **#4324A0 sert UNIQUEMENT au
+  logo** : aucun autre élément du site (texte, bouton, lien, fond, bordure) n'utilise de violet. En-tête :
+  `bsa-company-violet-petit.svg`, **40 px de haut dès 768 px, 34 px en mobile**, largeur automatique ; pied de page :
+  `bsa-company-blanc-petit.svg`, 48 px. Grandes tailles (≥ 60 px) sur fond clair : `bsa-company-violet.svg` officiel ;
+  sous 32 px : `bsa-seul-violet.svg`. Aucun en-tête n'est posé sur un fond sombre ou une photo. Composant
+  `components/layout/logo.tsx` (`tone` : `violet` par défaut, `blanc` ; la hauteur seule est fixée par `className`).
+  Vérifié en session 12 (`tests/e2e/logo-violet.mjs`, `tests/e2e/marge-logo.mjs`) : couleur rendue rgb(67, 36, 160),
+  aucun filtre, net en Chromium et WebKit « iPhone 15 », marge de 2 jambages tenue de 375 à 1440 px.
+- **Fichiers servis** (`public/brand/`), produits par `scripts/generate-logo-site.mjs` (`--svg` : seulement les SVG,
+  sans toucher à l'image de partage) : `bsa-company-violet-petit.svg` et `bsa-company-blanc-petit.svg` optimisés par
+  SVGO **sans toucher aux tracés** (`bsa-company-noir-petit.svg` n'est plus servi depuis la session 12) ;
   `bsa-company-couleur.png` (1 200 px, fond blanc) pour le JSON-LD Organization ; `public/og-image.png` (1 200 × 630,
   logo blanc de 260 px de haut sur `#0A0A0A`, ligne « Sourcing pour la grande distribution et équipement des
   entreprises » en IBM Plex Sans `#A3A3A3`).
@@ -384,12 +449,29 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 | `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `network-section` (« Un réseau international », accueil et Sourcing), `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
 | `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
 | `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo ; règles de netteté § 4), `use-crisp-logo` (logo déposé réduit à sa taille exacte), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
+| `components/goodies/*` | Session 12 : `blocs.tsx` (fil d'Ariane + BreadcrumbList, gabarits « simple » et « photo », carte objet et carte de secours, « Prix, quantités et délais », « Comment se passe une commande » en 6 étapes, appel final, ligne « Objet absent »), `formulaire-demande.tsx` (formulaire unique), `section-formulaire.tsx`, `page-goodies.tsx`, `page-occasion.tsx`, `page-guide.tsx`, `ma-selection.tsx`, `selection-button.tsx`, `selection-counter.tsx`, `objet-actions.tsx`, `apercu-logo.tsx` (logo posé sur la photo de la fiche), `origine.tsx` (`bsa:origine:v1`) |
+| `lib/goodies/*` | `config.ts` (réglages, phase), `catalogue.ts` (lecture signée et cache), `format.ts`, `stockage.ts` (données du navigateur, § 0.3 du cahier), `menu.ts`, `conditions.ts` (`si` des textes), `familles.ts` (table du proxy), `placement.ts` (logo sur un objet du catalogue : cylindre, quad, rectangle) |
+| `lib/demande/*`, `lib/bsa/*` | `regles.ts` (champs par type, validation partagée), `serveur.ts` (route `/api/demande`), `courriel.ts` (script Google : colonnes, objet, corps) ; `contract.ts`, `signature.ts`, `client.ts` : copies exactes de l'annexe d'Isaac |
 | `components/legal/company-identity.tsx` | Identité légale de BSA (raison sociale, SARL, capital, siège, SIREN / RCS, TVA, téléphone, e-mail), partagée par les mentions légales et la confidentialité ; données dans `lib/site.ts` (`company`), aussi utilisées par le JSON-LD Organization de l'accueil (`organizationJsonLd()`, `lib/seo.ts`) |
 | `components/ui/scoped-intl.tsx` | Fournit à un composant client ses seuls messages (`configurateur`, `devisEntreprises`…) sans alourdir les autres pages |
 | `components/ui/form-styles.ts` | Classes partagées des formulaires (libellé, champ, pastille de choix) |
 | `components/motion/*` | Lenis (`smooth-scroll`), apparitions (`reveal`), GSAP à la demande (`gsap`) |
 
-**Formulaires** (devis Sourcing, devis Entreprises, inscription One Shot) : schémas zod partagés navigateur / serveur
+**Formulaire unique de demande (session 12, cahier des pages B)** — `components/goodies/formulaire-demande.tsx`, POST
+multipart sur `/api/demande` : 8 types (devis, catalogue à vos couleurs, échantillons, rappel, objet sur mesure,
+dossier fournisseur, accès à l'espace client, question), champs par type (`lib/demande/regles.ts`, un champ absent est
+retiré du DOM), sélecteur « Votre demande » sur /entreprises (`?type=`, `?pole=`, `?from=selection|configurateur|objet`,
+ancien `?pack=` lu), résumé au-dessus du formulaire (Ma sélection, pack du configurateur, objet) et logo du
+configurateur repris d'IndexedDB (« Votre logo sera joint à la demande. », « Retirer »), identifiant UUID gardé pour les
+nouvelles tentatives, champ piège et 3 s minimum gardés, confirmations par type (« Demande reçue. »), états « Envoi… »,
+« Vérifiez les champs signalés. », « Trop de demandes… » (Réessayer = 2e tentative → secours), erreur générale. Pages :
+/entreprises (#devis), sur mesure (#demande), achats (#dossier), catalogue à vos couleurs (#formulaire), espace client
+(#acces). Données du navigateur (aucun cookie) : `bsa:selection:v1` (localStorage, 50 lignes), `bsa:pack:v1`,
+`bsa:objet:v1`, `bsa:origine:v1` (sessionStorage), logo dans IndexedDB `bsa-site` / `logo` / `courant` (version 2 de
+la base ; gardé jusqu'à « Retirer », plus de limite de 24 h). Tests : `tests/e2e/demande.mjs` (49 contrôles, phase 1),
+`tests/e2e/plateforme.mjs` (39, phase 2), `tests/e2e/goodies.mjs` (800 à 812 : F1, F2, F6, F7).
+
+**Formulaires** (devis Sourcing, inscription One Shot ; le devis Entreprises jusqu'à la session 11) : schémas zod partagés navigateur / serveur
 (`lib/devis/schema.ts`, `lib/devis/entreprises-schema.ts`, `lib/formulaires/oneshot-schema.ts` ; validation au moment
 où l'on quitte un champ, puis à l'envoi) ; envoi isolé dans `lib/devis/submit.ts` (`submitDevis`,
 `submitDevisEntreprises`, `submitOneShot`, un seul canal `sendRequest`) : POST `/api/formulaires` en mode serveur,
@@ -423,9 +505,9 @@ dans un `Suspense` (pages statiques) :
 
 ### Configurateur « Votre logo partout » (session 3) — `/entreprises/votre-logo`
 
-- **Confidentialité** : tout se passe dans le navigateur ; le logo n'est envoyé **que** s'il est joint à un devis
-  Entreprises (copie dans IndexedDB, effacée au retrait du logo, à la session suivante et après 24 h ; fichier d'origine,
-  ou PNG de 1 200 px s'il dépasse 3 Mo). Fichier contrôlé (PNG, JPG, WEBP, SVG,
+- **Confidentialité** : tout se passe dans le navigateur ; le logo n'est envoyé **que** s'il est joint à une demande
+  (session 12 : copie dans IndexedDB `bsa-site` / `logo` / `courant`, rechargée à la visite suivante, effacée par
+  « Retirer » ; un logo de plus de 3 Mo est réduit en PNG de 2 000 px dans le navigateur au moment de l'envoi). Fichier contrôlé (PNG, JPG, WEBP, SVG,
   10 Mo, signature réelle du fichier), lu par `URL.createObjectURL`, dessiné dans un canvas (`lib/configurateur/logo.ts`),
   affiché par des `<img>` (jamais de SVG injecté dans le DOM). Stockage de session (sur l'appareil, effacé à la fermeture
   de l'onglet) : réglages, quantités et copie du logo (1 200 px, 800 px si le stockage est plein ; session 8) pour les
@@ -467,6 +549,13 @@ dans un `Suspense` (pages statiques) :
 - **État vide** : logo d'exemple NOVA (`public/images/configurateur/logo-exemple-nova*.svg`, marque fictive) + bandeau
   « Exemple : déposez votre logo pour le voir à sa place ».
 - **Nouvelle photo d'un produit** : remesurer sa zone (et son plan) dans `produits.ts` — voir `docs/images-a-generer.md` § D.
+- **Mode catalogue (session 12, phase 2)** : la page lit `getCatalogue()` et passe les objets avec photo et zone
+  d'impression ; sinon les 8 objets de secours, sans aucun changement (aperçu identique au pixel près, netteté WebKit
+  inchangée). Objet du catalogue : photo `<img crossOrigin>` (srcset du contrat), logo posé par `lib/goodies/placement.ts`
+  (formules du moteur de l'Atelier : cylindre rendu en canvas par colonnes alignées sur les pixels de l'écran, quad en
+  `matrix3d`, rectangle « contain »), taille 60–110 % (`sizePct` = 0,9 × curseur), emplacement « Face » seul, passage
+  automatique en blanc / noir par la luminance de la photo w480. `?objet=` présélectionne, `?reprendre=1` restaure le
+  pack ; « Demander un devis pour ce pack » et « Recevoir ce pack en PDF à vos couleurs » écrivent `bsa:pack:v1`.
 
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
 
@@ -497,7 +586,12 @@ public/brands/         logos des marques en couleurs (sources : docs/marques.md)
 public/brand/          logo BSA Company servi (SVG noir et blanc petite taille, PNG couleur du JSON-LD)
 public/images/         photos optimisées (accueil/, sourcing/, entreprises/, rayons/, commun/, configurateur/)
 public/assets/         logo-bsa.jpg de l'ancien site, gardé à la même adresse (signatures d'e-mail, modèles Brevo)
-proxy.ts               langue (next-intl) + 404 des rayons inconnus
+proxy.ts               langue (next-intl) + 404 des rayons, pôles, pages goodies et guides inconnus ; phase 2 : 404 / 308 des
+                       familles et fiches
+lib/bsa/, lib/goodies/, lib/demande/   plateforme BSA (contrat, signature, client), partie goodies, formulaire unique
+components/goodies/    composants et pages de la partie goodies (session 12)
+app/api/demande/, app/api/revalidate/  formulaire unique ; revalidation signée du catalogue (phase 2)
+tests/mock-plateforme/ fausse plateforme BSA (tests du lot 2, jamais déployée)
 ```
 
 ## 6. Conventions de code
@@ -506,8 +600,14 @@ proxy.ts               langue (next-intl) + 404 des rayons inconnus
   (après l'ajout d'une route : `npx next typegen` pour régénérer les types de routes).
 - **Tous les textes dans `messages/fr.json` et `messages/en.json`**. Composants client : namespaces
   `common`, `header`, `menu`, `rayons`, `poles`, `devis` (voir `CLIENT_NAMESPACES` dans le layout) ; les autres
-  (`configurateur`, `devisEntreprises`) sont fournis localement par `<ScopedIntl>` (chemins imbriqués possibles,
-  ex. `configurateur.products`).
+  (`configurateur`, `demande`, `formulaires`, `selection`, `goodiesCommun.selection`…) sont fournis localement par
+  `<ScopedIntl>` (chemins imbriqués possibles, ex. `configurateur.products`). Session 12 : textes du cahier d'Isaac dans
+  `goodies`, `goodiesCommun`, `catalogue`, `fiche`, `selection`, `surMesure`, `occasions`, `achats`,
+  `catalogueCouleurs`, `monEspace`, `guides`, `faqGoodies`, `demande` ; une question de FAQ peut porter `liens`
+  (mots de la réponse rendus en liens, le JSON-LD garde le texte seul) et `si` (condition, `lib/goodies/conditions.ts`).
+- **Images en chargement immédiat** : React ajoute un `<link rel="preload">` pour chaque `<img>` non différée ; quand une
+  autre page précharge celle-ci, l'indice arrive sans être utilisé (avertissement « preloaded but not used »). Cartes
+  et vignettes : `loading="eager"` + `fetchPriority="low"` ; photo principale d'une fiche : dans un `<picture>`.
 - **Modules CSS** : tous importés aussi dans le layout (`brands`, `hero-split`, `network-map`) → une seule feuille commune.
   Sinon, quand Next précharge une page liée (prefetch), il précharge sa feuille propre sur la page courante qui ne
   l'utilise pas (« preloaded but not used », avertissement console). Ajouter tout nouveau module CSS au layout.
@@ -548,6 +648,16 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - [ ] **Autres réponses de FAQ** : documents fournis, logistique (Sourcing) ; livraison sur plusieurs sites,
       facturation (Entreprises). Exclues du JSON-LD FAQPage.
 - [ ] **Logos officiels Apple et Samsung** (la page Tech n'affiche que du texte en attendant).
+
+**Partie goodies (session 12)** : réponses attendues de Raphaël (tableau du cahier d'Isaac ; en attendant, le site
+affiche exactement le texte de secours, souvent « Sur devis » / « Prix sur devis », et ne publie aucun chiffre) :
+1 prix « à partir de » et paliers · 2 délais types · 3 minimums de commande · 4 techniques de marquage par objet
+(tableau `TECHNIQUES` de `page-goodies.tsx`) · 5 échantillon (gratuit ou payant, délai) · 6 BAT (qui l'envoie, délai) ·
+7 délai de réponse à une demande · 8 documents fournisseur et leurs dates (`ACHATS_DOCUMENTS`) · 9 conditions de
+paiement (`ACHATS_PAIEMENT`, puis `ACHATS_PUBLISHED = true`) · 10 livraison sur plusieurs adresses · 11 références
+clients citables · 12 nom de l'interlocuteur (`INTERLOCUTEUR`) · 13 dates limites de commande pour décembre ·
+14 objets à publier en premier, doudoune · 15 auteur des guides (`GUIDE_AUTHOR`). Prix, minimums et délais viennent
+du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
 
 À valider (pas de « TODO-RAPHY » à l'écran) :
 
@@ -830,6 +940,61 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
 - Captures avant / après : `docs/captures/session-11/` (premiers écrans de l'accueil et de /sourcing, bloc d'appel
   final de l'accueil, /sourcing et /entreprises ; 1440 et 390 px).
 
+## 10 duodecies. Session 12 (18 – 20 décembre 2026) — logo violet, 23 pays, partie goodies (lot 1 et code du lot 2)
+
+- **Logo violet plein #4324A0** sur fond clair (décision de Raphy), blanc sur fond sombre ; favicon, icônes, image de
+  partage inchangés ; #4324A0 réservé au logo (§ 3). Versions violettes petite taille et « BSA seul » créées
+  (remplissage seul).
+- **Réseau international : 23 pays** (§ 1, § 3 A11) : carte régénérée (emprise jusqu'au Japon, Maroc sans le Sahara
+  occidental), repères numérotés à toutes les tailles, liste en 4 / 3 / 2 colonnes, texte alternatif « 23 pays, de
+  l'Europe au Japon », nouvelle réponse de FAQ avec lien vers `#reseau`.
+- **Partie goodies, lot 1** (cahier des pages d'Isaac, A à E) : en-tête (« Ma sélection », menu Entreprises de 13 liens,
+  devis des pages goodies vers `/entreprises?pole=logo#devis`), accueil (H2 et devis de la carte Entreprises, FAQ),
+  /entreprises (bandeau, 6 cas d'usage en liens, 6 étapes, formulaire unique, FAQ de 12 questions + FAQPage), page
+  goodies (301 depuis Personnalisation), configurateur (textes, logo gardé dans IndexedDB, « Recevoir ce pack en PDF à
+  vos couleurs »), confidentialité, nouvelles pages (catalogue, Ma sélection, sur mesure, 5 occasions, achats non
+  publiée, catalogue à vos couleurs, espace client, guides), JSON-LD (BreadcrumbList, FAQPage, ItemList, Product avec
+  prix seulement, Article ; Organization sans `alternateName`, logo actuel gardé), métadonnées, sitemap (62 URL en
+  phase 1), redirections.
+- **Lot 2 écrit, éteint en production** (`PLATFORM_ON` faux, aucune variable BSA_* sur Vercel) : `/api/demande`
+  complète (plateforme puis secours), `lib/bsa/*`, lecture du catalogue, familles et fiches, Ma sélection, configurateur
+  branché (`lib/goodies/placement.ts`), `/api/revalidate`, 404 / 308 dans `proxy.ts`. Testé avec la fausse plateforme
+  `tests/mock-plateforme/` (contrat exact, signature, ETag, erreurs 400 / 401 / 409 / 413 / 415 / 429 / 5xx
+  déclenchables, catalogue de 8 objets en 2 familles couvrant cylindre, quad et rectangle).
+- **Script Google** (`apps-script/Code.gs`) : formulaire « demande », onglet « Demandes Entreprises » (25 colonnes),
+  logo dans le dossier Drive actuel et joint à l'alerte s'il fait moins de 3 Mo, alerte avec l'objet, le Répondre-à et
+  le corps de B8 (JSON complet), dédoublonnage sur l'identifiant ; sourcing, entreprises et One Shot inchangés.
+  `npm run test:apps-script` : 38 tests. Faux Apps Script : `GET /__journal`.
+- **Guides** : publiés avec les chiffres exacts du cahier (décision du 18 décembre 2026 : Isaac les vérifie de son
+  côté). Écarts relevés le jour même sur les sources officielles, signalés à Isaac, rien changé sur le site :
+  « 204 € à partir du 1er janvier 2027 » n'était publié sur aucune page officielle (urssaf.fr : « 200 € en 2026 » ;
+  le PMSS 2027 de 4 075 € est fixé par l'arrêté du 18 novembre 2026, JORF du 28 novembre) ; la page impots.gouv.fr
+  « Comment déduire la TVA sur mes achats ? » (modifiée le 14/10/2026) indiquait encore 65 € TTC ; le BOFiP
+  (BOI-TVA-DED-30-30-50, adresse dans `messages/*.json` → `guides.tva.sourceUrl`) renvoie à l'article 28-00 A sans
+  montant ; Légifrance refuse les accès automatisés.
+- **Confidentialité** (adaptation b) : paragraphe « Destinataires » de la plateforme affiché seulement si
+  `PLATFORM_ON` ; « Durée de conservation » (3 ans après le dernier échange) remplace « Demandes de devis : 3 ans à
+  compter du dernier contact. » et « Logos joints aux demandes de devis : supprimés au plus tard 12 mois après la
+  demande en l'absence de commande. » ; « Données jointes à une demande » ajouté ; « Stockage sur votre appareil »
+  remplace la phrase « Elle est effacée quand vous retirez le logo, et au plus tard 24 h après son dépôt. » ; la ligne
+  « Devis Entreprises : … » décrit le formulaire unique ; « Mise à jour le {date} » en bas de page.
+- **Contrôles en local** (build de production, `NEXT_PUBLIC_SITE_ENV=production`, faux script Google, et pour la
+  phase 2 la fausse plateforme) : tsc, ESLint et build sans erreur ni avertissement ; `tests/e2e/demande.mjs` 49 / 49 ;
+  `tests/e2e/goodies.mjs` 800 / 800 (phase 1) et 812 / 812 (phase 2) ; `tests/e2e/plateforme.mjs` 39 / 39 ;
+  `tests/e2e/carte-reseau.mjs` 60 contrôles sans écart ; `tests/e2e/controle-textes.mjs` 62 URL sans écart ;
+  `tests/e2e/logo-violet.mjs` et `marge-logo.mjs` OK ; en-tête sans débordement de 1024 à 1440 px avec
+  « Ma sélection (12) » ; console vide en production (l'avertissement d'hydratation n'existe qu'en développement).
+  Prix fictifs de la fausse plateforme : prix, tableau par famille et JSON-LD Product affichés seulement avec un prix.
+  Lighthouse 13.9 en local (mobile) : accueil 99, /sourcing 99, /entreprises 100, /entreprises/goodies 100
+  (accessibilité et bonnes pratiques 100 ; SEO 69 en local à cause du `noindex` hors de www) ; le site en ligne
+  d'avant, mesuré le même jour depuis le même poste : 97 / 97 / 98. Captures : `docs/captures/session-12/` (`pages/`,
+  `carte/`, `configurateur/`, `logo/`).
+- **Écarts au cahier** : `export const runtime` retiré (interdit avec Cache Components) ; « Achats et conformité »
+  non publiée ; texte EN de la réponse de FAQ « across Europe » autorisé par exception dans le contrôle des textes ;
+  à 320 px, quelques traits de la carte passent sur un pays voisin du réseau ; l'avertissement d'hydratation du mode
+  développement (« A tree hydrated but some attributes… », `data-reveal-state` posé par le script d'apparition sur une
+  arrivée par ancre) existe aussi sur des pages non modifiées et n'apparaît pas en production.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
@@ -847,3 +1012,11 @@ le HTML ni à l'écran, vérifié en ligne sur les 38 URL le 9 décembre 2026) e
    le site évolue.
 7. ~~Décisions de la session 9~~ — prises en session 10 (phrases, `/assets/logo-bsa.jpg` gardé) ; photos du camion
    au nouveau logo intégrées en session 11.
+8. **Brancher la plateforme d'Isaac (lot 2)**, quand Isaac remet l'adresse et le secret (en main propre ou par
+   gestionnaire de mots de passe, jamais par e-mail) : poser sur Vercel `BSA_API_URL` (sans `/` final) et
+   `BSA_SITE_SECRET` (Sensitive), d'abord en Preview, faire la recette F4 à F6 sur un déploiement Preview (demande
+   « BSA Essai », secours en coupant l'adresse, 429, même identifiant, `/api/revalidate` signé 200 / non signé 401),
+   puis en Production et redéployer ; Isaac règle `SITE_REVALIDATE_URL = https://www.bsa-company.com/api/revalidate`.
+   Les variables `APPS_SCRIPT_*` restent (secours). Procédure détaillée : documentation PDF 2.0, procédure 5.12.
+9. **Réponses de Raphaël** (§ 9, partie goodies) : chiffres validés objet par objet sur la plateforme ; « Achats et
+   conformité » publiée (`ACHATS_PUBLISHED`) ; `ESPACE_CLIENT_URL` quand `espace.bsa-company.com` répond.
