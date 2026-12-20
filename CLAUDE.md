@@ -1014,6 +1014,32 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   développement (« A tree hydrated but some attributes… », `data-reveal-state` posé par le script d'apparition sur une
   arrivée par ancre) existe aussi sur des pages non modifiées et n'apparaît pas en production.
 
+## 10 terdecies. Session 13 (21 décembre 2026) — carte du réseau en deux cartes zoomées, sans numéros
+
+- **Retour de BSA** sur la carte des 23 pays : repères numérotés jugés laids, trop d'espace vide. Remplacée par deux
+  cartes à leur propre échelle, A « Europe et Maghreb » et B « Asie » (§ 2, § 3 A11) ; rien d'autre n'a changé sur le
+  site.
+- **Supprimé** : repères numérotés, traits, points et liserés ; numéros de la liste (carré noir de 10 px à la place) ;
+  `scripts/place-network-labels.mjs` et le placement (`PLACEMENT`) du générateur.
+- **Emprises** : celles de départ du brief (A : −11° à 30°, 27° à 60° ; B : 96° à 146°, 5° à 46°) auraient coupé les
+  Canaries, les Shetland, et la Chine à l'ouest (Xinjiang jusqu'à 73,6° E) et au nord (Mandchourie jusqu'à 53,6° N) :
+  le cadre est calculé sur les pays eux-mêmes, + 3 % de marge. Conséquence : B est plus large que prévu (rapport 1,13)
+  pour sa colonne de 5/12 ; à 1440 px, la hauteur de 560 px (maximum permis) remplit A à 93 % et B en entier, avec
+  des pays voisins gris au-dessus et au-dessous de B. Projection de B : conique conforme plutôt que Mercator
+  (Mandchourie non grossie, carte moins large).
+- **Contrôles** : tsc, ESLint, build sans erreur ni avertissement ; `tests/e2e/carte-reseau.mjs` réécrit, 63 contrôles
+  sans écart en local et en ligne (4 pages × 13 largeurs de 320 à 1920 px, FR et EN : aucun pays coupé, marge ≥ 3 %,
+  les 23 pastilles dans leur carte, mise en page, liste ; apparition, survol, toucher) ; pastilles des 23 pays au
+  toucher en WebKit « iPhone 15 » ; console vide, aucune réponse en erreur, aucun débordement (accueil, /sourcing FR
+  et EN, /entreprises, une page rayon ; Chromium 1440 / 390 px et WebKit) ; `tests/e2e/controle-textes.mjs` 62 URL
+  sans écart en ligne. Captures avant / après (`tests/e2e/captures-reseau.mjs`) : `docs/captures/session-13/avant/`
+  et `apres/` (375, 768, 1024, 1440, 1920 px, FR et EN, WebKit « iPhone 15 »).
+- **Lighthouse 13.9** (CLI, mobile, www.bsa-company.com, 2 passages avant et après le déploiement) : accueil 91–99 →
+  **99–100**, /sourcing 99–100 → **100** ; accessibilité, bonnes pratiques, SEO 100 ; CLS 0 ; LCP 1,3 à 2,0 s. Tracés
+  des deux cartes : 34 Ko compressés (24 Ko pour la carte unique), chargés hors du premier écran.
+- **Documentation PDF** : la partie 3.9 (carte, `place-network-labels.mjs`) décrit encore la carte de la session 12 ;
+  à régénérer à la prochaine mise à jour de la documentation.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
