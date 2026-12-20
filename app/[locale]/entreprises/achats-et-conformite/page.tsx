@@ -44,7 +44,7 @@ export default async function AchatsPage() {
           </ul>
         </GoodiesSection>
       )}
-      <GoodiesSection id="identite" title={t("identityTitle")}>
+      <GoodiesSection id="identite" title={t("identityTitle")} flushTop={ACHATS_DOCUMENTS.length > 0}>
         <ul className="grid max-w-3xl gap-2 text-gris-600">
           {(t.raw("identity") as string[]).map((line) => (
             <li key={line} className="flex gap-3">
@@ -54,7 +54,7 @@ export default async function AchatsPage() {
           ))}
         </ul>
       </GoodiesSection>
-      <GoodiesSection id="conditions" title={t("orderingTitle")}>
+      <GoodiesSection id="conditions" title={t("orderingTitle")} flushTop>
         <div className="grid max-w-3xl gap-3 text-gris-600">
           <p>{t("ordering")}</p>
           {ACHATS_PAIEMENT.map((sentence) => (

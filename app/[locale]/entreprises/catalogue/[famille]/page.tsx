@@ -95,7 +95,7 @@ export default async function FamillePage({ params }: PageProps<"/[locale]/entre
           </div>
         </div>
       </section>
-      <PriceBlock catalogue={catalogue} family={family.slug} />
+      <PriceBlock catalogue={catalogue} family={family.slug} flushTop />
       {others.length > 0 && (
         <section data-theme="clair" aria-labelledby="autres-familles" className="pb-(--section-y)">
           <div className="container-bsa">

@@ -224,7 +224,7 @@ export default async function FicheObjetPage({ params }: { params: Params }) {
           <AbsentLine />
         </div>
       </section>
-      <OrderSteps />
+      <OrderSteps flushTop />
       <GoodiesCta />
       <MobileQuoteBar quoteHref={devisEntreprisesHref("logo")} configurator whatsapp />
 

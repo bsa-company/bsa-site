@@ -55,7 +55,10 @@ export async function FaqSection({
   theme = "clair",
   eyebrow,
   title,
+  flushTop = false,
 }: {
+  /** Après une autre section claire : pas de marge haute (espacement non doublé). */
+  flushTop?: boolean;
   namespace?: string;
   itemsKey?: string;
   structuredData?: boolean;
@@ -75,7 +78,7 @@ export async function FaqSection({
   if (items.length === 0) return null;
 
   return (
-    <section id="faq" data-theme={theme} aria-labelledby="faq-titre" className="section-y">
+    <section id="faq" data-theme={theme} aria-labelledby="faq-titre" className={flushTop ? "pb-(--section-y)" : "section-y"}>
       <div className="container-bsa">
         <SectionHead
           id="faq-titre"

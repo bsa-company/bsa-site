@@ -46,7 +46,7 @@ export default async function CatalogueCouleursPage() {
           ))}
         </ul>
       </GoodiesSection>
-      <FaqSection namespace="catalogueCouleurs.faq" structuredData />
+      <FaqSection namespace="catalogueCouleurs.faq" structuredData flushTop />
       <MobileQuoteBar quoteHref={devisEntreprisesHref("logo")} configurator whatsapp />
     </>
   );

@@ -65,8 +65,8 @@ export default async function SurMesurePage() {
           </ul>
         </div>
       </section>
-      <OrderSteps />
-      <PriceBlock catalogue={catalogue} sansTableau />
+      <OrderSteps flushTop />
+      <PriceBlock catalogue={catalogue} sansTableau flushTop />
       <SectionFormulaire
         id="demande"
         eyebrow={t("form.eyebrow")}

@@ -328,11 +328,14 @@ export async function PriceBlock({
   family,
   sansTableau = false,
   hideCatalogueLink = false,
+  flushTop = false,
 }: {
   catalogue: Catalogue | null;
   family?: string;
   sansTableau?: boolean;
   hideCatalogueLink?: boolean;
+  /** Après une autre section claire : pas de marge haute (sinon l'espacement entre les deux sections est doublé). */
+  flushTop?: boolean;
 }) {
   const t = await getTranslations("goodiesCommun.prix");
   const locale = await getLocale();
@@ -357,7 +360,7 @@ export async function PriceBlock({
   });
 
   return (
-    <section id="prix" data-theme="clair" aria-labelledby="prix-titre" className="section-y">
+    <section id="prix" data-theme="clair" aria-labelledby="prix-titre" className={flushTop ? "pb-(--section-y)" : "section-y"}>
       <div className="container-bsa">
         <SectionHead id="prix-titre" eyebrow={t("eyebrow")} title={t("title")} />
         <div data-reveal className="mt-(--head-gap) max-w-3xl">
@@ -412,11 +415,11 @@ export async function PriceBlock({
 
 const ORDER_ICONS = [MessageSquareText, Stamp, FileText, PackageCheck, FileText, Truck];
 
-export async function OrderSteps({ theme = "clair" }: { theme?: "clair" | "gris" }) {
+export async function OrderSteps({ theme = "clair", flushTop = false }: { theme?: "clair" | "gris"; flushTop?: boolean }) {
   const t = await getTranslations("goodiesCommun.commande");
   const steps = t.raw("items") as { title: string; text: string; chip: string }[];
   return (
-    <section id="commande" data-theme={theme} aria-labelledby="commande-titre" className="section-y">
+    <section id="commande" data-theme={theme} aria-labelledby="commande-titre" className={flushTop ? "pb-(--section-y)" : "section-y"}>
       <div className="container-bsa">
         <SectionHead id="commande-titre" eyebrow={t("eyebrow")} title={t("title")} lead={t("lead")} />
         <ol data-reveal className="mt-(--head-gap) grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -548,6 +551,7 @@ export function GoodiesSection({
   title,
   children,
   theme = "clair",
+  flushTop = false,
   className,
 }: {
   id: string;
@@ -555,10 +559,11 @@ export function GoodiesSection({
   title: ReactNode;
   children: ReactNode;
   theme?: "clair" | "gris";
+  flushTop?: boolean;
   className?: string;
 }) {
   return (
-    <section id={id} data-theme={theme} aria-labelledby={`${id}-titre`} className={cn("section-y", className)}>
+    <section id={id} data-theme={theme} aria-labelledby={`${id}-titre`} className={cn(flushTop ? "pb-(--section-y)" : "section-y", className)}>
       <div className="container-bsa">
         <SectionHead id={`${id}-titre`} eyebrow={eyebrow} title={title} />
         <div className="mt-(--head-gap)">{children}</div>

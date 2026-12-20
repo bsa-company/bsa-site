@@ -129,8 +129,8 @@ export async function GoodiesPage() {
         </div>
       </section>
 
-      <OrderSteps />
-      <PriceBlock catalogue={catalogue} />
+      <OrderSteps flushTop />
+      <PriceBlock catalogue={catalogue} flushTop />
 
       {/* ---------- Techniques de marquage ---------- */}
       <section id="marquage" data-theme="clair" aria-labelledby="marquage-titre" className="pb-(--section-y)">
@@ -160,7 +160,7 @@ export async function GoodiesPage() {
         </div>
       </section>
 
-      <FaqSection namespace="faqGoodies.goodies" itemsKey="faqGoodies.items" structuredData />
+      <FaqSection namespace="faqGoodies.goodies" itemsKey="faqGoodies.items" structuredData flushTop />
       <GoodiesCta />
 
       {/* ---------- Les autres pôles ---------- */}

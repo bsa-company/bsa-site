@@ -23,7 +23,7 @@ export const ESPACE_CLIENT_URL = "";
  * Version de la mention de confidentialité affichée sous les formulaires et de la politique mise à jour (C5) :
  * date de mise en ligne, envoyée dans `privacyNotice` de chaque demande, affichée en bas de /confidentialite.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-18";
+export const PRIVACY_NOTICE_VERSION = "2026-12-20";
 
 /** Nom de l'interlocuteur (point 12) : affiché nulle part tant qu'il est null ; les textes disent « votre interlocuteur ». */
 export const INTERLOCUTEUR: string | null = null;
@@ -37,7 +37,7 @@ export const OCCASION_REFS: Partial<Record<OccasionKey, string[]>> = {};
 export type OccasionKey = "kits" | "seminaires" | "salons" | "finAnnee" | "affaires";
 
 /** Date de mise en ligne de la partie goodies (sitemap, `lastmod`). */
-export const GOODIES_ONLINE_DATE = "2026-12-18";
+export const GOODIES_ONLINE_DATE = "2026-12-20";
 
 /**
  * Guides publiés (D10). Les chiffres des guides 1 et 2 sont relus sur la source officielle le jour de la publication :
@@ -53,9 +53,9 @@ export const GUIDES_PUBLISHED: Record<"urssaf" | "tva" | "bat", boolean> = { urs
 
 /** Date « Mis à jour le » de chaque guide : date de mise en ligne (à ajuster le jour de la mise en ligne). */
 export const GUIDES_UPDATED: Record<"urssaf" | "tva" | "bat", string> = {
-  urssaf: "2026-12-18",
-  tva: "2026-12-18",
-  bat: "2026-12-18",
+  urssaf: "2026-12-20",
+  tva: "2026-12-20",
+  bat: "2026-12-20",
 };
 
 /**

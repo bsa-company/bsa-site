@@ -122,9 +122,9 @@ export async function OccasionPage({ occasion }: { occasion: OccasionKey }) {
           </div>
         </div>
       </section>
-      <OrderSteps />
-      <PriceBlock catalogue={catalogue} />
-      <FaqSection itemsKey={`occasions.${occasion}.faq`} eyebrow={t("faqEyebrow")} title={t("faqTitle")} structuredData />
+      <OrderSteps flushTop />
+      <PriceBlock catalogue={catalogue} flushTop />
+      <FaqSection itemsKey={`occasions.${occasion}.faq`} eyebrow={t("faqEyebrow")} title={t("faqTitle")} structuredData flushTop />
       <GoodiesCta />
       <MobileQuoteBar quoteHref={devisEntreprisesHref("logo")} configurator whatsapp />
     </>

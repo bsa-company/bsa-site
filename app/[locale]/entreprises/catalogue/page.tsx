@@ -108,7 +108,7 @@ export default async function CataloguePage() {
         </div>
       </section>
 
-      <PriceBlock catalogue={catalogue} hideCatalogueLink />
+      <PriceBlock catalogue={catalogue} hideCatalogueLink flushTop />
       <GoodiesCta />
       <MobileQuoteBar quoteHref={devisEntreprisesHref("logo")} configurator whatsapp />
 
