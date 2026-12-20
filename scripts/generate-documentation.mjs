@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Documentation PDF du site (session 7) : docs/documentation/contenu.html (parties 1 à 7, rédigées à la main)
-// + annexes de code lues sur le disque → docs/documentation/documentation-site-bsa.html → « Documentation site BSA.pdf ».
+// Documentation PDF du site (session 7, version 2.0 en session 12) : docs/documentation/contenu.html (parties 1 à 7,
+// rédigées à la main) → docs/documentation/documentation-site-bsa.html → « Documentation site BSA.pdf ».
+// Depuis la version 2.0, plus aucun code dans la documentation (décision de BSA) : ni annexe de fichiers, ni
+// arborescence complète générée ; l'arborescence commentée (3.2) et les procédures sont dans contenu.html.
 //
 // Outils (hors dépendances du projet, comme les tests Playwright) : un dossier node_modules qui contient playwright,
 // pdfjs-dist et les polices @fontsource, désigné par DOC_TOOLS. Chrome doit être installé (channel "chrome").
@@ -9,10 +11,9 @@
 //     @fontsource-variable/bricolage-grotesque
 //   DOC_TOOLS=~/outils-doc node scripts/generate-documentation.mjs
 //
-// Étapes : 1) HTML (sommaire, annexes) ; 2) contrôle anti-secret du HTML (arrêt si une chaîne suspecte est trouvée) ;
+// Étapes : 1) HTML (couverture, sommaire) ; 2) contrôle anti-secret du HTML (arrêt si une chaîne suspecte est trouvée) ;
 // 3) PDF (1re passe) → pages réelles des titres (destinations nommées du PDF) → numéros du sommaire → PDF (2e passe) ;
 // 4) contrôle anti-secret du texte extrait du PDF, pages vides, nombre de pages et taille.
-import { execFileSync } from "node:child_process";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -20,6 +21,9 @@ import { join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIR = join(ROOT, "docs/documentation");
+/** Version et date du document : couverture, métadonnées ; le pied de page est dans style.css (@page). */
+const VERSION = "2.0";
+const DATE = "20 décembre 2026";
 const HTML_OUT = join(DIR, "documentation-site-bsa.html");
 const PDF_OUT = join(DIR, "Documentation site BSA.pdf");
 
@@ -31,74 +35,10 @@ if (!TOOLS) {
 const toolsRequire = createRequire(join(TOOLS, "package.json"));
 const modulePath = (name) => join(TOOLS, "node_modules", name);
 
-/* ---------- Fichiers repris en annexe (contenu intégral) ---------- */
-
-const ANNEXES = [
-  { file: "apps-script/Code.gs", note: "Script Google Apps Script du compte contact@ (sans secret)." },
-  { file: "lib/devis/submit.ts", note: "Point d'envoi unique des trois formulaires (mode serveur ou e-mail de secours)." },
-  { file: "app/api/formulaires/route.ts", note: "Route POST /api/formulaires (fonction Node sur Vercel)." },
-  { file: "lib/formulaires/serveur.ts", note: "Logique de la route : anti-spam, validation, mise en forme pour le Sheet, relais vers Apps Script." },
-  { file: "lib/site.ts", note: "Coordonnées publiques, identité légale, adresse officielle, mode production." },
-  { file: "lib/brands.ts", note: "Les 22 marques du bandeau et l'équilibrage optique des logos." },
-  { file: "lib/media.ts", note: "Détection des photos au build et miniatures floues." },
-  { file: "next.config.ts", note: "Redirections 301 de l'ancien site, X-Robots-Tag hors www.bsa-company.com." },
-  {
-    file: "proxy.ts",
-    note: "Équivalent du middleware : il n'y a pas de fichier middleware.ts, Next.js 16 l'a remplacé par proxy.ts.",
-  },
-  { file: "app/[locale]/layout.tsx", note: "Mise en page racine : polices, en-tête, pied de page, statistiques." },
-  { file: "app/sitemap.ts", note: "Sitemap des 38 URL avec les alternatives hreflang." },
-  { file: "app/robots.ts", note: "robots.txt : ouvert en production, fermé ailleurs." },
-  { file: "package.json", note: "Dépendances et scripts npm." },
-  { file: "messages/fr.json", note: "Tous les textes du site en français." },
-  { file: "messages/en.json", note: "Tous les textes du site en anglais." },
-];
-
 /* ---------- Outils ---------- */
 
 const escapeHtml = (text) =>
   String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-const slug = (text) =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
-/** Bloc de code numéroté : une ligne par élément (retour à la ligne des lignes longues, sans débordement). */
-function codeBlock(source) {
-  const lines = source.replace(/\n$/, "").split("\n");
-  const body = lines.map((line) => `<span class="l">${escapeHtml(line) || " "}</span>`).join("");
-  return `<div class="code numbered">${body}</div>`;
-}
-
-/** Arborescence complète du dépôt, à partir des fichiers suivis par git. */
-function repositoryTree() {
-  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: ROOT, encoding: "utf8" }).trim().split("\n");
-  const root = {};
-  for (const file of files) {
-    let node = root;
-    for (const part of file.split("/")) node = node[part] ??= {};
-  }
-  const lines = ["bsa-site/"];
-  const walk = (node, prefix) => {
-    const entries = Object.keys(node).sort((a, b) => {
-      const dirA = Object.keys(node[a]).length > 0;
-      const dirB = Object.keys(node[b]).length > 0;
-      return dirA === dirB ? a.localeCompare(b, "fr") : dirA ? -1 : 1;
-    });
-    entries.forEach((name, index) => {
-      const last = index === entries.length - 1;
-      const isDir = Object.keys(node[name]).length > 0;
-      lines.push(`${prefix}${last ? "└── " : "├── "}${name}${isDir ? "/" : ""}`);
-      if (isDir) walk(node[name], prefix + (last ? "    " : "│   "));
-    });
-  };
-  walk(root, "");
-  return { text: lines.join("\n"), count: files.length };
-}
 
 /* ---------- Contrôle anti-secret ---------- */
 
@@ -168,6 +108,10 @@ const FONTS = `
 `;
 
 const css = readFileSync(join(DIR, "style.css"), "utf8");
+if (!css.includes(`Version ${VERSION} · ${DATE}`)) {
+  console.error(`style.css : le pied de page (@page) doit indiquer « Version ${VERSION} · ${DATE} ».`);
+  process.exit(1);
+}
 /**
  * Typographie française du texte rédigé : espace insécable avant : ; ! ? » et après «. Le code (pre, code, kbd),
  * les balises et les commentaires ne sont pas touchés.
@@ -182,38 +126,15 @@ function typographie(html) {
 
 const content = typographie(readFileSync(join(DIR, "contenu.html"), "utf8"));
 // Couverture : logo de 52 mm de large (≈ 114 px de haut), donc la version normale (charte : « petite taille » sous 60 px),
-// officielle, noire ; ses identifiants sont préfixés pour ne pas entrer en conflit avec les autres SVG du document.
-const logo = readFileSync(join(ROOT, "brand/bsa-company-2026/svg/bsa-company-noir.svg"), "utf8")
+// officielle, VIOLETTE (#4324A0 plein sur fond clair, décision de Raphy, session 12) ; ses identifiants sont préfixés
+// pour ne pas entrer en conflit avec les autres SVG du document.
+const logo = readFileSync(join(ROOT, "brand/bsa-company-2026/svg/bsa-company-violet.svg"), "utf8")
   .replace(/<\?xml[^>]*>/, "")
   .replace(/<title>[^<]*<\/title>/, "")
   .replace(/id="([^"]+)"/g, 'id="logo-$1"')
   .replace(/url\(#([^)]+)\)/g, "url(#logo-$1)");
 
-// Annexes : arborescence + fichiers clés.
-const tree = repositoryTree();
-let annexes = `
-<section class="chapitre" id="annexes">
-  <p class="eyebrow">Partie 8</p>
-  <h2 id="partie-8">8. Annexes : code</h2>
-  <p>Ces annexes reprennent l'arborescence complète du dépôt et le contenu intégral des fichiers clés, tels qu'ils
-  étaient le jour de la génération du document. Pour tout le reste du code, et pour la version à jour de ces
-  fichiers : <a href="https://github.com/bsa-company/bsa-site">https://github.com/bsa-company/bsa-site</a>.</p>
-  <h3 id="annexe-arborescence">8.1 Arborescence complète du dépôt</h3>
-  <p class="note-fichier">${tree.count} fichiers du dépôt (hors <code>node_modules/</code>, <code>.next/</code>,
-  <code>.env.local</code> et fichiers ignorés).</p>
-  <div class="code tree">${escapeHtml(tree.text)}</div>
-`;
-ANNEXES.forEach(({ file, note }, index) => {
-  const source = readFileSync(join(ROOT, file), "utf8");
-  const lines = source.replace(/\n$/, "").split("\n").length;
-  annexes += `
-  <h3 id="annexe-${slug(file)}" class="annexe-titre">8.${index + 2} <span class="chemin">${escapeHtml(file)}</span></h3>
-  <p class="note-fichier">${escapeHtml(note)} ${lines} lignes.</p>
-  ${codeBlock(source)}`;
-});
-annexes += `\n</section>`;
-
-const body = content + annexes;
+const body = content;
 
 // Sommaire : titres h2 (parties) et h3 (sous-parties) qui portent un id.
 const headings = [...body.matchAll(/<h([23])\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g)].map(([, level, id, html]) => ({
@@ -243,11 +164,11 @@ const cover = `
     <p class="eyebrow">Documentation technique</p>
     <h1>Site bsa-company.com&nbsp;: documentation technique et passation</h1>
     <p class="couverture-sous-titre">Tout ce qu'il faut savoir pour faire vivre www.bsa-company.com&nbsp;: architecture,
-    comptes, formulaires, procédures, dépannage et code.</p>
+    comptes, formulaires, procédures et dépannage.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>1.2</dd></div>
-    <div><dt>Date</dt><dd>18 décembre 2026</dd></div>
+    <div><dt>Version</dt><dd>${VERSION}</dd></div>
+    <div><dt>Date</dt><dd>${DATE}</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
     <div><dt>Dépôt</dt><dd>https://github.com/bsa-company/bsa-site</dd></div>
@@ -263,7 +184,7 @@ const page = (pages) => `<!doctype html>
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 1.2, 18 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version ${VERSION}, ${DATE}.">
 <style>
 /*FONTS*/
 ${css}
@@ -280,6 +201,10 @@ ${body}
 // Le contrôle anti-secret porte sur le document sans les polices (données base64 des fichiers de police).
 const firstDraft = page({});
 secretScan(firstDraft, "HTML source");
+if (/class="code numbered"|id="annexes"|Annexes : code/.test(firstDraft)) {
+  console.error("✗ Le document contient encore une annexe de code (décision de BSA : plus de code dans la documentation).");
+  process.exit(3);
+}
 const withFonts = (html) => html.replace("/*FONTS*/", FONTS);
 
 /* ---------- 2. PDF en deux passes (numéros de page du sommaire) ---------- */
@@ -352,7 +277,7 @@ for (let index = 1; index <= doc.numPages; index++) {
   const text = (await pdfPage.getTextContent()).items.map((item) => item.str).join(" ");
   fullText += `\n${text}`;
   // En-tête et numéro de page mis à part, une page doit avoir du texte.
-  const meaningful = text.replace("BSA – Documentation site", "").replace(/Version 1\.2 · 18 décembre 2026/, "").replace(/\d+/g, "").trim();
+  const meaningful = text.replace("BSA – Documentation site", "").replace(`Version ${VERSION} · ${DATE}`, "").replace(/\d+/g, "").trim();
   if (!meaningful) blankPages.push(index);
 }
 const textFile = join(tmpdir(), "documentation-site-bsa-texte.txt");
