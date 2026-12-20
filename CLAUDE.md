@@ -989,6 +989,14 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   (accessibilité et bonnes pratiques 100 ; SEO 69 en local à cause du `noindex` hors de www) ; le site en ligne
   d'avant, mesuré le même jour depuis le même poste : 97 / 97 / 98. Captures : `docs/captures/session-12/` (`pages/`,
   `carte/`, `configurateur/`, `logo/`).
+- **Mise en ligne (20 décembre 2026)** : script Google mis à jour par BSA (même déploiement, nouvelle version) ; un seul
+  envoi réel « BSA Essai » (contact@) depuis la version locale branchée sur le vrai script : ligne dans « Demandes
+  Entreprises », alerte « Demande du site · Devis · BSA Essai · … » reçue avec le JSON complet (lignes « TEST – à
+  supprimer » à effacer). Devis Sourcing et One Shot vérifiés en local avec le faux script (mêmes onglets, mêmes
+  alertes). Poussé sur main, déploiement Ready ; en ligne : `tests/e2e/goodies.mjs` 800 / 800 (F1, F2, 301, sitemap,
+  noindex, console vide) et `tests/e2e/controle-textes.mjs` 62 URL sans écart. Lighthouse 13.9 en ligne (mobile,
+  2 passages) : accueil 97–99, /sourcing 99–100, /entreprises 98–99, /entreprises/goodies 99 ; accessibilité, bonnes
+  pratiques, SEO (et « agentic browsing ») 100 ; CLS 0 ; LCP 1,3 à 2,3 s selon le passage (photo du premier écran).
 - **Écarts au cahier** : `export const runtime` retiré (interdit avec Cache Components) ; « Achats et conformité »
   non publiée ; texte EN de la réponse de FAQ « across Europe » autorisé par exception dans le contrôle des textes ;
   à 320 px, quelques traits de la carte passent sur un pays voisin du réseau ; l'avertissement d'hydratation du mode
