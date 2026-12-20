@@ -1,24 +1,67 @@
 /* ==========================================================================
-   Carte « Un réseau international » (session 9 ; 23 pays et repères numérotés en session 12)
-   - les 23 pays du réseau #0A0A0A, autres pays #E5E5E5, frontières 0,5 px #FAFAF8, mer transparente
-     (= le fond de la section) ;
-   - au défilement : du gris au noir, un pays après l'autre (40 ms d'écart, la France d'abord : même durée totale
-     qu'avec 11 pays à 80 ms) ;
-   - survol (souris) ou toucher d'un pays de la liste, de la carte ou de son repère : contour blanc 2 px sur la carte,
-     soulignement dans la liste.
+   Cartes « Un réseau international » (session 13 : deux cartes zoomées, sans numéros)
+   - A « Europe et Maghreb » et B « Asie », chacune à sa propre échelle ; les 23 pays du réseau #0A0A0A, autres
+     pays #E5E5E5, frontières 0,5 px #FAFAF8, mer transparente (= le fond de la section) ;
+   - au défilement : du gris au noir, un pays après l'autre (40 ms d'écart, la France d'abord, la carte A puis la B) ;
+   - survol (souris) ou toucher d'un pays de la liste ou de la carte : contour blanc 2 px et pastille de son nom sur
+     la carte, soulignement dans la liste.
    ========================================================================== */
 
+/* Les deux cartes : côte à côte dès 768 px (6/12 + 6/12, puis 7/12 + 5/12 dès 1024 px), l'une sous l'autre en
+   dessous ; 24 px d'écart. `container-type` : la hauteur desktop suit la largeur du conteneur (unités cqw). */
+.maps {
+  display: grid;
+  gap: 24px;
+  container-type: inline-size;
+}
+@media (min-width: 48rem) {
+  .maps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .maps {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.figure {
+  min-width: 0;
+}
+
+/* Boîte d'une carte. Sous 768 px : pleine largeur, au rapport de son cadre (pays du réseau + 3 % de marge).
+   De 768 à 1023 px : 360 px de haut. Dès 1024 px : même hauteur pour les deux cartes, 43,75 % de la largeur du
+   conteneur, 560 px au plus (atteints à 1 344 px ; 420 px à 1 024 px). Le cadre est centré dans la boîte (« meet ») ;
+   le reste montre les pays voisins (le SVG déborde de son cadre), rogné par la boîte. */
 .map {
   position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--map-ratio);
+}
+@media (min-width: 48rem) {
+  .map {
+    aspect-ratio: auto;
+    height: 360px;
+  }
+}
+@media (min-width: 64rem) {
+  .map {
+    height: min(560px, 43.75cqw);
+  }
 }
 
 .svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
 
+.caption {
+  margin-top: 16px;
+}
 
 .others {
   fill: var(--color-gris-200);
@@ -48,80 +91,33 @@
   opacity: 1;
 }
 
-/* Repères numérotés (session 12, à toutes les tailles ; plus de pastilles de noms) : cercle fond noir, contour blanc
-   1,5 px, chiffre blanc IBM Plex Sans 600. 18 px / 11 px sous 768 px, 20 px / 11 px de 768 à 1023 px, 22 px / 12 px
-   dès 1024 px. Même cercle dans la liste. Les classes d'affichage des repères de la carte (`flex md:hidden`…) viennent
-   de Tailwind : ne pas poser de `display` sur `.marker` (une règle hors couche l'emporterait sur elles). */
-.marker,
-.number {
-  --size: 18px;
-  width: var(--size);
-  height: var(--size);
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid var(--color-blanc);
+/* Pastille du nom (survol ou toucher seulement) : fond #0A0A0A, contour blanc 1 px (lisible sur un pays noir), texte
+   blanc IBM Plex Sans 600 13 px, arrondi complet, 6 × 12 px de marge intérieure ; posée par le script au-dessus du
+   pays, recalée dans la carte ; fondu de 200 ms. */
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--color-blanc);
   border-radius: var(--radius-pill);
   background: var(--color-noir);
   color: var(--color-blanc);
   font-family: var(--font-sans);
-  font-size: 0.6875rem; /* 11 px */
+  font-size: 0.8125rem; /* 13 px */
   font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.number {
-  display: flex;
-}
-.marker {
-  position: absolute;
-  translate: -50% -50%;
-}
-@media (min-width: 48rem) {
-  .marker,
-  .number {
-    --size: 20px;
-  }
-}
-@media (min-width: 64rem) {
-  .marker,
-  .number {
-    --size: 22px;
-    font-size: 0.75rem; /* 12 px */
-  }
-}
-
-/* Traits des petits pays : 1 px #0A0A0A, point plein de 4 px posé sur le pays (liseré blanc : visible sur le noir) */
-.leaders {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  line-height: 1rem;
+  white-space: nowrap;
   pointer-events: none;
-}
-.line {
-  stroke: var(--color-noir);
-  stroke-width: 1px;
-}
-.dot {
-  fill: var(--color-noir);
-}
-.dotRing {
-  fill: var(--color-blanc);
-}
-
-/* Traits et repères : fondu de 200 ms après leur pays (posé par le script seulement) */
-.fade {
-  transition: opacity 200ms var(--ease-bsa) calc(var(--i, 0) * 40ms + 450ms);
-}
-[data-map-state="attente"] .fade {
   opacity: 0;
-  transition: none;
+  transition: opacity 200ms var(--ease-bsa);
+}
+.tip[data-visible] {
+  opacity: 1;
 }
 
-/* Liste des pays, sous la carte : le numéro du repère dans le même cercle, à gauche du nom ; colonnes remplies
-   l'une après l'autre : 2 sous 768 px (12 + 11), 3 de 768 à 1023 px (8 + 8 + 7), 4 dès 1024 px (6 + 6 + 6 + 5) */
+/* Liste des pays, sous les cartes : un carré noir de 10 px à gauche du nom ; colonnes remplies l'une après l'autre :
+   2 sous 768 px (12 + 11), 3 de 768 à 1023 px (8 + 8 + 7), 4 dès 1024 px (6 + 6 + 6 + 5) */
 .list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,6 +153,13 @@
     line-height: 1.375rem;
   }
 }
+.item::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--color-noir);
+}
 .name {
   text-decoration-line: underline;
   text-decoration-color: transparent;
@@ -170,7 +173,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .country,
-  .fade {
+  .tip {
     transition: none;
   }
 }

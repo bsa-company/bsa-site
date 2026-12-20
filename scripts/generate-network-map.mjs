@@ -1,26 +1,33 @@
 /**
- * Génère la carte « Un réseau international » (session 9 ; 23 pays en session 12) à partir de Natural Earth 1:50m
- * (paquet world-atlas, countries-50m, pays ADM0) : public/images/carte-reseau.svg (tracés) et
- * components/visuals/network-map-data.ts (dimensions, pays, repères numérotés).
+ * Génère les deux cartes « Un réseau international » (session 13 : « Europe et Maghreb » et « Asie », chacune à sa
+ * propre échelle, cadrée au plus près de ses pays) à partir de Natural Earth (paquet world-atlas, pays ADM0) :
+ * public/images/carte-reseau.svg (tracés des deux cartes, référencés par <use href="…#fr">) et
+ * components/visuals/network-map-data.ts (cadres, pays, points d'ancrage des pastilles).
  *
  *   node scripts/generate-network-map.mjs
  *
- * - Projection Natural Earth 1 (d3 geoNaturalEarth1), centrée sur le méridien du milieu de l'emprise (64° E) pour
- *   que l'Europe et l'Asie soient aussi peu inclinées l'une que l'autre, ajustée à l'emprise : longitude −19° à 147°,
- *   latitude 4,5° à 70°. Les 23 pays y tiennent sans coupe (Canaries et Madère comprises ; Hokkaido ; sud de la
- *   Thaïlande) ; seuls les territoires lointains restent hors cadre, comme avant (Açores, outre-mer français et
- *   néerlandais). Le haut va jusqu'à 70° N (Scandinavie) pour laisser de la place aux repères au-dessus de l'Europe.
- *   Les parallèles sont droits : le haut et le bas aussi.
- * - Chine : uniquement le territoire ADM0 « CHN » de Natural Earth (id 156) ; Taïwan, Hong Kong et Macao restent gris.
- * - Maroc : sans le Sahara occidental. Dans world-atlas 50m, le polygone « Morocco » couvre aussi le Sahara occidental
- *   (et celui de « W. Sahara » se referme à travers le Maroc) : les deux sont coupés sur la frontière de 27,657° N
- *   (27° 40′ N) — Maroc au nord, Sahara occidental (gris) au sud.
+ * - Carte A « Europe et Maghreb » (18 pays) : projection conique conforme de Lambert (d3 geoConicConformal), méridien
+ *   central 6° E, parallèles 35° et 55° N. Carte B « Asie » (5 pays) : conique conforme, méridien central 110° E,
+ *   parallèles 25° et 47° N (la projection usuelle des cartes de la Chine : la Mandchourie n'est pas grossie comme
+ *   avec Mercator, et la carte est moins large, ce qui convient à sa colonne de 5/12).
+ * - Cadre de chaque carte (`viewBox`) : boîte des pays du réseau dans la projection, plus 3 % de marge de chaque côté ;
+ *   aucun pays du réseau n'est coupé. La Chine entière (du Xinjiang à la Mandchourie), le Japon jusqu'à Hokkaido,
+ *   l'Espagne avec les Canaries, le Portugal avec Madère, le Royaume-Uni avec les Shetland. Restent hors de la carte,
+ *   comme avant, les territoires lointains : Açores, outre-mer français et néerlandais.
+ * - Autour du cadre, les pays voisins (gris) sont tracés jusqu'à 20 % au-delà : quand la boîte d'affichage est plus
+ *   large ou plus haute que le cadre (`preserveAspectRatio` « meet », SVG en `overflow: visible`), on voit des pays
+ *   voisins, jamais un bord coupé net ni du vide.
+ * - Chine : uniquement le territoire ADM0 « CHN » ; Taïwan, Hong Kong et Macao restent gris.
+ * - Maroc : sans le Sahara occidental, coupé sur la frontière de 27° 40′ N (le polygone « Morocco » de Natural Earth
+ *   couvre aussi le Sahara occidental, et celui de « W. Sahara » se referme à travers le Maroc).
+ * - Point d'ancrage de la pastille de chaque pays : pôle d'inaccessibilité (point intérieur le plus éloigné des côtes
+ *   et des frontières) de son plus grand polygone, en unités du cadre.
  * - Tracés simplifiés (Douglas-Peucker), coordonnées relatives arrondies : fichier léger.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { geoNaturalEarth1, geoPath } from "d3-geo";
+import { geoBounds, geoConicConformal, geoPath } from "d3-geo";
 import { feature } from "topojson-client";
 
 const world = JSON.parse(
@@ -54,133 +61,85 @@ const NETWORK = [
   { code: "kr", id: "410" },
   { code: "jp", id: "392" },
 ];
+const idOf = Object.fromEntries(NETWORK.map(({ code, id }) => [code, id]));
+
+/**
+ * Les deux cartes. `region` (longitude ouest, latitude sud, longitude est, latitude nord) ne sert qu'à écarter les
+ * territoires lointains d'un pays du réseau : seuls ses polygones entièrement dans la région sont gardés.
+ */
+const MAPS = [
+  {
+    key: "europe",
+    codes: ["fr", "es", "pt", "it", "de", "be", "nl", "gb", "ch", "at", "dk", "pl", "lt", "hu", "hr", "gr", "ma", "tn"],
+    region: [-20, 20, 40, 72],
+    projection: () => geoConicConformal().rotate([-6, 0]).parallels([35, 55]),
+  },
+  {
+    key: "asie",
+    codes: ["cn", "vn", "th", "kr", "jp"],
+    region: [70, 0, 150, 60],
+    projection: () => geoConicConformal().rotate([-110, 0]).parallels([25, 47]),
+  },
+];
 
 /** Frontière Maroc / Sahara occidental (27° 40′ N, point triple avec l'Algérie dans world-atlas 50m). */
 const MOROCCO_ID = "504";
 const WESTERN_SAHARA_ID = "732";
 const SAHARA_BORDER = 27.656898076793283;
 
+const WIDTH = 1000; // largeur du cadre de chaque carte, en unités du viewBox
+const MARGIN = 0.03; // marge autour des pays du réseau, en part de leur boîte
+const CONTEXT = 0.2; // pays voisins tracés jusqu'à 20 % du cadre au-delà de chaque bord (il en faut 15 % au plus, à 768 px)
+const TOLERANCE = 0.8; // simplification, en unités du viewBox (1 unité = 0,73 px au plus à l'écran)
+const MIN_AREA = 1.5; // îlots plus petits : ignorés (unités²) ; 0,3 pour les pays du réseau
+
 /**
- * Repères numérotés des 23 pays (session 12 ; plus aucune pastille de nom), positions calculées par
- * scripts/place-network-labels.mjs (recherche sous contraintes sur les vrais tracés) puis contrôlées par
- * tests/e2e/carte-reseau.mjs. Trois placements, chacun calculé à la plus petite largeur de sa plage :
- * - `sm` (sous 768 px, carte de 280 px, repères de 18 px), `md` (768 à 1023 px, carte de 704 px, 20 px),
- *   `lg` (dès 1024 px, carte de 960 px, 22 px).
- * `at` = centre du repère, en degrés ; `dot` : le repère est décalé (il couvrirait un autre pays du réseau, ou le
- * pays est trop petit pour lui) et relié au pays par un trait de 1 px qui part de `dot` (point posé sur le pays).
- * Les repères gardent leur taille quand la carte grandit : ce qui est valide à la plus petite largeur d'une plage
- * l'est aussi au-dessus (repères resserrés sur leur centre, traits fixes en %).
+ * Coupe un polygone (ou multipolygone) en longitude / latitude par un parallèle : on garde le nord (`keep` = "north")
+ * ou le sud. Sutherland-Hodgman sur chaque anneau (les arêtes de 50m sont courtes : le plan lon / lat suffit).
  */
-const PLACEMENT = {
-  sm: [
-    { code: "fr", at: [-12.764, 49.216], dot: [-1.163, 47.901] },
-    { code: "es", at: [-3.342, 17.45], dot: [-0.116, 40.643] },
-    { code: "pt", at: [-17.932, 40.9], dot: [-7.849, 40.643] },
-    { code: "it", at: [19.25, 31.199], dot: [15.993, 40.643] },
-    { code: "de", at: [42.623, 62.343], dot: [9.639, 53.749] },
-    { code: "be", at: [-27.403, 62.343], dot: [3.064, 51.07] },
-    { code: "nl", at: [5.694, 64.068], dot: [6.379, 53.21] },
-    { code: "gb", at: [-13.741, 64.068], dot: [-3.626, 57.018] },
-    { code: "ch", at: [5.128, 26.621], dot: [7.85, 46.854] },
-    { code: "at", at: [46.737, 38.848], dot: [14.354, 47.377] },
-    { code: "dk", at: [21.392, 64.068], dot: [9.828, 57.018] },
-    { code: "pl", at: [47.686, 50.804], dot: [21.99, 51.603] },
-    { code: "lt", at: [59.743, 57.294], dot: [25.146, 55.375] },
-    { code: "hu", at: [58.108, 43.994], dot: [21.561, 47.901] },
-    { code: "hr", at: [34.891, 36.293], dot: [14.245, 45.291] },
-    { code: "gr", at: [30.839, 27.13], dot: [22.342, 37.57] },
-    { code: "ma", at: [-14.851, 22.04], dot: [-10.261, 28.402] },
-    { code: "tn", at: [16.79, 21.02], dot: [9.92, 32.981] },
-    { code: "cn", at: [108.077, 32.981] },
-    { code: "vn", at: [115.966, 12.853], dot: [105.438, 20.766] },
-    { code: "th", at: [92.025, 11.319], dot: [100.247, 15.153] },
-    { code: "kr", at: [129.3, 20.511], dot: [128.042, 35.528] },
-    { code: "jp", at: [139.062, 36.548] },
-  ],
-  md: [
-    { code: "fr", at: [2.3, 46.821] },
-    { code: "es", at: [-3.095, 40.034] },
-    { code: "pt", at: [-12.832, 39.728], dot: [-8.59, 38.811] },
-    { code: "it", at: [14.176, 41.668] },
-    { code: "de", at: [10.134, 50.59] },
-    { code: "be", at: [-5.108, 62.726], dot: [3.577, 50.801] },
-    { code: "nl", at: [4.416, 56.052], dot: [5.942, 52.499] },
-    { code: "gb", at: [-1.435, 52.499] },
-    { code: "ch", at: [14.543, 32.824], dot: [7.711, 46.406] },
-    { code: "at", at: [27.308, 49.222], dot: [16.184, 48.28] },
-    { code: "dk", at: [6.128, 60.019], dot: [9.665, 56.597] },
-    { code: "pl", at: [19.781, 51.861] },
-    { code: "lt", at: [25.623, 55.726] },
-    { code: "hu", at: [29.255, 44.648], dot: [21.395, 47.654] },
-    { code: "hr", at: [23.592, 44.235], dot: [17.407, 45.577] },
-    { code: "gr", at: [21.556, 39.422] },
-    { code: "ma", at: [-4.589, 33.331] },
-    { code: "tn", at: [9.065, 33.533] },
-    { code: "cn", at: [107.881, 32.926] },
-    { code: "vn", at: [108.438, 15.098] },
-    { code: "th", at: [101.311, 15.504] },
-    { code: "kr", at: [127.821, 36.371] },
-    { code: "jp", at: [138.588, 36.168] },
-  ],
-  lg: [
-    { code: "fr", at: [2.333, 46.669] },
-    { code: "es", at: [-3.627, 39.585] },
-    { code: "pt", at: [-11.976, 39.66], dot: [-8.678, 38.987] },
-    { code: "it", at: [12.848, 41.982] },
-    { code: "de", at: [9.574, 50.816] },
-    { code: "be", at: [0.874, 55.921], dot: [3.824, 50.816] },
-    { code: "nl", at: [3.463, 58.493], dot: [6.214, 52.997] },
-    { code: "gb", at: [-1.099, 52.215] },
-    { code: "ch", at: [13.695, 34.891], dot: [7.607, 46.517] },
-    { code: "at", at: [26.005, 48.733], dot: [15.199, 48.503] },
-    { code: "dk", at: [9.661, 56.8] },
-    { code: "pl", at: [20.187, 51.903] },
-    { code: "lt", at: [25.063, 55.523] },
-    { code: "hu", at: [21.955, 44.167], dot: [20.533, 46.669] },
-    { code: "hr", at: [15.917, 44.242] },
-    { code: "gr", at: [21.815, 39.585] },
-    { code: "ma", at: [-6.098, 32.143] },
-    { code: "tn", at: [9.768, 32.885] },
-    { code: "cn", at: [108.256, 31.994] },
-    { code: "vn", at: [105.182, 20.564] },
-    { code: "th", at: [101.152, 15.504] },
-    { code: "kr", at: [128.03, 36.601] },
-    { code: "jp", at: [138.434, 36.155] },
-  ],
-};
+function clipByLatitude(geometry, lat, keep) {
+  const inside = ([, y]) => (keep === "north" ? y >= lat : y <= lat);
+  const cut = (a, b) => [a[0] + ((lat - a[1]) * (b[0] - a[0])) / (b[1] - a[1]), lat];
+  const clipRing = (ring) => {
+    const open = ring.slice(0, -1);
+    const out = [];
+    for (let i = 0; i < open.length; i++) {
+      const a = open[i];
+      const b = open[(i + 1) % open.length];
+      if (inside(a)) {
+        out.push(a);
+        if (!inside(b)) out.push(cut(a, b));
+      } else if (inside(b)) out.push(cut(a, b));
+    }
+    return out.length >= 3 ? [...out, out[0]] : null;
+  };
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  const kept = polygons
+    .map((polygon) => polygon.map(clipRing).filter(Boolean))
+    .filter((polygon) => polygon.length);
+  return { type: "MultiPolygon", coordinates: kept };
+}
 
-/** Emprise : longitude −19° à 147°, latitude 4,5° à 70° (contour échantillonné tous les demi-degrés). */
-const WEST = -19;
-const EAST = 147;
-const SOUTH = 4.5;
-const NORTH = 70;
-const frame = [];
-for (let lon = WEST; lon <= EAST; lon += 0.5) frame.push([lon, SOUTH], [lon, NORTH]);
-for (let lat = SOUTH; lat <= NORTH; lat += 0.5) frame.push([WEST, lat], [EAST, lat]);
-const framePoints = { type: "MultiPoint", coordinates: frame };
+/** Géométrie d'un pays : Maroc et Sahara occidental coupés sur leur frontière. */
+function geometryOf(country) {
+  if (country.id === MOROCCO_ID) return clipByLatitude(country.geometry, SAHARA_BORDER, "north");
+  if (country.id === WESTERN_SAHARA_ID) return clipByLatitude(country.geometry, SAHARA_BORDER, "south");
+  return country.geometry;
+}
 
-const WIDTH = 1000;
-const TOLERANCE = 0.45; // simplification, en unités du viewBox (1000 de large)
-const MIN_AREA = 1.5; // îlots plus petits : ignorés (unités²)
+/** Ne garde que les polygones entièrement dans la région (écarte les territoires lointains). */
+function withinRegion(geometry, [west, south, east, north]) {
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  const kept = polygons.filter((polygon) => {
+    const [[x0, y0], [x1, y1]] = geoBounds({ type: "Polygon", coordinates: polygon });
+    return x0 >= west && x1 <= east && y0 >= south && y1 <= north;
+  });
+  return { type: "MultiPolygon", coordinates: kept };
+}
 
-const projection = geoNaturalEarth1().rotate([-(WEST + EAST) / 2, 0]);
-projection.fitWidth(WIDTH, framePoints);
-const [[x0, y0], [x1, y1]] = geoPath(projection).bounds(framePoints);
-const HEIGHT = Math.round((y1 - y0) * (WIDTH / (x1 - x0)));
-projection.fitExtent(
-  [
-    [0, 0],
-    [WIDTH, HEIGHT],
-  ],
-  framePoints,
-);
-projection.clipExtent([
-  [0, 0],
-  [WIDTH, HEIGHT],
-]);
+// --- Outils de tracé --------------------------------------------------------------------------------------------
 
-// --- Relevé des anneaux projetés -------------------------------------------------------
-function rings(geometry) {
+function rings(projection, geometry) {
   const out = [];
   let ring = null;
   const context = {
@@ -249,9 +208,9 @@ const num = (value) => {
 };
 
 /** Tracé SVG compact : coordonnées relatives à une décimale. */
-function toPath(geometry, minArea = MIN_AREA) {
+function toPath(projection, geometry, minArea = MIN_AREA) {
   let d = "";
-  for (const ring of rings(geometry)) {
+  for (const ring of rings(projection, geometry)) {
     if (area(ring) < minArea) continue;
     const points = simplify(ring, TOLERANCE).map(([x, y]) => [round(x), round(y)]);
     if (points.length < 3) continue;
@@ -273,121 +232,201 @@ function toPath(geometry, minArea = MIN_AREA) {
 }
 
 /**
- * Coupe un polygone (ou multipolygone) en longitude / latitude par un parallèle : on garde le nord (`keep` = "north")
- * ou le sud. Sutherland-Hodgman sur chaque anneau (les arêtes de 50m sont courtes : le plan lon / lat suffit).
+ * Pôle d'inaccessibilité d'un polygone projeté (anneaux en unités du viewBox) : point intérieur le plus éloigné de ses
+ * bords, par subdivision de cellules (algorithme « polylabel »), à 0,5 unité près.
  */
-function clipByLatitude(geometry, lat, keep) {
-  const inside = ([, y]) => (keep === "north" ? y >= lat : y <= lat);
-  const cut = (a, b) => [a[0] + ((lat - a[1]) * (b[0] - a[0])) / (b[1] - a[1]), lat];
-  const clipRing = (ring) => {
-    const open = ring.slice(0, -1);
-    const out = [];
-    for (let i = 0; i < open.length; i++) {
-      const a = open[i];
-      const b = open[(i + 1) % open.length];
-      if (inside(a)) {
-        out.push(a);
-        if (!inside(b)) out.push(cut(a, b));
-      } else if (inside(b)) out.push(cut(a, b));
+function poleOfInaccessibility(polygon) {
+  const outer = polygon[0];
+  let [minX, minY, maxX, maxY] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const [x, y] of outer) {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  }
+  const segmentDistance = (px, py, [ax, ay], [bx, by]) => {
+    let dx = bx - ax;
+    let dy = by - ay;
+    let x = ax;
+    let y = ay;
+    if (dx || dy) {
+      const t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+      if (t > 1) {
+        x = bx;
+        y = by;
+      } else if (t > 0) {
+        x += dx * t;
+        y += dy * t;
+      }
     }
-    return out.length >= 3 ? [...out, out[0]] : null;
+    dx = px - x;
+    dy = py - y;
+    return Math.hypot(dx, dy);
   };
+  // Distance signée au bord du polygone (positive à l'intérieur).
+  const distance = (x, y) => {
+    let inside = false;
+    let min = Infinity;
+    for (const ring of polygon) {
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[i];
+        const b = ring[j];
+        if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+        min = Math.min(min, segmentDistance(x, y, a, b));
+      }
+    }
+    return (inside ? 1 : -1) * min;
+  };
+  const cell = (x, y, h) => {
+    const d = distance(x, y);
+    return { x, y, h, d, max: d + h * Math.SQRT2 };
+  };
+  const size = Math.min(maxX - minX, maxY - minY);
+  let h = size / 2;
+  const queue = [];
+  for (let x = minX; x < maxX; x += size) for (let y = minY; y < maxY; y += size) queue.push(cell(x + h, y + h, h));
+  let best = cell((minX + maxX) / 2, (minY + maxY) / 2, 0);
+  while (queue.length) {
+    queue.sort((a, b) => a.max - b.max);
+    const current = queue.pop();
+    if (current.d > best.d) best = current;
+    if (current.max - best.d <= 0.5) continue;
+    h = current.h / 2;
+    queue.push(
+      cell(current.x - h, current.y - h, h),
+      cell(current.x + h, current.y - h, h),
+      cell(current.x - h, current.y + h, h),
+      cell(current.x + h, current.y + h, h),
+    );
+  }
+  return [Math.round(best.x * 10) / 10, Math.round(best.y * 10) / 10];
+}
+
+/** Plus grand polygone projeté d'un pays (le continent : la France sans la Corse, le Japon : Honshu…). */
+function largestPolygon(projection, geometry) {
   const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-  const kept = polygons
-    .map((polygon) => polygon.map(clipRing).filter(Boolean))
-    .filter((polygon) => polygon.length);
-  return { type: "MultiPolygon", coordinates: kept };
-}
-
-const networkIds = new Set(NETWORK.map((country) => country.id));
-const others = [];
-const network = {};
-for (const country of countries) {
-  let geometry = country.geometry;
-  if (country.id === MOROCCO_ID) geometry = clipByLatitude(geometry, SAHARA_BORDER, "north");
-  if (country.id === WESTERN_SAHARA_ID) geometry = clipByLatitude(geometry, SAHARA_BORDER, "south");
-  // Les pays du réseau gardent leurs îles (Baléares, Corse, Sicile, Hainan…), même petites.
-  const d = toPath(geometry, networkIds.has(country.id) ? 0.3 : MIN_AREA);
-  if (!d) continue;
-  if (networkIds.has(country.id)) {
-    network[country.id] = d;
-  } else {
-    others.push(d);
+  let best = null;
+  let bestArea = 0;
+  for (const polygon of polygons) {
+    const projected = rings(projection, { type: "Polygon", coordinates: polygon });
+    if (!projected.length) continue;
+    const value = area(projected[0]);
+    if (value > bestArea) {
+      bestArea = value;
+      best = projected;
+    }
   }
-}
-for (const country of NETWORK) {
-  if (!network[country.id]) throw new Error(`Pays introuvable dans Natural Earth : ${country.code} (${country.id})`);
+  return best;
 }
 
-const point = (at) => {
-  const [px, py] = projection(at);
-  return { left: Math.round((px / WIDTH) * 10000) / 100, top: Math.round((py / HEIGHT) * 10000) / 100 };
-};
-const placement = Object.fromEntries(
-  Object.entries(PLACEMENT).map(([range, items]) => [
-    range,
-    items.map(({ code, at, dot }) => ({ code, at: point(at), ...(dot ? { dot: point(dot) } : {}) })),
-  ]),
-);
-const PLACEMENT_OPTIONAL = process.argv.includes("--sans-placement");
-for (const range of Object.keys(placement)) {
-  const codes = placement[range].map((item) => item.code).sort().join();
-  if (codes !== NETWORK.map((country) => country.code).sort().join() && !PLACEMENT_OPTIONAL) {
-    throw new Error(`Placement ${range} incomplet : lancer scripts/place-network-labels.mjs --write`);
+// --- Les deux cartes ----------------------------------------------------------------------------------------------
+
+const output = [];
+for (const map of MAPS) {
+  const network = map.codes.map((code) => {
+    const country = countries.find((c) => c.id === idOf[code]);
+    if (!country) throw new Error(`Pays introuvable dans Natural Earth : ${code} (${idOf[code]})`);
+    const geometry = withinRegion(geometryOf(country), map.region);
+    if (!geometry.coordinates.length) throw new Error(`Aucun polygone de ${code} dans la région de la carte ${map.key}`);
+    return { code, geometry };
+  });
+  const collection = {
+    type: "FeatureCollection",
+    features: network.map(({ geometry }) => ({ type: "Feature", properties: {}, geometry })),
+  };
+
+  // Boîte des pays du réseau dans la projection, puis cadre = boîte + 3 % de chaque côté, 1000 unités de large.
+  const projection = map.projection();
+  projection.fitWidth(WIDTH, collection);
+  const [[bx0, by0], [bx1, by1]] = geoPath(projection).bounds(collection);
+  const height = Math.round(((by1 - by0) / (bx1 - bx0)) * WIDTH);
+  const inset = MARGIN / (1 + 2 * MARGIN);
+  projection.fitExtent(
+    [
+      [WIDTH * inset, height * inset],
+      [WIDTH * (1 - inset), height * (1 - inset)],
+    ],
+    collection,
+  );
+  projection.clipExtent([
+    [-WIDTH * CONTEXT, -height * CONTEXT],
+    [WIDTH * (1 + CONTEXT), height * (1 + CONTEXT)],
+  ]);
+
+  const others = [];
+  const paths = {};
+  const anchors = {};
+  const networkIds = new Set(map.codes.map((code) => idOf[code]));
+  for (const country of countries) {
+    if (networkIds.has(country.id)) continue;
+    const d = toPath(projection, geometryOf(country));
+    if (d) others.push(d);
   }
+  for (const { code, geometry } of network) {
+    // Les pays du réseau gardent leurs îles (Baléares, Corse, Sicile, Hainan…), même petites.
+    paths[code] = toPath(projection, geometry, 0.3);
+    anchors[code] = poleOfInaccessibility(largestPolygon(projection, geometry));
+  }
+  output.push({ ...map, width: WIDTH, height, others: others.join(""), paths, anchors });
 }
 
-// --- 1. SVG statique (public/images/carte-reseau.svg) : les tracés, référencés par <use href="…#fr"> ---
+// --- 1. SVG statique (public/images/carte-reseau.svg) : les tracés des deux cartes, référencés par <use> ---
 // Aucun remplissage imposé au rendu : couleurs, frontières et contour de survol viennent du <use> (héritage).
+// Chaque carte a son propre repère (0 0 1000 hauteur) ; le fichier seul n'est pas fait pour être affiché.
 const svg =
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}">` +
-  `<g fill="#E5E5E5" stroke="#FAFAF8" stroke-width=".5" stroke-linejoin="round">` +
-  `<path id="autres" vector-effect="non-scaling-stroke" d="${others.join("")}"/>` +
-  `</g><g fill="#0A0A0A" stroke="#FAFAF8" stroke-width=".5" stroke-linejoin="round">` +
-  NETWORK.map((country) => `<path id="${country.code}" vector-effect="non-scaling-stroke" d="${network[country.id]}"/>`).join("") +
-  `</g></svg>\n`;
+  `<svg xmlns="http://www.w3.org/2000/svg">` +
+  output
+    .map(
+      (map) =>
+        `<g fill="#E5E5E5" stroke="#FAFAF8" stroke-width=".5" stroke-linejoin="round">` +
+        `<path id="autres-${map.key}" vector-effect="non-scaling-stroke" d="${map.others}"/>` +
+        `</g><g fill="#0A0A0A" stroke="#FAFAF8" stroke-width=".5" stroke-linejoin="round">` +
+        map.codes.map((code) => `<path id="${code}" vector-effect="non-scaling-stroke" d="${map.paths[code]}"/>`).join("") +
+        `</g>`,
+    )
+    .join("") +
+  `</svg>\n`;
 const svgTarget = path.join(process.cwd(), "public/images/carte-reseau.svg");
 fs.mkdirSync(path.dirname(svgTarget), { recursive: true });
 fs.writeFileSync(svgTarget, svg);
 const version = createHash("sha1").update(svg).digest("hex").slice(0, 8);
 
-// --- 2. Données pour le composant (dimensions, pays, étiquettes) ---
+// --- 2. Données pour le composant (cadres, pays, points d'ancrage) ---
+const maps = output.map(({ key, width, height, codes, anchors }) => ({
+  key,
+  width,
+  height,
+  countries: codes.map((code) => ({ code, anchor: anchors[code] })),
+}));
 const file = `/* Fichier généré par scripts/generate-network-map.mjs — ne pas modifier à la main.
  * Source : Natural Earth 1:50m (domaine public), via le paquet world-atlas (countries-50m).
- * Projection Natural Earth 1 centrée sur ${(WEST + EAST) / 2}° E, emprise longitude ${WEST}° à ${EAST}°, latitude ${SOUTH}° à ${NORTH}°.
+ * Deux cartes, chacune à sa propre échelle (projection conique conforme) : « europe » (Europe et Maghreb) et « asie ».
  * Les tracés sont dans public/images/carte-reseau.svg (fichier statique, mis en cache), pas dans le HTML. */
-
-export const MAP_WIDTH = ${WIDTH};
-export const MAP_HEIGHT = ${HEIGHT};
 
 /** Fichier des tracés (le paramètre change avec le contenu : pas de cache périmé). */
 export const MAP_FILE = "/images/carte-reseau.svg?v=${version}";
 
 export type NetworkCode = ${NETWORK.map((country) => `"${country.code}"`).join(" | ")};
 
-/** Pays du réseau, dans l'ordre de la liste, des numéros et de l'animation (la France d'abord). */
+/** Pays du réseau, dans l'ordre de la liste et de l'animation (la France d'abord, la carte A puis la carte B). */
 export const MAP_NETWORK: NetworkCode[] = ${JSON.stringify(NETWORK.map((country) => country.code))};
 
-export type MapPoint = {
-  /** Position en % de la largeur et de la hauteur de la carte. */
-  left: number;
-  top: number;
+export type NetworkMapKey = "europe" | "asie";
+
+export type NetworkMapFrame = {
+  key: NetworkMapKey;
+  /** Cadre (viewBox) : boîte des pays du réseau plus 3 % de marge de chaque côté. */
+  width: number;
+  height: number;
+  /** Pays de la carte ; \`anchor\` : point d'ancrage de la pastille (pôle d'inaccessibilité), en unités du cadre. */
+  countries: { code: NetworkCode; anchor: [number, number] }[];
 };
 
-/** Repère numéroté : centre du cercle, et point posé sur le pays s'il est décalé (relié par un trait de 1 px). */
-export type MapMarker = { code: NetworkCode; at: MapPoint; dot?: MapPoint };
-
-/** Sous 768 px : repères de 18 px (calculé sur une carte de 280 px). */
-export const MAP_MARKERS_SM: MapMarker[] = ${JSON.stringify(placement.sm)};
-
-/** De 768 à 1023 px : repères de 20 px (calculé sur une carte de 704 px). */
-export const MAP_MARKERS_MD: MapMarker[] = ${JSON.stringify(placement.md)};
-
-/** Dès 1024 px : repères de 22 px (calculé sur une carte de 960 px). */
-export const MAP_MARKERS_LG: MapMarker[] = ${JSON.stringify(placement.lg)};
+export const NETWORK_MAPS: NetworkMapFrame[] = ${JSON.stringify(maps)};
 `;
 
 const target = path.join(process.cwd(), "components/visuals/network-map-data.ts");
 fs.writeFileSync(target, file);
-console.log(`${path.relative(process.cwd(), svgTarget)} : ${WIDTH}×${HEIGHT}, ${Math.round(Buffer.byteLength(svg) / 1024)} Ko`);
+for (const map of output) console.log(`carte ${map.key} : cadre ${map.width} × ${map.height} (rapport ${(map.width / map.height).toFixed(3)})`);
+console.log(`${path.relative(process.cwd(), svgTarget)} : ${Math.round(Buffer.byteLength(svg) / 1024)} Ko`);
 console.log(`${path.relative(process.cwd(), target)} : ${Buffer.byteLength(file)} octets`);

@@ -1,16 +1,18 @@
-// Carte « Un réseau international » (sessions 9 et 10 ; 23 pays et repères numérotés en session 12) : contrôle des
-// repères des pays, sur l'accueil et /sourcing, FR et EN, de 320 à 1920 px (Chromium). Les pays sont redessinés dans
-// un canvas à la taille affichée (mêmes tracés que la carte), pour juger au pixel près :
-// - à toutes les tailles : aucune pastille de nom ; 23 repères numérotés (1 à 23 dans l'ordre de la liste), de 22 px
-//   (chiffre 12 px) dès 1024 px, 20 px (11 px) de 768 à 1023 px, 18 px (11 px) sous 768 px ; aucun ne sort de la
-//   carte, ne chevauche un autre repère ni ne recouvre un autre pays du réseau ; repère sans trait : centré sur son
-//   pays ; repère décalé : il ne couvre aucun pays du réseau, son trait part d'un point posé sur le pays ; les traits
-//   ne se croisent pas et ne passent sous aucun autre repère ;
-// - liste numérotée sous la carte : 23 pays dans l'ordre, le même cercle numéroté que la carte, colonnes remplies l'une
-//   après l'autre : 4 dès 1024 px (6 + 6 + 6 + 5), 3 de 768 à 1023 px (8 + 8 + 7), 2 en dessous (12 + 11) ;
-// - toujours : carte sur toute la largeur du conteneur, aucun débordement ; survol (souris) et toucher croisés carte ↔
-//   liste ; repères et traits masqués avant l'apparition de la carte, puis affichés (fondu) ; tout de suite avec
-//   moins d'animations.
+// Cartes « Un réseau international » (session 13 : deux cartes zoomées, sans numéros), sur l'accueil et /sourcing,
+// FR et EN, de 320 à 1920 px (Chromium) :
+// - mise en page : dès 1024 px, A « Europe et Maghreb » à gauche sur 7/12, B « Asie » à droite sur 5/12, 24 px
+//   d'écart, même hauteur (560 px au plus, 43,75 % du conteneur ; entre 480 et 560 px à 1440 et 1920 px) ; de 768 à
+//   1023 px, 6/12 et 6/12, 360 px de haut ; sous 768 px, A puis B, pleine largeur, au rapport du cadre, 24 px
+//   d'écart ; 32 px entre le texte et les cartes (24 px sous 768 px) ; intitulé en sur-titre sous chaque carte, à
+//   gauche ; `role="img"` et texte alternatif de chaque carte ; aucun repère, trait ni numéro ;
+// - aucun pays du réseau coupé : chaque pays entier dans sa carte, avec au moins 3 % de marge autour des pays ;
+// - pastille des 23 pays (survol de la liste) : nom exact, style (fond #0A0A0A, texte blanc IBM Plex Sans 600 13 px,
+//   arrondi complet, 6 × 12 px), au-dessus du point d'ancrage du pays, jamais hors de sa carte ; une seule à la fois ;
+//   pays et nom mis en avant ;
+// - liste : 23 pays dans l'ordre, carré noir de 10 × 10 px, colonnes remplies l'une après l'autre : 4 dès 1024 px
+//   (6 + 6 + 6 + 5), 3 de 768 à 1023 px (8 + 8 + 7), 2 en dessous (12 + 11) ; aucun débordement horizontal ;
+// - survol réel (souris) d'un pays, toucher (pays, second toucher, liste, toucher ailleurs) ; apparition (gris puis
+//   noir, la carte A puis la B ; tout de suite et sans fondu de pastille avec moins d'animations).
 //
 // Usage (Playwright n'est pas une dépendance du projet) :
 //   PLAYWRIGHT=~/outils-doc/node_modules node tests/e2e/carte-reseau.mjs [URL de base]
@@ -25,255 +27,352 @@ const BASE = process.argv[2] ?? "http://localhost:3000";
 const DESKTOP = [1920, 1440, 1280, 1024, 1023, 900, 768];
 const MOBILE = [767, 430, 390, 375, 360, 320];
 const PAGES = ["/", "/sourcing", "/en", "/en/sourcing"];
-/** Les 23 pays, dans l'ordre de la liste et des numéros (CLAUDE.md § 1). */
+/** Les 23 pays, dans l'ordre de la liste (CLAUDE.md § 1) ; les 18 premiers sur la carte A, les 5 derniers sur la B. */
 const CODES = ["fr", "es", "pt", "it", "de", "be", "nl", "gb", "ch", "at", "dk", "pl", "lt", "hu", "hr", "gr", "ma", "tn", "cn", "vn", "th", "kr", "jp"];
+const MAP_OF = (code) => (CODES.indexOf(code) < 18 ? "europe" : "asie");
 const NAMES = {
   fr: ["France", "Espagne", "Portugal", "Italie", "Allemagne", "Belgique", "Pays-Bas", "Royaume-Uni", "Suisse", "Autriche", "Danemark", "Pologne", "Lituanie", "Hongrie", "Croatie", "Grèce", "Maroc", "Tunisie", "Chine", "Vietnam", "Thaïlande", "Corée du Sud", "Japon"],
   en: ["France", "Spain", "Portugal", "Italy", "Germany", "Belgium", "Netherlands", "United Kingdom", "Switzerland", "Austria", "Denmark", "Poland", "Lithuania", "Hungary", "Croatia", "Greece", "Morocco", "Tunisia", "China", "Vietnam", "Thailand", "South Korea", "Japan"],
 };
-/** Taille des repères (et des cercles de la liste), taille du chiffre, colonnes de la liste, selon la largeur. */
-const RANGE = (width) =>
-  width >= 1024 ? { d: 22, font: 12, columns: 4, first: 6 } : width >= 768 ? { d: 20, font: 11, columns: 3, first: 8 } : { d: 18, font: 11, columns: 2, first: 12 };
+const CAPTIONS = { fr: ["Europe et Maghreb", "Asie"], en: ["Europe and North Africa", "Asia"] };
+const ALTS = {
+  fr: ["Carte du réseau BSA en Europe et au Maghreb\u00a0: 18\u00a0pays", "Carte du réseau BSA en Asie\u00a0: 5\u00a0pays"],
+  en: ["Map of BSA's network in Europe and North Africa: 18 countries", "Map of BSA's network in Asia: 5 countries"],
+};
+const COLUMNS = (width) => (width >= 1024 ? { columns: 4, first: 6 } : width >= 768 ? { columns: 3, first: 8 } : { columns: 2, first: 12 });
 
 const browser = await chromium.launch();
 const failures = [];
 let checks = 0;
 const fail = (message) => failures.push(message);
+const near = (a, b, tolerance = 1) => Math.abs(a - b) <= tolerance;
 
-/** Mesures dans la page : masques des pays à la taille affichée, repères, traits, liste. */
+/** Mesures dans la page : cartes, pays, intitulés, pastilles des 23 pays, liste. */
 async function measure(page) {
   return page.evaluate(async ({ CODES }) => {
-    const map = document.querySelector("#reseau [data-map]");
-    const m = map.getBoundingClientRect();
-    const W = Math.round(m.width);
-    const H = Math.round(m.height);
-    const href = map.querySelector("use[data-country]").getAttribute("href").split("#")[0];
-    const svg = await (await fetch(href)).text();
-    const [, VBW, VBH] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
-    const paths = Object.fromEntries([...svg.matchAll(/<path id="([^"]+)"[^>]* d="([^"]+)"/g)].map((x) => [x[1], x[2]]));
-    const masks = {};
-    for (const code of CODES) {
-      const c = document.createElement("canvas");
-      c.width = W;
-      c.height = H;
-      const ctx = c.getContext("2d");
-      ctx.scale(W / VBW, H / VBH);
-      ctx.fill(new Path2D(paths[code]));
-      const data = ctx.getImageData(0, 0, W, H).data;
-      // pixel du pays : couverture d'au moins 50 % (les bords anticrénelés à peine touchés ne comptent pas)
-      const mask = new Uint8Array(W * H);
-      for (let i = 0; i < W * H; i++) mask[i] = data[i * 4 + 3] >= 128 ? 1 : 0;
-      masks[code] = mask;
-    }
-    const inDisc = (code, [cx, cy], r) => {
-      let n = 0;
-      for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++)
-        for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
-          if (x < 0 || y < 0 || x >= W || y >= H || Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > r) continue;
-          n += masks[code][y * W + x];
-        }
-      return n;
+    const rect = (element) => {
+      const r = element.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
     };
-    const on = (code, p) => inDisc(code, p, 1.2) > 0;
-    const count = (fn) => Object.fromEntries(CODES.map((code) => [code, fn(code)]));
-    const visible = (el) => getComputedStyle(el).display !== "none" && el.getBoundingClientRect().width > 0;
-    const labels = [...map.querySelectorAll("[data-map-label]")].filter(visible).length;
-    const markers = [...map.querySelectorAll("[data-map-marker]")].filter(visible).map((el) => {
-      const r = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      const c = [r.left + r.width / 2 - m.left, r.top + r.height / 2 - m.top];
-      return {
-        code: el.dataset.mapMarker,
-        c,
-        d: r.width,
-        h: r.height,
-        font: parseFloat(style.fontSize),
-        weight: style.fontWeight,
-        family: style.fontFamily,
-        text: el.textContent,
-        pixels: count((code) => inDisc(code, c, r.width / 2)),
-        centered: on(el.dataset.mapMarker, c),
-      };
-    });
-    const lines = [];
-    for (const s of map.querySelectorAll("svg[aria-hidden]")) {
-      if (!visible(s)) continue;
-      for (const g of s.querySelectorAll("g[data-country]")) {
-        const l = g.querySelector("line");
-        const p = (attr, size) => (parseFloat(l.getAttribute(attr)) / 100) * size;
-        const a = [p("x1", m.width), p("y1", m.height)];
-        lines.push({ code: g.dataset.country, a, b: [p("x2", m.width), p("y2", m.height)], dotOn: on(g.dataset.country, a) });
-      }
-    }
-    const container = document.querySelector("#reseau .container-bsa");
+    const section = document.querySelector("#reseau");
+    const group = section.querySelector("[data-map-group]");
+    const container = section.querySelector(".container-bsa");
     const cs = getComputedStyle(container);
     const inner = container.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const ul = document.querySelector("#reseau ul[aria-label]");
+    const text = section.querySelector("p.type-lead");
+    const maps = [...group.querySelectorAll("[data-map]")].map((map) => {
+      const svg = map.querySelector("svg");
+      const caption = map.closest("figure").querySelector("figcaption");
+      const captionStyle = getComputedStyle(caption);
+      const box = rect(map);
+      const frame = svg.viewBox.baseVal;
+      const scale = Math.min(box.width / frame.width, box.height / frame.height);
+      const countries = [...svg.querySelectorAll("use[data-anchor-x]")].map((use) => ({
+        code: use.dataset.country,
+        rect: rect(use),
+        anchor: [
+          box.left + (box.width - frame.width * scale) / 2 + Number(use.dataset.anchorX) * scale,
+          box.top + (box.height - frame.height * scale) / 2 + Number(use.dataset.anchorY) * scale,
+        ],
+        fill: getComputedStyle(use).fill,
+      }));
+      return {
+        key: map.dataset.map,
+        box,
+        ratio: frame.width / frame.height,
+        role: svg.getAttribute("role"),
+        alt: svg.getAttribute("aria-label"),
+        caption: {
+          text: caption.textContent,
+          rect: rect(caption),
+          eyebrow: caption.classList.contains("eyebrow"),
+          size: captionStyle.fontSize,
+          weight: captionStyle.fontWeight,
+          transform: captionStyle.textTransform,
+        },
+        countries,
+      };
+    });
+
+    // Pastilles : survol (souris) de chaque nom de la liste, puis sortie de la zone.
+    const root = group.parentElement;
+    const tips = [];
+    for (const code of CODES) {
+      const li = section.querySelector(`li[data-country="${code}"]`);
+      li.dispatchEvent(new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }));
+      const shown = [...group.querySelectorAll("[data-map-tip][data-visible]")];
+      const tip = shown[0];
+      const style = tip ? getComputedStyle(tip) : null;
+      tips.push({
+        code,
+        count: shown.length,
+        map: tip?.closest("[data-map]").dataset.map,
+        text: tip?.textContent,
+        rect: tip ? rect(tip) : null,
+        style: style && {
+          size: style.fontSize,
+          weight: style.fontWeight,
+          family: style.fontFamily,
+          background: style.backgroundColor,
+          color: style.color,
+          padding: `${style.paddingTop} ${style.paddingRight} ${style.paddingBottom} ${style.paddingLeft}`,
+          radius: parseFloat(style.borderTopLeftRadius),
+        },
+        hover: {
+          list: li.hasAttribute("data-hover"),
+          map: group.querySelectorAll(`use[data-country="${code}"][data-hover]`).length,
+        },
+      });
+    }
+    root.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+    const leftover = group.querySelectorAll("[data-map-tip][data-visible], [data-hover]").length;
+
+    const ul = section.querySelector("ul[aria-label]");
     const list = [...ul.querySelectorAll("li")].map((li) => {
-      const n = li.querySelector("[aria-hidden]");
-      const nr = n.getBoundingClientRect();
+      const square = getComputedStyle(li, "::before");
+      const name = li.querySelector("[data-name]");
       return {
         code: li.dataset.country,
         left: Math.round(li.getBoundingClientRect().left),
-        number: visible(n) ? n.textContent : null,
-        numberSize: Math.round(nr.width * 10) / 10,
-        name: li.textContent.replace(n.textContent, "").trim(),
-        nameLines: Math.round(li.querySelector("span:last-child").getBoundingClientRect().height / parseFloat(getComputedStyle(li).lineHeight)),
+        name: li.textContent.trim(),
+        square: `${square.width} ${square.height} ${square.backgroundColor}`,
+        nameLines: Math.round(name.getBoundingClientRect().height / parseFloat(getComputedStyle(li).lineHeight)),
       };
     });
     return {
-      W,
-      H,
-      labels,
-      markers,
-      lines,
       inner,
+      group: rect(group),
+      textBottom: text.getBoundingClientRect().bottom,
+      maps,
+      tips,
+      leftover,
       list,
-      listBelowMap: ul.getBoundingClientRect().top >= m.bottom,
+      listTop: ul.getBoundingClientRect().top,
+      old: section.querySelectorAll("[data-map-marker], [data-map-label], svg[aria-hidden]").length,
       scrollWidth: document.documentElement.scrollWidth,
     };
   }, { CODES });
 }
 
-const segInter = (a, b, c, d) => {
-  const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
-  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
-};
-const segPoint = (a, b, p) => {
-  const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
-  const t = Math.max(0, Math.min(1, l ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l : 0));
-  return Math.hypot(a[0] + t * dx - p[0], a[1] + t * dy - p[1]);
-};
-
 function check(d, tag, width, lang) {
-  const range = RANGE(width);
-  if (Math.abs(d.W - d.inner) > 1) fail(`${tag} : carte ${d.W} px pour un conteneur de ${d.inner} px`);
+  const [A, B] = d.maps;
+  if (d.maps.length !== 2 || A.key !== "europe" || B.key !== "asie") return fail(`${tag} : cartes ${d.maps.map((m) => m.key)}`);
   if (d.scrollWidth > width) fail(`${tag} : débordement horizontal (${d.scrollWidth} px)`);
-  if (d.labels) fail(`${tag} : ${d.labels} pastilles de noms affichées`);
+  if (d.old) fail(`${tag} : ${d.old} repères, traits ou pastilles permanentes`);
+  if (!near(d.group.width, d.inner)) fail(`${tag} : cartes sur ${d.group.width} px pour un conteneur de ${d.inner} px`);
+
+  // Mise en page
+  const gw = d.group.width;
+  const gapText = d.group.top - d.textBottom;
+  if (!near(gapText, width >= 768 ? 32 : 24)) fail(`${tag} : ${gapText.toFixed(1)} px entre le texte et les cartes`);
+  if (width >= 768) {
+    const share = width >= 1024 ? [7 / 12, 5 / 12] : [1 / 2, 1 / 2];
+    if (!near(A.box.width, (gw - 24) * share[0]) || !near(B.box.width, (gw - 24) * share[1])) fail(`${tag} : largeurs ${A.box.width.toFixed(1)} / ${B.box.width.toFixed(1)} px`);
+    if (!near(B.box.left - A.box.right, 24)) fail(`${tag} : écart de ${(B.box.left - A.box.right).toFixed(1)} px entre les cartes`);
+    if (!near(A.box.top, B.box.top) || !near(A.box.height, B.box.height)) fail(`${tag} : cartes de hauteurs ${A.box.height} / ${B.box.height} px`);
+    const height = width >= 1024 ? Math.min(560, gw * 0.4375) : 360;
+    if (!near(A.box.height, height)) fail(`${tag} : cartes de ${A.box.height} px de haut (attendu ${height.toFixed(1)})`);
+    if ((width === 1440 || width === 1920) && (A.box.height < 480 || A.box.height > 560)) fail(`${tag} : hauteur ${A.box.height} px hors de 480–560`);
+  } else {
+    for (const map of d.maps) {
+      if (!near(map.box.width, gw)) fail(`${tag} : carte ${map.key} de ${map.box.width} px de large`);
+      if (!near(map.box.height, map.box.width / map.ratio)) fail(`${tag} : carte ${map.key} de ${map.box.height} px de haut (rapport du cadre ${map.ratio.toFixed(3)})`);
+    }
+    if (!near(B.box.top - A.caption.rect.bottom, 24)) fail(`${tag} : ${(B.box.top - A.caption.rect.bottom).toFixed(1)} px entre les deux cartes`);
+  }
+  d.maps.forEach((map, i) => {
+    if (map.role !== "img" || map.alt !== ALTS[lang][i]) fail(`${tag} : carte ${map.key} role=${map.role} aria-label « ${map.alt} »`);
+    const c = map.caption;
+    if (c.text !== CAPTIONS[lang][i] || !c.eyebrow || c.size !== "12px" || c.weight !== "600" || c.transform !== "uppercase") fail(`${tag} : intitulé de la carte ${map.key} (« ${c.text} », ${c.size} ${c.weight} ${c.transform})`);
+    if (!near(c.rect.left, map.box.left) || c.rect.top < map.box.bottom || c.rect.top - map.box.bottom > 24) fail(`${tag} : intitulé de la carte ${map.key} mal placé`);
+  });
+
+  // Aucun pays coupé ; au moins 3 % de marge autour des pays de chaque carte
+  for (const map of d.maps) {
+    const all = map.countries.map((c) => c.rect);
+    for (const c of map.countries) {
+      const r = c.rect;
+      if (r.left < map.box.left - 0.5 || r.top < map.box.top - 0.5 || r.right > map.box.right + 0.5 || r.bottom > map.box.bottom + 0.5) fail(`${tag} : « ${c.code} » coupé par le bord de la carte ${map.key}`);
+      if (c.fill !== "rgb(10, 10, 10)") fail(`${tag} : « ${c.code} » en ${c.fill}`);
+    }
+    const u = {
+      left: Math.min(...all.map((r) => r.left)),
+      top: Math.min(...all.map((r) => r.top)),
+      right: Math.max(...all.map((r) => r.right)),
+      bottom: Math.max(...all.map((r) => r.bottom)),
+    };
+    const mx = 0.03 * (u.right - u.left) - 0.75;
+    const my = 0.03 * (u.bottom - u.top) - 0.75;
+    if (u.left - map.box.left < mx || map.box.right - u.right < mx || u.top - map.box.top < my || map.box.bottom - u.bottom < my) {
+      fail(`${tag} : marge de la carte ${map.key} sous 3 % (${[u.left - map.box.left, map.box.right - u.right, u.top - map.box.top, map.box.bottom - u.bottom].map((v) => v.toFixed(1)).join(" / ")} px)`);
+    }
+  }
+
+  // Pastilles
+  for (const tip of d.tips) {
+    const name = NAMES[lang][CODES.indexOf(tip.code)];
+    if (tip.count !== 1) {
+      fail(`${tag} : ${tip.count} pastilles affichées pour « ${tip.code} »`);
+      continue;
+    }
+    const map = d.maps.find((m) => m.key === MAP_OF(tip.code));
+    const country = map.countries.find((c) => c.code === tip.code);
+    const s = tip.style;
+    const r = tip.rect;
+    if (tip.map !== map.key || tip.text !== name) fail(`${tag} : pastille « ${tip.text} » sur la carte ${tip.map} pour « ${tip.code} »`);
+    if (s.size !== "13px" || s.weight !== "600" || !/plex/i.test(s.family) || s.background !== "rgb(10, 10, 10)" || s.color !== "rgb(255, 255, 255)" || s.padding !== "6px 12px 6px 12px" || s.radius < r.height / 2) {
+      fail(`${tag} : style de la pastille « ${tip.code} » (${JSON.stringify(s)})`);
+    }
+    if (r.left < map.box.left - 0.5 || r.top < map.box.top - 0.5 || r.right > map.box.right + 0.5 || r.bottom > map.box.bottom + 0.5) fail(`${tag} : pastille « ${tip.code} » hors de la carte`);
+    // Au-dessus du point d'ancrage, centrée sur lui, sauf si elle a été recalée contre un bord.
+    const [ax, ay] = country.anchor;
+    const clampedX = near(r.left, map.box.left) || near(r.right, map.box.right);
+    const clampedY = near(r.top, map.box.top) || near(r.bottom, map.box.bottom);
+    if (!clampedX && !near((r.left + r.right) / 2, ax, 1.5)) fail(`${tag} : pastille « ${tip.code} » décalée du pays (${((r.left + r.right) / 2 - ax).toFixed(1)} px)`);
+    if (!clampedY && !near(r.bottom, ay - 6, 1.5)) fail(`${tag} : pastille « ${tip.code} » pas au-dessus du pays (${(r.bottom - ay).toFixed(1)} px)`);
+    if (!tip.hover.list || tip.hover.map !== 2) fail(`${tag} : « ${tip.code} » pas mis en avant (liste ${tip.hover.list}, carte ${tip.hover.map})`);
+  }
+  if (d.leftover) fail(`${tag} : ${d.leftover} éléments encore mis en avant après la sortie`);
 
   // Liste
-  if (!d.listBelowMap) fail(`${tag} : la liste n'est pas sous la carte`);
+  if (d.listTop < Math.max(A.caption.rect.bottom, B.caption.rect.bottom)) fail(`${tag} : la liste n'est pas sous les cartes`);
   if (d.list.map((i) => i.code).join() !== CODES.join()) fail(`${tag} : ordre de la liste ${d.list.map((i) => i.code).join()}`);
   if (d.list.map((i) => i.name).join() !== NAMES[lang].join()) fail(`${tag} : noms de la liste ${d.list.map((i) => i.name).join()}`);
-  if (d.list.map((i) => i.number).join() !== CODES.map((_, i) => i + 1).join()) fail(`${tag} : numéros de la liste ${d.list.map((i) => i.number).join()}`);
-  for (const item of d.list) if (Math.abs(item.numberSize - range.d) > 0.5) fail(`${tag} : cercle de la liste « ${item.code} » de ${item.numberSize} px`);
+  for (const item of d.list) {
+    if (item.square !== "10px 10px rgb(10, 10, 10)") fail(`${tag} : carré de « ${item.code} » : ${item.square}`);
+    if (item.nameLines > 1) fail(`${tag} : « ${item.name} » sur ${item.nameLines} lignes dans la liste`);
+  }
+  const range = COLUMNS(width);
   const columns = [...new Set(d.list.map((i) => i.left))];
   const first = d.list.filter((i) => i.left === columns[0]).length;
   if (columns.length !== range.columns || first !== range.first) fail(`${tag} : liste en ${columns.length} colonnes (${first} dans la première)`);
-  for (const item of d.list) if (item.nameLines > 1) fail(`${tag} : « ${item.name} » sur ${item.nameLines} lignes dans la liste`);
-
-  // Repères
-  const codes = d.markers.map((mk) => mk.code).sort().join();
-  if (codes !== [...CODES].sort().join()) fail(`${tag} : repères ${codes}`);
-  for (const mk of d.markers) {
-    const r = mk.d / 2;
-    if (Math.abs(mk.d - range.d) > 0.5 || Math.abs(mk.h - range.d) > 0.5) fail(`${tag} : repère « ${mk.code} » de ${mk.d} × ${mk.h} px`);
-    if (mk.font !== range.font || mk.weight !== "600" || !/plex/i.test(mk.family)) fail(`${tag} : chiffre du repère « ${mk.code} » (${mk.font} px, ${mk.weight}, ${mk.family})`);
-    if (mk.text !== String(CODES.indexOf(mk.code) + 1)) fail(`${tag} : repère « ${mk.code} » numéroté ${mk.text}`);
-    if (mk.c[0] - r < -0.5 || mk.c[1] - r < -0.5 || mk.c[0] + r > d.W + 0.5 || mk.c[1] + r > d.H + 0.5) fail(`${tag} : repère « ${mk.code} » hors de la carte`);
-    const line = d.lines.find((l) => l.code === mk.code);
-    for (const code of CODES) {
-      if (code === mk.code) {
-        if (line && mk.pixels[code]) fail(`${tag} : repère décalé « ${mk.code} » sur son propre pays (${mk.pixels[code]} px)`);
-      } else if (mk.pixels[code]) fail(`${tag} : repère « ${mk.code} » sur ${code} (${mk.pixels[code]} px)`);
-    }
-    if (!line && !mk.centered) fail(`${tag} : repère « ${mk.code} » ni centré sur son pays ni relié par un trait`);
-    for (const l of d.lines) {
-      if (l.code === mk.code) continue;
-      if (segPoint(l.a, l.b, mk.c) < r + 0.5) fail(`${tag} : le trait « ${l.code} » passe sous le repère « ${mk.code} »`);
-    }
-  }
-  for (let i = 0; i < d.markers.length; i++)
-    for (let j = i + 1; j < d.markers.length; j++) {
-      const a = d.markers[i], b = d.markers[j];
-      if (Math.hypot(a.c[0] - b.c[0], a.c[1] - b.c[1]) < (a.d + b.d) / 2 + 0.5) fail(`${tag} : repères « ${a.code} » et « ${b.code} » se chevauchent`);
-    }
-  // Traits : point sur son pays, extrémité au centre de son repère, aucun croisement
-  for (const l of d.lines) {
-    if (!l.dotOn) fail(`${tag} : le point du trait « ${l.code} » n'est pas sur le pays`);
-    const mk = d.markers.find((x) => x.code === l.code);
-    if (!mk || Math.hypot(mk.c[0] - l.b[0], mk.c[1] - l.b[1]) > 1) fail(`${tag} : le trait « ${l.code} » ne mène pas à son repère`);
-  }
-  for (let i = 0; i < d.lines.length; i++)
-    for (let j = i + 1; j < d.lines.length; j++)
-      if (segInter(d.lines[i].a, d.lines[i].b, d.lines[j].a, d.lines[j].b)) fail(`${tag} : les traits « ${d.lines[i].code} » et « ${d.lines[j].code} » se croisent`);
-  return d.lines.length;
 }
 
-const offsets = {};
+const sizes = {};
 for (const url of PAGES) {
   const lang = url.startsWith("/en") ? "en" : "fr";
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(BASE + url, { waitUntil: "networkidle" });
-  for (const width of [...DESKTOP, ...MOBILE]) {
+  for (const [index, width] of [...DESKTOP, ...MOBILE].entries()) {
     await page.setViewportSize({ width, height: 900 });
     await page.locator("#reseau").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(150);
+    // La première fois : la fin de l'apparition (les pays passent du gris au noir).
+    await page.waitForTimeout(index ? 150 : 2200);
     const d = await measure(page);
     checks++;
-    offsets[width] = check(d, `${url} @${width}`, width, lang);
+    check(d, `${url} @${width}`, width, lang);
+    sizes[width] = d.maps.map((m) => `${Math.round(m.box.width)}×${Math.round(m.box.height)}`).join(" + ");
   }
   await page.close();
 }
 
-// Apparition : masqués avant que la carte entre dans l'écran, affichés ensuite ; tout de suite avec moins d'animations
+// Apparition : gris avant que les cartes entrent dans l'écran, noirs ensuite, la carte A puis la B ; tout de suite
+// avec moins d'animations (et pastille sans fondu)
 for (const width of [1440, 900, 390]) {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion });
     const page = await context.newPage();
     await page.goto(BASE + "/sourcing", { waitUntil: "networkidle" });
-    const opacity = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("#reseau [data-map-marker], #reseau [data-map] svg[aria-hidden] g")]
-          .filter((e) => getComputedStyle(e).display !== "none" && getComputedStyle(e.closest("svg") ?? e).display !== "none")
-          .map((e) => getComputedStyle(e).opacity),
-      );
-    const before = await opacity();
-    await page.locator("#reseau [data-map]").scrollIntoViewIfNeeded();
+    const state = () =>
+      page.evaluate(() => {
+        const uses = [...document.querySelectorAll("#reseau use[data-anchor-x]")];
+        return {
+          fills: uses.map((u) => getComputedStyle(u).fill),
+          delays: uses.map((u) => parseFloat(getComputedStyle(u).transitionDelay)),
+          tip: getComputedStyle(document.querySelector("#reseau [data-map-tip]")).transitionDuration,
+        };
+      });
+    const before = await state();
+    await page.locator("#reseau [data-map-group]").scrollIntoViewIfNeeded();
     await page.waitForTimeout(2200);
-    const after = await opacity();
+    const after = await state();
     checks++;
-    if (reducedMotion === "no-preference" && !before.every((o) => o === "0")) fail(`apparition @${width} : repères visibles avant la carte (${before.join()})`);
-    if (reducedMotion === "reduce" && !before.every((o) => o === "1")) fail(`moins d'animations @${width} : repères masqués (${before.join()})`);
-    if (after.length < 23 || !after.every((o) => o === "1")) fail(`apparition @${width} (${reducedMotion}) : repères masqués après (${after.join()})`);
+    const black = (fills) => fills.length === 23 && fills.every((f) => f === "rgb(10, 10, 10)");
+    if (reducedMotion === "no-preference") {
+      if (!before.fills.every((f) => f === "rgb(229, 229, 229)")) fail(`apparition @${width} : pays noirs avant les cartes`);
+      const lastA = Math.max(...after.delays.slice(0, 18));
+      const firstB = Math.min(...after.delays.slice(18));
+      if (!(firstB > lastA) || after.delays[0] !== 0) fail(`apparition @${width} : ordre des délais ${after.delays.join()}`);
+      if (before.tip !== "0.2s") fail(`fondu de la pastille @${width} : ${before.tip}`);
+    } else {
+      if (!black(before.fills)) fail(`moins d'animations @${width} : pays gris avant les cartes`);
+      if (parseFloat(before.tip) > 0.001) fail(`moins d'animations @${width} : fondu de la pastille ${before.tip}`);
+    }
+    if (!black(after.fills)) fail(`apparition @${width} (${reducedMotion}) : pays pas tous noirs après`);
     await context.close();
   }
 }
 
-// Survol (souris) et toucher croisés carte ↔ liste
+/** Point d'ancrage d'un pays, à l'écran. */
+const anchorOf = (page, code) =>
+  page.evaluate((code) => {
+    const use = document.querySelector(`#reseau use[data-country="${code}"][data-anchor-x]`);
+    const map = use.closest("[data-map]");
+    const box = map.getBoundingClientRect();
+    const frame = map.querySelector("svg").viewBox.baseVal;
+    const scale = Math.min(box.width / frame.width, box.height / frame.height);
+    return {
+      x: box.left + (box.width - frame.width * scale) / 2 + Number(use.dataset.anchorX) * scale,
+      y: box.top + (box.height - frame.height * scale) / 2 + Number(use.dataset.anchorY) * scale,
+    };
+  }, code);
+const tipText = (page) =>
+  page.evaluate(() => [...document.querySelectorAll("#reseau [data-map-tip][data-visible]")].map((t) => t.textContent).join());
+
+// Survol réel (souris) d'un pays sur la carte
 {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(BASE + "/sourcing", { waitUntil: "networkidle" });
-  await page.locator("#reseau [data-map]").scrollIntoViewIfNeeded();
+  await page.locator("#reseau [data-map-group]").scrollIntoViewIfNeeded();
   await page.waitForTimeout(2000);
-  await page.locator('#reseau [data-map-marker="be"]:visible').hover();
-  const hovered = await page.locator('#reseau li[data-country="be"][data-hover]').count();
-  await page.locator('#reseau li[data-country="pl"]').hover();
-  const map = await page.locator('#reseau use[data-country="pl"][data-hover]').count();
-  const marker = await page.locator('#reseau [data-map-marker="pl"][data-hover]:visible').count();
+  for (const [code, name] of [["fr", "France"], ["jp", "Japon"], ["lt", "Lituanie"]]) {
+    const { x, y } = await anchorOf(page, code);
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(250);
+    const listed = await page.locator(`#reseau li[data-country="${code}"][data-hover]`).count();
+    const tip = await tipText(page);
+    const opacity = await page.evaluate(() => getComputedStyle(document.querySelector("#reseau [data-map-tip][data-visible]")).opacity);
+    checks++;
+    if (!listed || tip !== name || opacity !== "1") fail(`survol de « ${code} » : liste ${listed}, pastille « ${tip} » (opacité ${opacity})`);
+  }
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(250);
   checks++;
-  if (!hovered) fail("survol : le repère « be » ne souligne pas la liste");
-  if (!map || !marker) fail("survol : la liste « pl » ne met pas le pays et son repère en avant sur la carte");
+  if (await tipText(page)) fail("survol : pastille encore visible après la sortie de la souris");
   await page.close();
+}
 
+// Toucher : un pays, le même (ferme), un nom de la liste, puis ailleurs (ferme)
+{
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  const touch = await context.newPage();
-  await touch.goto(BASE + "/sourcing", { waitUntil: "networkidle" });
-  await touch.locator("#reseau [data-map]").scrollIntoViewIfNeeded();
-  await touch.waitForTimeout(2000);
-  await touch.locator('#reseau [data-map-marker="lt"]:visible').tap();
-  const tapped = await touch.locator('#reseau li[data-country="lt"][data-hover]').count();
-  await touch.locator('#reseau li[data-country="jp"]').tap();
-  const tappedMap = await touch.locator('#reseau [data-map-marker="jp"][data-hover]:visible').count();
-  const stillLt = await touch.locator('#reseau li[data-country="lt"][data-hover]').count();
+  const page = await context.newPage();
+  await page.goto(BASE + "/sourcing", { waitUntil: "networkidle" });
+  await page.locator("#reseau [data-map-group]").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2000);
+  const es = await anchorOf(page, "es");
+  await page.touchscreen.tap(es.x, es.y);
+  await page.waitForTimeout(250);
+  const first = await tipText(page);
+  const listed = await page.locator('#reseau li[data-country="es"][data-hover]').count();
+  await page.touchscreen.tap(es.x, es.y);
+  await page.waitForTimeout(250);
+  const second = await tipText(page);
+  await page.locator('#reseau li[data-country="jp"]').tap();
+  await page.waitForTimeout(250);
+  const third = await tipText(page);
+  await page.locator("#reseau h2").tap();
+  await page.waitForTimeout(250);
+  const fourth = await tipText(page);
   checks++;
-  if (!tapped) fail("toucher : le repère 13 (Lituanie) ne souligne pas la liste");
-  if (!tappedMap || stillLt) fail("toucher : la liste « Japon » ne passe pas la mise en avant sur la carte");
+  if (first !== "Espagne" || !listed) fail(`toucher de l'Espagne : pastille « ${first} », liste ${listed}`);
+  if (second) fail(`second toucher de l'Espagne : pastille « ${second} » encore visible`);
+  if (third !== "Japon") fail(`toucher de « Japon » dans la liste : pastille « ${third} »`);
+  if (fourth) fail(`toucher ailleurs : pastille « ${fourth} » encore visible`);
   await context.close();
 }
 await browser.close();
 
 console.log(`${checks} contrôles (${PAGES.length} pages × ${DESKTOP.length + MOBILE.length} largeurs, apparition, survol, toucher).`);
-console.log(`Repères décalés (avec trait) : ${Object.entries(offsets).map(([w, n]) => `${w} px : ${n}`).join(" ; ")}.`);
-console.log(failures.length ? failures.join("\n") : "Aucun écart : 23 pays numérotés à toutes les largeurs, sans chevauchement ni croisement.");
+console.log(`Cartes (A + B) : ${Object.entries(sizes).map(([w, s]) => `${w} px : ${s}`).join(" ; ")}.`);
+console.log(failures.length ? failures.join("\n") : "Aucun écart : 23 pays entiers, pastilles dans leur carte à toutes les largeurs.");
 process.exit(failures.length ? 1 : 0);

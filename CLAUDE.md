@@ -123,13 +123,20 @@ Centralisées dans `lib/site.ts`
   (chargé à la demande) ; Lenis pour le défilement fluide ;
   GSAP + ScrollTrigger restent disponibles (`components/motion/gsap.ts`, import dynamique) pour la narration au
   défilement des pages univers. `prefers-reduced-motion` toujours respecté.
-- **Carte du réseau** (« Un réseau international », accueil et /sourcing, session 9, 23 pays depuis la session 12) :
-  SVG statique rendu côté serveur, généré par `scripts/generate-network-map.mjs` (Natural Earth 1:50m via
-  `world-atlas`, projection Natural Earth 1 centrée sur 64° E, emprise longitude −19° à 147°, latitude 4,5° à 70°,
-  viewBox 1000 × 444 ; Maroc coupé du Sahara occidental sur la frontière de 27° 40′ N) : tracés dans
-  `public/images/carte-reseau.svg` (67 Ko, 24 Ko compressé, mis en cache, référencés par `<use>` pour ne pas alourdir
-  le HTML), dimensions et repères dans `components/visuals/network-map-data.ts`. Seul un petit composant client
-  (`network-map-scope.tsx`) gère l'animation et le survol.
+- **Cartes du réseau** (« Un réseau international », accueil et /sourcing, session 9, 23 pays depuis la session 12,
+  **deux cartes zoomées depuis la session 13**) : SVG statiques rendus côté serveur, générés par
+  `scripts/generate-network-map.mjs` (Natural Earth 1:50m via `world-atlas`). Carte A « Europe et Maghreb » (18 pays) :
+  conique conforme, méridien 6° E, parallèles 35° et 55° N, cadre 1000 × 817 ; carte B « Asie » (5 pays) : conique
+  conforme, méridien 110° E, parallèles 25° et 47° N (moins de déformation que Mercator pour la Chine, et moins large),
+  cadre 1000 × 882. Cadre (`viewBox`) = boîte des pays du réseau dans la projection + 3 % de marge de chaque côté
+  (Chine entière, Canaries, Madère, Shetland, Hokkaido ; Açores et outre-mer écartés). Pays voisins gris tracés jusqu'à
+  20 % au-delà du cadre : la boîte d'affichage, plus large ou plus haute que le cadre selon la largeur d'écran, est
+  remplie par eux (`preserveAspectRatio` « meet », SVG en `overflow: visible`, boîte en `overflow: hidden`). Maroc
+  coupé du Sahara occidental sur la frontière de 27° 40′ N. Tracés des deux cartes dans
+  `public/images/carte-reseau.svg` (91 Ko, 34 Ko compressé, mis en cache, référencés par `<use>` pour ne pas alourdir
+  le HTML) ; cadres et points d'ancrage des pastilles (pôle d'inaccessibilité du plus grand polygone de chaque pays)
+  dans `components/visuals/network-map-data.ts`. Seul un petit composant client (`network-map-scope.tsx`) gère
+  l'animation, le survol, le toucher et la pastille.
 - **Environnement** : `NEXT_PUBLIC_SITE_ENV=production` posée sur Vercel le 9 décembre 2026 (environnement
   Production seulement). Valeur absente (prévisualisations, local) : les questions de FAQ
   sans réponse validée (et les pastilles « TODO-RAPHY ») restent visibles. Avec `production` : elles sont
@@ -357,28 +364,33 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
 - **Bloc d'appel final sombre** (accueil, /sourcing, /entreprises) : photo du camion en gros plan, voile `plein` (75 %).
 - **Chargement** : `preload` (Next 16, remplace `priority`) sur les photos des premiers écrans, chargement différé
   ailleurs. Textes alternatifs FR / EN dans `messages/*.json` → `images.*`.
-- **Section « Un réseau international »** (session 9, 23 pays depuis la session 12, `components/sourcing/network-section.tsx`,
-  même section sur l'accueil — juste sous « Le groupe », sans marge haute en plus — et sur /sourcing, `id="reseau"`) :
-  sur-titre « Notre réseau », titre « Un réseau international. » et texte au-dessus (720 px au plus, à gauche), puis la
-  carte (`components/visuals/network-map.tsx`) sur **toute la largeur du conteneur**, sans cadre, ratio de la projection
-  conservé (2,25:1), puis la liste numérotée. 23 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px `#FAFAF8`,
-  mer = fond de la section. Chine = territoire ADM0 « CHN » seul (Taïwan, Hong Kong, Macao gris).
-  **Plus aucune pastille de nom** : à toutes les tailles, chaque pays porte un **repère numéroté** (cercle `#0A0A0A`,
-  contour 1,5 px blanc, chiffre blanc IBM Plex Sans 600) : 22 px / 12 px dès 1024 px, 20 px / 11 px de 768 à 1023 px,
-  18 px / 11 px sous 768 px ; centré sur le pays, ou décalé dans une zone libre avec le trait de 1 px `#0A0A0A` et le
-  point de 4 px (liseré blanc). Placement calculé par `scripts/place-network-labels.mjs` (Chromium seul, graine fixe,
-  ≈ 5 min, `--write`) et rangé dans `scripts/generate-network-map.mjs` (`PLACEMENT`), trois plages calculées à leur
-  plus petite largeur : sous 768 px (carte de 280 px à 320 px de large) 21 repères décalés sur 23 ; 768–1023 px : 8 ;
-  dès 1024 px : 6. Aucun repère ne se chevauche, ne recouvre un pays du réseau ni un trait, ne sort de la carte ; les
-  traits ne se croisent pas (`tests/e2e/carte-reseau.mjs`, 60 contrôles : 4 pages × 13 largeurs de 320 à 1920 px, FR
-  et EN, apparition, survol, toucher). Écart connu : à 320 px, quelques traits passent sur un pays voisin du réseau
-  (jusqu'à 10 px), par exemple celui de l'Espagne sur le Maroc ; aucune solution valide avec une limite plus stricte.
-  Liste numérotée (même cercle à gauche de chaque nom) : 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous
-  (14/20 px sous 768 px pour que « United Kingdom » tienne à 320 px). Survol souris ou toucher croisé carte ↔ liste
-  (contour blanc 2 px, soulignement), fondu de 200 ms ; au défilement, les pays passent du gris au noir l'un après
-  l'autre (40 ms, la France d'abord) ; rien avec `prefers-reduced-motion` ni sans JavaScript. `role="img"`,
-  `aria-label` « Carte du réseau international de BSA : 23 pays, de l'Europe au Japon » (EN « Map of BSA's
-  international network: 23 countries, from Europe to Japan »).
+- **Section « Un réseau international »** (session 9, 23 pays depuis la session 12, deux cartes depuis la session 13,
+  `components/sourcing/network-section.tsx`, même section sur l'accueil — juste sous « Le groupe », sans marge haute en
+  plus — et sur /sourcing, `id="reseau"`) : sur-titre « Notre réseau », titre « Un réseau international. » et texte
+  au-dessus (720 px au plus, à gauche), puis **deux cartes** (`components/visuals/network-map.tsx`, `NetworkMaps`),
+  32 px sous le texte (24 px sous 768 px), puis la liste. Carte A « Europe et Maghreb » (18 pays), carte B « Asie »
+  (5 pays), chacune à sa propre échelle (§ 2). **Dès 1024 px** : côte à côte, A sur 7/12, B sur 5/12, 24 px d'écart,
+  même hauteur : 43,75 % de la largeur du conteneur, **560 px** au plus (atteints à 1 344 px ; 420 px à 1 024 px ;
+  choix de la session 13 : à 560 px, A occupe 93 % de sa largeur et B toute la sienne). **De 768 à 1023 px** : 6/12 et
+  6/12, 360 px de haut. **Sous 768 px** : A puis B, pleine largeur, au rapport de leur cadre (1,224 et 1,134), 24 px
+  d'écart. Sous chaque carte, à gauche, un intitulé en sur-titre (`.eyebrow`) : « Europe et Maghreb » / « Asie »
+  (EN « Europe and North Africa » / « Asia »). 23 pays en `#0A0A0A`, autres pays `#E5E5E5`, frontières 0,5 px
+  `#FAFAF8`, mer = fond de la section. Chine = territoire ADM0 « CHN » seul (Taïwan, Hong Kong, Macao gris).
+  **Aucun nom écrit en permanence, aucun repère, trait ni numéro** (supprimés en session 13, avec
+  `scripts/place-network-labels.mjs`). Survol souris ou toucher d'un pays (carte ou liste) : **pastille** de son nom
+  sur sa carte (fond `#0A0A0A`, contour blanc 1 px, texte blanc IBM Plex Sans 600 13 / 16 px, arrondi complet,
+  6 × 12 px), centrée au-dessus du point d'ancrage du pays (6 px), recalée vers l'intérieur pour ne jamais sortir de la
+  carte, fondu de 200 ms (sans fondu avec `prefers-reduced-motion`), repositionnée si la carte change de taille ;
+  contour blanc 2 px du pays et soulignement de son nom dans la liste ; un second toucher (sur lui ou ailleurs) la
+  ferme. Liste : carré noir de 10 × 10 px + nom (14/20 px sous 768 px pour que « United Kingdom » tienne à 320 px,
+  15/22 px au-dessus), 4 colonnes dès 1024 px (la 4e = l'Asie), 3 de 768 à 1023 px, 2 en dessous, remplies l'une
+  après l'autre. Au défilement, les pays passent du gris au noir l'un après l'autre (40 ms, la France d'abord, la carte
+  A puis la B) ; rien avec `prefers-reduced-motion` ni sans JavaScript. Chaque carte : `role="img"`, `aria-label`
+  « Carte du réseau BSA en Europe et au Maghreb : 18 pays » / « Carte du réseau BSA en Asie : 5 pays » (EN « Map of
+  BSA's network in Europe and North Africa: 18 countries » / « Map of BSA's network in Asia: 5 countries ») ; la liste
+  reste la source accessible des noms. Contrôle : `tests/e2e/carte-reseau.mjs` (63 contrôles : 4 pages × 13 largeurs
+  de 320 à 1920 px, FR et EN — mise en page, aucun pays coupé, marge ≥ 3 %, pastilles des 23 pays dans leur carte —,
+  apparition, survol, toucher).
 
 ### Bandeau « Les marques que nous proposons » (partie C, revu en session 9) — `components/brands/`
 
@@ -441,7 +453,7 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 | `components/ui/accordion.tsx` | FAQ : une question ouverte à la fois, + → ×, hauteur en 250 ms, réponses `inert` fermées |
 | `components/visuals/media.tsx` | Emplacement photo (A2) ; `lib/media.ts` détecte le fichier au build |
 | `components/visuals/art-directed-media.tsx` | Photo de premier écran 16:9 / 4:5 (`<picture>`, préchargement par requête média) |
-| `components/visuals/network-map.tsx` (+ `network-map-scope.tsx`, `network-map-data.ts`, `public/images/carte-reseau.svg`) | Carte « Un réseau international » et liste des 11 pays (A11) |
+| `components/visuals/network-map.tsx` (+ `network-map-scope.tsx`, `network-map-data.ts`, `public/images/carte-reseau.svg`) | Deux cartes « Un réseau international » (Europe et Maghreb, Asie), pastilles et liste des 23 pays (A11) |
 | `components/brands/*` | Bandeau des marques, logo d'une marque en couleurs (règle C) |
 | `components/layout/logo.tsx` | Logo BSA Company, noir ou blanc, petite taille (§ 3, Logo) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
@@ -560,9 +572,8 @@ dans un `Suspense` (pages statiques) :
 **21st.dev** : l'offre gratuite limite à 2 récupérations de code par jour (menu plein écran récupéré en session 1).
 
 **Scripts** (`scripts/`) : `optimize-images.mjs <dossier>` (photos → WebP, voir `docs/images-a-generer.md`) ;
-`generate-network-map.mjs` (régénère la carte du réseau, session 9 ; dépendances de développement `d3-geo`,
-`topojson-client`, `world-atlas`) ; `place-network-labels.mjs` (placement des noms des pays de la carte, session 10 ;
-Playwright, serveur local lancé, `--write` met à jour `generate-network-map.mjs`) ; `generate-logo-site.mjs` (fichiers du logo servis, image de partage, session 9 ;
+`generate-network-map.mjs` (régénère les deux cartes du réseau, sessions 9 et 13 ; dépendances de développement
+`d3-geo`, `topojson-client`, `world-atlas`) ; `generate-logo-site.mjs` (fichiers du logo servis, image de partage, session 9 ;
 `DOC_TOOLS` avec playwright, svgo et @fontsource/ibm-plex-sans) ; `generate-documentation.mjs` (documentation PDF de
 passation, session 7, voir § 10 septies).
 

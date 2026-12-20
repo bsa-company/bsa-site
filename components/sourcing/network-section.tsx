@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { SectionHead } from "@/components/ui/section-head";
-import { NetworkCountryList, NetworkMap } from "@/components/visuals/network-map";
+import { NetworkCountryList, NetworkMaps } from "@/components/visuals/network-map";
 import { NetworkMapScope } from "@/components/visuals/network-map-scope";
 import { cn } from "@/lib/utils";
 
 /**
- * « Un réseau international » (session 9 ; 23 pays en session 12), même section sur l'accueil et sur /sourcing : le
- * texte validé au-dessus (720 px au plus), la carte de l'Europe au Japon sur toute la largeur du conteneur, puis la
- * liste numérotée des 23 pays dessous (4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous).
+ * « Un réseau international » (session 9 ; 23 pays en session 12 ; deux cartes zoomées en session 13), même section
+ * sur l'accueil et sur /sourcing : le texte validé au-dessus (720 px au plus), les deux cartes « Europe et Maghreb » et
+ * « Asie » (32 px plus bas, 24 px sous 768 px), puis la liste des 23 pays (4 colonnes dès 1024 px, 3 de 768 à
+ * 1023 px, 2 en dessous).
  * BSA achète à des fournisseurs qui produisent dans ces pays : jamais « nous produisons ».
  * « Chine » et « Vietnam » n'apparaissent QUE dans cette section (jamais dans la partie Entreprises).
  */
@@ -23,7 +24,7 @@ export async function NetworkSection({ className }: { className?: string }) {
             <p className="mt-5 type-lead text-gris-600">{t("text")}</p>
           </div>
         </div>
-        <NetworkMap className="mt-(--head-gap) w-full" />
+        <NetworkMaps className="mt-6 md:mt-8" />
         <div data-reveal className="mt-8 md:mt-10">
           <NetworkCountryList />
         </div>
