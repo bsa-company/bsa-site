@@ -47,7 +47,8 @@ const consoleErrors = [];
 async function open(url) {
   const page = await context.newPage();
   page.on("console", (message) => {
-    if (message.text().includes("status of 429") || message.text().includes("status of 502")) return; // provoqués par le test
+    // 429, 400 et 502 provoqués volontairement par le test (fausse plateforme ou faux script) : pas des erreurs du site.
+    if (/status of (429|400|502)/.test(message.text())) return;
     if (message.type() === "error" || message.type() === "warning") consoleErrors.push(`${url} : ${message.text().slice(0, 200)}`);
   });
   await page.goto(`${BASE}${url}`, { waitUntil: "load" });
@@ -86,7 +87,7 @@ async function question(page, text) {
   check(demande?.type === "devis" && demande?.company?.name === "BSA Essai", "plateforme : demande reçue");
   check(demande?.origin?.landing === "/entreprises" && demande?.origin?.utm?.source === "test" && demande?.origin?.utm?.campaign === "recette", `plateforme : origine ${JSON.stringify(demande?.origin)}`);
   check(demande?.origin?.page === "/entreprises", "plateforme : page");
-  check(Boolean(demande?.logoKey) && logos.some((logo) => logo.key === demande.logoKey && logo.type === "image/png"), "plateforme : logo envoyé avant la demande");
+  check(Boolean(demande?.logoKey) && logos.some((logo) => logo.key === demande.logoKey && /png/.test(logo.type)), "plateforme : logo envoyé avant la demande");
   check(journal.filter((entry) => entry.path === "/site/v1/demandes").every((entry) => entry.signature !== false), "plateforme : signatures valides");
   check((await gasDemandes()).length === 0, "plateforme : rien vers l'e-mail de secours");
   await page.close();
@@ -101,7 +102,7 @@ async function question(page, text) {
   check((await confirmation(page)).includes("Demande reçue."), "5xx puis succès : confirmation");
   const { demandes, journal } = await mockJournal();
   check(demandes.length === before + 1, "5xx puis succès : une seule demande");
-  const ids = journal.filter((entry) => entry.path === "/site/v1/demandes").slice(-2).map((entry) => entry.demande?.id ?? entry.id);
+  const ids = journal.filter((entry) => entry.path === "/site/v1/demandes").slice(-2).map((entry) => entry.recu?.id);
   check(ids.length === 2 && ids[0] === ids[1], `5xx puis succès : même identifiant (${ids.join(", ")})`);
   await page.close();
 }
@@ -177,9 +178,9 @@ async function question(page, text) {
   const other = await open("/entreprises/catalogue");
   await fiche.getByRole("button", { name: "Ajouter à ma sélection" }).click();
   check((await fiche.locator("main").innerText()).includes("Ajouté à votre sélection."), "fiche : « Ajouté à votre sélection. »");
-  check((await fiche.locator("header").innerText()).includes("Ma sélection (1)"), "en-tête : « Ma sélection (1) »");
+  check((await fiche.getByRole("banner").innerText()).includes("Ma sélection (1)"), "en-tête : « Ma sélection (1) »");
   await other.waitForTimeout(500);
-  check((await other.locator("header").innerText()).includes("Ma sélection (1)"), "autre onglet : compteur mis à jour");
+  check((await other.getByRole("banner").innerText()).includes("Ma sélection (1)"), "autre onglet : compteur mis à jour");
   await other.close();
   // Ajouter aussi le mug
   await fiche.goto(`${BASE}/entreprises/catalogue/au-quotidien/mug-blanc`, { waitUntil: "load" });
@@ -189,7 +190,7 @@ async function question(page, text) {
   await fiche.waitForTimeout(800);
   const qty = fiche.locator('main input[type="number"]').first();
   await qty.fill("0");
-  check((await fiche.locator("main").innerText()).includes("Indiquez un nombre entier entre 1 et 1 000 000.".replace(/ (\d{3})/g, `${NB}$1`)), "ma sélection : quantité 0 refusée");
+  check((await fiche.locator("main").innerText()).replace(/\u00a0/g, " ").includes("Indiquez un nombre entier entre 1 et 1 000 000."), "ma sélection : quantité 0 refusée");
   await qty.fill("200");
   await fiche.reload({ waitUntil: "load" });
   await fiche.waitForTimeout(800);
@@ -203,6 +204,9 @@ async function question(page, text) {
   await fiche.reload({ waitUntil: "load" });
   await fiche.waitForTimeout(1200);
   check((await fiche.locator("main").innerText()).includes("Cet objet n'est plus au catalogue."), "objet dépublié : marqué");
+  // La revalidation sert une fois l'ancienne version (stale-while-revalidate, « max ») : /entreprises est régénérée.
+  await fetch(`${BASE}/entreprises`);
+  await new Promise((resolve) => setTimeout(resolve, 1500));
   await fiche.getByRole("link", { name: "Demander un devis pour ma sélection" }).click();
   await fiche.waitForURL(/from=selection/);
   await fiche.waitForTimeout(1200);

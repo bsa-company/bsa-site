@@ -5,7 +5,7 @@ import { GoodiesSection, SimpleHero, entreprisesCrumbs } from "@/components/good
 import { SectionFormulaire } from "@/components/goodies/section-formulaire";
 import { FaqSection } from "@/components/home/faq-section";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
-import { getCatalogue, listedObjects } from "@/lib/goodies/catalogue";
+import { getCatalogue } from "@/lib/goodies/catalogue";
 import { devisEntreprisesHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
 
@@ -33,7 +33,7 @@ export default async function CatalogueCouleursPage() {
           typeInitial: "catalogue",
           confirmationHeading: "h2",
           readsSummary: true,
-          publishedRefs: catalogue ? listedObjects(catalogue).map((object) => object.ref) : null,
+          publishedRefs: catalogue ? catalogue.objects.map((object) => object.ref) : null,
         }}
       />
       <GoodiesSection id="recevoir" title={t("receiveTitle")}>

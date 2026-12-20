@@ -440,7 +440,15 @@ async function traiter(req, res) {
       return req.socket.destroy();
     }
     if (force.status) {
-      req.resume();
+      // Corps lu pour le journal : identifiant de la demande (tests : même identifiant aux nouvelles tentatives).
+      const brut = await lireCorps(req, 11 * 1024 * 1024).catch(() => null);
+      if (brut && chemin === "/site/v1/demandes") {
+        try {
+          base.recu = { id: JSON.parse(brut.octets.toString("utf8")).id };
+        } catch {
+          // corps illisible : rien à noter
+        }
+      }
       const corps = { ok: false, error: messageForce(force, chemin) };
       if (force.status === 400) corps.errors = force.errors ?? [{ field: "person.email", message: "Adresse e-mail à vérifier." }];
       base.status = envoyer(res, force.status, corps);

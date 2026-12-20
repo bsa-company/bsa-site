@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { ACHATS_PUBLISHED, GUIDES_PUBLISHED, PLATFORM_ON } from "./lib/goodies/config";
+import { catalogueTable } from "./lib/goodies/familles";
 import { ACHATS_SLUGS, CONFIGURATEUR_SLUGS, GOODIES_PAGE_SLUGS, GUIDE_SLUGS, POLE_SLUGS } from "./lib/pole-slugs";
 import { RAYON_SLUGS } from "./lib/rayon-slugs";
 
@@ -39,7 +40,7 @@ const GUIDE_SET = {
  * Avec Cache Components, la page rayon diffuse sa coquille avant `notFound()` : une URL de rayon
  * inconnue répondrait 200 à sa première visite. On la renvoie vers la route attrape-tout, qui répond 404.
  */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const match = pathname.match(/^(?:\/(en))?\/sourcing\/([^/]+)\/?$/);
   if (match) {
@@ -59,6 +60,26 @@ export default function proxy(request: NextRequest) {
     const locale = pathname.startsWith("/en/") ? "en" : "fr";
     // Trois segments après « catalogue » : aucune route ne correspond, la route attrape-tout répond 404.
     return notFound(request, locale, "entreprises/catalogue/introuvable", "introuvable");
+  }
+  // Phase 2 : famille ou objet inconnu → 404 ; fiche demandée avec une autre famille que la sienne → 308 vers l'adresse
+  // canonique. Plateforme injoignable : la page s'en charge.
+  const catalogue = PLATFORM_ON ? pathname.match(/^(\/en\/business|\/entreprises)\/catalogue\/([^/]+)(?:\/([^/]+))?\/?$/) : null;
+  if (catalogue) {
+    const table = await catalogueTable();
+    const famille = decodeURIComponent(catalogue[2]);
+    const objet = catalogue[3] ? decodeURIComponent(catalogue[3]) : null;
+    const locale = catalogue[1] === "/en/business" ? "en" : "fr";
+    if (table && objet) {
+      const family = table.objects.get(objet);
+      if (!family) return notFound(request, locale, "entreprises/catalogue/introuvable", "introuvable");
+      if (family !== famille) {
+        const url = request.nextUrl.clone();
+        url.pathname = `${catalogue[1]}/catalogue/${family}/${catalogue[3]}`;
+        return NextResponse.redirect(url, 308);
+      }
+    } else if (table && !table.families.has(famille)) {
+      return notFound(request, locale, "entreprises/catalogue/introuvable", "introuvable");
+    }
   }
   // Guides : seulement ceux qui sont publiés.
   const guide = pathname.match(/^(?:\/(en))?\/guides\/([^/]+)\/?$/);

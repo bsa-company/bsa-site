@@ -5,7 +5,7 @@ import { SimpleHero, entreprisesCrumbs } from "@/components/goodies/blocs";
 import { MaSelection } from "@/components/goodies/ma-selection";
 import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { ScopedIntl } from "@/components/ui/scoped-intl";
-import { getCatalogue, listedObjects } from "@/lib/goodies/catalogue";
+import { getCatalogue } from "@/lib/goodies/catalogue";
 import { devisEntreprisesHref } from "@/lib/rayons";
 import { pageMetadata } from "@/lib/seo";
 
@@ -34,7 +34,7 @@ export default async function MaSelectionPage() {
       <section data-theme="clair" aria-label={t("title")} className="pb-(--section-y)">
         <div className="container-bsa max-w-[64rem]">
           <ScopedIntl namespaces={["selection"]}>
-            <MaSelection publishedRefs={catalogue ? listedObjects(catalogue).map((object) => object.ref) : null} />
+            <MaSelection publishedRefs={catalogue ? catalogue.objects.map((object) => object.ref) : null} />
           </ScopedIntl>
         </div>
       </section>

@@ -24,6 +24,7 @@ import {
   type Values,
 } from "@/lib/demande/regles";
 import { checkAttachment, extensionOf, LOGO_FORMATS, LOGO_MAX_BYTES } from "@/lib/formulaires/fichier";
+import { getCatalogue } from "@/lib/goodies/catalogue";
 import { PLATFORM_ON, PRIVACY_NOTICE_VERSION } from "@/lib/goodies/config";
 import { MIN_DELAY_MS } from "@/lib/formulaires/envoi";
 
@@ -181,8 +182,16 @@ export async function handleDemande(request: Request): Promise<Outcome> {
     }
   }
 
-  // Résumé (sélection, pack, objet).
-  const items = parseItems(text(form, "items", 20_000));
+  // Résumé (sélection, pack, objet). Phase 2 : les lignes qui ne sont plus au catalogue ne partent pas (B5.1), même si la
+  // page affichée datait d'avant la dépublication.
+  let items = parseItems(text(form, "items", 20_000));
+  if (PLATFORM_ON && Array.isArray(items) && items.length) {
+    const catalogue = await getCatalogue().catch(() => null);
+    if (catalogue) {
+      const published = new Set(catalogue.objects.map((object) => object.ref));
+      items = items.filter((item) => published.has(item.ref));
+    }
+  }
   const pack = parsePack(text(form, "pack", 20_000));
   if (items === "invalide" || pack === "invalide") {
     errors.push({ field: "summary", message: message(lang, { key: "summary" }) });

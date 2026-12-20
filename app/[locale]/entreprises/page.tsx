@@ -71,7 +71,7 @@ export default async function EntreprisesPage() {
               types={SELECTOR_TYPES}
               typeInitial="devis"
               readsSummary
-              publishedRefs={catalogue ? listedObjects(catalogue).map((object) => object.ref) : null}
+              publishedRefs={catalogue ? catalogue.objects.map((object) => object.ref) : null}
             />
           </ScopedIntl>
         )}
