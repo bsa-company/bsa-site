@@ -115,113 +115,115 @@ export function EcranCommande({
 
   return (
     <div className={cn(conteneur, "pb-16 pt-8 md:pt-12")}>
-      <h1 tabIndex={-1} className={titre}>
-        Vérifiez et commandez
-      </h1>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
-        <section
-          aria-labelledby="titre-recapitulatif"
-          className="self-start lg:sticky lg:top-6 lg:order-2 lg:max-h-[calc(100svh-48px)] lg:overflow-y-auto"
-        >
-          <h2 id="titre-recapitulatif" className="font-sans text-[1.125rem] font-semibold">
-            Votre commande
-          </h2>
-          <Recapitulatif lignes={lignes} totaux={totaux} />
-        </section>
-
-        <form
-          ref={formulaire}
-          noValidate
-          aria-label="Vos coordonnées"
-          onSubmit={(evenement) => {
-            evenement.preventDefault();
-            envoyer("En ligne");
-          }}
-        >
-          <fieldset disabled={envoi} className="grid gap-x-4 gap-y-2 min-[640px]:grid-cols-2">
-            <legend className="sr-only">Vos coordonnées</legend>
-            <p className="mb-3 type-small text-gris-600 min-[640px]:col-span-2">Les champs marqués * sont obligatoires.</p>
-            {CHAMPS.map(champ)}
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 min-[640px]:col-span-2">
-              <input
-                type="checkbox"
-                name="facturationDifferente"
-                checked={coordonnees.facturationDifferente}
-                onChange={(evenement) => changer("facturationDifferente", evenement.target.checked)}
-                className="size-5 shrink-0 accent-noir"
-              />
-              Adresse de facturation différente
-            </label>
-            {coordonnees.facturationDifferente && FACTURATION.map(champ)}
-            <div className="mt-2 min-[640px]:col-span-2">
-              <label htmlFor="champ-observations" className={labelClass}>
-                Observations
-              </label>
-              <textarea
-                id="champ-observations"
-                name="observations"
-                rows={3}
-                maxLength={500}
-                value={coordonnees.observations}
-                onChange={(evenement) => changer("observations", evenement.target.value)}
-                aria-describedby="aide-observations"
-                className={cn(controlClass, "block min-h-24 py-3")}
-              />
-              <p id="aide-observations" className="pt-1 type-small text-gris-600">
-                500 caractères maximum
-              </p>
-            </div>
-            {/* Champ piège, comme sur les autres formulaires du site : invisible, un robot le remplit. */}
-            <div aria-hidden="true" className="sr-only">
-              <label>
-                Ne pas remplir
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={piege} onChange={(evenement) => setPiege(evenement.target.value)} />
-              </label>
-            </div>
-          </fieldset>
-
-          <div ref={alerte} tabIndex={-1} role="alert" className="outline-none">
-            {avis && <p className="mt-6 rounded-field border border-noir p-4 font-semibold">{avis}</p>}
-            {etat === "echec" && (
-              <div className="mt-6 rounded-field border border-erreur p-4">
-                <p className="font-semibold text-erreur">
-                  La commande n&apos;a pas pu être confirmée. Réessayez, ou appelez le <LienTelephone />
-                </p>
-                <Button type="button" variant="secondaire" className="mt-3" onClick={() => envoyer(voulu)}>
-                  Réessayer
-                </Button>
-              </div>
-            )}
-          </div>
-
-          <p className="mt-6 type-small">
-            En cliquant sur Commander, vous passez une commande ferme au nom de votre société.{" "}
-            <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className={lien}>
-              Confidentialité
-            </a>
-          </p>
-          <Button type="submit" disabled={envoi} className="mt-3 h-[52px] w-full md:h-[52px]">
-            {envoi && voulu === "En ligne" ? "Envoi en cours…" : "Commander"}
-          </Button>
-          <Button
-            type="button"
-            variant="secondaire"
-            disabled={envoi}
-            onClick={() => envoyer("Bon à signer")}
-            className="mt-3 h-auto min-h-[52px] w-full whitespace-normal bg-white py-2 leading-5 md:h-auto"
+      <div className="mx-auto max-w-[1080px]">
+        <h1 tabIndex={-1} className={titre}>
+          Vérifiez et commandez
+        </h1>
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
+          <section
+            aria-labelledby="titre-recapitulatif"
+            className="self-start lg:sticky lg:top-6 lg:order-2 lg:max-h-[calc(100svh-48px)] lg:overflow-y-auto"
           >
-            {envoi && voulu === "Bon à signer" ? "Envoi en cours…" : "Je préfère un bon de commande à signer"}
-          </Button>
-          <p className="mt-2 type-small text-gris-600">
-            Avec le bon à signer, votre commande n&apos;est validée qu&apos;à la réception du bon signé.
-          </p>
-          <p role="status" className="sr-only">
-            {envoi ? "Envoi en cours" : ""}
-          </p>
-          <button type="button" onClick={onModifier} disabled={envoi} className={cn("mt-3 min-h-11 font-semibold", lien)}>
-            Modifier les quantités
-          </button>
-        </form>
+            <h2 id="titre-recapitulatif" className="font-sans text-[1.125rem] font-semibold">
+              Votre commande
+            </h2>
+            <Recapitulatif lignes={lignes} totaux={totaux} />
+          </section>
+
+          <form
+            ref={formulaire}
+            noValidate
+            aria-label="Vos coordonnées"
+            onSubmit={(evenement) => {
+              evenement.preventDefault();
+              envoyer("En ligne");
+            }}
+          >
+            <fieldset disabled={envoi} className="grid gap-x-4 gap-y-2 min-[640px]:grid-cols-2">
+              <legend className="sr-only">Vos coordonnées</legend>
+              <p className="mb-3 type-small text-gris-600 min-[640px]:col-span-2">Les champs marqués * sont obligatoires.</p>
+              {CHAMPS.map(champ)}
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 min-[640px]:col-span-2">
+                <input
+                  type="checkbox"
+                  name="facturationDifferente"
+                  checked={coordonnees.facturationDifferente}
+                  onChange={(evenement) => changer("facturationDifferente", evenement.target.checked)}
+                  className="size-5 shrink-0 accent-noir"
+                />
+                Adresse de facturation différente
+              </label>
+              {coordonnees.facturationDifferente && FACTURATION.map(champ)}
+              <div className="mt-2 min-[640px]:col-span-2">
+                <label htmlFor="champ-observations" className={labelClass}>
+                  Observations
+                </label>
+                <textarea
+                  id="champ-observations"
+                  name="observations"
+                  rows={3}
+                  maxLength={500}
+                  value={coordonnees.observations}
+                  onChange={(evenement) => changer("observations", evenement.target.value)}
+                  aria-describedby="aide-observations"
+                  className={cn(controlClass, "block min-h-24 py-3")}
+                />
+                <p id="aide-observations" className="pt-1 type-small text-gris-600">
+                  500 caractères maximum
+                </p>
+              </div>
+              {/* Champ piège, comme sur les autres formulaires du site : invisible, un robot le remplit. */}
+              <div aria-hidden="true" className="sr-only">
+                <label>
+                  Ne pas remplir
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" value={piege} onChange={(evenement) => setPiege(evenement.target.value)} />
+                </label>
+              </div>
+            </fieldset>
+
+            <div ref={alerte} tabIndex={-1} role="alert" className="outline-none">
+              {avis && <p className="mt-6 rounded-field border border-noir p-4 font-semibold">{avis}</p>}
+              {etat === "echec" && (
+                <div className="mt-6 rounded-field border border-erreur p-4">
+                  <p className="font-semibold text-erreur">
+                    La commande n&apos;a pas pu être confirmée. Réessayez, ou appelez le <LienTelephone />
+                  </p>
+                  <Button type="button" variant="secondaire" className="mt-3" onClick={() => envoyer(voulu)}>
+                    Réessayer
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            <p className="mt-6 type-small">
+              En cliquant sur Commander, vous passez une commande ferme au nom de votre société.{" "}
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className={lien}>
+                Confidentialité
+              </a>
+            </p>
+            <Button type="submit" disabled={envoi} className="mt-3 h-[52px] w-full md:h-[52px]">
+              {envoi && voulu === "En ligne" ? "Envoi en cours…" : "Commander"}
+            </Button>
+            <Button
+              type="button"
+              variant="secondaire"
+              disabled={envoi}
+              onClick={() => envoyer("Bon à signer")}
+              className="mt-3 h-auto min-h-[52px] w-full whitespace-normal bg-white py-2 leading-5 md:h-auto"
+            >
+              {envoi && voulu === "Bon à signer" ? "Envoi en cours…" : "Je préfère un bon de commande à signer"}
+            </Button>
+            <p className="mt-2 type-small text-gris-600">
+              Avec le bon à signer, votre commande n&apos;est validée qu&apos;à la réception du bon signé.
+            </p>
+            <p role="status" className="sr-only">
+              {envoi ? "Envoi en cours" : ""}
+            </p>
+            <button type="button" onClick={onModifier} disabled={envoi} className={cn("mt-3 min-h-11 font-semibold", lien)}>
+              Modifier les quantités
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

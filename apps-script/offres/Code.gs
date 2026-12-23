@@ -46,6 +46,9 @@ var A_TRAITER = ["À confirmer", "En attente de signature"];
 var SUITES_OFFRE = { "Brouillon": ["Ouverte"], "Ouverte": ["Fermée"], "Fermée": ["Ouverte"] };
 /** Commandes montrées dans /gestion : les plus récentes. */
 var COMMANDES_LUES_MAX = 1000;
+/** Commandes les plus récentes envoyées avec leur détail, et lignes lues pour elles. */
+var COMPLETES_MAX = 50;
+var LIGNES_LUES_MAX = 2000;
 var EXPEDITEUR = "Raphael Ayache - BSA Company";
 var REPONSE = "raphael@bsa-company.com"; // adresse publique, déjà affichée sur la page des offres
 /** Connexion à /gestion : 8 essais ratés en 15 minutes par adresse. */
@@ -545,20 +548,22 @@ function lireOffre(idOffre, codeMagasin) {
   return { ok: true, offre: offre, magasin: codeMagasin ? chercherMagasin_(classeur, codeMagasin) : null };
 }
 
+function ligneDeCommande_(ligne) {
+  return {
+    id: lireTexte_(ligne.id),
+    nom: lireTexte_(ligne.nom),
+    piecesParCarton: lireEntier_(ligne.piecesParCarton),
+    prixPiece: lireEntier_(ligne.prixPiece),
+    tva: lireTva_(ligne.tva),
+    paiement: lireTexte_(ligne.paiement),
+    cartons: lireEntier_(ligne.cartons),
+  };
+}
+
 /** Lignes d'une commande, relues dans le Sheet. */
 function lignesDeCommande_(classeur, numero) {
   var feuille = onglet_(classeur, "Lignes");
-  return lireLignes_(feuille, "Lignes", trouverLignes_(feuille, "Lignes", "numero", numero)).map(function (ligne) {
-    return {
-      id: lireTexte_(ligne.id),
-      nom: lireTexte_(ligne.nom),
-      piecesParCarton: lireEntier_(ligne.piecesParCarton),
-      prixPiece: lireEntier_(ligne.prixPiece),
-      tva: lireTva_(ligne.tva),
-      paiement: lireTexte_(ligne.paiement),
-      cartons: lireEntier_(ligne.cartons),
-    };
-  });
+  return lireLignes_(feuille, "Lignes", trouverLignes_(feuille, "Lignes", "numero", numero)).map(ligneDeCommande_);
 }
 
 /** Numéro suivant de l'année : CMD-AAAA-NNNN. */
@@ -960,21 +965,49 @@ function resumeCommande_(ligne) {
   };
 }
 
+/**
+ * Commandes complètes, en une seule lecture de « Lignes » : leur détail s'ouvre sans nouvel appel. Une commande dont les
+ * lignes ne sont pas toutes parmi les dernières lues est laissée de côté (le site la lira seule).
+ */
+function commandesCompletes_(classeur, commandes) {
+  if (!commandes.length) return [];
+  var parNumero = {};
+  toutLire_(classeur, "Lignes", LIGNES_LUES_MAX).forEach(function (ligne) {
+    var numero = lireTexte_(ligne.numero);
+    (parNumero[numero] = parNumero[numero] || []).push(ligneDeCommande_(ligne));
+  });
+  return commandes
+    .map(function (ligne) {
+      return completer_(ligne, parNumero[lireTexte_(ligne.numero)] || []);
+    })
+    .filter(function (commande) {
+      var cartons = commande.lignes.reduce(function (total, ligne) {
+        return total + ligne.cartons;
+      }, 0);
+      return commande.lignes.length > 0 && cartons === commande.cartons;
+    });
+}
+
 /** Les commandes les plus récentes, de la dernière à la plus ancienne. */
 function lireCommandes() {
   var classeur = classeur_();
   var lues = toutLire_(classeur, "Commandes", COMMANDES_LUES_MAX);
-  var commandes = lues
+  var valides = lues
     .filter(function (ligne) {
       return SUITES_COMMANDE[lireTexte_(ligne.statut)] && lireTexte_(ligne.numero);
     })
-    .map(resumeCommande_)
     .reverse();
+  var commandes = valides.map(resumeCommande_);
   var aTraiter = lues.filter(function (ligne) {
     return A_TRAITER.indexOf(lireTexte_(ligne.statut)) >= 0;
   }).length;
   // Plus de commandes que la liste n'en montre : on compte aussi les plus anciennes.
-  return { ok: true, commandes: commandes, aTraiter: lues.length < COMMANDES_LUES_MAX ? aTraiter : nombreATraiter_(classeur) };
+  return {
+    ok: true,
+    commandes: commandes,
+    aTraiter: lues.length < COMMANDES_LUES_MAX ? aTraiter : nombreATraiter_(classeur),
+    completes: commandesCompletes_(classeur, valides.slice(0, COMPLETES_MAX)),
+  };
 }
 
 function chercherCommande_(classeur, numero) {

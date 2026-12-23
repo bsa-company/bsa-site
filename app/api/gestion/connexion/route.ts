@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import {
   accesConfigure, cleDEssai, COOKIE, memeOrigine, motDePasseJuste, reglagesCookie, repondre, valeurDeSession,
 } from "@/lib/offres/acces";
+import { apres } from "@/lib/offres/cache";
+import { prechauffer } from "@/lib/offres/donnees";
 import { stockage } from "@/lib/offres/stockage";
 
 /**
@@ -30,7 +32,8 @@ export async function POST(requete: Request) {
     if (await stockage.compterEssai(cle)) return repondre(INCORRECT, 401);
     if (!(await motDePasseJuste(motDePasse))) return repondre(INCORRECT, 401);
     (await cookies()).set(COOKIE, valeurDeSession(), reglagesCookie);
-    await stockage.effacerEssais(cle).catch(() => {});
+    apres(() => stockage.effacerEssais(cle));
+    prechauffer();
     return repondre({ ok: true });
   } catch {
     return repondre({ ok: false, erreur: "serveur" }, 502);

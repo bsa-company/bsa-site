@@ -31,6 +31,16 @@ export function memoireLocale(): boolean {
   }
 }
 
+/**
+ * Préfixe des noms du cache (cache.ts). Vide en ligne. Avec le faux script, il change à chaque remise à zéro : le cache
+ * d'un test n'est jamais relu par le suivant.
+ */
+export async function generationMemoire(): Promise<string> {
+  const url = process.env.OFFRES_MEMOIRE_URL;
+  if (process.env.OFFRES_STOCKAGE !== "memoire" || !url || !memoireLocale()) return "";
+  return fetch(new URL("/__generation", url), { cache: "no-store" }).then((reponse) => reponse.text(), () => "");
+}
+
 export async function appelerMemoire(corps: Record<string, unknown>, delai: number): Promise<unknown> {
   const url = process.env.OFFRES_MEMOIRE_URL;
   if (url && !memoireLocale()) throw new Error("OFFRES_MEMOIRE_URL : localhost seulement");

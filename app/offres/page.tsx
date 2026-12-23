@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Boutique } from "@/components/offres/boutique";
 import { Chargement, EnTete, OffreTerminee, PageReservee } from "@/components/offres/cadre";
 import { OffresIndisponibles } from "@/components/offres/reessayer";
-import { lireMagasin, lireOffreEnCache } from "@/lib/offres/stockage";
+import { lireMagasin, lireOffre } from "@/lib/offres/donnees";
 import { CODE_RE, type Magasin, type Offre } from "@/lib/offres/types";
 
 /** /offres?o=ID_OFFRE&m=CODE_MAGASIN : lien personnel reçu par un magasin. */
@@ -29,8 +29,11 @@ async function Contenu({ searchParams }: Pick<PageProps<"/offres">, "searchParam
   await connection();
   let offre: Offre | null;
   let magasin: Magasin | null;
+  let perime: boolean;
   try {
-    [offre, magasin] = await Promise.all([lireOffreEnCache(o), lireMagasin(m)]);
+    const lus = await Promise.all([lireOffre(o), lireMagasin(m)]);
+    [offre, magasin] = [lus[0].valeur, lus[1].valeur];
+    perime = lus.some((lu) => lu.perime);
   } catch {
     return (
       <>
@@ -49,7 +52,7 @@ async function Contenu({ searchParams }: Pick<PageProps<"/offres">, "searchParam
       ) : offre.produits.length === 0 ? (
         <OffresIndisponibles />
       ) : (
-        <Boutique idOffre={o} codeMagasin={m} produitsRecus={offre.produits} magasin={magasin} />
+        <Boutique idOffre={o} codeMagasin={m} produitsRecus={offre.produits} magasin={magasin} perime={perime} />
       )}
     </>
   );

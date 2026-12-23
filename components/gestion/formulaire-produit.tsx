@@ -1,39 +1,25 @@
 "use client";
 
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
-import { conteneur, lien, titre } from "@/components/offres/cadre";
+import { lien, titre } from "@/components/offres/cadre";
 import { ecartConseille, MODES_PAIEMENT, TAUX_TVA, type ModePaiement, type TauxTva } from "@/lib/offres/calcul";
 import { euros, pourcentage } from "@/lib/offres/format";
-import { erreursDeSaisie, LIMITES, nombresDe, produitDe, type ErreursSaisie, type Saisie } from "@/lib/offres/schema-gestion";
+import { erreursDeSaisie, LIMITES, nombresDe, produitDe, SAISIE_VIDE, saisieDe, type ErreursSaisie, type Saisie } from "@/lib/offres/schema-gestion";
 import { cn } from "@/lib/utils";
+import { garderBrouillon, lireBrouillon } from "./brouillons";
+import { Attente, conteneur, Neuf } from "./cadre";
 import { ChampPhoto } from "./champ-photo";
-import { ecrire, useNavigateur } from "./client";
+import { useNavigateur } from "./client";
+import { enAttenteDe, enregistrerProduit, oublierEchec, useDonnees, useListes } from "./donnees";
 import { Fenetre } from "./fenetre";
 import { useGarde } from "./garde";
-import { allerA, Lien } from "./lien";
+import { Lien } from "./lien";
+import { Introuvable, Recharger } from "./recharger";
 
-type Brouillon = { id: string; saisie: Saisie };
 type ChampTexte = "nom" | "prixPiece" | "piecesParCarton" | "minimum" | "prixConseille";
-
-const nomBrouillon = (id: string | null) => `bsa:gestion:produit:v1:${id ?? "nouveau"}`;
-function lireBrouillon(id: string | null, vide: Saisie): Brouillon | null {
-  try {
-    const lu = JSON.parse(window.sessionStorage.getItem(nomBrouillon(id)) ?? "null") as Brouillon | null;
-    return lu?.id && lu.saisie ? { id: lu.id, saisie: { ...vide, ...lu.saisie } } : null;
-  } catch {
-    return null;
-  }
-}
-function garderBrouillon(id: string | null, brouillon: Brouillon | null) {
-  try {
-    if (brouillon) window.sessionStorage.setItem(nomBrouillon(id), JSON.stringify(brouillon));
-    else window.sessionStorage.removeItem(nomBrouillon(id));
-  } catch {
-    // Stockage refusé : la saisie reste dans la page.
-  }
-}
 
 /** Identifiant choisi ici, une fois : un double appui ou un envoi rejoué ne crée qu'un produit. */
 const nouvelIdentifiant = () => {
@@ -41,12 +27,81 @@ const nouvelIdentifiant = () => {
   return Array.from(crypto.getRandomValues(new Uint8Array(20)), (octet) => signes[octet % 32]).join("");
 };
 
-/** `id` null : nouveau produit. Le brouillon de l'onglet n'est lu que dans le navigateur. */
-export function FormulaireProduit(proprietes: { id: string | null; enregistre: Saisie }) {
-  return useNavigateur() ? <Formulaire {...proprietes} /> : <div className="min-h-svh" aria-busy="true" />;
+/** Le brouillon de l'onglet n'est lu que dans le navigateur : le serveur rend le squelette. */
+export function NouveauProduit() {
+  useListes(null);
+  return useNavigateur() ? (
+    <Neuf>
+      <Formulaire id={null} connu={SAISIE_VIDE} />
+    </Neuf>
+  ) : (
+    <SqueletteFormulaire titrePage="Ajouter un produit" />
+  );
 }
 
-function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre: Saisie }) {
+export function ModifierProduit() {
+  const { id } = useParams<{ id: string }>();
+  useListes("gestion");
+  const navigateur = useNavigateur();
+  const { produits, pannes } = useDonnees();
+  const produit = produits?.find((p) => p.id === id);
+  // Ajout refusé par le réseau : le Google Sheet ne connaît pas ce produit, sa saisie est dans l'onglet.
+  const [jamaisEnregistre] = useState(() => (typeof window === "undefined" ? false : Boolean(lireBrouillon(id, SAISIE_VIDE)?.nouveau)));
+  if (navigateur && (produit || (produits && jamaisEnregistre))) {
+    return (
+      <Neuf key={id}>
+        <Formulaire id={id} connu={produit ? saisieDe(produit) : SAISIE_VIDE} ajout={!produit} />
+      </Neuf>
+    );
+  }
+  if (produits) return <Introuvable>Ce produit est introuvable.</Introuvable>;
+  return pannes.gestion ? <Recharger /> : <SqueletteFormulaire titrePage="Modifier le produit" />;
+}
+
+const Retour = () => (
+  <Lien href="/gestion" className={cn("inline-flex min-h-11 items-center type-small font-semibold", lien)}>
+    Retour à la liste
+  </Lien>
+);
+
+export function SqueletteFormulaire({ titrePage }: { titrePage: string }) {
+  const champ = (
+    <div>
+      <Attente className="mb-2 h-5 w-32" />
+      <Attente className="h-12 w-full rounded-field" />
+      <div className="h-6" />
+    </div>
+  );
+  return (
+    <main className={cn(conteneur, "pb-12 pt-6 md:pt-10")} aria-busy="true">
+      <div className="mx-auto max-w-[720px]">
+        <Retour />
+        <h1 className={cn(titre, "mt-1")}>{titrePage}</h1>
+        <p role="status" className="sr-only">
+          Chargement du formulaire
+        </p>
+        <div aria-hidden="true" className="mt-6">
+          <p className="mb-4 type-small text-gris-600">Les champs marqués * sont obligatoires.</p>
+          <p className={labelClass}>Photo principale&nbsp;*</p>
+          <div className="aspect-[4/3] w-full rounded-card bg-[#f7f7f6]" />
+          <div className="h-6" />
+          <div className="mt-3">{champ}</div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            {champ}
+            {champ}
+            {champ}
+            {champ}
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+/** `ajout` : produit que le Google Sheet ne connaît pas encore. */
+function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: string | null; connu: Saisie; ajout?: boolean }) {
+  const routeur = useRouter();
+  const [enregistre, setEnregistre] = useState(connu);
   const [depart] = useState(() => lireBrouillon(idConnu, enregistre));
   const [id] = useState(() => idConnu ?? depart?.id ?? nouvelIdentifiant());
   const [saisie, setSaisie] = useState<Saisie>(depart?.saisie ?? enregistre);
@@ -55,14 +110,23 @@ function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre
   const [occupees, setOccupees] = useState<Record<string, boolean>>({});
   const [envoi, setEnvoi] = useState(false);
   const [message, setMessage] = useState("");
+  /** Produit confié à la file d'écriture : ce formulaire ne touche plus à sa copie de secours. */
   const enCours = useRef(false);
   const formulaire = useRef<HTMLFormElement>(null);
   const fiche = useRef<HTMLFormElement>(null);
 
   const modifie = JSON.stringify(saisie) !== JSON.stringify(enregistre);
+  // Version plus récente reçue pendant qu'on regarde : elle remplace une saisie intacte, jamais une saisie commencée.
+  if (JSON.stringify(connu) !== JSON.stringify(enregistre) && !envoi) {
+    setEnregistre(connu);
+    if (!modifie) setSaisie(connu);
+  }
   useEffect(() => {
-    garderBrouillon(idConnu, modifie ? { id, saisie } : null);
-  }, [idConnu, id, saisie, modifie]);
+    if (enCours.current) return;
+    if (modifie) garderBrouillon(idConnu, { id, saisie, nouveau: ajout });
+    // Un enregistrement encore en route garde sa copie de secours.
+    else if (!enAttenteDe(id)) garderBrouillon(idConnu, null);
+  }, [idConnu, id, saisie, modifie, ajout]);
   const garde = useGarde(modifie && !envoi, () => garderBrouillon(idConnu, null));
 
   // Une photo envoyée arrive après d'autres frappes : toujours partir de la saisie du moment.
@@ -89,25 +153,17 @@ function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre
     else setMessage("Un texte est trop long. Raccourcissez-le, puis réessayez.");
     return null;
   };
-  const enregistrer = async () => {
+  /** La liste montre le produit tout de suite. L'écriture suit ; si elle échoue, la liste propose de reprendre la saisie. */
+  const enregistrer = () => {
     if (enCours.current) return;
     const produit = verifier();
     if (!produit) return;
     enCours.current = true;
     setEnvoi(true);
-    setMessage("");
-    const reponse = await ecrire("/api/gestion/produits", { action: "enregistrer", nouveau: idConnu === null, produit });
-    if (reponse.ok) {
-      garderBrouillon(idConnu, null);
-      return allerA("/gestion", { remplacer: true });
-    }
-    enCours.current = false;
-    setEnvoi(false);
-    setMessage(
-      reponse.erreur === "produit_inconnu"
-        ? "Ce produit n'existe plus dans le Google Sheet."
-        : "Le produit n'a pas été enregistré. Votre saisie est gardée. Réessayez.",
-    );
+    garderBrouillon(idConnu, null);
+    garderBrouillon(id, { id, saisie, nouveau: ajout });
+    enregistrerProduit(produit, ajout);
+    routeur.replace("/gestion");
   };
   const voirLaFiche = () => {
     const produit = verifier();
@@ -184,11 +240,9 @@ function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre
 
   return (
     <main className={cn(conteneur, "pb-12 pt-6 md:pt-10")}>
-      <div className="max-w-[640px]">
-        <Lien href="/gestion" className={cn("inline-flex min-h-11 items-center type-small font-semibold", lien)}>
-          Retour à la liste
-        </Lien>
-        <h1 className={cn(titre, "mt-1")}>{idConnu ? "Modifier le produit" : "Ajouter un produit"}</h1>
+      <div className="mx-auto max-w-[720px]">
+        <Retour />
+        <h1 className={cn(titre, "mt-1")}>{ajout ? "Ajouter un produit" : "Modifier le produit"}</h1>
         {retrouve && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 rounded-field bg-gris-100 px-4 py-1">
             <p className="py-2 type-small">Votre saisie non enregistrée a été retrouvée.</p>
@@ -199,6 +253,7 @@ function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre
                 setSaisie(enregistre);
                 setErreurs({});
                 setRetrouve(false);
+                oublierEchec(id);
               }}
             >
               L&apos;effacer

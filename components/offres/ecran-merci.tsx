@@ -5,15 +5,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { calculerTotaux } from "@/lib/offres/calcul";
 import type { Session } from "@/lib/offres/session";
 import { cn } from "@/lib/utils";
-import { conteneur, lien, LienEmail, LienTelephone, titre } from "./cadre";
+import { colonne, conteneur, lien, LienEmail, LienTelephone, titre } from "./cadre";
 import { Recapitulatif } from "./recapitulatif";
 
 /** Le mail part après l'enregistrement : quelques questions espacées, puis on n'en parle plus. */
 const ATTENTES_MS = [3000, 5000, 8000, 12_000, 20_000];
 
-/** Vrai seulement quand l'envoi du bon au magasin a réussi. */
-function useBonEnvoye(numero: string, jeton: string): boolean {
-  const [envoye, setEnvoye] = useState(false);
+/** Vrai si le mail n'a pas pu partir : on ne laisse pas le magasin l'attendre. */
+function useMailEnEchec(numero: string, jeton: string): boolean {
+  const [echec, setEchec] = useState(false);
   useEffect(() => {
     let minuteur = 0;
     let essai = 0;
@@ -23,24 +23,24 @@ function useBonEnvoye(numero: string, jeton: string): boolean {
           .then((reponse) => reponse.json())
           .then((corps) => corps.mail as string | undefined)
           .catch(() => "");
-        if (mail === "Envoyé") setEnvoye(true);
-        else if (mail !== "Échec" && ++essai < ATTENTES_MS.length) demander();
+        if (mail === "Échec") setEchec(true);
+        else if (mail !== "Envoyé" && ++essai < ATTENTES_MS.length) demander();
       }, ATTENTES_MS[essai]);
     };
     demander();
     return () => window.clearTimeout(minuteur);
   }, [numero, jeton]);
-  return envoye;
+  return echec;
 }
 
 /** Écran 3 : affiché seulement après la réponse positive du serveur. */
 export function EcranMerci({ commande, onRetour }: { commande: NonNullable<Session["merci"]>; onRetour: () => void }) {
   const { numero, jeton, type } = commande;
-  const envoye = useBonEnvoye(numero, jeton);
+  const echec = useMailEnEchec(numero, jeton);
   const aSigner = type === "Bon à signer";
   return (
     <div className={cn(conteneur, "pb-16 pt-8 md:pt-12")}>
-      <div className="max-w-[640px]">
+      <div className={colonne}>
         <h1 tabIndex={-1} className={titre}>
           {aSigner ? "Votre bon de commande est prêt" : "Merci, votre commande est enregistrée"}
         </h1>
@@ -63,7 +63,9 @@ export function EcranMerci({ commande, onRetour }: { commande: NonNullable<Sessi
           Télécharger le bon de commande
         </a>
         <p role="status" className="mt-2 min-h-6 type-small text-gris-600">
-          {envoye && "Il vous a aussi été envoyé par mail."}
+          {echec
+            ? "Le mail n'a pas pu partir. Téléchargez votre bon de commande ici."
+            : "Vous allez recevoir votre bon de commande par mail."}
         </p>
         <p className="mt-2 text-gris-600">
           {!aSigner && <>Raphael Ayache vous confirme la livraison rapidement. </>}Une question&nbsp;? <LienTelephone /> ou{" "}

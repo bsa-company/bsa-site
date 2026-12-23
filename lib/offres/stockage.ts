@@ -1,5 +1,4 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { MODES_PAIEMENT, TAUX_TVA } from "./calcul";
 import type { DonneesCommande } from "./schema";
@@ -24,7 +23,7 @@ import {
 } from "./types";
 
 /**
- * Seul point d'accès aux données de la machine à offres. Tout passe par le script apps-script/offres/Code.gs :
+ * Appels au script de la machine à offres. Les pages et les routes passent par donnees.ts, qui y ajoute le cache. Tout passe par le script apps-script/offres/Code.gs :
  * - `OFFRES_STOCKAGE=memoire`, prioritaire sur tout le reste et toujours refusé sur Vercel : le script s'exécute en
  *   mémoire sur de faux services Google (stockage-memoire.ts). À poser pour TOUS les tests : `.env.local` désigne le vrai
  *   Sheet. Un build de production lancé sur l'ordinateur (mesures, tests) l'accepte avec OFFRES_MEMOIRE_URL sur localhost ;
@@ -34,7 +33,11 @@ import {
  */
 export type LectureOffre = { offre: Offre | null; magasin: Magasin | null };
 export type ResultatCommande =
-  | { ok: true; numero: string; type: TypeCommande; lignes: LigneCommande[]; mailMagasin: EtatMail; mailBsa: EtatMail }
+  | {
+      ok: true;
+      /** Complète, sauf avec un script d'avant (réponse courte). */
+      commande: CommandeComplete | { numero: string; type: TypeCommande; lignes: LigneCommande[]; mailMagasin: EtatMail; mailBsa: EtatMail };
+    }
   | { ok: false; erreur: "montants"; produits: ProduitOffre[] }
   | { ok: false; erreur: Exclude<RaisonRefus, "montants" | "serveur"> };
 export type Photo = { type: string; octets: Uint8Array<ArrayBuffer> };
@@ -97,20 +100,6 @@ const lignesSchema = z
     }),
   )
   .min(1);
-const commandeSchema = z.union([
-  z.object({
-    ok: z.literal(true),
-    commande: z.object({
-      numero: z.string().min(1),
-      type: typeCommande.default("En ligne"),
-      mailMagasin: etatMail.default(""),
-      mailBsa: etatMail.default(""),
-      lignes: lignesSchema,
-    }),
-  }),
-  z.object({ ok: z.literal(false), erreur: z.literal("montants"), produits: z.array(produitSchema) }),
-  z.object({ ok: z.literal(false), erreur: z.enum(["invalide", "offre_fermee", "offre_inconnue", "magasin_inconnu"]) }),
-]);
 const photoSchema = z.union([
   z.object({ ok: z.literal(true), type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]), base64: texte }),
   z.object({ ok: z.literal(false), erreur: z.literal("photo") }),
@@ -131,26 +120,47 @@ const gestionSchema = z.object({
   illisibles: entier,
   aTraiter: entier,
 });
-const offreGestionSchema = avec({
-  offre: z.object({
-    id: texte, titre: texte, statut: z.enum(["Brouillon", "Ouverte", "Fermée"]), objet: texte, introduction: texte,
-    produits: z.array(produitSchema),
-  }),
+const offreGestion = z.object({
+  id: texte, titre: texte, statut: z.enum(["Brouillon", "Ouverte", "Fermée"]), objet: texte, introduction: texte,
+  produits: z.array(produitSchema),
 });
+const offreGestionSchema = avec({ offre: offreGestion });
 const resume = {
   numero: texte, date: texte.nullable(), magasin: texte, ville: texte, cartons: entier, totalHt: entier,
   statut: z.enum(STATUTS_COMMANDE), type: typeCommande,
 };
-const commandesSchema = z.object({ ok: z.literal(true), commandes: z.array(z.object(resume)), aTraiter: entier });
-const commandeCompleteSchema = avec({
-  commande: z.object({
-    ...resume, confirmeeLe: texte.nullable(), demo: z.boolean(), mailMagasin: etatMail, mailBsa: etatMail, lignes: lignesSchema,
-    coordonnees: z.object({
-      magasin: texte, societe: texte, siret: texte, contact: texte, telephone: texte, email: texte, adresse: texte, codePostal: texte,
-      ville: texte, facturationAdresse: texte, facturationCodePostal: texte, facturationVille: texte, observations: texte,
-    }),
+const complete = z.object({
+  ...resume, confirmeeLe: texte.nullable(), demo: z.boolean(), mailMagasin: etatMail, mailBsa: etatMail, lignes: lignesSchema,
+  coordonnees: z.object({
+    magasin: texte, societe: texte, siret: texte, contact: texte, telephone: texte, email: texte, adresse: texte, codePostal: texte,
+    ville: texte, facturationAdresse: texte, facturationCodePostal: texte, facturationVille: texte, observations: texte,
   }),
 });
+const commandesSchema = z.object({
+  ok: z.literal(true),
+  commandes: z.array(z.object(resume)),
+  aTraiter: entier,
+  // Détail des plus récentes. Absent d'un script d'avant ; une commande illisible n'empêche jamais la liste.
+  completes: z.array(complete.nullable().catch(null)).default([]).transform((toutes) => toutes.filter((c) => c !== null)),
+});
+const commandeCompleteSchema = avec({ commande: complete });
+const commandeSchema = z.union([
+  z.object({
+    ok: z.literal(true),
+    commande: z.union([
+      complete,
+      z.object({
+        numero: z.string().min(1),
+        type: typeCommande.default("En ligne"),
+        mailMagasin: etatMail.default(""),
+        mailBsa: etatMail.default(""),
+        lignes: lignesSchema,
+      }),
+    ]),
+  }),
+  z.object({ ok: z.literal(false), erreur: z.literal("montants"), produits: z.array(produitSchema) }),
+  z.object({ ok: z.literal(false), erreur: z.enum(["invalide", "offre_fermee", "offre_inconnue", "magasin_inconnu"]) }),
+]);
 
 function mode(): "memoire" | "script" {
   const developpement = process.env.NODE_ENV !== "production";
@@ -211,8 +221,7 @@ export const stockage = {
     return { offre, magasin };
   },
   async creerCommande(donnees: DonneesCommande): Promise<ResultatCommande> {
-    const reponse = await appeler(commandeSchema, "creerCommande", { donnees });
-    return reponse.ok ? { ok: true, ...reponse.commande } : reponse;
+    return appeler(commandeSchema, "creerCommande", { donnees });
   },
   /** `gestion` : ouvre aussi une photo qui vient d'être envoyée, avant l'enregistrement du produit. */
   async lirePhoto(idPhoto: string, gestion = false): Promise<Photo | null> {
@@ -233,19 +242,25 @@ export const stockage = {
     const reponse = await appeler(offreGestionSchema, "lireOffreGestion", { idOffre });
     return reponse.ok ? reponse.offre : null;
   },
-  creerOffre: (): Promise<(Fait & { id: string }) | Refus> => appeler(avec({ id: texte }), "creerOffre"),
+  /** `offre` : absente avec un script d'avant. */
+  creerOffre: (): Promise<(Fait & { id: string; offre?: OffreGestion }) | Refus> =>
+    appeler(avec({ id: texte, offre: offreGestion.optional() }), "creerOffre"),
   enregistrerTextes: (idOffre: string, objet: string, introduction: string): Promise<Fait | Refus> =>
     appeler(faitSchema, "enregistrerTextes", { idOffre, objet, introduction }),
   changerStatutOffre: (idOffre: string, de: StatutOffre, vers: StatutOffre): Promise<Fait | Refus> =>
     appeler(faitSchema, "changerStatutOffre", { idOffre, de, vers }),
 
-  lireCommandes: (): Promise<{ commandes: ResumeCommande[]; aTraiter: number }> => appeler(commandesSchema, "lireCommandes"),
+  lireCommandes: (): Promise<{ commandes: ResumeCommande[]; aTraiter: number; completes: CommandeComplete[] }> => appeler(commandesSchema, "lireCommandes"),
   async lireCommande(numero: string): Promise<CommandeComplete | null> {
     const reponse = await appeler(commandeCompleteSchema, "lireCommande", { numero });
     return reponse.ok ? reponse.commande : null;
   },
-  changerStatutCommande: (numero: string, de: StatutCommande, vers: StatutCommande): Promise<Fait | Refus> =>
-    appeler(faitSchema, "changerStatutCommande", { numero, de, vers }),
+  changerStatutCommande: (
+    numero: string,
+    de: StatutCommande,
+    vers: StatutCommande,
+  ): Promise<(Fait & { commande?: CommandeComplete }) | Refus> =>
+    appeler(avec({ commande: complete.optional() }), "changerStatutCommande", { numero, de, vers }),
 
   envoyerMailsCommande: (donnees: { numero: string; mails: MailCommande[]; pdf?: PieceJointe; forcer?: boolean }) =>
     appeler(avec({ mailMagasin: etatMail, mailBsa: etatMail }), "envoyerMailsCommande", { donnees }),
@@ -262,18 +277,3 @@ export const stockage = {
   },
   effacerEssais: (cle: string) => appeler(z.object({ ok: z.literal(true) }), "effacerEssais", { cle }),
 };
-
-export const etiquetteOffre = (idOffre: string) => `offre-${idOffre}`;
-
-/** Offre seule (aucune donnée de magasin), gardée 60 secondes au plus côté serveur. Une erreur n'est jamais gardée. */
-export async function lireOffreEnCache(idOffre: string): Promise<Offre | null> {
-  "use cache";
-  cacheLife({ stale: 30, revalidate: 30, expire: 60 });
-  cacheTag(etiquetteOffre(idOffre));
-  return (await stockage.lireOffre(idOffre, "")).offre;
-}
-
-/** Magasin : toujours lu en direct, jamais gardé. */
-export async function lireMagasin(codeMagasin: string): Promise<Magasin | null> {
-  return (await stockage.lireOffre("", codeMagasin)).magasin;
-}

@@ -1,10 +1,9 @@
-import { revalidateTag } from "next/cache";
-import { after } from "next/server";
 import { MIN_DELAY_MS } from "@/lib/formulaires/envoi";
+import { apres } from "@/lib/offres/cache";
+import { creerCommande, lireCommande, oublierOffre } from "@/lib/offres/donnees";
 import { envoyerMails } from "@/lib/offres/expedition";
 import { jetonDuBon } from "@/lib/offres/jetons";
 import { commandeSchema } from "@/lib/offres/schema";
-import { etiquetteOffre, stockage } from "@/lib/offres/stockage";
 import type { ReponseCommande } from "@/lib/offres/types";
 
 /**
@@ -12,7 +11,7 @@ import type { ReponseCommande } from "@/lib/offres/types";
  * `runtime` est interdit avec Cache Components). Le script a 25 s ; la route répond avant que Vercel ne la coupe.
  * Anti-spam des formulaires du site (champ piège, 3 s au minimum), avec une différence : un envoi écarté reçoit un
  * refus et non un faux succès, car on n'annonce jamais une commande qui n'est pas enregistrée.
- * Les mails et le PDF partent APRÈS la réponse : leur panne ne retarde ni n'annule jamais une commande enregistrée.
+ * UN seul appel au script avant la réponse. Les mails et le PDF partent APRÈS la réponse : leur panne ne retarde ni n'annule jamais une commande enregistrée.
  */
 export const maxDuration = 60;
 
@@ -39,15 +38,20 @@ export async function POST(requete: Request) {
   if (!donnees.success) return repondre({ ok: false, raison: "invalide" });
 
   try {
-    const resultat = await stockage.creerCommande(donnees.data);
+    const resultat = await creerCommande(donnees.data);
     if (resultat.ok) {
-      const { numero, type, lignes } = resultat;
+      const { numero, type, lignes, mailMagasin, mailBsa } = resultat.commande;
       // Envoi rejoué : le script ne renvoie jamais un mail déjà parti.
-      if (!resultat.mailMagasin || !resultat.mailBsa) after(() => envoyerMails(numero, ["reception", "alerte"]));
+      if (!mailMagasin || !mailBsa) {
+        apres(async () => {
+          const commande = resultat.complete ?? (await lireCommande(numero)).valeur;
+          if (commande) await envoyerMails(commande, ["reception", "alerte"]);
+        });
+      }
       return repondre({ ok: true, commande: { numero, type, lignes, jeton: jetonDuBon(numero) } });
     }
     // L'offre en cache n'est plus à jour : la page rechargée doit montrer les bons montants tout de suite.
-    revalidateTag(etiquetteOffre(donnees.data.idOffre), { expire: 0 });
+    await oublierOffre(donnees.data.idOffre);
     if (resultat.erreur === "montants") return repondre({ ok: false, raison: "montants", produits: resultat.produits });
     return repondre({ ok: false, raison: resultat.erreur });
   } catch {

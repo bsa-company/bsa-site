@@ -1,35 +1,34 @@
 import "server-only";
 import sharp from "sharp";
+import { fichierGarde } from "./cache";
 import { stockage } from "./stockage";
 
 /** Largeurs servies par /api/offres/photo/[id]?l=… (liste de /gestion, cartes et mails). */
 export const LARGEURS = [160, 1200] as const;
 
-const GARDEES_MAX = 60;
-const gardees = new Map<string, Promise<Buffer>>();
+/** Photo de base, gardée : toutes les tailles en sont tirées, sans nouvelle lecture du Drive. */
+const BASE = { cote: 1200, qualite: 88 };
+
+const reduire = (octets: Uint8Array, cote: number, qualite: number) =>
+  sharp(octets, { limitInputPixels: 60_000_000 })
+    .rotate()
+    .resize({ width: cote, height: cote, fit: "inside", withoutEnlargement: true })
+    .flatten({ background: "#ffffff" })
+    .jpeg({ quality: qualite, mozjpeg: true })
+    .toBuffer();
 
 /**
- * Photo réduite en JPEG (jamais agrandie, jamais recadrée), gardée en mémoire du serveur : une photo ne change pas,
- * son identifiant oui. Photo absente ou illisible : l'erreur est renvoyée, rien n'est gardé.
+ * Photo réduite en JPEG (jamais agrandie, jamais recadrée). Une photo ne change pas, son identifiant oui. Absente ou
+ * illisible : l'erreur est renvoyée, rien n'est gardé. `gestion` a sa propre copie : une photo pas encore publiée ne
+ * s'ouvre jamais par l'adresse publique.
  */
-export function photoReduite(id: string, cote: number, qualite: number, gestion = false): Promise<Buffer> {
-  const cle = `${id}:${cote}:${qualite}:${gestion}`;
-  const connue = gardees.get(cle);
-  if (connue) return connue;
-  const promesse = (async () => {
+export async function photoReduite(id: string, cote: number, qualite: number, gestion = false): Promise<Buffer> {
+  const base = await fichierGarde(`photo:${gestion ? "gestion" : "publique"}:${id}`, async () => {
     const photo = await stockage.lirePhoto(id, gestion);
     if (!photo) throw new Error("photo inconnue");
-    return sharp(photo.octets, { limitInputPixels: 60_000_000 })
-      .rotate()
-      .resize({ width: cote, height: cote, fit: "inside", withoutEnlargement: true })
-      .flatten({ background: "#ffffff" })
-      .jpeg({ quality: qualite, mozjpeg: true })
-      .toBuffer();
-  })();
-  promesse.catch(() => gardees.delete(cle));
-  if (gardees.size >= GARDEES_MAX) gardees.delete(gardees.keys().next().value!);
-  gardees.set(cle, promesse);
-  return promesse;
+    return { octets: await reduire(photo.octets, BASE.cote, BASE.qualite), garder: true };
+  });
+  return reduire(base, cote, qualite);
 }
 
 /** Vrai type du fichier, d'après ses premiers octets : seul un JPEG lisible est accepté à l'envoi. */

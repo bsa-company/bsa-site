@@ -1,11 +1,15 @@
+import Link from "next/link";
 import type { ComponentProps } from "react";
 
-/**
- * Navigation de /gestion par vrais chargements de page (et non `next/link`) : le routeur garde les pages déjà vues, qui
- * montreraient une ancienne liste après un enregistrement. Ici, chaque écran relit le Google Sheet.
- */
-export const Lien = (proprietes: ComponentProps<"a">) => <a {...proprietes} />;
-export function allerA(adresse: string, { remplacer = false } = {}) {
-  if (remplacer) window.location.replace(adresse);
-  else window.location.href = adresse;
+/** Lien interne de /gestion : la page suivante est préchargée et s'affiche avec les données déjà connues (donnees.ts). */
+export const Lien = ({ href, ...proprietes }: Omit<ComponentProps<"a">, "href"> & { href: string }) => (
+  <Link href={href as "/gestion"} {...proprietes} />
+);
+
+/** Vrai pendant un départ voulu : rien ne retient la page. */
+export const depart = { voulu: false };
+/** Connexion et déconnexion : vrai chargement de page, qui vide toutes les données gardées par l'onglet. */
+export function allerA(adresse: string) {
+  depart.voulu = true;
+  window.location.href = adresse;
 }

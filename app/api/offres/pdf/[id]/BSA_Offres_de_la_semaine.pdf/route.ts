@@ -1,9 +1,9 @@
 import type { NextRequest } from "next/server";
 import { estConnecte } from "@/lib/offres/acces";
+import { lireOffre, lireOffreGestion } from "@/lib/offres/donnees";
 import { pdfOffre } from "@/lib/offres/expedition";
 import { PDF_OFFRE } from "@/lib/offres/format";
 import { refusPdf, reponsePdf } from "@/lib/offres/reponse-pdf";
-import { lireOffreEnCache, stockage } from "@/lib/offres/stockage";
 import { CODE_RE } from "@/lib/offres/types";
 
 /**
@@ -19,10 +19,10 @@ export async function GET(requete: NextRequest, { params }: RouteContext<"/api/o
   const telecharger = requete.nextUrl.searchParams.has("telecharger");
   try {
     if (await estConnecte()) {
-      const offre = await stockage.lireOffreGestion(id);
+      const offre = await lireOffreGestion(id);
       return offre?.produits.length ? reponsePdf(await pdfOffre(offre), PDF_OFFRE, { telecharger }) : introuvable;
     }
-    const offre = await lireOffreEnCache(id);
+    const { valeur: offre } = await lireOffre(id);
     if (offre?.statut !== "Ouverte" || !offre.produits.length) return introuvable;
     return reponsePdf(await pdfOffre(offre), PDF_OFFRE, { telecharger });
   } catch (erreur) {

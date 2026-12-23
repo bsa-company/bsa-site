@@ -1,22 +1,13 @@
-import { FormulaireProduit } from "@/components/gestion/formulaire-produit";
-import { Introuvable, PageGestion } from "@/components/gestion/page";
-import { saisieDe } from "@/lib/offres/schema-gestion";
-import { stockage } from "@/lib/offres/stockage";
+import { Suspense } from "react";
+import { ModifierProduit, SqueletteFormulaire } from "@/components/gestion/formulaire-produit";
+import { PageGestion } from "@/components/gestion/page";
 
-export const instant = false;
-
-export default function ModifierProduitPage({ params }: PageProps<"/gestion/produit/[id]">) {
+export default function ModifierProduitPage() {
   return (
-    <PageGestion
-      contenu={async () => {
-        const { id } = await params;
-        const { produits, aTraiter } = await stockage.lireGestion();
-        const produit = produits.find((p) => p.id === id);
-        return {
-          aTraiter,
-          page: produit ? <FormulaireProduit id={id} enregistre={saisieDe(produit)} /> : <Introuvable>Ce produit est introuvable.</Introuvable>,
-        };
-      }}
-    />
+    <PageGestion onglet="offres">
+      <Suspense fallback={<SqueletteFormulaire titrePage="Modifier le produit" />}>
+        <ModifierProduit />
+      </Suspense>
+    </PageGestion>
   );
 }

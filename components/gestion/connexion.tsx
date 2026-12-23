@@ -8,7 +8,13 @@ import { allerA } from "./lien";
 
 const MESSAGES: Record<string, string> = { incorrect: "Mot de passe incorrect" };
 
-export function Connexion({ suite }: { suite: string }) {
+/** Page demandée avant la connexion. Seulement une page de /gestion : jamais une adresse extérieure. */
+const suite = () => {
+  const voulue = new URLSearchParams(window.location.search).get("suite") ?? "";
+  return /^\/gestion(\/(?!connexion)[\w-]+)*$/.test(voulue) ? voulue : "/gestion";
+};
+
+export function Connexion() {
   const [visible, setVisible] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -26,7 +32,7 @@ export function Connexion({ suite }: { suite: string }) {
         signal: AbortSignal.timeout(30_000),
       });
       const corps = await reponse.json();
-      if (corps.ok) return allerA(suite);
+      if (corps.ok) return allerA(suite());
       code = corps.erreur;
     } catch {
       // Réseau coupé : même message que le service en panne.

@@ -52,7 +52,7 @@ const abonner = (prevenir: () => void) => {
 };
 export const useATraiter = () => useSyncExternalStore(abonner, valeur, () => 0);
 
-/** Au retour sur la page, puis toutes les 60 secondes tant qu'elle est visible. */
+/** Au retour sur la page, puis toutes les 40 secondes tant qu'elle est visible. */
 export function useActualisation(actualiser: () => void) {
   const derniere = useRef(actualiser);
   useEffect(() => {
@@ -61,7 +61,7 @@ export function useActualisation(actualiser: () => void) {
   useEffect(() => {
     const siVisible = () => document.visibilityState === "visible" && derniere.current();
     const auRetour = (evenement: PageTransitionEvent) => evenement.persisted && siVisible();
-    const minuteur = window.setInterval(siVisible, 60_000);
+    const minuteur = window.setInterval(siVisible, 40_000);
     document.addEventListener("visibilitychange", siVisible);
     window.addEventListener("pageshow", auRetour);
     return () => {

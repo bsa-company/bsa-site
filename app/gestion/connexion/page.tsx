@@ -5,25 +5,21 @@ import { Logo } from "@/components/layout/logo";
 import { titre } from "@/components/offres/cadre";
 import { estConnecte } from "@/lib/offres/acces";
 
-export const instant = false;
-
-/** Seule page de /gestion ouverte sans session. */
-export default function ConnexionPage({ searchParams }: PageProps<"/gestion/connexion">) {
+/** Seule page de /gestion ouverte sans session. Colonne de 400 px, au centre de l'écran. */
+export default function ConnexionPage() {
   return (
-    <main className="mx-auto w-full max-w-[400px] px-5 pb-16 pt-[max(48px,12svh)]">
+    <main className="m-auto w-full max-w-[440px] px-5 py-12">
       <Logo className="h-14" priority />
       <h1 className={`${titre} mt-10`}>Espace offres</h1>
-      <Suspense>
-        <Formulaire searchParams={searchParams} />
+      <Connexion />
+      <Suspense fallback={null}>
+        <DejaConnecte />
       </Suspense>
     </main>
   );
 }
 
-async function Formulaire({ searchParams }: Pick<PageProps<"/gestion/connexion">, "searchParams">) {
-  const { suite } = await searchParams;
-  // Seulement une page de /gestion : jamais une adresse extérieure.
-  const vers = typeof suite === "string" && /^\/gestion(\/(?!connexion)[\w-]+)*$/.test(suite) ? suite : "/gestion";
-  if (await estConnecte()) redirect(vers as "/gestion");
-  return <Connexion suite={vers} />;
+async function DejaConnecte() {
+  if (await estConnecte()) redirect("/gestion");
+  return null;
 }

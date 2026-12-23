@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 /** Contenu de 1 200 px au plus, marges 16 / 24 px (plus l'encoche d'un téléphone à l'horizontale). */
 export const conteneur =
   "mx-auto w-full max-w-[1248px] pl-[max(16px,env(safe-area-inset-left))] pr-[max(16px,env(safe-area-inset-right))] md:pl-[max(24px,env(safe-area-inset-left))] md:pr-[max(24px,env(safe-area-inset-right))]";
+/** Colonne centrée des écrans courts : « Merci », messages, offre terminée. */
+export const colonne = "mx-auto max-w-[640px]";
 /** Seule couleur ajoutée à la palette du site, réservée aux prix. */
 export const couleurPrix = "text-[#c8161d]";
 export const titre = "font-display text-[1.875rem] font-bold leading-[1.1] tracking-[-0.02em] outline-none md:text-[2.5rem]";
@@ -71,17 +73,19 @@ export function LienEmail() {
 export function Message({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <main className={cn(conteneur, "py-16 md:py-24")}>
-      <h1 className={cn(titre, "max-w-[20ch]")}>{children}</h1>
-      <p className="mt-6 flex flex-col items-start text-gris-600">
-        <span>Une question ? Raphael Ayache vous répond :</span>
-        <a href={site.phone.href} className={lienTactile}>
-          {site.phone.display.replaceAll(" ", "\u00a0")}
-        </a>
-        <a href={`mailto:${EMAIL_OFFRES}`} className={lienTactile}>
-          {EMAIL_OFFRES}
-        </a>
-      </p>
-      {action && <div className="mt-6">{action}</div>}
+      <div className={colonne}>
+        <h1 className={cn(titre, "max-w-[20ch]")}>{children}</h1>
+        <p className="mt-6 flex flex-col items-start text-gris-600">
+          <span>Une question ? Raphael Ayache vous répond :</span>
+          <a href={site.phone.href} className={lienTactile}>
+            {site.phone.display.replaceAll(" ", "\u00a0")}
+          </a>
+          <a href={`mailto:${EMAIL_OFFRES}`} className={lienTactile}>
+            {EMAIL_OFFRES}
+          </a>
+        </p>
+        {action && <div className="mt-6">{action}</div>}
+      </div>
     </main>
   );
 }

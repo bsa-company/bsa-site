@@ -1,48 +1,25 @@
 import { Suspense, type ReactNode } from "react";
-import { conteneur, titre } from "@/components/offres/cadre";
 import { exigerSession } from "@/lib/offres/acces";
-import { cn } from "@/lib/utils";
 import { EnTeteGestion } from "./en-tete";
-import { Recharger } from "./recharger";
 
-/** Chaque page de gestion passe par ici : session vérifiée d'abord, puis lecture, avec un message si le script est en panne. */
-export function PageGestion({ contenu }: { contenu: () => Promise<{ page: ReactNode; aTraiter?: number }> }) {
-  return (
-    <Suspense
-      fallback={
-        <div className="grid min-h-svh place-items-center" aria-busy="true">
-          <p role="status" className="text-gris-600">
-            Chargement…
-          </p>
-        </div>
-      }
-    >
-      <Protegee contenu={contenu} />
-    </Suspense>
-  );
-}
-
-async function Protegee({ contenu }: Parameters<typeof PageGestion>[0]) {
-  await exigerSession();
-  let lu: Awaited<ReturnType<typeof contenu>> | null = null;
-  try {
-    lu = await contenu();
-  } catch (erreur) {
-    // `redirect()` et `notFound()` passent par une erreur marquée d'un `digest` : elle continue sa route.
-    if (typeof (erreur as { digest?: unknown })?.digest === "string") throw erreur;
-  }
+/**
+ * Chaque page de gestion passe par ici. La page elle-même ne contient AUCUNE donnée : elle s'affiche tout de suite
+ * (squelette, ou données déjà connues de l'onglet), et ses données viennent des routes /api/gestion/*, qui vérifient
+ * chacune la session. La page la vérifie aussi, en plus du premier tri de proxy.ts.
+ */
+export function PageGestion({ onglet, children }: { onglet: "offres" | "commandes"; children: ReactNode }) {
   return (
     <>
-      <EnTeteGestion aTraiter={lu?.aTraiter} />
-      {lu ? lu.page : <Recharger />}
+      <EnTeteGestion onglet={onglet} />
+      {children}
+      <Suspense fallback={null}>
+        <Session />
+      </Suspense>
     </>
   );
 }
 
-export function Introuvable({ children }: { children: ReactNode }) {
-  return (
-    <main className={cn(conteneur, "py-16")}>
-      <h1 className={titre}>{children}</h1>
-    </main>
-  );
+async function Session() {
+  await exigerSession();
+  return null;
 }

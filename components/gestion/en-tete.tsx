@@ -1,22 +1,16 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import { Logo } from "@/components/layout/logo";
-import { conteneur } from "@/components/offres/cadre";
 import { cn } from "@/lib/utils";
-import { ecrire, noterATraiter, useATraiter } from "./client";
+import { conteneur } from "./cadre";
+import { ecrire, useATraiter } from "./client";
+import { toutEnregistre } from "./donnees";
 import { allerA, Lien } from "./lien";
 
-/** Navigation par vrais chargements de page : chaque écran montre l'état du Google Sheet, jamais une copie gardée. */
-export function EnTeteGestion({ aTraiter }: { aTraiter?: number }) {
-  const chemin = usePathname();
+export function EnTeteGestion({ onglet: courant }: { onglet: "offres" | "commandes" }) {
   const nombre = useATraiter();
-  useEffect(() => {
-    if (aTraiter !== undefined) noterATraiter(aTraiter);
-  }, [aTraiter]);
-  const surCommandes = chemin.startsWith("/gestion/commandes");
+  const surCommandes = courant === "commandes";
   const onglet = (href: string, actif: boolean, contenu: React.ReactNode) => (
     <Lien
       href={href}
@@ -53,6 +47,7 @@ export function EnTeteGestion({ aTraiter }: { aTraiter?: number }) {
           type="button"
           data-depart
           onClick={async () => {
+            await toutEnregistre();
             await ecrire("/api/gestion/deconnexion", {});
             allerA("/gestion/connexion");
           }}
