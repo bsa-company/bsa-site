@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { MODES_PAIEMENT, TAUX_TVA } from "./calcul";
 import type { DonneesCommande } from "./schema";
+import { appelerMemoire, memoireLocale } from "./stockage-memoire";
 import type { ProduitSaisi } from "./schema-gestion";
 import {
   STATUTS_COMMANDE,
@@ -24,8 +25,9 @@ import {
 
 /**
  * Seul point d'accès aux données de la machine à offres. Tout passe par le script apps-script/offres/Code.gs :
- * - `OFFRES_STOCKAGE=memoire`, prioritaire sur tout le reste et refusé en production : le script s'exécute en mémoire sur
- *   de faux services Google (stockage-memoire.ts). À poser pour TOUS les tests : `.env.local` désigne le vrai Sheet ;
+ * - `OFFRES_STOCKAGE=memoire`, prioritaire sur tout le reste et toujours refusé sur Vercel : le script s'exécute en
+ *   mémoire sur de faux services Google (stockage-memoire.ts). À poser pour TOUS les tests : `.env.local` désigne le vrai
+ *   Sheet. Un build de production lancé sur l'ordinateur (mesures, tests) l'accepte avec OFFRES_MEMOIRE_URL sur localhost ;
  * - sinon OFFRES_SCRIPT_URL et OFFRES_SCRIPT_SECRET : le vrai script du compte contact@ ;
  * - sans rien : mémoire en développement, `StockageIndisponible` en production.
  * L'adresse du script et le secret ne quittent jamais le serveur.
@@ -155,7 +157,7 @@ function mode(): "memoire" | "script" {
   const voulu = process.env.OFFRES_STOCKAGE;
   if (voulu) {
     // Toute autre valeur, ou la mémoire en production : on s'arrête, sans jamais se rabattre sur le vrai Sheet.
-    if (voulu === "memoire" && developpement) return "memoire";
+    if (voulu === "memoire" && !process.env.VERCEL && (developpement || memoireLocale())) return "memoire";
     throw new StockageIndisponible("OFFRES_STOCKAGE refusé");
   }
   if (process.env.OFFRES_SCRIPT_URL && process.env.OFFRES_SCRIPT_SECRET) return "script";
@@ -187,7 +189,7 @@ async function appeler<T>(schema: z.ZodType<T>, action: string, parametres: Reco
   const choisi = mode();
   let recu: unknown;
   try {
-    if (choisi === "memoire") recu = await (await import("./stockage-memoire")).appelerMemoire(corps, DELAI_SCRIPT_MS);
+    if (choisi === "memoire") recu = await appelerMemoire(corps, DELAI_SCRIPT_MS);
     else recu = await appelerScript(corps);
   } catch (erreur) {
     console.error(`[offres] ${action} : script injoignable (${(erreur as Error)?.name})`);

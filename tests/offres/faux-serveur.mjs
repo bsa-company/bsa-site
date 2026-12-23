@@ -3,7 +3,7 @@
 //   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npm run dev
 // Pilotage : GET /__etat (liens, onglets, mails) · POST /__mode {"mode":"succes"|"panne"|"html"|"perdu"|"muet"} · POST
 // /__case {"onglet","ligne","colonne","valeur"} · POST /__mails {"panne":true|false} · POST /__cache (vide les essais de
-// connexion) · POST /__raz. « perdu » : la commande est enregistrée mais la réponse se perd.
+// connexion) · POST /__raz · GET /__appels (actions reçues) et POST /__appels (remise à zéro). « perdu » : la commande est enregistrée mais la réponse se perd.
 import http from "node:http";
 import { creerMemoire } from "./faux-google.mjs";
 
@@ -15,6 +15,8 @@ let mode = "succes";
 /** Attente avant chaque réponse, en ms (le vrai script met 1 à 3 s). */
 const DELAI = Number(process.env.MOCK_DELAI ?? 0);
 const reponses = new Map();
+/** Actions reçues, dans l'ordre : [action, heure]. */
+let appels = [];
 let compteur = 0;
 
 const json = (res, corps, statut = 200) => res.writeHead(statut, { "Content-Type": "application/json" }).end(JSON.stringify(corps));
@@ -31,6 +33,10 @@ http
     if (url.pathname === "/__mode") return json(res, { mode: (mode = JSON.parse(corps).mode) });
     if (url.pathname === "/__mails") return json(res, { panne: (google.etat.panneMail = JSON.parse(corps).panne) });
     if (url.pathname === "/__cache") return json(res, { ok: true, vide: google.etat.cache.clear() });
+    if (url.pathname === "/__appels") {
+      if (req.method === "POST") appels = [];
+      return json(res, appels);
+    }
     if (url.pathname === "/__case") {
       const { onglet, ligne, colonne, valeur } = JSON.parse(corps);
       google.classeur.getSheetByName(onglet).getRange(ligne, colonne).setValue(valeur);
@@ -43,7 +49,9 @@ http
     }
     if (url.pathname === "/exec" && req.method === "POST") {
       if (DELAI) await new Promise((suite) => setTimeout(suite, DELAI));
-      const commande = JSON.parse(corps).action === "creerCommande";
+      const { action } = JSON.parse(corps);
+      appels.push([action, Date.now()]);
+      const commande = action === "creerCommande";
       if (commande && mode === "muet") return; // ne répond jamais
       const reponse = commande && mode === "panne" ? { ok: false, erreur: "serveur" } : google.poster(corps);
       const cle = String(++compteur);
