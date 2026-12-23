@@ -355,7 +355,7 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "{countries} countries across Europe, North Africa and Asia. See the main ones on our network map.",
+        "a": "{countries} countries across Europe, North Africa and Asia. See them on our network map.",
         "liens": [
           {
             "texte": "our network map",

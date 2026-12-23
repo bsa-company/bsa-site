@@ -355,7 +355,7 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "{countries} pays en Europe, au Maghreb et en Asie. Retrouvez les principaux sur la carte de notre réseau.",
+        "a": "{countries} pays en Europe, au Maghreb et en Asie. Retrouvez-les sur la carte de notre réseau.",
         "liens": [
           {
             "texte": "la carte de notre réseau",

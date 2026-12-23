@@ -269,7 +269,7 @@
 
 /* --------------------------------------------------------------------------
    Mobile (< 768 px, session 14) : les deux univers dès l'ouverture. Hauteur totale = écran moins l'en-tête, la moitié
-   chacun (240 px au minimum), 8 px d'écart ; photo en fond sous le voile noir à 75 % du bloc Contact, texte blanc en bas.
+   chacun (240 px au minimum), 8 px d'écart ; photo en fond sous un voile noir dégradé, texte blanc en bas.
    -------------------------------------------------------------------------- */
 @media (max-width: 47.99rem) {
   .panels {
@@ -292,7 +292,7 @@
     inset: 0;
     aspect-ratio: auto;
   }
-  /* Le voile dégradé du desktop (haut noir ou blanc) laisse la place au voile uniforme du bloc-lien */
+  /* Le voile dégradé du desktop (haut noir ou blanc) laisse la place au voile du bloc-lien */
   .media [data-image-slot] > span {
     display: none;
   }
@@ -310,7 +310,15 @@
     gap: 12px;
     padding: 20px;
     border-radius: inherit;
-    background: rgb(10 10 10 / 0.75);
+    /* Photo nette dans la moitié haute, noir en bas sous le texte (session 14 bis, contraste ≥ 4,5:1 mesuré).
+       136 px : hauteur du texte le plus long (titre anglais sur 3 lignes à 360 px), renforcé dès le sur-titre. */
+    background: linear-gradient(
+      to bottom,
+      rgb(10 10 10 / 0.1) 0%,
+      rgb(10 10 10 / 0.25) 45%,
+      rgb(10 10 10 / 0.53) max(50%, 100% - 136px),
+      rgb(10 10 10 / 0.85) 100%
+    );
     color: var(--color-blanc);
   }
   .tile:focus-visible {

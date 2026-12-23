@@ -52,8 +52,8 @@ catalogue de la plateforme n'a pas de chiffre validé).
   pour vous » et les textes et étapes MDD (c'est l'usine qui produit). Interdits : « Production en France »,
   « dans toute l'Europe », « across Europe » (`tests/e2e/controle-textes.mjs`), sauf la réponse de FAQ de la
   session 12 : « Où sont fabriqués les produits ? » → FR « 23 pays en Europe, au Maghreb et en Asie.
-  Retrouvez les principaux sur la carte de notre réseau. » / EN « 23 countries across Europe, North Africa and
-  Asia. See the main ones on our network map. » (« la carte de notre réseau » = lien vers `#reseau`). Elle n'existe que
+  Retrouvez-les sur la carte de notre réseau. » / EN « 23 countries across Europe, North Africa and
+  Asia. See them on our network map. » (« la carte de notre réseau » = lien vers `#reseau`). Elle n'existe que
   dans la FAQ de l'accueil (celle de /sourcing n'a pas cette question ; l'accueil n'a pas de JSON-LD FAQPage).
 - **« Chine » et « Vietnam » n'apparaissent QUE dans la carte et la liste du réseau** (section « Un réseau
   international », accueil et /sourcing, FR et EN). **Jamais dans la partie Entreprises / goodies** (règle d'Isaac :
@@ -351,7 +351,7 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   panneau Entreprises est masqué en desktop (il couvrirait le téléphone et le tapis de souris) ; celui du panneau
   Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 768 px (session 14)** : deux blocs photo l'un
   sous l'autre, hauteur totale 100svh moins l'en-tête, 8 px d'écart, chacun un seul lien (titre court `hero.*.short`,
-  voile noir 75 %). **De 768 à 1023 px** : panneaux empilés ; la photo 4:5
+  voile noir dégradé 10 % → 25 % (45 %) → 53 % (début du texte) → 85 %, session 14 bis). **De 768 à 1023 px** : panneaux empilés ; la photo 4:5
   entière porte le sur-titre et le titre, le reste suit sur le fond uni.
 - **Premiers écrans /sourcing et /entreprises** (`ArtDirectedMedia`, `<picture>`) : photo 16:9 à partir de 1024 px
   (/entreprises : **1280 px** — de 1024 à 1279 px, le chapeau chevauche la pochette et le titre touche la doudoune,
@@ -1065,7 +1065,11 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   ligne après le déploiement (sauf `demande.mjs`, qui envoie des demandes : en local seulement, avec le faux script).
   Lighthouse 13.9 en ligne (mobile) : accueil et /entreprises 99–100 (un passage à 97), /sourcing 99, le reste à 100,
   CLS 0 ; avant : 99–100. Captures : `docs/captures/session-14/`. Documentation PDF **2.1** (partie 3.9 à jour : deux cartes).
-- **Écart préexistant, non traité** : léger débordement horizontal de `/entreprises/sur-mesure` à 390 px (partie goodies).
+- **Session 14 bis (même jour)** : débordement horizontal corrigé (libellé du bouton d'envoi du formulaire unique qui ne
+  passait pas à la ligne sous 768 px ; chiffre « Thousands » de /en/business à 320 px, 24 px de corps sous 360 px) ;
+  `tests/e2e/debordement.mjs` : 62 URL × 320, 360, 375, 390, 430 px. FAQ : « Retrouvez-les sur la carte ». Blocs mobiles
+  de l'accueil : voile dégradé, avec un palier à 53 % au début du texte ; contraste ≥ 4,5:1 mesuré (sur-titre, titre,
+  flèche). Captures : `docs/captures/session-14-bis/`.
 
 ## 11. Plan des prochaines sessions
 

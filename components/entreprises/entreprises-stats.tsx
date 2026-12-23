@@ -29,7 +29,7 @@ export async function EntreprisesStats() {
               )}
             >
               <dt className="mt-2 type-small text-gris-600">{stat.label}</dt>
-              <dd className="font-display text-[1.75rem] font-extrabold leading-8 tracking-[-0.02em] md:text-[2rem] md:leading-9">
+              <dd className="font-display text-[1.75rem] font-extrabold leading-8 tracking-[-0.02em] max-[22.49rem]:text-[1.5rem] md:text-[2rem] md:leading-9">
                 {stat.value}
               </dd>
             </div>

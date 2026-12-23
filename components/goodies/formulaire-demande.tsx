@@ -919,7 +919,11 @@ function FormulaireDemandeInner({ types, typeInitial, confirmationHeading = "h3"
               type="submit"
               disabled={sending}
               aria-disabled={sending || undefined}
-              className={cn(buttonVariants({ variant: "principal" }), "w-full disabled:cursor-wait disabled:opacity-80 md:w-fit")}
+              // Mobile : un libellé long passe à la ligne au lieu d'élargir la page (52 px de haut sur une ligne).
+              className={cn(
+                buttonVariants({ variant: "principal" }),
+                "w-full disabled:cursor-wait disabled:opacity-80 max-md:h-auto max-md:min-h-[52px] max-md:whitespace-normal max-md:py-3 max-md:leading-5 md:w-fit",
+              )}
             >
               {sending ? (
                 <>
