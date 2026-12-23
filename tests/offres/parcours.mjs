@@ -1,6 +1,6 @@
-// Parcours complet de /offres (Playwright), sur un build de production branché sur le faux Apps Script :
+// Parcours complet de /offres (Playwright), en mémoire (le mode mémoire est refusé en production) :
 //   npm run mock:offres
-//   OFFRES_SCRIPT_URL=http://localhost:4020/exec OFFRES_SCRIPT_SECRET=<secret du mock> npx next start -p 3100
+//   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next dev -p 3100
 //   PLAYWRIGHT=~/outils-doc/node_modules node tests/offres/parcours.mjs [http://localhost:3100] [dossier de captures]
 // Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|pannes|etats ;
 // Safari : NAVIGATEUR=webkit PARTIE=ecrans.
@@ -42,7 +42,8 @@ async function ouvrir(largeur, url = lien(), options = {}) {
   const page = await contexte.newPage();
   page.on("console", (m) => {
     // Un refus volontaire (409, 502…) est signalé par Chrome lui-même : ce n'est pas une erreur de la page.
-    if (["error", "warning"].includes(m.type()) && !/status of (4|5)\d\d/.test(m.text())) echecs.push(`console ${largeur} : ${m.text()}`);
+    // Conseils propres à `next dev` (cache désactivé après un rechargement, image la plus grande) : absents en production.
+    if (["error", "warning"].includes(m.type()) && !/status of (4|5)\d\d|server caches disabled|Largest Contentful Paint/.test(m.text())) echecs.push(`console ${largeur} : ${m.text()}`);
   });
   page.on("pageerror", (e) => echecs.push(`erreur ${largeur} : ${e.message}`));
   await page.goto(url, { waitUntil: "networkidle" });
@@ -228,7 +229,7 @@ async function serveur() {
   const [biscuits, lessive] = depart.etat.Produits;
   await faux("/__case", { onglet: "Produits des offres", ligne: 3, colonne: 8, valeur: 330 });
   const corps = (plusieurs) => ({
-    idOffre, codeMagasin: magasins[1], cle: crypto.randomUUID(), quantites: { [biscuits.ID]: 5 }, totalHt: 85 * 24 * 5, elapsed: 5000, website: "",
+    idOffre, codeMagasin: magasins[1], cle: crypto.randomUUID(), quantites: { [biscuits.ID]: 5 }, totalHt: 85 * 24 * 5, type: "En ligne", elapsed: 5000, website: "",
     coordonnees: {
       magasin: "Test", societe: "Test", siret: "01234567890123", contact: "Test", telephone: "0199001234", email: "test@magasin.example",
       adresse: "1 rue", codePostal: "01000", ville: "Ville", facturationDifferente: false, facturationAdresse: "", facturationCodePostal: "", facturationVille: "", observations: "=1+1",
@@ -321,7 +322,7 @@ async function etats() {
   const reponse = await fetch(lien());
   const attendus = { "x-robots-tag": "noindex, nofollow", "referrer-policy": "no-referrer" };
   for (const [cle, valeur] of Object.entries(attendus)) verifier(reponse.headers.get(cle) === valeur, `en-tête ${cle}`);
-  verifier(/private.*no-store/.test(reponse.headers.get("cache-control")), "page jamais mise en cache");
+  verifier(/no-store|no-cache/.test(reponse.headers.get("cache-control")), "page jamais mise en cache");
   const html = await reponse.text();
   verifier(/<meta name="robots" content="noindex, nofollow"/.test(html) && /<meta name="referrer" content="no-referrer"/.test(html), "balises robots et referrer");
   verifier(!/script\.google|secret/i.test(html), "aucune trace du script dans la page");

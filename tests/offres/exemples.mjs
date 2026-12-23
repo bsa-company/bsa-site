@@ -1,0 +1,81 @@
+// Produits et commandes d'exemple (tout est inventé) : tests des PDF et des mails, et rendu à regarder.
+//   node --experimental-strip-types --import ./tests/offres/charger.mjs tests/offres/exemples.mjs <dossier>
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import { calculerTotaux } from "../../lib/offres/calcul.ts";
+
+const LONG = "Coffret découverte très grand format de biscuits assortis au beurre et au chocolat, boîte métal";
+export const produit = (plus = {}) => ({
+  id: "DEMOproduit000000001", nom: "DEMO Boîte à goûter", description: "", caracteristiques: "", conditionnement: "", prixPiece: 349,
+  piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", prixConseille: null, photo: null, supplements: [], ...plus,
+});
+export const COMPLET = produit({
+  description: "Une boîte d'exemple avec un compartiment amovible et un couvercle à clips. Livrée en vrac.",
+  caracteristiques: "Dimensions : 18 × 12 × 7 cm\nMatière : exemple\nAssortiment : 3 couleurs\nContenance : 1 L",
+  conditionnement: "Pièces en vrac, séparées par un intercalaire\nÉtiquette sur chaque pièce\nCarton : 40 × 40 × 50 cm, 9 kg brut",
+  prixConseille: 699, photo: "paysage", supplements: [{ photo: "carre", legende: "Fermée" }, { photo: "portrait", legende: "Ouverte" }],
+});
+export const DEMESURE = produit({
+  nom: `${LONG} DEMO`.slice(0, 80), description: "Texte de description ".repeat(9).slice(0, 160),
+  caracteristiques: "Une caractéristique assez longue pour passer à la ligne dans sa colonne, sans déborder\n".repeat(7).slice(0, 600),
+  conditionnement: `${"Motsansaucunespace".repeat(8)}\n${"x\n".repeat(60)}`, prixPiece: 9999999, piecesParCarton: 10000, minimum: 999, prixConseille: 99999999,
+  photo: "portrait", supplements: [{ photo: "carre", legende: "Une légende bien trop longue pour tenir sous la photo sans être réduite".slice(0, 60) }],
+});
+export const HOSTILE = produit({
+  nom: "<script>alert(1)</script> =1+1 😀 \u202e", description: "=HYPERLINK(\"http://x.example\")\u0000", caracteristiques: "<img src=x onerror=alert(1)>\n😀",
+  conditionnement: "\"><b>gras</b>", photo: "illisible",
+});
+
+/** Fausses photos, tirées au bruit : le pire cas pour le poids d'un JPEG. */
+const TAILLES = { paysage: [2000, 1500], carre: [1500, 1500], portrait: [1200, 2000] };
+export async function lirePhoto(id, cote, qualite) {
+  if (id === "illisible") return Buffer.from("pas une image");
+  const [width, height] = TAILLES[id.split("-")[0]];
+  const cadre = Buffer.from(
+    `<svg width="${width}" height="${height}"><rect width="100%" height="100%" fill="#f4b41a"/><circle cx="50%" cy="50%" r="${width / 3}" fill="#1769aa"/>` +
+    `<rect x="20" y="20" width="${width - 40}" height="${height - 40}" fill="none" stroke="#c00" stroke-width="30"/></svg>`,
+  );
+  const bruit = await sharp({ create: { width, height, channels: 3, background: "#888", noise: { type: "gaussian", mean: 128, sigma: 24 } } }).png().toBuffer();
+  const photo = await sharp(cadre).composite([{ input: bruit, blend: "soft-light" }]).png().toBuffer();
+  return sharp(photo).resize({ width: cote, height: cote, fit: "inside" }).flatten({ background: "#fff" }).jpeg({ quality: qualite, mozjpeg: true }).toBuffer();
+}
+
+export const COORDONNEES = {
+  magasin: "DEMO Magasin Exemple", societe: "Exemple Distribution SAS", siret: "01234567890123", contact: "Claude Exemple", telephone: "01 99 00 12 34",
+  email: "achats@magasin.example", adresse: "12 rue du Marché", codePostal: "01000", ville: "Exempleville", facturationAdresse: "", facturationCodePostal: "",
+  facturationVille: "", observations: "",
+};
+export function commande(lignes, plus = {}) {
+  const avecId = lignes.map((ligne, i) => ({ ...produit(), id: `DEMOproduit0000000${String(i).padStart(2, "0")}`, cartons: 4, ...ligne }));
+  const totaux = calculerTotaux(avecId);
+  return {
+    numero: "CMD-2026-0001", date: "2026-12-23T22:42:00.000Z", type: "En ligne", statut: "À confirmer", confirmeeLe: null, demo: true, mailMagasin: "", mailBsa: "",
+    coordonnees: COORDONNEES, magasin: COORDONNEES.magasin, ville: COORDONNEES.ville, cartons: totaux.cartons, totalHt: totaux.ht, lignes: avecId, ...plus,
+  };
+}
+const MODES = ["À 30 jours", "À la livraison", "À la commande", "À 45 jours", "À 60 jours"];
+export const DOUZE = Array.from({ length: 12 }, (_, i) => ({
+  nom: i % 3 ? `DEMO Produit numéro ${i + 1}` : `DEMO ${LONG} ${i + 1}`, prixPiece: 349 + i * 111, piecesParCarton: 6 + i, cartons: 4 + i * 7,
+  tva: [200, 55, 100][i % 3], paiement: MODES[i % 5],
+}));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { pdfFiches } = await import("../../lib/offres/pdf/fiche.ts");
+  const { pdfBon } = await import("../../lib/offres/pdf/bon.ts");
+  const dossier = process.argv[2];
+  mkdirSync(dossier, { recursive: true });
+  const ecrire = async (nom, pdf) => {
+    const octets = await pdf;
+    writeFileSync(path.join(dossier, `${nom}.pdf`), octets);
+    console.log(`${nom}.pdf : ${Math.round(octets.length / 1024)} Ko`);
+  };
+  await ecrire("fiches", pdfFiches([COMPLET, produit({ nom: "DEMO Produit minimal" }), DEMESURE, HOSTILE, { ...COMPLET, photo: "portrait", tva: 55, supplements: [{ photo: "carre", legende: "" }], conditionnement: "" }], lirePhoto));
+  await ecrire("offre-12", pdfFiches(Array.from({ length: 12 }, (_, i) => ({ ...COMPLET, photo: `paysage-${i}`, supplements: [{ photo: `carre-${i}`, legende: "Fermée" }, { photo: `portrait-${i}`, legende: "Pressé" }] })), lirePhoto));
+  await ecrire("bon-1", pdfBon(commande([{}])));
+  await ecrire("bon-deux-tva", pdfBon(commande([{}, { nom: "DEMO Biscuits", prixPiece: 85, piecesParCarton: 24, tva: 55, paiement: "À la livraison" }], { type: "Bon à signer" })));
+  const longues = { ...COORDONNEES, magasin: "Magasin au nom volontairement très long ".repeat(4), email: `${"adresse".repeat(12)}@magasin.example`, adresse: "Zone commerciale, bâtiment ".repeat(11).slice(0, 300), facturationAdresse: "1 rue de la Facture", facturationCodePostal: "69000", facturationVille: "Lyon", observations: "Livraison le matin uniquement. ".repeat(17).slice(0, 500), contact: "Nom ".repeat(30) };
+  await ecrire("bon-12-signer", pdfBon(commande(DOUZE, { type: "Bon à signer", coordonnees: longues })));
+  await ecrire("bon-12-ligne", pdfBon(commande(DOUZE, { coordonnees: longues })));
+}
