@@ -1,6 +1,6 @@
-// Parcours complet de /offres (Playwright), en mémoire (le mode mémoire est refusé en production) :
+// Parcours complet de /offres (Playwright), en mémoire (acceptée sur ce poste, refusée sur Vercel) :
 //   npm run mock:offres
-//   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next dev -p 3100
+//   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next start -p 3100   (après npx next build)
 //   PLAYWRIGHT=~/outils-doc/node_modules node tests/offres/parcours.mjs [http://localhost:3100] [dossier de captures]
 // Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|pannes|etats ;
 // Safari : NAVIGATEUR=webkit PARTIE=ecrans.
@@ -52,7 +52,7 @@ async function ouvrir(largeur, url = lien(), options = {}) {
 const plus = (page, i) => page.getByRole("button", { name: /^Ajouter un carton/ }).nth(i);
 const champ = (page, i) => page.getByRole("textbox", { name: /^Nombre de cartons/ }).nth(i);
 const barre = (page) => page.locator("[data-barre]").innerText().then((t) => t.replace(/\s+/g, " "));
-const h1 = (page) => page.locator("h1").innerText();
+const h1 = (page) => page.locator("h1:visible").innerText();
 async function capture(page, nom, options = {}) {
   if (!CAPTURES) return;
   await page.waitForTimeout(250); // fin des transitions

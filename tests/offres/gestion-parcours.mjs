@@ -1,12 +1,11 @@
 // Espace /gestion, PDF, deux façons de commander et mails (Playwright). JAMAIS contre le vrai Google Sheet :
 //   npm run mock:offres
 //   OFFRES_ENV_FICHIER=/tmp/gestion.env npm run offres:mot-de-passe     (mot de passe de test : mot-de-passe-de-test)
-//   (variables de /tmp/gestion.env) OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next dev -p 3100
+//   (variables de /tmp/gestion.env) OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next start -p 3100   (après npx next build)
 //   PLAYWRIGHT=~/outils-doc/node_modules OFFRES_SESSION_SECRET=… OFFRES_GESTION_HASH=… node --experimental-strip-types \
 //     --import ./tests/offres/charger.mjs tests/offres/gestion-parcours.mjs [http://localhost:3100] [dossier de captures]
-// PARTIE=clavier,acces,parcours,pannes,hostiles, LARGEURS=375,768,1440, NAVIGATEUR=webkit : à lancer en parallèle, chacune avec son faux
-// script et son serveur. `next dev` garde une offre 5 minutes en cache (60 s en production) : le relancer après PARTIE=etats de
-// parcours.mjs, qui ferme l'offre.
+// PARTIE=clavier,acces,parcours,pannes,hostiles,fond,coupe,mise, LARGEURS=375,768,1440, NAVIGATEUR=webkit : à lancer en parallèle, chacune avec son faux
+// script et son serveur.
 import { createHmac } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -55,15 +54,22 @@ async function contexte(largeur, options = {}) {
   const c = await navigateur.newContext({ viewport: { width: largeur, height: largeur < 700 ? 812 : 900 }, hasTouch: largeur < 1000, acceptDownloads: true, ...options });
   c.on("page", (page) => {
     page.on("console", (m) => {
-      if (["error", "warning"].includes(m.type()) && !/status of (4|5)\d\d|net::ERR_FAILED/.test(m.text())) echecs.push(`console ${largeur} ${page.url()} : ${m.text().slice(0, 300)}`);
+      if (["error", "warning"].includes(m.type()) && !/status of (4|5)\d\d|net::ERR_FAILED/.test(m.text()) && !(process.env.NAVIGATEUR === "webkit" && /violet-petit\.svg was preloaded/.test(m.text()))) echecs.push(`console ${largeur} ${page.url()} : ${m.text().slice(0, 300)}`);
     });
     page.on("pageerror", (e) => echecs.push(`erreur ${largeur} ${page.url()} : ${e.message}`));
   });
   return c;
 }
-const titre1 = (page) => page.locator("h1").first().innerText();
+const titre1 = (page) => page.locator("h1:visible").first().innerText();
 async function connecter(c, chemin = "/gestion") {
   const page = await c.newPage();
+  if (process.env.NAVIGATEUR === "webkit") {
+    // Safari refuse un cookie « Secure » en http://localhost (build de production) : il est posé ici, sans cet attribut.
+    const [name, value] = jeton(plusTard).split(/=(.*)/s);
+    await c.addCookies([{ name, value, url: BASE }]);
+    await page.goto(BASE + chemin, { waitUntil: "networkidle" });
+    return page;
+  }
   await page.goto(BASE + chemin, { waitUntil: "networkidle" });
   await page.getByLabel("Mot de passe").fill(MOT_DE_PASSE);
   await page.getByRole("button", { name: "Se connecter" }).click();
@@ -71,12 +77,15 @@ async function connecter(c, chemin = "/gestion") {
   await page.waitForLoadState("networkidle");
   return page;
 }
+/** Fin des écritures en arrière-plan. */
+const enregistreDansLeSheet = (page) => page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
 async function capture(page, nom, options = {}) {
   if (!CAPTURES) return;
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(CAPTURES, `${nom}.png`), ...options });
 }
 async function inspecter(page, nom) {
+  await page.waitForTimeout(300); // fin des transitions (bouton survolé)
   const mesure = await page.evaluate(() => ({
     debord: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     petites: [...document.querySelectorAll("a, button, input:not([tabindex='-1']):not([type=hidden]), textarea, select")]
@@ -110,11 +119,16 @@ async function acces() {
   const routes = [
     ["POST", "/api/gestion/produits", { action: "archiver", id: produit.ID, archive: true }], ["POST", "/api/gestion/photo", {}], ["GET", `/api/gestion/photo/${produit.Photo}`],
     ["POST", "/api/gestion/fiche", {}], ["GET", `/api/gestion/fiche/${produit.ID}`], ["POST", "/api/gestion/offre", { action: "statut", idOffre, de: "Ouverte", vers: "Fermée" }],
-    ["GET", "/api/gestion/commandes"], ["GET", "/api/gestion/commandes/CMD-2026-0001"], ["POST", "/api/gestion/commandes/CMD-2026-0001", { action: "statut", de: "À confirmer", vers: "Confirmée" }],
+    ["GET", "/api/gestion/produits"], ["GET", "/api/gestion/commandes"], ["GET", "/api/gestion/commandes/CMD-2026-0001"], ["POST", "/api/gestion/commandes/CMD-2026-0001", { action: "statut", de: "À confirmer", vers: "Confirmée" }],
     ["POST", "/api/gestion/deconnexion", {}],
   ];
-  const avant = JSON.stringify(await etat());
   const bon = jeton(plusTard);
+  // Le cache est rempli par une session ouverte : il ne doit rien laisser passer aux autres.
+  for (const chemin of ["/api/gestion/produits", "/api/gestion/commandes"]) {
+    const r = await fetch(BASE + chemin, { headers: { cookie: bon } });
+    verifier(r.ok && (await r.json()).ok, `cache rempli : ${chemin}`);
+  }
+  const avant = JSON.stringify(await etat());
   const mauvais = {
     "sans cookie": "", "cookie expiré": jeton(Math.floor(Date.now() / 1000) - 60), "cookie falsifié": `${bon.slice(0, -3)}AAA`,
     "date changée": bon.replace(String(plusTard), String(plusTard + 9999)), "cookie vide": "bsa_gestion=", "texte quelconque": "bsa_gestion=oui",
@@ -128,6 +142,7 @@ async function acces() {
     for (const [method, chemin, corps] of routes) {
       const r = await fetch(BASE + chemin, { method, headers, body: corps && JSON.stringify(corps) });
       verifier(r.status === 401, `${cas} : ${method} ${chemin} répond ${r.status}`);
+      verifier(!(await r.text()).includes(produit.Nom), `${cas} : ${method} ${chemin} montre un produit`);
     }
   }
   // Écriture demandée par un autre site, avec un cookie pourtant juste.
@@ -141,6 +156,7 @@ async function acces() {
   const ok = await fetch(`${BASE}/gestion`, { headers: { cookie: bon } });
   const html = await ok.text();
   verifier(ok.status === 200 && /Offre de la semaine/.test(html), "cookie juste : page ouverte");
+  verifier(!html.includes(produit.Nom), "la page ne contient aucune donnée : elles viennent des routes protégées");
   verifier(/no-store/.test(ok.headers.get("cache-control")) && ok.headers.get("x-robots-tag") === "noindex, nofollow", `en-têtes de /gestion (${ok.headers.get("cache-control")})`);
   verifier(/<meta name="robots" content="noindex, nofollow"/.test(html), "balise robots");
   verifier(!(await (await fetch(`${BASE}/sitemap.xml`)).text()).includes("gestion"), "absent du sitemap");
@@ -257,8 +273,10 @@ async function parcours(largeur) {
     else await page.getByRole("button", { name: "Enregistrer" }).click();
     await page.waitForURL(`${BASE}/gestion`);
     await page.getByText(`Produit parcours ${i}`).waitFor();
+    // La liste l'a déjà ; un vrai rechargement attend qu'il soit dans le Sheet.
+    await enregistreDansLeSheet(page);
   }
-  let produits = (await lireProduits()).filter((p) => p.Nom.startsWith("Produit parcours"));
+  const produits = (await lireProduits()).filter((p) => p.Nom.startsWith("Produit parcours"));
   verifier(produits.length === 6, `${largeur} : double appui sur Enregistrer, ${produits.length} produits`);
   verifier(produits[0]["Photo 2"] && produits[0]["Légende 2"] === "Vu de côté", `${largeur} : photo supplémentaire enregistrée`);
 
@@ -278,15 +296,26 @@ async function parcours(largeur) {
   verifier(mail.includes("3,49 € HT la pièce") && mail.includes("Carton de 48 pièces : 167,52 € HT") && mail.includes("Minimum 4 cartons : 670,08 € HT"), `${largeur} : montants du mail`);
   await page.getByLabel("Introduction").fill("Bonjour <b>à tous</b>,\nvoici ma sélection.");
   await page.getByLabel("Objet").click();
-  await page.getByText("Enregistré", { exact: true }).waitFor();
+  await page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
   await page.waitForTimeout(600);
   verifier((await cadre.locator("body").innerText()).includes("<b>à tous</b>"), `${largeur} : introduction échappée`);
   await page.waitForTimeout(1500);
+  await mesurerApercu(page, largeur);
   await inspecter(page, `envoi ${largeur}`);
   await capture(page, `${largeur}-08-envoi`, { fullPage: true });
   await page.getByText("Ordinateur", { exact: true }).click();
   await page.waitForTimeout(800);
   await capture(page, `${largeur}-09-envoi-ordinateur`);
+  // Onglets de l'aperçu, à la souris puis au clavier.
+  await page.getByRole("tab", { name: "PDF" }).click();
+  verifier((await page.getByRole("link", { name: "Télécharger" }).count()) === 1 && (await page.getByRole("tabpanel").count()) === 1, `${largeur} : onglet PDF`);
+  await capture(page, `${largeur}-09-envoi-pdf`);
+  await page.keyboard.press("ArrowRight");
+  verifier(await page.getByRole("tab", { name: "Page de commande" }).evaluate((e) => e === document.activeElement && e.ariaSelected === "true"), `${largeur} : onglets au clavier`);
+  await page.getByRole("link", { name: "Ouvrir" }).waitFor();
+  await page.waitForTimeout(1000);
+  await inspecter(page, `envoi, page de commande ${largeur}`);
+  await capture(page, `${largeur}-09-envoi-page`);
   verifier(await page.getByRole("button", { name: "Envoyer aux magasins" }).isDisabled(), `${largeur} : envoi réel désactivé`);
   await page.getByRole("button", { name: "Recevoir un mail de test" }).click();
   await page.getByText("Le mail de test est parti").waitFor({ timeout: 40_000 });
@@ -304,7 +333,7 @@ async function parcours(largeur) {
   verifier(/3,49 € HT/.test(pages[0]) && /167,52 € HT/.test(pages[0]) && /670,08 € HT/.test(pages[0]) && /TVA 20 % en sus/.test(pages[0]) && /TVA 5,5 % en sus/.test(pages[1]), `${largeur} : montants du PDF ${pages[0]}`);
 
   await page.goto(`${BASE}/gestion/apercu`, { waitUntil: "networkidle" });
-  verifier((await page.locator("main li").count()) === 4 && (await page.getByRole("button", { name: "Continuer" }).isDisabled()), `${largeur} : aperçu en lecture seule`);
+  verifier((await page.locator("main:visible li").count()) === 4 && (await page.getByRole("button", { name: "Continuer" }).isDisabled()), `${largeur} : aperçu en lecture seule`);
   await inspecter(page, `aperçu ${largeur}`);
   await capture(page, `${largeur}-10-apercu`);
 
@@ -318,7 +347,7 @@ async function parcours(largeur) {
   verifier(ouvrir.ok(), `${largeur} : ouverture de l'offre`);
   await boutique.goto(lien, { waitUntil: "networkidle" });
   const vitrine = await boutique.locator("body").innerText();
-  verifier((await boutique.locator("main li").count()) === 4 && ![3, 5].some((i) => vitrine.includes(`Produit parcours ${i}`)), `${largeur} : 4 produits pour le magasin`);
+  verifier((await boutique.locator("main:visible li").count()) === 4 && ![3, 5].some((i) => vitrine.includes(`Produit parcours ${i}`)), `${largeur} : 4 produits pour le magasin`);
   verifier(!/Produit parcours (3|5)/.test(await (await fetch(lien)).text()), `${largeur} : produits décochés absents du HTML`);
   verifier((await fetch(adressePdf)).status === 200, `${largeur} : PDF public une fois l'offre ouverte`);
 
@@ -372,7 +401,7 @@ async function parcours(largeur) {
   const bonASigner = (await textePdf(readFileSync(await telechargement.path()))).join(" ");
   verifier(/Cachet et signature/.test(bonASigner) && /À renvoyer signé à raphael@bsa-company.com/.test(bonASigner) && !/Validé en ligne/.test(bonASigner), `${largeur} : bon à signer`);
   verifier(/167,52 €/.test(bonASigner) && /670,08 €/.test(bonASigner), `${largeur} : montants du bon`);
-  await boutique.getByText("Il vous a aussi été envoyé par mail.").waitFor({ timeout: 25_000 });
+  await boutique.getByText("Vous allez recevoir votre bon de commande par mail.").waitFor();
 
   await boutique.getByRole("button", { name: "Revenir aux offres" }).click();
   await boutique.getByRole("textbox", { name: /^Nombre de cartons/ }).first().fill("4");
@@ -402,20 +431,20 @@ async function parcours(largeur) {
   await page.getByLabel("Prix HT la pièce").fill("9,99");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL(`${BASE}/gestion`);
-  produits = await lireProduits();
-  verifier(produits.find((p) => p.Nom === "Produit parcours 1")["Prix HT pièce (centimes)"] === 999 || JSON.stringify(produits).includes("999"), `${largeur} : prix modifié`);
+  verifier(/9,99/.test(await page.locator("main:visible li").filter({ hasText: "Produit parcours 1" }).innerText()), `${largeur} : prix modifié visible tout de suite`);
+  await attendre(async () => (await lireProduits()).find((p) => p.Nom === "Produit parcours 1")["Prix HT pièce (centimes)"] === 999, "prix modifié dans le Sheet");
   verifier(/3,49/.test((await (await fetch(lien)).text())), `${largeur} : offre figée`);
   const bon = (await textePdf(await (await c.request.get(`${BASE}/api/offres/bon/${numero}`)).body())).join(" ");
   verifier(/167,52 €/.test(bon) && !/479,52/.test(bon) && /Validé en ligne par/.test(bon), `${largeur} : bon figé`);
 
   // Commandes : liste, recherche, détail, confirmation, action concurrente.
   await page.goto(`${BASE}/gestion/commandes`, { waitUntil: "networkidle" });
-  verifier((await page.locator("main li").count()) === 2 && net(await page.getByRole("link", { name: /^Commandes/ }).innerText()).includes("2"), `${largeur} : 2 commandes à traiter`);
+  verifier((await page.locator("main:visible li").count()) === 2 && net(await page.getByRole("link", { name: /^Commandes/ }).innerText()).includes("2"), `${largeur} : 2 commandes à traiter`);
   await inspecter(page, `commandes ${largeur}`);
   await capture(page, `${largeur}-15-commandes`, { fullPage: true });
   await page.getByPlaceholder("Numéro ou magasin").fill("0002");
-  verifier((await page.locator("main li").count()) === 1, `${largeur} : recherche`);
-  await page.locator("main li a").click();
+  verifier((await page.locator("main:visible li").count()) === 1, `${largeur} : recherche`);
+  await page.locator("main:visible li a").click();
   await page.waitForURL(/CMD-/);
   await page.waitForLoadState("networkidle");
   await inspecter(page, `détail commande ${largeur}`);
@@ -427,8 +456,8 @@ async function parcours(largeur) {
   await capture(page, `${largeur}-17-confirmer`);
   await page.getByRole("dialog").getByRole("button", { name: "Confirmer la commande" }).click();
   await page.getByRole("button", { name: "Marquer comme livrée" }).waitFor();
-  const confirmation = (await etat()).mails.at(-1);
-  verifier(/^\[TEST\] Votre commande est confirmée/.test(confirmation.subject), `${largeur} : mail de confirmation ${confirmation.subject}`);
+  await attendre(async () => /^\[TEST\] Votre commande est confirmée/.test((await etat()).mails.at(-1).subject), "mail de confirmation");
+  await page.getByLabel("Mails").getByText("Envoyé").nth(1).waitFor();
   verifier(net(await page.getByRole("link", { name: /^Commandes/ }).innerText()).includes("1"), `${largeur} : une seule à traiter`);
   await second.getByRole("button", { name: "Annuler la commande" }).click();
   await second.getByText("Aucun mail ne part automatiquement").waitFor();
@@ -444,6 +473,11 @@ async function parcours(largeur) {
   verifier((await page.getByRole("checkbox").count()) === 6 && !(await page.getByRole("checkbox", { name: /parcours 3/ }).isChecked()), `${largeur} : décochés toujours dans la liste`);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await page.waitForURL(`${BASE}/gestion/connexion`);
+  if (process.env.NAVIGATEUR === "webkit") {
+    // Même limite de localhost : l'effacement d'un cookie « Secure » y est ignoré.
+    await c.clearCookies();
+    await page.waitForTimeout(1500);
+  }
   await page.goto(`${BASE}/gestion/commandes`);
   verifier(page.url().includes("/gestion/connexion"), `${largeur} : déconnecté`);
   await c.close();
@@ -510,7 +544,7 @@ async function pannes() {
   await boutique.getByText("Merci, votre commande est enregistrée").waitFor();
   await attendre(async () => (await etat()).Commandes[0]?.["Mail BSA"] === "Échec", "mail en échec");
   await boutique.waitForTimeout(9000);
-  verifier((await boutique.getByText(/envoyé par mail/).count()) === 0, "mail en échec : aucune annonce d'envoi");
+  verifier((await boutique.getByText(/envoyé par mail/).count()) === 0 && (await boutique.getByText("Le mail n'a pas pu partir.").count()) === 1, "mail en échec : aucune annonce d'envoi");
   await faux("/__mails", { panne: false });
   // Requête rejouée telle quelle : même numéro, aucun mail.
   const rejouee = await (await fetch(`${BASE}/api/offres/commande`, { method: "POST", body: requeteCommande.postData() })).json();
@@ -532,6 +566,221 @@ async function pannes() {
   await c.close();
 }
 
+/* 3 bis. Écritures en arrière-plan, mail coupé, deux magasins à la fois, mise en page ------------------------------------- */
+const cases = (page) => page.locator("main:visible label").filter({ has: page.getByRole("checkbox") });
+async function fond() {
+  await faux("/__raz", {});
+  const c = await contexte(1440);
+  const page = await connecter(c);
+  await cases(page).nth(5).waitFor();
+  const enSheet = async () => (await lireProduits()).map((p) => p["Sélectionné"] === "OUI");
+  const alEcran = () => page.getByRole("checkbox").evaluateAll((e) => e.map((x) => x.checked));
+
+  // 10 clics rapides, dont plusieurs sur la même case : l'état final du Sheet est celui de l'écran.
+  const attendu = await enSheet();
+  for (const i of [0, 1, 2, 0, 3, 4, 0, 1, 5, 2]) {
+    await cases(page).nth(i).click();
+    attendu[i] = !attendu[i];
+  }
+  verifier(JSON.stringify(await alEcran()) === JSON.stringify(attendu), "10 clics rapides : écran");
+  await page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
+  verifier(JSON.stringify(await enSheet()) === JSON.stringify(attendu), "10 clics rapides : Sheet");
+  verifier(JSON.stringify(await alEcran()) === JSON.stringify(attendu), "10 clics rapides : rien ne revient en arrière");
+
+  // « Préparer l'envoi » cliqué pendant un enregistrement lent : l'offre contient bien le dernier choix.
+  await page.getByRole("button", { name: "Tout cocher" }).click();
+  await page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
+  await page.route("**/api/gestion/produits", async (r) => {
+    if (r.request().method() === "POST") await new Promise((suite) => setTimeout(suite, 1200));
+    await r.continue();
+  });
+  await cases(page).nth(0).click();
+  await page.getByRole("button", { name: /^Préparer l'envoi/ }).click();
+  verifier(page.url() === `${BASE}/gestion`, "préparer attend la fin des enregistrements");
+  await page.waitForURL(`${BASE}/gestion/envoi`);
+  await page.getByText("5 produits dans l'offre.").waitFor();
+  await page.unroute("**/api/gestion/produits");
+
+  // Archivage et modification refusés : retour à l'état réel, saisie gardée et reprise.
+  await page.getByRole("link", { name: "Changer la sélection" }).click();
+  await page.waitForURL(`${BASE}/gestion`);
+  const panne = (r) => (r.request().method() === "POST" ? r.fulfill({ status: 502, json: { ok: false, erreur: "serveur" } }) : r.continue());
+  await page.route("**/api/gestion/produits", panne);
+  await page.getByRole("button", { name: /^Archiver/ }).first().click();
+  await page.getByRole("alert").filter({ hasText: /pas été/ }).waitFor();
+  verifier((await page.getByRole("checkbox").count()) === 6, "archivage en échec : le produit revient");
+  const nom = (await lireProduits())[1].Nom;
+  await page.getByRole("link", { name: /^Modifier/ }).nth(1).click();
+  await page.locator("#champ-nom:visible").fill("DEMO Nom corrigé");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.waitForURL(`${BASE}/gestion`);
+  const alerte = page.getByRole("alert").filter({ hasText: "Votre saisie est gardée" });
+  await alerte.waitFor();
+  verifier((await page.locator("main:visible li").nth(1).innerText()).includes(nom), "modification en échec : l'ancien nom revient");
+  await capture(page, "1440-23-modification-echec");
+  await page.unroute("**/api/gestion/produits");
+  await alerte.getByRole("link", { name: "Reprendre" }).click();
+  await page.locator("#champ-nom:visible").waitFor();
+  verifier((await page.locator("#champ-nom:visible").inputValue()) === "DEMO Nom corrigé", "modification en échec : saisie retrouvée");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await attendre(async () => (await lireProduits())[1].Nom === "DEMO Nom corrigé", "modification reprise");
+  verifier((await page.getByRole("alert").filter({ hasText: /gardée/ }).count()) === 0, "message d'échec effacé après la reprise");
+
+  // Une modification faite à la main dans le Sheet arrive toute seule, en 60 s au plus.
+  await page.getByRole("link", { name: "Offres", exact: true }).click();
+  await faux("/__case", { onglet: "Produits", ligne: 4, colonne: 2, valeur: "DEMO Changé à la main" });
+  const debut = Date.now();
+  await page.getByText("DEMO Changé à la main").waitFor({ timeout: 62_000 }).catch(() => verifier(false, "changement à la main absent après 60 s"));
+  console.log(`changement à la main visible après ${Math.round((Date.now() - debut) / 1000)} s`);
+  await c.close();
+}
+
+/** Deux magasins en même temps : chacun ne voit que ses coordonnées, même quand le cache tient les deux. */
+async function deuxMagasins() {
+  await faux("/__raz", {});
+  const { idOffre, magasins, Magasins } = await etat();
+  const noms = magasins.slice(0, 2).map((code) => Object.values(Magasins.find((m) => Object.values(m).includes(code))));
+  const propres = [0, 1].map((i) => noms[i].filter((v) => typeof v === "string" && v.length > 5 && v !== magasins[i] && !noms[1 - i].includes(v)));
+  verifier(propres.every((p) => p.length > 0), "deux magasins : données distinctes à comparer");
+  for (let tour = 0; tour < 6; tour++) {
+    const lus = await Promise.all([0, 1, 0, 1].map(async (i) => [i, await (await fetch(`${BASE}/api/offres/offre?o=${idOffre}&m=${magasins[i]}`)).text(), await (await fetch(`${BASE}/offres?o=${idOffre}&m=${magasins[i]}`)).text()]));
+    for (const [i, donnees, html] of lus) {
+      verifier(donnees.includes(propres[i][0]) && ![donnees, html].some((t) => propres[1 - i].some((v) => t.includes(v)) || t.includes(magasins[1 - i])), `deux magasins : mélange (tour ${tour})`);
+    }
+  }
+  const [a, b] = await Promise.all([0, 1].map(async (i) => {
+    const c = await contexte(1440);
+    const page = await c.newPage();
+    await page.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[i]}`);
+    await page.getByRole("button", { name: /^Ajouter un carton/ }).nth(i).click();
+    await page.getByRole("button", { name: "Continuer" }).click();
+    for (const [champ, valeur] of [["Société *", "Test"], ["SIRET *", "01234567890123"], ["Nom du contact *", "Test"], ["Téléphone *", "0199001234"], ["E-mail *", `m${i}@magasin.example`], ["Adresse de livraison *", "1 rue"], ["Code postal *", "01000"], ["Ville *", "Ville"]]) await page.getByLabel(champ).fill(valeur);
+    return page;
+  }));
+  await Promise.all([a, b].map((p) => p.getByRole("button", { name: "Commander", exact: true }).click()));
+  await Promise.all([a, b].map((p) => p.getByRole("heading", { name: "Merci, votre commande est enregistrée" }).waitFor()));
+  const { Commandes } = await etat();
+  verifier(Commandes.length === 2 && new Set(Commandes.map((x) => x["N°"])).size === 2 && [0, 1].every((i) => Commandes.some((x) => Object.values(x).includes(magasins[i]) && Object.values(x).includes(`m${i}@magasin.example`))), "deux commandes simultanées : une par magasin");
+  await a.context().close();
+  await b.context().close();
+}
+
+/** Arrière-plan coupé : commande confirmée, état du mail visible, « Renvoyer » une seule fois. */
+async function mailCoupe() {
+  await faux("/__raz", {});
+  const { idOffre, magasins, Produits } = await etat();
+  const c = await contexte(1440);
+  await faux("/__mails", { coupe: true });
+  const boutique = await c.newPage();
+  await boutique.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[0]}`);
+  await boutique.getByRole("button", { name: /^Ajouter un carton/ }).first().click();
+  await boutique.getByRole("button", { name: "Continuer" }).click();
+  await boutique.getByRole("button", { name: "Commander", exact: true }).click();
+  await boutique.getByRole("heading", { name: "Merci, votre commande est enregistrée" }).waitFor();
+  const page = await connecter(c, "/gestion/commandes");
+  await page.clock.install();
+  await page.locator("main:visible li a").first().click();
+  await page.getByRole("button", { name: "Confirmer la commande" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirmer la commande" }).click();
+  await page.getByRole("button", { name: "Marquer comme livrée" }).waitFor();
+  verifier((await page.getByLabel("Mails").getByText("en cours d'envoi").count()) === 2, "mail coupé : « en cours d'envoi »");
+  await capture(page, "1440-24-mail-en-cours");
+  await page.clock.fastForward(125_000);
+  await page.getByRole("button", { name: "Renvoyer : Mail au magasin" }).waitFor();
+  verifier((await etat()).Commandes[0].Statut === "Confirmée" && (await etat()).mails.length === 0, "mail coupé : commande confirmée, aucun mail");
+  await faux("/__mails", { coupe: false });
+  await page.getByRole("button", { name: "Renvoyer : Mail au magasin" }).dblclick();
+  await attendre(async () => (await etat()).Commandes[0]["Mail magasin"] === "Envoyé", "mail coupé puis renvoyé");
+  await new Promise((r) => setTimeout(r, 1000));
+  verifier((await etat()).mails.length === 1, `mail coupé : ${(await etat()).mails.length} mail après deux appuis`);
+  verifier(Produits.length === 6, "données de départ");
+  await c.close();
+}
+
+/** Contenu centré, marges égales, aligné sur l'en-tête, aucun débordement ; et rien ne bouge entre squelette et données. */
+async function centre(page, nom, selecteur, largeurMax) {
+  const m = await page.evaluate((s) => {
+    const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility());
+    const r = e.getBoundingClientRect();
+    return { gauche: r.left, droite: document.documentElement.clientWidth - r.right, largeur: r.width, debord: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  }, selecteur);
+  verifier(Math.abs(m.gauche - m.droite) <= 1 && m.largeur <= largeurMax + 1 && m.debord <= 0, `centrage, ${nom} : ${JSON.stringify(m)}`);
+  return m;
+}
+async function mesurerApercu(page, largeur) {
+  const m = await page.evaluate(() => {
+    const cadre = document.querySelector('iframe[title="Aperçu du mail"]').parentElement.getBoundingClientRect();
+    const gris = document.querySelector('[aria-label="Contenu du mail"]').getBoundingClientRect();
+    const objet = document.querySelector('[aria-label="Contenu du mail"]').previousElementSibling.getBoundingClientRect();
+    return { gauche: cadre.left - gris.left, droite: gris.right - cadre.right, filet: [objet.left - gris.left, gris.right - objet.right], hauteur: document.querySelector('section[aria-label="Aperçu"]').getBoundingClientRect().height };
+  });
+  verifier(Math.abs(m.gauche - m.droite) <= 1 && m.filet.every((x) => Math.abs(x) <= 1), `aperçu du mail centré ${largeur} : ${JSON.stringify(m)}`);
+  if (largeur >= 1024) verifier(Math.abs(m.hauteur - Math.max(560, page.viewportSize().height - 105)) <= 1, `hauteur de l'aperçu ${largeur} : ${m.hauteur}`);
+}
+async function miseEnPage(largeur) {
+  await faux("/__raz", {});
+  const c = await contexte(largeur);
+  const { idOffre, magasins, Produits } = await etat();
+  const nue = await c.newPage();
+  await nue.goto(`${BASE}/gestion/connexion`, { waitUntil: "networkidle" });
+  const col = await nue.locator("main").boundingBox();
+  verifier(Math.abs(col.x * 2 + col.width - largeur) <= 1 && Math.abs(col.y * 2 + col.height - nue.viewportSize().height) <= 2, `connexion centrée ${largeur} : ${JSON.stringify(col)}`);
+  await capture(nue, `m-${largeur}-connexion`);
+
+  // Écrans des magasins.
+  const lien = `${BASE}/offres?o=${idOffre}&m=${magasins[0]}`;
+  await nue.goto(`${BASE}/offres?o=inconnue&m=inconnu`, { waitUntil: "networkidle" });
+  await centre(nue, `colonne réservée ${largeur}`, "main > div", 640);
+  await capture(nue, `m-${largeur}-reservee`);
+  await nue.goto(lien, { waitUntil: "networkidle" });
+  await centre(nue, `offres ${largeur}`, "main ul", 1200);
+  await capture(nue, `m-${largeur}-offres`);
+  await nue.getByRole("button", { name: /^Ajouter un carton/ }).first().click();
+  await nue.getByRole("button", { name: "Continuer" }).click();
+  await nue.getByRole("heading", { name: /^Vérifiez/ }).waitFor();
+  await centre(nue, `vérifiez ${largeur}`, 'div[class*="max-w-[1080px]"]', 1080);
+  await capture(nue, `m-${largeur}-verifiez`, { fullPage: true });
+  await nue.getByRole("button", { name: "Commander", exact: true }).click();
+  await nue.getByRole("heading", { name: "Merci, votre commande est enregistrée" }).waitFor();
+  await centre(nue, `merci ${largeur}`, 'div[class*="max-w-[640px]"]', 640);
+  await capture(nue, `m-${largeur}-merci`, { fullPage: true });
+  await nue.close();
+
+  // Gestion : le squelette (données retenues) puis la page, au même endroit.
+  const page = await connecter(c);
+  const numero = (await etat()).Commandes[0]["N°"];
+  const reperes = () => page.evaluate(() => ["header", "main", "h1", "main > div", "main > div.grid > :first-child", "main > div.grid > :last-child", "main > ul", "main > div > ul", "[data-barre] button"].map((s) => { const e = document.querySelector(s); if (!e?.checkVisibility()) return s; const r = e.getBoundingClientRect(); return [s, Math.round(r.left), Math.round(r.top), Math.round(r.width)].join(" "); }));
+  for (const [nom, chemin, selecteur, max, pret] of [
+    ["liste", "/gestion", "main > div", 800, () => page.getByRole("checkbox").first()],
+    ["commandes", "/gestion/commandes", "main > ul", 1120, () => page.locator("main li a").first()],
+    ["commande", `/gestion/commandes/${numero}`, "main > div.grid", 1120, () => page.getByRole("heading", { name: "Le magasin" })],
+    ["produit", `/gestion/produit/${Produits[0].ID}`, "main > div", 720, () => page.locator("#champ-nom")],
+    ["envoi", "/gestion/envoi", "main > div", 1120, () => page.locator("#objet")],
+  ]) {
+    let ouvrir;
+    const feu = new Promise((r) => (ouvrir = r));
+    await page.route("**/api/gestion/**", async (r) => (await feu, r.continue()));
+    await page.goto(BASE + chemin, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(500);
+    const squelette = await reperes();
+    await centre(page, `squelette ${nom} ${largeur}`, selecteur, max);
+    await capture(page, `m-${largeur}-${nom}-0-squelette`);
+    ouvrir();
+    await pret().waitFor();
+    await page.waitForTimeout(1200);
+    const m = await centre(page, `${nom} ${largeur}`, selecteur, max);
+    verifier(JSON.stringify(await reperes()) === JSON.stringify(squelette), `rien ne saute, ${nom} ${largeur} : ${JSON.stringify(squelette)} puis ${JSON.stringify(await reperes())}`);
+    if (max === 1120 && largeur >= 1024) {
+      const bords = await page.evaluate(() => { const d = document.querySelector("header > div"); const r = d.getBoundingClientRect(); const s = getComputedStyle(d); return [r.left + parseFloat(s.paddingLeft), r.right - parseFloat(s.paddingRight)]; });
+      verifier(Math.abs(bords[0] - m.gauche) <= 1 && Math.abs(bords[1] - m.gauche - m.largeur) <= 1, `aligné sur l'en-tête, ${nom} ${largeur} : ${bords} / ${m.gauche}`);
+    }
+    if (nom === "envoi") await mesurerApercu(page, largeur);
+    await capture(page, `m-${largeur}-${nom}`);
+    await page.unroute("**/api/gestion/**");
+  }
+  await c.close();
+}
+
 /* 4. Données hostiles --------------------------------------------------------------------------------------------------- */
 async function hostiles() {
   await faux("/__raz", {});
@@ -541,6 +790,7 @@ async function hostiles() {
   for (const p of [page]) p.on("dialog", (d) => ((execute = true), d.dismiss()));
   const balise = '"><img src=x onerror=alert(1)><script>alert(1)</script>';
   await page.getByRole("button", { name: "Tout décocher" }).click();
+  await enregistreDansLeSheet(page);
   await page.goto(`${BASE}/gestion/produit`, { waitUntil: "networkidle" });
   await page.locator("#photo-principale").setInputFiles(fichier("photo.jpg", PHOTO));
   await page.getByLabel("Nom du produit").fill(balise);
@@ -553,7 +803,8 @@ async function hostiles() {
   await attendre(async () => (await page.getByRole("status").allInnerTexts()).every((t) => !/photo/.test(t)), "photo hostile");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL(`${BASE}/gestion`);
-  await page.getByText(balise).waitFor();
+  await page.getByRole("heading", { name: balise }).waitFor();
+  await enregistreDansLeSheet(page);
   const enregistre = (await lireProduits()).at(-1);
   verifier(enregistre.Description.startsWith("'=") && enregistre["Caractéristiques"].startsWith("'+"), "formules neutralisées dans le Sheet");
   await inspecter(page, "liste hostile");
@@ -593,7 +844,7 @@ async function hostiles() {
   if (CAPTURES && lu) lu.mails.forEach((m, i) => writeFileSync(path.join(CAPTURES, `mail-hostile-${i}.html`), m.htmlBody));
   await page.goto(`${BASE}/gestion/commandes`, { waitUntil: "networkidle" });
   await inspecter(page, "commandes hostiles");
-  await page.locator("main li a").first().click();
+  await page.locator("main:visible li a").first().click();
   await page.waitForURL(/CMD-/);
   await page.waitForLoadState("networkidle");
   await inspecter(page, "détail hostile");
@@ -638,6 +889,7 @@ async function clavier() {
   await page.keyboard.press("Enter");
   await page.waitForURL(`${BASE}/gestion/envoi`);
   await page.waitForLoadState("networkidle");
+  await page.locator("#objet").waitFor();
   await parcourir("envoi", /^Recevoir un mail de test/);
   await page.goto(`${BASE}/gestion/produit`, { waitUntil: "networkidle" });
   await parcourir("produit", /^Nom du produit/);
@@ -658,6 +910,11 @@ if (partie("clavier")) await clavier().catch((e) => echecs.push(`clavier : ${e.m
 if (partie("acces")) await acces();
 if (partie("parcours")) for (const largeur of (process.env.LARGEURS ?? "375,768,1440").split(",").map(Number)) await parcours(largeur).catch((e) => echecs.push(`parcours ${largeur} : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
 if (partie("pannes")) await pannes().catch((e) => echecs.push(`pannes : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
+const lancer = async (nom, f, ...a) => partie(nom) && f(...a).catch((e) => echecs.push(`${nom} ${a} : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
+await lancer("fond", fond);
+await lancer("fond", deuxMagasins);
+await lancer("coupe", mailCoupe);
+for (const largeur of (process.env.LARGEURS ?? "375,768,1024,1440,1920").split(",").map(Number)) await lancer("mise", miseEnPage, largeur);
 if (partie("hostiles")) await hostiles().catch((e) => echecs.push(`hostiles : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
 
 await navigateur.close();

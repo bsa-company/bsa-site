@@ -18,14 +18,16 @@ const pause = (ms) => new Promise((suite) => setTimeout(suite, ms));
 
 const mesures = [];
 const echecs = [];
-/** Attend que le script ne reçoive plus rien pendant 4 s. */
+let tranquille = false;
+/** Attend que le script ne reçoive plus rien pendant 3,2 s (un appel arrive au script après ses 2,5 s de latence). */
 async function calme() {
+  if (tranquille) return;
   let avant = -1;
   for (;;) {
     const n = (await faux("/__appels")).length;
-    if (n === avant) return;
+    if (n === avant) return void (tranquille = true);
     avant = n;
-    await pause(4000);
+    await pause(3200);
   }
 }
 /**
@@ -36,6 +38,7 @@ async function mesurer(nom, seuil, page, declencher, condition, argument) {
   await calme();
   await faux("/__appels", {});
   const depart = Date.now();
+  tranquille = false;
   await declencher();
   await page.waitForFunction(condition, argument, { polling: "raf", timeout: 40_000 });
   const fin = await page.evaluate(() => Date.now());
@@ -102,6 +105,7 @@ for (const nom of ["PDF de l'offre", "PDF de l'offre (2e fois)", "Fiche PDF d'un
   await calme();
   await faux("/__appels", {});
   const depart = Date.now();
+  tranquille = false;
   const r = await c.request.get(nom.startsWith("Fiche") ? `${BASE}/api/gestion/fiche/${Produits[0].ID}` : `${BASE}/api/offres/pdf/${brouillon}/BSA_Offres_de_la_semaine.pdf`);
   if (!r.ok()) echecs.push(`${nom} : ${r.status()}`);
   const appels = await faux("/__appels");
