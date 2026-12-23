@@ -22,6 +22,7 @@ class Plage {
     return this.colonne;
   }
   getValues() {
+    this.feuille.classeur.compter();
     this.feuille.casesLues += this.lignes * this.colonnes;
     return Array.from({ length: this.lignes }, (_, i) =>
       Array.from({ length: this.colonnes }, (_, j) => this.feuille.cases[this.ligne + i - 1]?.[this.colonne + j - 1] ?? ""),
@@ -32,6 +33,7 @@ class Plage {
   }
   setValues(valeurs) {
     if (valeurs.length !== this.lignes || valeurs.some((v) => v.length !== this.colonnes)) throw new Error("Dimensions");
+    this.feuille.classeur.compter();
     this.feuille.classeur.avantEcriture?.(this.feuille.nom);
     valeurs.forEach((rangee, i) =>
       rangee.forEach((valeur, j) => {
@@ -55,6 +57,7 @@ class Plage {
     return this;
   }
   setNumberFormats(formats) {
+    this.feuille.classeur.compter();
     formats.forEach((rangee, i) => (this.feuille.formats[this.ligne + i - 1] = rangee));
     return this;
   }
@@ -69,6 +72,7 @@ class Plage {
       matchCase: (v) => ((casse = v), chercheur),
       matchEntireCell: (v) => ((entiere = v), chercheur),
       findAll: () => {
+        this.feuille.classeur.compter();
         const norme = (v) => (casse ? String(v) : String(v).toLowerCase());
         const trouvees = [];
         for (let l = this.ligne; l < this.ligne + this.lignes; l++) {
@@ -89,17 +93,23 @@ class Feuille {
     Object.assign(this, { classeur, nom, cases: [], formats: [], colonnes: [], figees: 0, grasses: [], max: 1000, maxColonnes: 26, casesLues: 0 });
   }
   getName = () => this.nom;
-  getMaxRows = () => this.max;
+  getMaxRows = () => (this.classeur.compter(), this.max);
+  getDataRange = () => new Plage(this, 1, 1, Math.max(1, this.derniere()), Math.max(1, ...this.cases.map((rangee) => rangee.length)));
+  appendRow(valeurs) {
+    return new Plage(this, this.derniere() + 1, 1, 1, valeurs.length).setValues([valeurs]);
+  }
   getMaxColumns = () => this.maxColonnes;
   insertColumnsAfter = (_, n) => (this.maxColonnes += n);
   get gras() {
     return this.cases[0].every((_, i) => this.grasses[i]);
   }
-  getLastRow = () => this.cases.findLastIndex((rangee) => rangee.some((v) => v !== "" && v !== undefined)) + 1;
+  getLastRow = () => (this.classeur.compter(), this.derniere());
+  derniere = () => this.cases.findLastIndex((rangee) => rangee.some((v) => v !== "" && v !== undefined)) + 1;
   getRange = (l, c, ls = 1, cs = 1) => new Plage(this, l, c, ls, cs);
   setFrozenRows = (n) => (this.figees = n);
   insertRowsAfter = (_, n) => (this.max += n);
   deleteRows(n, nombre) {
+    this.classeur.compter();
     this.cases.splice(n - 1, nombre);
     this.formats.splice(n - 1, nombre);
     this.max -= nombre;
@@ -108,7 +118,7 @@ class Feuille {
 
 class Classeur {
   constructor(id) {
-    Object.assign(this, { id, nom: "Sans titre", fuseau: "", feuilles: [], avantEcriture: null });
+    Object.assign(this, { id, nom: "Sans titre", fuseau: "", feuilles: [], avantEcriture: null, compter() {} });
     this.feuilles.push(new Feuille(this, "Feuille 1"));
   }
   getId = () => this.id;
@@ -136,7 +146,13 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789", c
   const etat = {
     proprietes: { SECRET: secret, DESTINATAIRE_COMMANDES: "commandes@bsa.example", DESTINATAIRE_TEST: "test@bsa.example" },
     mails: [], panneMail: false, cache: new Map(), fichiers: new Map(), dossiers: [], journal: [], erreurs: [], verrous: 0, flush: 0,
+    /** Allers-retours avec Google Sheets, dont ceux faits pendant que le verrou est pris. */
+    allers: 0, allersSousVerrou: 0,
   };
+  const compter = (classeur.compter = () => {
+    etat.allers++;
+    if (etat.verrous > 0) etat.allersSousVerrou++;
+  });
   let compteur = 0;
   const blob = (octets, type, nom) => ({ getBytes: () => octets, getContentType: () => type, getName: () => nom });
   const liste = (elements) => ({ hasNext: () => elements.length > 0, next: () => elements.shift() });
@@ -149,7 +165,7 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789", c
         setProperty: (cle, valeur) => (etat.proprietes[cle] = String(valeur)),
       }),
     },
-    SpreadsheetApp: { getActiveSpreadsheet: () => classeur, openById: () => classeur, flush: () => etat.flush++ },
+    SpreadsheetApp: { getActiveSpreadsheet: () => classeur, openById: () => (compter(), classeur), flush: () => (compter(), etat.flush++) },
     DriveApp: {
       getFileById: (id) => {
         const fichier = etat.fichiers.get(id);

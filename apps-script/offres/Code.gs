@@ -14,6 +14,9 @@
  *
  * Règles : montants en centimes entiers ; TVA écrite 20, 10 ou 5,5 ; ne pas déplacer ni renommer les colonnes (le
  * script s'arrête plutôt que de lire un prix dans la mauvaise colonne). Tests : npm run test:offres.
+ *
+ * Vitesse : chaque aller-retour avec Sheets coûte environ 0,1 s. Le classeur et les en-têtes sont lus une fois par requête,
+ * les onglets par plages entières, les lectures avant les écritures ; le journal s'écrit après la libération du verrou.
  */
 
 var NOM_CLASSEUR = "Offres magasins BSA";
@@ -298,26 +301,41 @@ function proprietes_() {
   return PropertiesService.getScriptProperties();
 }
 
+/** Mémoire d'UNE requête : classeur ouvert, onglets déjà contrôlés, lignes de journal à écrire. Jamais de valeurs lues. */
+var REQUETE = nouvelleRequete_();
+function nouvelleRequete_() {
+  return { classeur: null, onglets: {}, journal: [] };
+}
+
 function classeur_() {
+  if (REQUETE.classeur) return REQUETE.classeur;
   var id = proprietes_().getProperty("SHEET_ID");
-  if (id) return SpreadsheetApp.openById(id);
-  var actif = SpreadsheetApp.getActiveSpreadsheet();
-  if (actif) return actif;
+  REQUETE.classeur = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (REQUETE.classeur) return REQUETE.classeur;
   throw new Error("Classeur introuvable : lancez initialiser().");
 }
 
-/** Onglet dont les en-têtes sont exactement ceux attendus ; sinon on s'arrête (colonne déplacée, onglet absent). */
-function onglet_(classeur, nom) {
+function feuille_(classeur, nom) {
   var feuille = classeur.getSheetByName(nom);
   if (!feuille) throw new Error("Onglet « " + nom + " » absent : lancez initialiser().");
-  var colonnes = ONGLETS[nom];
-  var entetes = feuille.getRange(1, 1, 1, colonnes.length).getValues()[0];
-  colonnes.forEach(function (colonne, i) {
+  return feuille;
+}
+
+/** Les en-têtes doivent être exactement ceux attendus ; sinon on s'arrête (colonne déplacée ou renommée). */
+function controlerEntetes_(nom, entetes) {
+  ONGLETS[nom].forEach(function (colonne, i) {
     if (String(entetes[i]).trim() !== colonne[1]) {
       throw new Error("Onglet « " + nom + " » : la colonne " + (i + 1) + " devrait s'appeler « " + colonne[1] + " ».");
     }
   });
-  return feuille;
+}
+
+/** Onglet aux en-têtes contrôlés, une fois par requête. */
+function onglet_(classeur, nom) {
+  if (REQUETE.onglets[nom]) return REQUETE.onglets[nom];
+  var feuille = feuille_(classeur, nom);
+  controlerEntetes_(nom, feuille.getRange(1, 1, 1, ONGLETS[nom].length).getValues()[0]);
+  return (REQUETE.onglets[nom] = feuille);
 }
 
 function numeroColonne_(nom, cle) {
@@ -362,13 +380,19 @@ function trouverLignes_(feuille, nom, cle, valeur) {
     });
 }
 
+/** Place en bas d'un onglet. Lue avant une série d'écritures : une lecture entre deux écritures oblige Sheets à attendre. */
+function place_(feuille) {
+  return { derniere: feuille.getLastRow(), max: feuille.getMaxRows() };
+}
+
 /** Ajoute des lignes en bas de l'onglet, format posé AVANT les valeurs (sinon Sheets mange les zéros). */
-function ajouterLignes_(feuille, nom, objets) {
+function ajouterLignes_(feuille, nom, objets, place) {
   if (!objets.length) return;
   var colonnes = ONGLETS[nom];
-  var debut = feuille.getLastRow() + 1;
-  var manque = debut + objets.length - 1 - feuille.getMaxRows();
-  if (manque > 0) feuille.insertRowsAfter(feuille.getMaxRows(), manque);
+  var bas = place || place_(feuille);
+  var debut = bas.derniere + 1;
+  var manque = debut + objets.length - 1 - bas.max;
+  if (manque > 0) feuille.insertRowsAfter(bas.max, manque);
   var plage = feuille.getRange(debut, 1, objets.length, colonnes.length);
   plage.setNumberFormats(
     objets.map(function () {
@@ -399,43 +423,74 @@ function modifierLigne_(feuille, nom, objet, changements) {
   feuille.getRange(objet._ligne, 1, 1, colonnes.length).setValues([ligne]);
 }
 
-/** Toutes les lignes d'un onglet, en une seule lecture (les `max` dernières si précisé). */
-function toutLire_(feuille, nom, max) {
-  var derniere = feuille.getLastRow();
-  if (derniere < 2) return [];
-  var premiere = max ? Math.max(2, derniere - max + 1) : 2;
-  return feuille
-    .getRange(premiere, 1, derniere - premiere + 1, ONGLETS[nom].length)
-    .getValues()
-    .map(function (valeurs, i) {
-      return versObjet_(nom, valeurs, premiere + i);
-    });
+/** Toutes les lignes d'un onglet, en-têtes contrôlés, en une seule lecture (les `max` dernières si précisé). */
+function toutLire_(classeur, nom, max) {
+  var feuille = feuille_(classeur, nom);
+  var derniere = max ? feuille.getLastRow() : 0;
+  var premiere = 2;
+  var valeurs;
+  if (max && derniere - 1 > max) {
+    premiere = derniere - max + 1;
+    valeurs = onglet_(classeur, nom).getRange(premiere, 1, max, ONGLETS[nom].length).getValues();
+  } else {
+    valeurs = feuille.getDataRange().getValues();
+    controlerEntetes_(nom, valeurs.shift());
+    REQUETE.onglets[nom] = feuille;
+  }
+  return valeurs.map(function (ligne, i) {
+    return versObjet_(nom, ligne, premiere + i);
+  });
 }
 
-/** Exécute une écriture seule à la fois, puis libère toujours le verrou. */
-function sousVerrou_(action) {
+/** Première ligne d'un petit onglet dont la colonne vaut `valeur`, ou null. */
+function chercherLigne_(classeur, nom, cle, valeur) {
+  if (!codeValide_(valeur)) return null;
+  var trouvees = toutLire_(classeur, nom).filter(function (ligne) {
+    return lireTexte_(ligne[cle]) === valeur;
+  });
+  return trouvees[0] || null;
+}
+
+/**
+ * Exécute une écriture seule à la fois, puis libère toujours le verrou. Le classeur est ouvert AVANT d'attendre le verrou
+ * (aucune case n'est lue à ce moment-là) et le journal s'écrit après. `sansClasseur` : l'action ne touche pas au Sheet.
+ */
+function sousVerrou_(action, sansClasseur) {
+  var classeur = sansClasseur ? null : classeur_();
   var verrou = LockService.getScriptLock();
+  var reponse;
   verrou.waitLock(20000);
   try {
-    var reponse = action(classeur_());
-    SpreadsheetApp.flush();
-    return reponse;
+    reponse = action(classeur);
+    if (!sansClasseur) SpreadsheetApp.flush();
   } finally {
     verrou.releaseLock();
   }
+  ecrireJournal_();
+  return reponse;
 }
 
-function journal_(classeur, action, detail) {
-  ajouterLignes_(onglet_(classeur, "Journal"), "Journal", [{ date: new Date(), action: action, detail: detail }]);
+/** Note une ligne de journal ; elle est écrite par ecrireJournal_, une fois l'action terminée. */
+function journal_(action, detail) {
+  REQUETE.journal.push([new Date(), ecrireTexte_(action), ecrireTexte_(detail)]);
+}
+
+/** Hors du verrou : appendRow est atomique. L'action est déjà faite : un échec ici est signalé, pas renvoyé. */
+function ecrireJournal_() {
+  var lignes = REQUETE.journal;
+  REQUETE.journal = [];
+  try {
+    lignes.forEach(function (ligne) {
+      onglet_(classeur_(), "Journal").appendRow(ligne);
+    });
+  } catch (erreur) {
+    console.error("Journal à vérifier : " + erreur.message);
+  }
 }
 
 /** Produits figés d'une offre, dans l'ordre. */
 function produitsDeLOffre_(classeur, idOffre) {
-  var figes = onglet_(classeur, "Produits des offres");
-  return lireLignes_(figes, "Produits des offres", trouverLignes_(figes, "Produits des offres", "idOffre", idOffre))
-    .sort(function (a, b) {
-      return (lireEntier_(a.ordre) || 0) - (lireEntier_(b.ordre) || 0);
-    })
+  return lignesFigees_(classeur, idOffre)
     .map(function (fige) {
       var produit = produitValide_(fige);
       if (!produit) console.error("Produit ignoré, ligne " + fige._ligne + " de « Produits des offres » : case invalide.");
@@ -444,13 +499,21 @@ function produitsDeLOffre_(classeur, idOffre) {
     .filter(Boolean);
 }
 
+/** Lignes de « Produits des offres » d'une offre, dans l'ordre. */
+function lignesFigees_(classeur, idOffre) {
+  return toutLire_(classeur, "Produits des offres")
+    .filter(function (ligne) {
+      return lireTexte_(ligne.idOffre) === idOffre;
+    })
+    .sort(function (a, b) {
+      return (lireEntier_(a.ordre) || 0) - (lireEntier_(b.ordre) || 0);
+    });
+}
+
 /** Offre visible par un magasin (Ouverte ou Fermée), ou null (inconnue ou encore en brouillon). */
 function chercherOffre_(classeur, idOffre) {
-  if (!codeValide_(idOffre)) return null;
-  var feuille = onglet_(classeur, "Offres");
-  var ligne = trouverLignes_(feuille, "Offres", "id", idOffre)[0];
-  if (!ligne) return null;
-  var offre = lireLigne_(feuille, "Offres", ligne);
+  var offre = chercherLigne_(classeur, "Offres", "id", idOffre);
+  if (!offre) return null;
   var statut = lireTexte_(offre.statut);
   if (statut !== "Ouverte" && statut !== "Fermée") return null;
   return { id: idOffre, titre: lireTexte_(offre.titre), statut: statut };
@@ -458,6 +521,7 @@ function chercherOffre_(classeur, idOffre) {
 
 function chercherMagasin_(classeur, code) {
   if (!codeValide_(code)) return null;
+  // Des milliers de magasins : l'onglet n'est jamais chargé en entier.
   var feuille = onglet_(classeur, "Magasins");
   var ligne = trouverLignes_(feuille, "Magasins", "code", code)[0];
   if (!ligne) return null;
@@ -481,27 +545,20 @@ function lireOffre(idOffre, codeMagasin) {
   return { ok: true, offre: offre, magasin: codeMagasin ? chercherMagasin_(classeur, codeMagasin) : null };
 }
 
-/** Commande déjà enregistrée, relue dans le Sheet. */
-function relireCommande_(classeur, commande) {
+/** Lignes d'une commande, relues dans le Sheet. */
+function lignesDeCommande_(classeur, numero) {
   var feuille = onglet_(classeur, "Lignes");
-  var numero = lireTexte_(commande.numero);
-  return {
-    numero: numero,
-    type: lireTexte_(commande.type) || "En ligne",
-    mailMagasin: lireTexte_(commande.mailMagasin),
-    mailBsa: lireTexte_(commande.mailBsa),
-    lignes: lireLignes_(feuille, "Lignes", trouverLignes_(feuille, "Lignes", "numero", numero)).map(function (ligne) {
-      return {
-        id: lireTexte_(ligne.id),
-        nom: lireTexte_(ligne.nom),
-        piecesParCarton: lireEntier_(ligne.piecesParCarton),
-        prixPiece: lireEntier_(ligne.prixPiece),
-        tva: lireTva_(ligne.tva),
-        paiement: lireTexte_(ligne.paiement),
-        cartons: lireEntier_(ligne.cartons),
-      };
-    }),
-  };
+  return lireLignes_(feuille, "Lignes", trouverLignes_(feuille, "Lignes", "numero", numero)).map(function (ligne) {
+    return {
+      id: lireTexte_(ligne.id),
+      nom: lireTexte_(ligne.nom),
+      piecesParCarton: lireEntier_(ligne.piecesParCarton),
+      prixPiece: lireEntier_(ligne.prixPiece),
+      tva: lireTva_(ligne.tva),
+      paiement: lireTexte_(ligne.paiement),
+      cartons: lireEntier_(ligne.cartons),
+    };
+  });
 }
 
 /** Numéro suivant de l'année : CMD-AAAA-NNNN. */
@@ -517,17 +574,19 @@ function prochainNumero_(commandes, maintenant) {
 }
 
 /**
- * Enregistre une commande, entièrement sous verrou. Les prix viennent toujours de l'offre figée.
+ * Enregistre une commande. Les prix viennent toujours de l'offre figée. La clé anti-doublon, le statut de l'offre, le numéro
+ * et l'écriture sont sous verrou ; l'offre figée et le magasin, que l'outil ne modifie pas, sont lus juste avant.
  * Ordre d'écriture : Lignes, PUIS Commandes (une commande n'existe que si sa ligne Commandes est là).
+ * La réponse porte la commande complète : le site fabrique le bon et les mails sans la relire.
  */
 function creerCommande(donnees) {
   if (!commandeValide_(donnees)) return { ok: false, erreur: "invalide" };
-  var verrou = LockService.getScriptLock();
-  verrou.waitLock(20000);
-  try {
-    var classeur = classeur_();
-    var commandes = onglet_(classeur, "Commandes");
-
+  var classeur = classeur_();
+  var magasin = chercherMagasin_(classeur, donnees.codeMagasin);
+  var produits = produitsDeLOffre_(classeur, donnees.idOffre);
+  var commandes = onglet_(classeur, "Commandes");
+  var feuilleLignes = onglet_(classeur, "Lignes");
+  return sousVerrou_(function () {
     // 1. Clé déjà connue : la même commande est renvoyée, rien n'est réécrit.
     var connue = trouverLignes_(commandes, "Commandes", "cle", donnees.cle)[0];
     if (connue) {
@@ -535,37 +594,33 @@ function creerCommande(donnees) {
       if (lireTexte_(existante.idOffre) !== donnees.idOffre || lireTexte_(existante.codeMagasin) !== donnees.codeMagasin) {
         return { ok: false, erreur: "invalide" };
       }
-      return { ok: true, doublon: true, commande: relireCommande_(classeur, existante) };
+      return { ok: true, doublon: true, commande: commandeComplete_(classeur, existante) };
     }
 
     // 2. Offre et magasin.
     var offre = chercherOffre_(classeur, donnees.idOffre);
     if (!offre) return { ok: false, erreur: "offre_inconnue" };
     if (offre.statut !== "Ouverte") return { ok: false, erreur: "offre_fermee" };
-    if (!chercherMagasin_(classeur, donnees.codeMagasin)) return { ok: false, erreur: "magasin_inconnu" };
+    if (!magasin) return { ok: false, erreur: "magasin_inconnu" };
 
     // 3. Tout est recalculé ; le moindre écart avec ce que le magasin a vu arrête la commande.
-    var produits = produitsDeLOffre_(classeur, donnees.idOffre);
-    var lignes = produits
-      .filter(function (produit) {
-        return donnees.quantites[produit.id];
-      })
-      .map(function (produit) {
-        var cartons = donnees.quantites[produit.id];
-        return {
-          id: produit.id,
-          nom: produit.nom,
-          piecesParCarton: produit.piecesParCarton,
-          prixPiece: produit.prixPiece,
-          tva: produit.tva,
-          paiement: produit.paiement,
-          cartons: cartons,
-          minimum: produit.minimum,
-        };
-      });
+    var choisis = produits.filter(function (produit) {
+      return donnees.quantites[produit.id];
+    });
+    var lignes = choisis.map(function (produit) {
+      return {
+        id: produit.id,
+        nom: produit.nom,
+        piecesParCarton: produit.piecesParCarton,
+        prixPiece: produit.prixPiece,
+        tva: produit.tva,
+        paiement: produit.paiement,
+        cartons: donnees.quantites[produit.id],
+      };
+    });
     var totaux = calculerTotaux_(lignes);
-    var quantitesPermises = lignes.every(function (ligne) {
-      return ligne.cartons >= ligne.minimum;
+    var quantitesPermises = choisis.every(function (produit, i) {
+      return lignes[i].cartons >= produit.minimum;
     });
     if (lignes.length !== Object.keys(donnees.quantites).length || !quantitesPermises || totaux.ht !== donnees.totalHt) {
       return { ok: false, erreur: "montants", produits: produits };
@@ -574,7 +629,7 @@ function creerCommande(donnees) {
     // 4. Lignes. Des lignes orphelines du même numéro (écriture interrompue) sont d'abord retirées.
     var maintenant = new Date();
     var numero = prochainNumero_(commandes, maintenant);
-    var feuilleLignes = onglet_(classeur, "Lignes");
+    var placeCommandes = place_(commandes);
     supprimerLignes_(feuilleLignes, trouverLignes_(feuilleLignes, "Lignes", "numero", numero));
     ajouterLignes_(
       feuilleLignes,
@@ -611,59 +666,20 @@ function creerCommande(donnees) {
     Object.keys(COORDONNEES).forEach(function (cle) {
       commande[cle] = String(donnees.coordonnees[cle] || "").trim();
     });
-    ajouterLignes_(commandes, "Commandes", [commande]);
-
-    // 6. Journal. La commande existe déjà : un échec ici est signalé, pas renvoyé.
-    try {
-      journal_(classeur, commande.type === "Bon à signer" ? "Bon à signer créé" : "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
-    } catch (erreur) {
-      console.error("Commande " + numero + " enregistrée, journal à vérifier : " + erreur.message);
-    }
-    SpreadsheetApp.flush();
-
-    return {
-      ok: true,
-      commande: {
-        numero: numero,
-        type: commande.type,
-        mailMagasin: "",
-        mailBsa: "",
-        lignes: lignes.map(function (ligne) {
-          return {
-            id: ligne.id,
-            nom: ligne.nom,
-            piecesParCarton: ligne.piecesParCarton,
-            prixPiece: ligne.prixPiece,
-            tva: ligne.tva,
-            paiement: ligne.paiement,
-            cartons: ligne.cartons,
-          };
-        }),
-      },
-    };
-  } finally {
-    verrou.releaseLock();
-  }
+    ajouterLignes_(commandes, "Commandes", [commande], placeCommandes);
+    journal_(commande.type === "Bon à signer" ? "Bon à signer créé" : "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
+    return { ok: true, commande: completer_(commande, lignes) };
+  });
 }
 
 /** Vrai si une colonne photo de Produits ou de Produits des offres contient cet ID. */
 function photoCitee_(classeur, idPhoto) {
   return ["Produits", "Produits des offres"].some(function (nom) {
-    var feuille = onglet_(classeur, nom);
-    var derniere = feuille.getLastRow();
-    if (derniere < 2) return false;
-    var colonnes = ["photo", "photo2", "photo3"].map(function (cle) {
-      return numeroColonne_(nom, cle);
-    });
-    return feuille
-      .getRange(2, 1, derniere - 1, ONGLETS[nom].length)
-      .createTextFinder(idPhoto)
-      .matchCase(true)
-      .matchEntireCell(true)
-      .findAll()
-      .some(function (plage) {
-        return colonnes.indexOf(plage.getColumn()) >= 0;
+    return toutLire_(classeur, nom).some(function (ligne) {
+      return ["photo", "photo2", "photo3"].some(function (cle) {
+        return lireTexte_(ligne[cle]) === idPhoto;
       });
+    });
   });
 }
 
@@ -725,7 +741,7 @@ function nombreATraiter_(classeur) {
 function lireGestion() {
   var classeur = classeur_();
   var illisibles = 0;
-  var produits = toutLire_(onglet_(classeur, "Produits"), "Produits")
+  var produits = toutLire_(classeur, "Produits")
     .filter(function (ligne) {
       return lireTexte_(ligne.id) || lireTexte_(ligne.nom);
     })
@@ -736,11 +752,6 @@ function lireGestion() {
     })
     .filter(Boolean);
   return { ok: true, produits: produits, illisibles: illisibles, aTraiter: nombreATraiter_(classeur) };
-}
-
-function chercherProduit_(feuille, id) {
-  var ligne = codeValide_(id) ? trouverLignes_(feuille, "Produits", "id", id)[0] : 0;
-  return ligne ? lireLigne_(feuille, "Produits", ligne) : null;
 }
 
 /**
@@ -760,8 +771,8 @@ function enregistrerProduit(donnees) {
       ligne["legende" + (i + 2)] = supplements[i] ? supplements[i].legende : "";
     });
     if (!produitValide_(ligne)) return { ok: false, erreur: "invalide" };
+    var existant = chercherLigne_(classeur, "Produits", "id", ligne.id);
     var feuille = onglet_(classeur, "Produits");
-    var existant = chercherProduit_(feuille, ligne.id);
     ligne.modifieLe = new Date();
     if (existant) {
       modifierLigne_(feuille, "Produits", existant, ligne);
@@ -772,7 +783,7 @@ function enregistrerProduit(donnees) {
       ligne.creeLe = ligne.modifieLe;
       ajouterLignes_(feuille, "Produits", [ligne]);
     }
-    journal_(classeur, existant ? "Produit modifié" : "Produit ajouté", ligne.id + " · " + ligne.nom);
+    journal_(existant ? "Produit modifié" : "Produit ajouté", ligne.id + " · " + ligne.nom);
     return { ok: true };
   });
 }
@@ -780,11 +791,10 @@ function enregistrerProduit(donnees) {
 /** Archive ou restaure un produit. Rien n'est jamais supprimé. */
 function archiverProduit(id, archive) {
   return sousVerrou_(function (classeur) {
-    var feuille = onglet_(classeur, "Produits");
-    var produit = chercherProduit_(feuille, id);
+    var produit = chercherLigne_(classeur, "Produits", "id", id);
     if (!produit) return { ok: false, erreur: "produit_inconnu" };
-    modifierLigne_(feuille, "Produits", produit, { archive: archive === true ? "OUI" : "NON", modifieLe: new Date() });
-    journal_(classeur, archive === true ? "Produit archivé" : "Produit restauré", id + " · " + lireTexte_(produit.nom));
+    modifierLigne_(onglet_(classeur, "Produits"), "Produits", produit, { archive: archive === true ? "OUI" : "NON", modifieLe: new Date() });
+    journal_(archive === true ? "Produit archivé" : "Produit restauré", id + " · " + lireTexte_(produit.nom));
     return { ok: true };
   });
 }
@@ -793,8 +803,7 @@ function archiverProduit(id, archive) {
 function cocherProduits(ids, selectionne) {
   if (!Array.isArray(ids) || !ids.length || !ids.every(codeValide_)) return { ok: false, erreur: "invalide" };
   return sousVerrou_(function (classeur) {
-    var feuille = onglet_(classeur, "Produits");
-    var lignes = toutLire_(feuille, "Produits");
+    var lignes = toutLire_(classeur, "Produits");
     var connus = lignes.map(function (ligne) {
       return lireTexte_(ligne.id);
     });
@@ -802,7 +811,7 @@ function cocherProduits(ids, selectionne) {
       return connus.indexOf(id) >= 0;
     });
     if (!tousConnus) return { ok: false, erreur: "produit_inconnu" };
-    feuille.getRange(2, numeroColonne_("Produits", "selectionne"), lignes.length, 1).setValues(
+    onglet_(classeur, "Produits").getRange(2, numeroColonne_("Produits", "selectionne"), lignes.length, 1).setValues(
       lignes.map(function (ligne, i) {
         if (ids.indexOf(connus[i]) < 0) return [ecrireTexte_(ligne.selectionne)];
         return [selectionne === true ? "OUI" : "NON"];
@@ -817,78 +826,104 @@ function enregistrerPhoto(type, base64) {
   if (type !== "image/jpeg" || typeof base64 !== "string" || !base64) return { ok: false, erreur: "photo" };
   var octets = Utilities.base64Decode(base64);
   if (octets.length > PHOTO_MAX_OCTETS) return { ok: false, erreur: "photo" };
-  return sousVerrou_(function () {
-    var nom = "Photo " + Utilities.formatDate(new Date(), FUSEAU, "yyyy-MM-dd HH-mm-ss") + ".jpg";
-    return { ok: true, id: dossierPhotos_().createFile(Utilities.newBlob(octets, type, nom)).getId() };
-  });
+  // Le verrou ne sert qu'à créer le dossier, la première fois : une photo rangée ne gêne aucune commande.
+  var dossier = proprietes_().getProperty("FOLDER_ID") ? dossierPhotos_() : sousVerrou_(dossierPhotos_, true);
+  var nom = "Photo " + Utilities.formatDate(new Date(), FUSEAU, "yyyy-MM-dd HH-mm-ss") + ".jpg";
+  return { ok: true, id: dossier.createFile(Utilities.newBlob(octets, type, nom)).getId() };
+}
+
+function offreGestion_(offre, produits) {
+  return {
+    id: lireTexte_(offre.id),
+    titre: lireTexte_(offre.titre),
+    statut: lireTexte_(offre.statut),
+    objet: lireTexte_(offre.objet),
+    introduction: lireTexte_(offre.introduction),
+    produits: produits,
+  };
 }
 
 /** Offre complète pour /gestion, brouillon compris. */
 function lireOffreGestion(idOffre) {
   var classeur = classeur_();
-  var feuille = onglet_(classeur, "Offres");
-  var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
-  if (!ligne) return { ok: false, erreur: "offre_inconnue" };
-  var offre = lireLigne_(feuille, "Offres", ligne);
-  return {
-    ok: true,
-    offre: {
-      id: idOffre,
-      titre: lireTexte_(offre.titre),
-      statut: lireTexte_(offre.statut),
-      objet: lireTexte_(offre.objet),
-      introduction: lireTexte_(offre.introduction),
-      produits: produitsDeLOffre_(classeur, idOffre),
-    },
+  var offre = chercherLigne_(classeur, "Offres", "id", idOffre);
+  if (!offre) return { ok: false, erreur: "offre_inconnue" };
+  return { ok: true, offre: offreGestion_(offre, produitsDeLOffre_(classeur, idOffre)) };
+}
+
+/** Deux copies figées identiques, case par case ? */
+function memesCopies_(anciennes, nouvelles) {
+  var valeurs = function (lignes) {
+    return JSON.stringify(
+      lignes.map(function (ligne) {
+        return ONGLETS["Produits des offres"].map(function (colonne) {
+          return lireTexte_(ligne[colonne[0]]);
+        });
+      }),
+    );
   };
+  return valeurs(anciennes) === valeurs(nouvelles);
 }
 
 /**
  * Copie les produits cochés dans l'offre en brouillon. Il n'y a jamais qu'un brouillon : s'il existe, sa copie est
- * remplacée ; ses textes restent. Une offre ouverte ou fermée n'est jamais modifiée.
+ * remplacée ; ses textes restent. Une offre ouverte ou fermée n'est jamais modifiée. Sélection inchangée : rien n'est
+ * réécrit. La réponse porte l'offre complète.
  */
 function creerOffre() {
   return sousVerrou_(function (classeur) {
-    var choisis = toutLire_(onglet_(classeur, "Produits"), "Produits").filter(function (ligne) {
+    var produits = [];
+    var choisis = toutLire_(classeur, "Produits").filter(function (ligne) {
       var produit = produitGestion_(ligne);
-      return produit && produit.selectionne && !produit.archive;
+      if (!produit || !produit.selectionne || produit.archive) return false;
+      delete produit.selectionne;
+      delete produit.archive;
+      return produits.push(produit);
     });
     if (!choisis.length) return { ok: false, erreur: "vide" };
-    var offres = onglet_(classeur, "Offres");
-    var figes = onglet_(classeur, "Produits des offres");
-    var brouillon = trouverLignes_(offres, "Offres", "statut", "Brouillon").pop();
-    var id = brouillon ? lireTexte_(lireLigne_(offres, "Offres", brouillon).id) : codeAleatoire_();
-    if (brouillon) supprimerLignes_(figes, trouverLignes_(figes, "Produits des offres", "idOffre", id));
-    ajouterLignes_(
-      figes,
-      "Produits des offres",
-      choisis.map(function (ligne, i) {
-        var copie = {};
-        ONGLETS["Produits des offres"].forEach(function (colonne) {
-          copie[colonne[0]] = colonne[2] === "t" ? lireTexte_(ligne[colonne[0]]) : ligne[colonne[0]];
-        });
-        copie.idOffre = id;
-        copie.ordre = i + 1;
-        return copie;
-      }),
-    );
-    if (!brouillon) {
-      ajouterLignes_(offres, "Offres", [{ id: id, titre: "Offres de la semaine", statut: "Brouillon", creeLe: new Date() }]);
-      journal_(classeur, "Offre créée", id + " · " + choisis.length + " produit(s)");
+    var offre = toutLire_(classeur, "Offres")
+      .filter(function (ligne) {
+        return lireTexte_(ligne.statut) === "Brouillon";
+      })
+      .pop();
+    var nouvelle = !offre;
+    if (nouvelle) offre = { id: codeAleatoire_(), titre: "Offres de la semaine", statut: "Brouillon", creeLe: new Date() };
+    var id = lireTexte_(offre.id);
+    var copies = choisis.map(function (ligne, i) {
+      var copie = {};
+      ONGLETS["Produits des offres"].forEach(function (colonne) {
+        copie[colonne[0]] = colonne[2] === "t" ? lireTexte_(ligne[colonne[0]]) : ligne[colonne[0]];
+      });
+      copie.idOffre = id;
+      copie.ordre = i + 1;
+      return copie;
+    });
+    var anciennes = lignesFigees_(classeur, id);
+    if (!memesCopies_(anciennes, copies)) {
+      var figes = onglet_(classeur, "Produits des offres");
+      supprimerLignes_(
+        figes,
+        anciennes.map(function (ligne) {
+          return ligne._ligne;
+        }),
+      );
+      ajouterLignes_(figes, "Produits des offres", copies);
     }
-    return { ok: true, id: id };
+    if (nouvelle) {
+      ajouterLignes_(onglet_(classeur, "Offres"), "Offres", [offre]);
+      journal_("Offre créée", id + " · " + choisis.length + " produit(s)");
+    }
+    return { ok: true, id: id, offre: offreGestion_(offre, produits) };
   });
 }
 
 /** Objet et introduction du mail, sur un brouillon seulement. Vide = texte proposé par le site. */
 function enregistrerTextes(idOffre, objet, introduction) {
   return sousVerrou_(function (classeur) {
-    var feuille = onglet_(classeur, "Offres");
-    var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
-    if (!ligne) return { ok: false, erreur: "offre_inconnue" };
-    var offre = lireLigne_(feuille, "Offres", ligne);
+    var offre = chercherLigne_(classeur, "Offres", "id", idOffre);
+    if (!offre) return { ok: false, erreur: "offre_inconnue" };
     if (lireTexte_(offre.statut) !== "Brouillon") return { ok: false, erreur: "statut_change", statut: lireTexte_(offre.statut) };
-    modifierLigne_(feuille, "Offres", offre, { objet: objet, introduction: introduction });
+    modifierLigne_(onglet_(classeur, "Offres"), "Offres", offre, { objet: objet, introduction: introduction });
     return { ok: true };
   });
 }
@@ -896,16 +931,14 @@ function enregistrerTextes(idOffre, objet, introduction) {
 /** Change le statut d'une offre, seulement si personne ne l'a changé entre-temps. */
 function changerStatutOffre(idOffre, de, vers) {
   return sousVerrou_(function (classeur) {
-    var feuille = onglet_(classeur, "Offres");
-    var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
-    if (!ligne) return { ok: false, erreur: "offre_inconnue" };
-    var offre = lireLigne_(feuille, "Offres", ligne);
+    var offre = chercherLigne_(classeur, "Offres", "id", idOffre);
+    if (!offre) return { ok: false, erreur: "offre_inconnue" };
     var statut = lireTexte_(offre.statut);
     if (statut !== de) return { ok: false, erreur: "statut_change", statut: statut };
     if (STATUTS_OFFRE.indexOf(vers) < 0 || (SUITES_OFFRE[de] || []).indexOf(vers) < 0) return { ok: false, erreur: "invalide" };
     if (vers === "Ouverte" && !produitsDeLOffre_(classeur, idOffre).length) return { ok: false, erreur: "vide" };
-    modifierLigne_(feuille, "Offres", offre, { statut: vers });
-    journal_(classeur, "Offre : " + vers, idOffre);
+    modifierLigne_(onglet_(classeur, "Offres"), "Offres", offre, { statut: vers });
+    journal_("Offre : " + vers, idOffre);
     return { ok: true };
   });
 }
@@ -930,13 +963,18 @@ function resumeCommande_(ligne) {
 /** Les commandes les plus récentes, de la dernière à la plus ancienne. */
 function lireCommandes() {
   var classeur = classeur_();
-  var commandes = toutLire_(onglet_(classeur, "Commandes"), "Commandes", COMMANDES_LUES_MAX)
+  var lues = toutLire_(classeur, "Commandes", COMMANDES_LUES_MAX);
+  var commandes = lues
     .filter(function (ligne) {
       return SUITES_COMMANDE[lireTexte_(ligne.statut)] && lireTexte_(ligne.numero);
     })
     .map(resumeCommande_)
     .reverse();
-  return { ok: true, commandes: commandes, aTraiter: nombreATraiter_(classeur) };
+  var aTraiter = lues.filter(function (ligne) {
+    return A_TRAITER.indexOf(lireTexte_(ligne.statut)) >= 0;
+  }).length;
+  // Plus de commandes que la liste n'en montre : on compte aussi les plus anciennes.
+  return { ok: true, commandes: commandes, aTraiter: lues.length < COMMANDES_LUES_MAX ? aTraiter : nombreATraiter_(classeur) };
 }
 
 function chercherCommande_(classeur, numero) {
@@ -960,19 +998,21 @@ function estDemo_(ligne, lignes) {
 }
 
 /** Commande complète : coordonnées, lignes, statut, état des mails. */
-function commandeComplete_(classeur, ligne) {
-  var commande = relireCommande_(classeur, ligne);
-  var resume = resumeCommande_(ligne);
-  Object.keys(resume).forEach(function (cle) {
-    commande[cle] = resume[cle];
-  });
+function completer_(ligne, lignes) {
+  var commande = resumeCommande_(ligne);
+  commande.mailMagasin = lireTexte_(ligne.mailMagasin);
+  commande.mailBsa = lireTexte_(ligne.mailBsa);
+  commande.lignes = lignes;
   commande.confirmeeLe = versIso_(ligne.confirmeeLe);
-  commande.demo = estDemo_(ligne, commande.lignes);
+  commande.demo = estDemo_(ligne, lignes);
   commande.coordonnees = {};
   Object.keys(COORDONNEES).forEach(function (cle) {
     commande.coordonnees[cle] = lireTexte_(ligne[cle]);
   });
   return commande;
+}
+function commandeComplete_(classeur, ligne) {
+  return completer_(ligne, lignesDeCommande_(classeur, lireTexte_(ligne.numero)));
 }
 
 function lireCommande(numero) {
@@ -983,10 +1023,11 @@ function lireCommande(numero) {
 
 /**
  * Change le statut d'une commande, seulement s'il est encore celui que la personne a sous les yeux. À la confirmation,
- * « Mail magasin » est vidé : il décrit désormais le mail de confirmation.
+ * « Mail magasin » est vidé : il décrit désormais le mail de confirmation. La réponse porte la commande à jour.
  */
 function changerStatutCommande(numero, de, vers) {
-  return sousVerrou_(function (classeur) {
+  var changee = null;
+  var reponse = sousVerrou_(function (classeur) {
     var ligne = chercherCommande_(classeur, numero);
     if (!ligne) return { ok: false, erreur: "commande_inconnue" };
     var statut = lireTexte_(ligne.statut);
@@ -998,9 +1039,21 @@ function changerStatutCommande(numero, de, vers) {
       changements.mailMagasin = "";
     }
     modifierLigne_(onglet_(classeur, "Commandes"), "Commandes", ligne, changements);
-    journal_(classeur, "Commande : " + vers, numero);
+    journal_("Commande : " + vers, numero);
+    Object.keys(changements).forEach(function (cle) {
+      ligne[cle] = changements[cle];
+    });
+    changee = ligne;
     return { ok: true };
   });
+  if (!changee) return reponse;
+  try {
+    reponse.commande = commandeComplete_(classeur_(), changee);
+  } catch (erreur) {
+    // Le statut est changé : le site relira la commande.
+    console.error("Commande " + numero + " : " + erreur.message);
+  }
+  return reponse;
 }
 
 /* ==========================================================================
@@ -1020,7 +1073,7 @@ function envoyerMail_(destinataire, mail, options) {
     replyTo: options.reponse || REPONSE,
   };
   if (options.pdf) {
-    message.attachments = [Utilities.newBlob(Utilities.base64Decode(options.pdf.base64), "application/pdf", String(options.pdf.nom))];
+    message.attachments = [options.pdf];
   }
   if (options.images && options.images.length) {
     message.inlineImages = {};
@@ -1029,6 +1082,11 @@ function envoyerMail_(destinataire, mail, options) {
     });
   }
   MailApp.sendEmail(message);
+}
+
+/** PDF reçu en base64 → pièce jointe, préparée avant de prendre le verrou. */
+function pieceJointe_(pdf) {
+  return pdf ? Utilities.newBlob(Utilities.base64Decode(pdf.base64), "application/pdf", String(pdf.nom)) : null;
 }
 
 /** Mail attendu par le magasin selon l'état de la commande : un mail en retard sur le statut ne part plus. */
@@ -1046,6 +1104,7 @@ function natureAttendue_(cible, statut) {
  */
 function envoyerMailsCommande(donnees) {
   if (!donnees || !Array.isArray(donnees.mails)) return { ok: false, erreur: "invalide" };
+  var pdf = pieceJointe_(donnees.pdf);
   return sousVerrou_(function (classeur) {
     var feuille = onglet_(classeur, "Commandes");
     var ligne = chercherCommande_(classeur, donnees.numero);
@@ -1067,7 +1126,7 @@ function envoyerMailsCommande(donnees) {
         envoyerMail_(commande.demo ? test : vrai, mail, {
           test: commande.demo,
           reponse: commande.demo ? test : mail.cible === "bsa" ? commande.coordonnees.email : REPONSE,
-          pdf: donnees.pdf,
+          pdf: pdf,
         });
         etats[mail.cible] = "Envoyé";
         cellule.setValue("Envoyé");
@@ -1079,19 +1138,18 @@ function envoyerMailsCommande(donnees) {
   });
 }
 
-/** Mail d'offre envoyé UNIQUEMENT à DESTINATAIRE_TEST. */
+/** Mail d'offre envoyé UNIQUEMENT à DESTINATAIRE_TEST. Sans verrou : il ne lit ni n'écrit aucune commande. */
 function envoyerMailTest(donnees) {
   if (!donnees || !donnees.html || !donnees.objet) return { ok: false, erreur: "invalide" };
-  return sousVerrou_(function (classeur) {
-    try {
-      envoyerMail_(proprietes_().getProperty("DESTINATAIRE_TEST"), donnees, { test: true, pdf: donnees.pdf, images: donnees.images });
-    } catch (erreur) {
-      console.error("Mail de test : " + erreur.message);
-      return { ok: false, erreur: "mail" };
-    }
-    journal_(classeur, "Mail de test envoyé", String(donnees.objet).slice(0, 200));
-    return { ok: true };
-  });
+  try {
+    envoyerMail_(proprietes_().getProperty("DESTINATAIRE_TEST"), donnees, { test: true, pdf: pieceJointe_(donnees.pdf), images: donnees.images });
+  } catch (erreur) {
+    console.error("Mail de test : " + erreur.message);
+    return { ok: false, erreur: "mail" };
+  }
+  journal_("Mail de test envoyé", String(donnees.objet).slice(0, 200));
+  ecrireJournal_();
+  return { ok: true };
 }
 
 /* ==========================================================================
@@ -1112,7 +1170,7 @@ function compterEssai(cle) {
     essais.push(Date.now());
     cache.put("essais:" + cle, JSON.stringify(essais), ESSAIS_DUREE_S);
     return { ok: true, bloque: false };
-  });
+  }, true);
 }
 
 function effacerEssais(cle) {
@@ -1139,6 +1197,7 @@ function doPost(evenement) {
   if (!requete || !secretValide_(requete.secret, proprietes_().getProperty("SECRET"))) {
     return reponseJson_({ ok: false, erreur: "secret" });
   }
+  REQUETE = nouvelleRequete_();
   try {
     var action = Object.prototype.hasOwnProperty.call(ACTIONS, requete.action) ? ACTIONS[requete.action] : null;
     return reponseJson_(action ? action(requete) : { ok: false, erreur: "invalide" });
@@ -1214,6 +1273,7 @@ function poserColonnes_(feuille, colonnes, debut) {
  * sans risque après chaque mise à jour du script.
  */
 function initialiser() {
+  REQUETE = nouvelleRequete_();
   var classeur;
   try {
     classeur = classeur_();
@@ -1340,6 +1400,7 @@ function creerDemo() {
   var verrou = LockService.getScriptLock();
   verrou.waitLock(20000);
   try {
+    REQUETE = nouvelleRequete_();
     var classeur = classeur_();
     var offres = onglet_(classeur, "Offres");
     var magasins = onglet_(classeur, "Magasins");
@@ -1385,7 +1446,8 @@ function creerDemo() {
     ajouterLignes_(onglet_(classeur, "Produits des offres"), "Produits des offres", produits);
     ajouterLignes_(magasins, "Magasins", fiches);
     ajouterLignes_(offres, "Offres", [{ id: idOffre, titre: "DEMO Offres de la semaine", statut: "Ouverte", creeLe: maintenant }]);
-    journal_(classeur, "Démonstration créée", "6 produits, 1 offre, 2 magasins");
+    journal_("Démonstration créée", "6 produits, 1 offre, 2 magasins");
+    ecrireJournal_();
     SpreadsheetApp.flush();
     afficherLiensDemo_(
       idOffre,
@@ -1403,10 +1465,11 @@ function supprimerDemo() {
   var verrou = LockService.getScriptLock();
   verrou.waitLock(20000);
   try {
+    REQUETE = nouvelleRequete_();
     var classeur = classeur_();
     var commandes = onglet_(classeur, "Commandes");
     var lignes = onglet_(classeur, "Lignes");
-    var commandesDemo = toutLire_(commandes, "Commandes")
+    var commandesDemo = toutLire_(classeur, "Commandes")
       .filter(function (ligne) {
         return estDemo_(ligne, []);
       })
@@ -1434,13 +1497,13 @@ function supprimerDemo() {
     supprimerLignes_(produits, produitsDemo);
     // Offres préparées dans /gestion avec seulement des produits de démonstration.
     var parOffre = {};
-    toutLire_(onglet_(classeur, "Produits des offres"), "Produits des offres").forEach(function (ligne) {
+    toutLire_(classeur, "Produits des offres").forEach(function (ligne) {
       var id = lireTexte_(ligne.idOffre);
       parOffre[id] = parOffre[id] !== false && lireTexte_(ligne.id).indexOf(PREFIXE_DEMO) === 0;
     });
     [["Produits des offres", "idOffre"], ["Offres", "id"]].forEach(function (cible) {
       var feuille = onglet_(classeur, cible[0]);
-      var lignes = toutLire_(feuille, cible[0]).filter(function (ligne) {
+      var lignes = toutLire_(classeur, cible[0]).filter(function (ligne) {
         return parOffre[lireTexte_(ligne[cible[1]])] === true;
       });
       supprimerLignes_(feuille, lignes.map(function (ligne) {
@@ -1451,7 +1514,8 @@ function supprimerDemo() {
       var feuille = onglet_(classeur, cible[0]);
       supprimerLignes_(feuille, lignesDemo_(feuille, cible[0], cible[1]));
     });
-    journal_(classeur, "Démonstration supprimée", commandesDemo.length + " commande(s) de démonstration");
+    journal_("Démonstration supprimée", commandesDemo.length + " commande(s) de démonstration");
+    ecrireJournal_();
     SpreadsheetApp.flush();
     Logger.log("Démonstration supprimée.");
   } finally {
