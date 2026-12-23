@@ -24,7 +24,9 @@ Ne collez jamais le secret ni l'adresse du script dans un e-mail, un message ou 
 4. Dans le Terminal, copiez le secret sans l'afficher :
    `grep '^OFFRES_SCRIPT_SECRET=' ~/bsa-site/.env.local | cut -d= -f2 | tr -d '\n' | pbcopy`
 5. Valeur : Cmd + V.
-6. Cliquez sur **Enregistrer les propriétés du script**.
+6. Ajoutez de même `DESTINATAIRE_COMMANDES` (adresse qui reçoit les alertes de commande) et `DESTINATAIRE_TEST` (adresse
+   qui reçoit les mails de test et tous ceux des données DEMO).
+7. Cliquez sur **Enregistrer les propriétés du script**.
 
 ## C. Créer le Google Sheet et la démonstration
 
@@ -64,10 +66,40 @@ Ne collez jamais le secret ni l'adresse du script dans un e-mail, un message ou 
 ## F. Plus tard, avant la mise en ligne
 
 1. Sur Vercel, projet **bsa-site** → **Settings** → **Environment Variables** : ajoutez `OFFRES_SCRIPT_URL` et
-   `OFFRES_SCRIPT_SECRET` (**Production** et **Preview**, **Sensitive**), puis redéployez.
+   `OFFRES_SCRIPT_SECRET`, `OFFRES_GESTION_HASH`, `OFFRES_SESSION_SECRET` (**Production** et **Preview**, **Sensitive**), puis redéployez.
 2. Dans l'éditeur Apps Script, exécutez **supprimerDemo** : seules les données « DEMO » sont effacées.
 
 ## Modifier le script ensuite
 
 Collez le nouveau code, **Enregistrer le projet**, puis **Déployer** → **Gérer les déploiements** → crayon **Modifier** →
 Version : **Nouvelle version** → **Déployer**. Jamais « Nouveau déploiement » : l'adresse changerait.
+
+
+## G. Passer du jour 1 au jour 2 (script déjà installé)
+
+L'adresse du script ne change pas et rien n'est effacé du Sheet. Suivez cet ordre.
+
+1. Terminal : `cd ~/bsa-site && git checkout machine-offres && git pull && npm install`
+2. Terminal, copiez le code : `pbcopy < ~/bsa-site/apps-script/offres/Code.gs`
+3. Ouvrez https://script.google.com avec **contact@bsa-company.com**, puis le projet **Offres magasins BSA**.
+4. Cliquez dans le code, Cmd + A, Cmd + V, puis **Enregistrer le projet** (disquette).
+5. Roue dentée **Paramètres du projet** → **Modifier les propriétés du script** → **Ajouter une propriété du script** :
+   - `DESTINATAIRE_TEST` : votre adresse, pour les essais ;
+   - `DESTINATAIRE_COMMANDES` : l'adresse qui reçoit les vraies commandes.
+
+   Ne touchez pas à `SECRET` ni aux autres propriétés. Cliquez sur **Enregistrer les propriétés du script**.
+6. **Éditeur** (icône `< >`), fonction **initialiser**, **Exécuter**. Les nouvelles colonnes sont ajoutées à la fin des onglets.
+7. Google demande une nouvelle autorisation : envoyer des e-mails en votre nom. **Examiner les autorisations**, compte
+   **contact@bsa-company.com**, **Paramètres avancés** si besoin, **Autoriser**. Si le journal ne finit pas par « Classeur
+   prêt », exécutez **initialiser** encore une fois.
+8. **Déployer** → **Gérer les déploiements** → crayon **Modifier** → Version : **Nouvelle version** → **Déployer**.
+   Jamais « Nouveau déploiement » : l'adresse changerait.
+9. Terminal, choisissez le mot de passe (12 caractères au minimum, rien ne s'affiche) : `npm run offres:mot-de-passe`
+10. Terminal, lancez le site : `npm run dev`, puis ouvrez http://localhost:3000/gestion
+
+Essais à faire avec les données DEMO (tous les mails arrivent à `DESTINATAIRE_TEST`, avec « [TEST] ») :
+
+- **Recevoir un mail de test** depuis « Préparer l'envoi » ; ouvrez-le sur iPhone et sur ordinateur.
+- Une commande en ligne et un bon à signer : deux mails chacun, avec le bon en pièce jointe.
+- **Confirmer la commande** : un mail de plus.
+- Une photo prise avec l'iPhone, ajoutée depuis l'iPhone (après la mise en ligne sur une prévisualisation Vercel).
