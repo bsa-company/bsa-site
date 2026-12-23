@@ -103,3 +103,19 @@ Essais à faire avec les données DEMO (tous les mails arrivent à `DESTINATAIRE
 - Une commande en ligne et un bon à signer : deux mails chacun, avec le bon en pièce jointe.
 - **Confirmer la commande** : un mail de plus.
 - Une photo prise avec l'iPhone, ajoutée depuis l'iPhone (après la mise en ligne sur une prévisualisation Vercel).
+
+## H. Mettre à jour le script pour la vitesse (jour 2 déjà installé)
+
+Rien ne change dans le Sheet : ni colonne, ni propriété, ni autorisation. L'adresse reste la même.
+
+1. Terminal : `cd ~/bsa-site && git checkout machine-offres && git pull && npm install`
+2. Terminal, copiez le code : `pbcopy < ~/bsa-site/apps-script/offres/Code.gs`
+3. Ouvrez https://script.google.com avec **contact@bsa-company.com**, puis le projet **Offres magasins BSA**.
+4. Cliquez dans le code, Cmd + A, Cmd + V, puis **Enregistrer le projet** (disquette).
+5. **Déployer** → **Gérer les déploiements** → crayon **Modifier** → Version : **Nouvelle version** → **Déployer**.
+   Jamais « Nouveau déploiement » : l'adresse changerait.
+
+Tant que ce n'est pas fait, le site marche avec l'ancien script, mais plus lentement.
+
+Bon à savoir : une modification faite à la main dans le Sheet apparaît dans l'outil en 60 secondes au plus, sans recharger la page.
+Le site garde une copie chiffrée des dernières lectures (offres, commandes, coordonnées des magasins) dans le cache de Vercel.

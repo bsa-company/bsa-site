@@ -1093,7 +1093,7 @@ En français seulement, noindex, absente du sitemap et des menus.
   différent. **Clé anti-doublon** (UUID) gardée jusqu'à la réussite, même après rechargement : une seule commande.
   « Commande enregistrée » seulement après la réponse positive du script. Pas de gestion du stock (décision
   de BSA) : une commande ne modifie pas l'onglet Produits ; le verrou protège les numéros de commande et l'anti-doublon.
-  Sans offre et magasin reconnus, aucun prix ne part vers le navigateur. Offre en cache 60 s au plus, magasin jamais.
+  Sans offre et magasin reconnus, aucun prix ne part vers le navigateur. Cache : voir § 10 septdecies.
   Colonnes du Sheet : ne pas les déplacer ni les renommer (le script s'arrête). Photos : 4 Mo au plus, pas de HEIC.
 - **Dépôt public** : jamais de vrai produit, prix, magasin, URL de script ni secret ; démonstration préfixée `DEMO`.
 - **Design** : palette du site + `#C8161D`, réservé aux prix. `robots.txt` inchangé (le `noindex` doit pouvoir être lu).
@@ -1128,6 +1128,33 @@ Espace privé `/gestion` (liste, produit, préparer l'envoi, aperçu, commandes)
 - **Reste** : mise à jour du script et essais réels (`docs/offres-installation.md`, partie G), variables sur Vercel, fusion.
   **Jour 3** : Brevo (bouton « Envoyer aux magasins », lien de désinscription, ouverture de l'offre à l'envoi : aujourd'hui
   seulement par `/api/gestion/offre`), codes des magasins, `supprimerDemo` avant le premier vrai envoi, page Confidentialité.
+
+## 10 septdecies. Machine à offres, vitesse et mise en page (23 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Un appel au script coûte 2 à 3 s : **aucun écran déjà connu ne l'attend**. Remplace ce que le jour 1 dit du cache de 60 s.
+
+- **Lectures** : toujours par `lib/offres/donnees.ts`, jamais `stockage.ts` directement. `lib/offres/cache.ts` garde la dernière
+  version connue (Runtime Cache de Vercel par `@vercel/functions`, une Map en local), la rend tout de suite, puis la relit en
+  arrière-plan au-delà de 10 s. Valeurs chiffrées avec une clé tirée du secret et liées à leur nom (un magasin ne peut pas
+  recevoir la copie d'un autre). Chaque écriture corrige, pose ou oublie la copie concernée : toute nouvelle écriture doit le
+  faire aussi. **Le cache ne vérifie aucun droit** : session (`refus()`) ou lien du magasin d'abord.
+- **Pages de /gestion** : aucune donnée dans le HTML (coquille statique et squelette) ; les données viennent de
+  `/api/gestion/*`. `components/gestion/donnees.ts` est la mémoire de l'onglet : file d'écritures ordonnée, affichage immédiat,
+  retour à l'état réel en cas d'échec. Liens par `Lien` (next/link) ; Next garde les pages quittées, masquées : `Neuf` remet un
+  formulaire à neuf, et les tests ne cherchent que les éléments visibles. Connexion et déconnexion : vrais chargements.
+- **Commande et confirmation** : UN appel, réponse, puis PDF et mails dans `apres()` (`after()` de Next). Mail encore vide
+  après 2 minutes : « Non envoyé » et « Renvoyer ». Le script reste seul juge des doublons.
+- **PDF et photos** : gardés sous une clé tirée du contenu exact ; le PDF est préparé dès la création de l'offre.
+- **`Code.gs`** : classeur ouvert une fois, lectures par plages, verrou plus court ; colonnes, règles et sécurité inchangées. Le
+  site accepte encore l'ancienne version du script, en plus lent.
+- **Mode mémoire** : accepté aussi par un build de production LOCAL (`next start`), nécessaire pour mesurer ; toujours refusé
+  sur Vercel (`VERCEL`). `OFFRES_LATENCE_MS` simule la durée d'un appel.
+- **Mise en page** : `conteneur` de `components/gestion/cadre.tsx` (1 120 px, bords de l'en-tête) ; liste 800, formulaire 720,
+  messages 640, connexion 400, commande d'un magasin 1 080. Un squelette a la mise en page exacte de son écran. Il n'existe pas
+  de point de rupture `sm` : `sm:` ne fait rien.
+- **Mesures** (2 500 ms par appel, `tests/offres/vitesse.mjs`) : navigation 30 ms, squelette 30 ms, case 4 ms, commande 2,6 s,
+  confirmation 2,5 s (10 s avant). Le tout premier chargement, cache vide, attend toujours Google.
+- **Tests** : `cache.test.mjs` ; `gestion-parcours.mjs` (parties `fond`, `coupe`, `mise` en plus) sur `next build` + `next start`.
 
 ## 11. Plan des prochaines sessions
 
