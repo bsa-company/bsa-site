@@ -3,17 +3,23 @@
 // Les vrais verrous et la vraie écriture se testent après l'installation du Google Sheet.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
+import path from "node:path";
 import vm from "node:vm";
+import { fileURLToPath } from "node:url";
 
-const CODE = fs.readFileSync(new URL("../../apps-script/offres/Code.gs", import.meta.url), "utf8");
+const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const lireCode = () => fs.readFileSync(path.join(RACINE, "apps-script/offres/Code.gs"), "utf8");
 
 class Plage {
   constructor(feuille, ligne, colonne, lignes, colonnes) {
-    if (lignes < 1 || colonnes < 1 || ligne + lignes - 1 > feuille.max) throw new Error("Plage hors de la feuille");
+    if (lignes < 1 || colonnes < 1 || ligne + lignes - 1 > feuille.max || colonne + colonnes - 1 > feuille.maxColonnes) throw new Error("Plage hors de la feuille");
     Object.assign(this, { feuille, ligne, colonne, lignes, colonnes });
   }
   getRow() {
     return this.ligne;
+  }
+  getColumn() {
+    return this.colonne;
   }
   getValues() {
     this.feuille.casesLues += this.lignes * this.colonnes;
@@ -53,7 +59,7 @@ class Plage {
     return this;
   }
   setFontWeight(graisse) {
-    this.feuille.gras = graisse === "bold" && this.ligne === 1;
+    if (this.ligne === 1) for (let c = 0; c < this.colonnes; c++) this.feuille.grasses[this.colonne - 1 + c] = graisse === "bold";
     return this;
   }
   createTextFinder(texte) {
@@ -66,9 +72,9 @@ class Plage {
         const norme = (v) => (casse ? String(v) : String(v).toLowerCase());
         const trouvees = [];
         for (let l = this.ligne; l < this.ligne + this.lignes; l++) {
-          const valeur = norme(this.feuille.cases[l - 1]?.[this.colonne - 1] ?? "");
-          if (entiere ? valeur === norme(texte) : valeur.includes(norme(texte))) {
-            trouvees.push(new Plage(this.feuille, l, this.colonne, 1, 1));
+          for (let c = this.colonne; c < this.colonne + this.colonnes; c++) {
+            const valeur = norme(this.feuille.cases[l - 1]?.[c - 1] ?? "");
+            if (entiere ? valeur === norme(texte) : valeur.includes(norme(texte))) trouvees.push(new Plage(this.feuille, l, c, 1, 1));
           }
         }
         return trouvees;
@@ -80,18 +86,23 @@ class Plage {
 
 class Feuille {
   constructor(classeur, nom) {
-    Object.assign(this, { classeur, nom, cases: [], formats: [], colonnes: [], figees: 0, gras: false, max: 1000, casesLues: 0 });
+    Object.assign(this, { classeur, nom, cases: [], formats: [], colonnes: [], figees: 0, grasses: [], max: 1000, maxColonnes: 26, casesLues: 0 });
   }
   getName = () => this.nom;
   getMaxRows = () => this.max;
+  getMaxColumns = () => this.maxColonnes;
+  insertColumnsAfter = (_, n) => (this.maxColonnes += n);
+  get gras() {
+    return this.cases[0].every((_, i) => this.grasses[i]);
+  }
   getLastRow = () => this.cases.findLastIndex((rangee) => rangee.some((v) => v !== "" && v !== undefined)) + 1;
   getRange = (l, c, ls = 1, cs = 1) => new Plage(this, l, c, ls, cs);
   setFrozenRows = (n) => (this.figees = n);
   insertRowsAfter = (_, n) => (this.max += n);
-  deleteRow(n) {
-    this.cases.splice(n - 1, 1);
-    this.formats.splice(n - 1, 1);
-    this.max--;
+  deleteRows(n, nombre) {
+    this.cases.splice(n - 1, nombre);
+    this.formats.splice(n - 1, nombre);
+    this.max -= nombre;
   }
 }
 
@@ -119,11 +130,16 @@ class Classeur {
   }
 }
 
-export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789" } = {}) {
+/** `code` : une autre version du script (tests de mise à jour). */
+export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789", code = lireCode() } = {}) {
   const classeur = new Classeur("classeur-de-test");
-  const etat = { proprietes: { SECRET: secret }, fichiers: new Map(), dossiers: [], journal: [], erreurs: [], verrous: 0, flush: 0 };
+  const etat = {
+    proprietes: { SECRET: secret, DESTINATAIRE_COMMANDES: "commandes@bsa.example", DESTINATAIRE_TEST: "test@bsa.example" },
+    mails: [], panneMail: false, cache: new Map(), fichiers: new Map(), dossiers: [], journal: [], erreurs: [], verrous: 0, flush: 0,
+  };
   let compteur = 0;
   const blob = (octets, type, nom) => ({ getBytes: () => octets, getContentType: () => type, getName: () => nom });
+  const liste = (elements) => ({ hasNext: () => elements.length > 0, next: () => elements.shift() });
   const contexte = vm.createContext({
     console: { log() {}, error: (...a) => etat.erreurs.push(a.join(" ")) },
     Logger: { log: (texte) => etat.journal.push(String(texte)) },
@@ -149,7 +165,7 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789" } 
           getUrl: () => "dossier:test",
           createFile: (b) => {
             const id = `photo_de_test_${String(++compteur).padStart(4, "0")}`;
-            etat.fichiers.set(id, { getId: () => id, getName: b.getName, getBlob: () => b, setTrashed: () => etat.fichiers.delete(id) });
+            etat.fichiers.set(id, { getId: () => id, getName: b.getName, getBlob: () => b, getParents: () => liste([dossier]), setTrashed: () => etat.fichiers.delete(id) });
             return etat.fichiers.get(id);
           },
         };
@@ -159,7 +175,12 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789" } 
     },
     LockService: { getScriptLock: () => ({ waitLock: () => etat.verrous++, releaseLock: () => etat.verrous-- }) },
     Utilities: {
-      formatDate: (date, fuseau) => new Intl.DateTimeFormat("fr-FR", { timeZone: fuseau, year: "numeric" }).format(date),
+      formatDate: (date, fuseau, motif) => {
+        const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: fuseau, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(date);
+        const valeur = (type) => parts.find((part) => part.type === type).value;
+        const cles = { yyyy: "year", MM: "month", dd: "day", HH: "hour", mm: "minute", ss: "second" };
+        return motif.replace(/yyyy|MM|dd|HH|mm|ss/g, (cle) => valeur(cles[cle]));
+      },
       getUuid: () => randomUUID(),
       DigestAlgorithm: { SHA_256: "sha256" },
       // Octets signés, comme Apps Script.
@@ -168,12 +189,32 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789" } 
       base64Encode: (octets) => Buffer.from(octets).toString("base64"),
       newBlob: blob,
     },
+    MailApp: {
+      sendEmail: (message) => {
+        if (etat.panneMail) throw new Error("Quota de mails dépassé");
+        etat.mails.push({
+          ...message,
+          attachments: (message.attachments ?? []).map((b) => ({ nom: b.getName(), type: b.getContentType(), base64: Buffer.from(b.getBytes()).toString("base64") })),
+          inlineImages: Object.keys(message.inlineImages ?? {}),
+        });
+      },
+    },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (cle) => {
+          const garde = etat.cache.get(cle);
+          return garde && garde.fin > Date.now() ? garde.valeur : null;
+        },
+        put: (cle, valeur, secondes) => etat.cache.set(cle, { valeur, fin: Date.now() + secondes * 1000 }),
+        remove: (cle) => etat.cache.delete(cle),
+      }),
+    },
     ContentService: {
       MimeType: { JSON: "json" },
       createTextOutput: (texte) => ({ texte, setMimeType: function () { return this; } }),
     },
   });
-  vm.runInContext(CODE, contexte, { filename: "offres/Code.gs" });
+  vm.runInContext(code, contexte, { filename: "offres/Code.gs" });
   const poster = (corps) =>
     JSON.parse(contexte.doPost({ postData: { contents: typeof corps === "string" ? corps : JSON.stringify(corps) } }).texte);
   return {
@@ -183,10 +224,14 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789" } 
     poster,
     appeler: (action, parametres) => poster({ secret, action, ...parametres }),
     ajouterPhoto(id, octets, type) {
-      etat.fichiers.set(id, { getId: () => id, getName: () => id, getBlob: () => blob([...octets], type, id), setTrashed() {} });
+      etat.fichiers.set(id, { getId: () => id, getName: () => id, getBlob: () => blob([...octets], type, id), getParents: () => liste([]), setTrashed() {} });
     },
   };
 }
+
+/** Codes fixes de la démonstration en mémoire : l'offre, ses 6 produits, les 2 magasins (ordre d'appel de creerDemo). */
+const CODES_FIXES = ["DEMOoffre00000000001", ...[1, 2, 3, 4, 5, 6].map((n) => `DEMOproduit00000000${n}`), "DEMOmagasin000000001", "DEMOmagasin000000002"];
+const PHOTOS_DEMO = ["epicerie-sucree", "entretien", "cafe-the", "hygiene", "boissons"];
 
 /** Google prêt à l'emploi : onglets créés, démonstration en place, identifiants des liens. */
 export function creerDemonstration(options) {
@@ -195,4 +240,29 @@ export function creerDemonstration(options) {
   google.contexte.creerDemo();
   const liens = google.etat.journal.filter((l) => l.includes("localhost")).map((l) => new URL(l.slice(l.indexOf("http"))));
   return { ...google, idOffre: liens[0].searchParams.get("o"), magasins: liens.map((lien) => lien.searchParams.get("m")) };
+}
+
+/**
+ * Démonstration à codes fixes, avec des photos du site et une offre fermée, pour `OFFRES_STOCKAGE=memoire` :
+ *   /offres?o=DEMOoffre00000000001&m=DEMOmagasin000000001 · offre fermée : o=DEMOfermee0000000001
+ */
+export function creerMemoire(options) {
+  const google = creerGoogle(options);
+  google.contexte.initialiser();
+  const codes = [...CODES_FIXES];
+  const vrai = google.contexte.codeAleatoire_;
+  google.contexte.codeAleatoire_ = (prefixe) => codes.shift() ?? vrai(prefixe);
+  google.contexte.creerDemo();
+  google.contexte.codeAleatoire_ = vrai;
+  PHOTOS_DEMO.forEach((nom, i) => {
+    google.ajouterPhoto(`demo-${nom}`, fs.readFileSync(path.join(RACINE, "public/images/rayons", `${nom}.webp`)), "image/webp");
+    for (const onglet of ["Produits", "Produits des offres"]) {
+      const colonne = google.contexte.ONGLETS[onglet].findIndex(([cle]) => cle === "photo") + 1;
+      google.classeur.getSheetByName(onglet).getRange(i + 2, colonne).setValue(`demo-${nom}`);
+    }
+  });
+  google.contexte.ajouterLignes_(google.classeur.getSheetByName("Offres"), "Offres", [
+    { id: "DEMOfermee0000000001", titre: "DEMO Offre terminée", statut: "Fermée", creeLe: new Date() },
+  ]);
+  return { ...google, idOffre: CODES_FIXES[0], magasins: CODES_FIXES.slice(-2) };
 }

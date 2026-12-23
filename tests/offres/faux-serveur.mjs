@@ -1,14 +1,16 @@
 // Faux Apps Script de la machine à offres (aucun compte Google) : exécute le vrai apps-script/offres/Code.gs en mémoire.
-//   npm run mock:offres        puis OFFRES_SCRIPT_URL=http://localhost:4020/exec OFFRES_SCRIPT_SECRET=<MOCK_SECRET> …
-// Pilotage : GET /__etat (liens, onglets) · POST /__mode {"mode":"succes"|"panne"|"html"|"perdu"|"muet"} · POST /__case
-// {"onglet","ligne","colonne","valeur"} · POST /__raz. « perdu » : la commande est enregistrée mais la réponse se perd.
+//   npm run mock:offres        puis, dans un autre terminal :
+//   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npm run dev
+// Pilotage : GET /__etat (liens, onglets, mails) · POST /__mode {"mode":"succes"|"panne"|"html"|"perdu"|"muet"} · POST
+// /__case {"onglet","ligne","colonne","valeur"} · POST /__mails {"panne":true|false} · POST /__cache (vide les essais de
+// connexion) · POST /__raz. « perdu » : la commande est enregistrée mais la réponse se perd.
 import http from "node:http";
-import { creerDemonstration } from "./faux-google.mjs";
+import { creerMemoire } from "./faux-google.mjs";
 
 const PORT = Number(process.env.MOCK_PORT ?? 4020);
-const secret = process.env.MOCK_SECRET ?? "secret-de-test-assez-long-0123456789";
+const secret = "secret-de-test-assez-long-0123456789";
 const ONGLETS = ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal"];
-let google = creerDemonstration({ secret });
+let google = creerMemoire({ secret });
 let mode = "succes";
 /** Attente avant chaque réponse, en ms (le vrai script met 1 à 3 s). */
 const DELAI = Number(process.env.MOCK_DELAI ?? 0);
@@ -24,16 +26,18 @@ http
     for await (const morceau of req) corps += morceau;
     if (url.pathname === "/__etat") {
       const { idOffre, magasins } = google;
-      return json(res, { idOffre, magasins, ...Object.fromEntries(ONGLETS.map((nom) => [nom, google.classeur.lire(nom)])) });
+      return json(res, { idOffre, magasins, mails: google.etat.mails, ...Object.fromEntries(ONGLETS.map((nom) => [nom, google.classeur.lire(nom)])) });
     }
     if (url.pathname === "/__mode") return json(res, { mode: (mode = JSON.parse(corps).mode) });
+    if (url.pathname === "/__mails") return json(res, { panne: (google.etat.panneMail = JSON.parse(corps).panne) });
+    if (url.pathname === "/__cache") return json(res, { ok: true, vide: google.etat.cache.clear() });
     if (url.pathname === "/__case") {
       const { onglet, ligne, colonne, valeur } = JSON.parse(corps);
       google.classeur.getSheetByName(onglet).getRange(ligne, colonne).setValue(valeur);
       return json(res, { ok: true });
     }
     if (url.pathname === "/__raz") {
-      google = creerDemonstration({ secret });
+      google = creerMemoire({ secret });
       mode = "succes";
       return json(res, { ok: true });
     }

@@ -4,11 +4,13 @@
  * Projet Apps Script DISTINCT de celui des formulaires (apps-script/Code.gs). Publié en « application web »
  * (Exécuter en tant que : moi / Accès : tout le monde). Seul le serveur du site l'appelle, en POST JSON :
  *   { secret, action, … } → { ok: true, … } ou { ok: false, erreur: "…" }
- * Actions : lireOffre, creerCommande, lirePhoto. À lancer à la main : initialiser, creerDemo, supprimerDemo.
+ * Actions des magasins : lireOffre, creerCommande, lirePhoto. Actions de l'espace /gestion et mails : voir ACTIONS, en bas
+ * de doPost. À lancer à la main : initialiser (sans risque, à relancer après chaque mise à jour), creerDemo, supprimerDemo.
  *
  * AUCUN SECRET, AUCUN VRAI PRIX, AUCUN MAGASIN DANS CE FICHIER : il est versionné dans un dépôt PUBLIC.
- * Propriétés du script : SECRET (obligatoire, même valeur que OFFRES_SCRIPT_SECRET sur le site) ; SHEET_ID et
- * FOLDER_ID (remplies par initialiser).
+ * Propriétés du script : SECRET (obligatoire, même valeur que OFFRES_SCRIPT_SECRET sur le site) ;
+ * DESTINATAIRE_COMMANDES (alertes de commande) et DESTINATAIRE_TEST (mails de test et TOUS les mails des données DEMO) ;
+ * SHEET_ID et FOLDER_ID (remplies par initialiser).
  *
  * Règles : montants en centimes entiers ; TVA écrite 20, 10 ou 5,5 ; ne pas déplacer ni renommer les colonnes (le
  * script s'arrête plutôt que de lire un prix dans la mauvaise colonne). Tests : npm run test:offres.
@@ -27,9 +29,31 @@ var TAUX_TVA = [200, 100, 55]; // en millièmes
 var MODES_PAIEMENT = ["À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours"];
 /** Les vrais codes sont en minuscules : ce préfixe ne désigne que les données de démonstration. */
 var PREFIXE_DEMO = "DEMO";
+var STATUTS_OFFRE = ["Brouillon", "Ouverte", "Fermée"];
+var TYPES_COMMANDE = ["En ligne", "Bon à signer"];
+/** Changements de statut permis pour une commande. */
+var SUITES_COMMANDE = {
+  "En attente de signature": ["Confirmée", "Annulée"],
+  "À confirmer": ["Confirmée", "Annulée"],
+  "Confirmée": ["Livrée", "Annulée"],
+  "Livrée": [],
+  "Annulée": [],
+};
+var A_TRAITER = ["À confirmer", "En attente de signature"];
+var SUITES_OFFRE = { "Brouillon": ["Ouverte"], "Ouverte": ["Fermée"], "Fermée": ["Ouverte"] };
+/** Commandes montrées dans /gestion : les plus récentes. */
+var COMMANDES_LUES_MAX = 1000;
+var EXPEDITEUR = "Raphael Ayache - BSA Company";
+var REPONSE = "raphael@bsa-company.com"; // adresse publique, déjà affichée sur la page des offres
+/** Connexion à /gestion : 8 essais ratés en 15 minutes par adresse. */
+var ESSAIS_MAX = 8;
+var ESSAIS_DUREE_S = 15 * 60;
 var ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // 32 signes, sans l, o, 0, 1
 
-/** Onglets : colonnes [clé, en-tête, type]. Types : t = texte, n = nombre entier, v = TVA, d = date. */
+/**
+ * Les nouvelles colonnes s'ajoutent TOUJOURS à la fin d'un onglet (initialiser les crée sur un Sheet existant).
+ * Onglets : colonnes [clé, en-tête, type]. Types : t = texte, n = nombre entier, v = TVA, d = date.
+ */
 var ONGLETS = {
   "Produits": [
     ["id", "ID", "t"],
@@ -48,12 +72,18 @@ var ONGLETS = {
     ["archive", "Archivé", "t"],
     ["creeLe", "Créé le", "d"],
     ["modifieLe", "Modifié le", "d"],
+    ["photo2", "Photo 2", "t"],
+    ["legende2", "Légende 2", "t"],
+    ["photo3", "Photo 3", "t"],
+    ["legende3", "Légende 3", "t"],
   ],
   "Offres": [
     ["id", "ID", "t"],
     ["titre", "Titre", "t"],
     ["statut", "Statut", "t"],
     ["creeLe", "Créée le", "d"],
+    ["objet", "Objet du mail", "t"],
+    ["introduction", "Introduction", "t"],
   ],
   "Produits des offres": [
     ["idOffre", "ID offre", "t"],
@@ -70,6 +100,10 @@ var ONGLETS = {
     ["paiement", "Paiement", "t"],
     ["prixConseille", "Prix conseillé TTC (centimes)", "n"],
     ["photo", "ID photo Drive", "t"],
+    ["photo2", "Photo 2", "t"],
+    ["legende2", "Légende 2", "t"],
+    ["photo3", "Photo 3", "t"],
+    ["legende3", "Légende 3", "t"],
   ],
   "Magasins": [
     ["code", "Code", "t"],
@@ -108,6 +142,10 @@ var ONGLETS = {
     ["statut", "Statut", "t"],
     ["observations", "Observations", "t"],
     ["cle", "Clé anti-doublon", "t"],
+    ["type", "Type", "t"],
+    ["mailMagasin", "Mail magasin", "t"],
+    ["mailBsa", "Mail BSA", "t"],
+    ["confirmeeLe", "Confirmée le", "d"],
   ],
   "Lignes": [
     ["numero", "N° commande", "t"],
@@ -209,6 +247,12 @@ function produitValide_(ligne) {
     paiement: lireTexte_(ligne.paiement) || "À 30 jours",
     prixConseille: lireEntier_(ligne.prixConseille) || null,
     photo: lireTexte_(ligne.photo) || null,
+    supplements: [
+      { photo: lireTexte_(ligne.photo2), legende: lireTexte_(ligne.legende2) },
+      { photo: lireTexte_(ligne.photo3), legende: lireTexte_(ligne.legende3) },
+    ].filter(function (supplement) {
+      return supplement.photo;
+    }),
   };
   var valide =
     codeValide_(produit.id) &&
@@ -231,6 +275,7 @@ function commandeValide_(donnees) {
   if (!donnees || !codeValide_(donnees.idOffre) || !codeValide_(donnees.codeMagasin)) return false;
   if (typeof donnees.cle !== "string" || !/^[0-9a-fA-F-]{36}$/.test(donnees.cle)) return false;
   if (lireEntier_(donnees.totalHt) === null) return false;
+  if (donnees.type !== undefined && TYPES_COMMANDE.indexOf(donnees.type) < 0) return false;
   var quantites = donnees.quantites;
   if (!quantites || typeof quantites !== "object" || !Object.keys(quantites).length) return false;
   var bonnes = Object.keys(quantites).every(function (id) {
@@ -343,6 +388,43 @@ function ajouterLignes_(feuille, nom, objets) {
   );
 }
 
+/** Réécrit une ligne entière : les clés absentes de `changements` gardent leur valeur. */
+function modifierLigne_(feuille, nom, objet, changements) {
+  var colonnes = ONGLETS[nom];
+  var ligne = colonnes.map(function (colonne) {
+    var valeur = colonne[0] in changements ? changements[colonne[0]] : objet[colonne[0]];
+    if (colonne[2] === "t") return ecrireTexte_(valeur);
+    return valeur === undefined || valeur === null ? "" : valeur;
+  });
+  feuille.getRange(objet._ligne, 1, 1, colonnes.length).setValues([ligne]);
+}
+
+/** Toutes les lignes d'un onglet, en une seule lecture (les `max` dernières si précisé). */
+function toutLire_(feuille, nom, max) {
+  var derniere = feuille.getLastRow();
+  if (derniere < 2) return [];
+  var premiere = max ? Math.max(2, derniere - max + 1) : 2;
+  return feuille
+    .getRange(premiere, 1, derniere - premiere + 1, ONGLETS[nom].length)
+    .getValues()
+    .map(function (valeurs, i) {
+      return versObjet_(nom, valeurs, premiere + i);
+    });
+}
+
+/** Exécute une écriture seule à la fois, puis libère toujours le verrou. */
+function sousVerrou_(action) {
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(20000);
+  try {
+    var reponse = action(classeur_());
+    SpreadsheetApp.flush();
+    return reponse;
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
 function journal_(classeur, action, detail) {
   ajouterLignes_(onglet_(classeur, "Journal"), "Journal", [{ date: new Date(), action: action, detail: detail }]);
 }
@@ -405,6 +487,9 @@ function relireCommande_(classeur, commande) {
   var numero = lireTexte_(commande.numero);
   return {
     numero: numero,
+    type: lireTexte_(commande.type) || "En ligne",
+    mailMagasin: lireTexte_(commande.mailMagasin),
+    mailBsa: lireTexte_(commande.mailBsa),
     lignes: lireLignes_(feuille, "Lignes", trouverLignes_(feuille, "Lignes", "numero", numero)).map(function (ligne) {
       return {
         id: lireTexte_(ligne.id),
@@ -519,8 +604,9 @@ function creerCommande(donnees) {
       totalHt: totaux.ht,
       totalTva: totaux.tva,
       totalTtc: totaux.ttc,
-      statut: "À confirmer",
+      statut: donnees.type === "Bon à signer" ? "En attente de signature" : "À confirmer",
       cle: donnees.cle,
+      type: donnees.type || "En ligne",
     };
     Object.keys(COORDONNEES).forEach(function (cle) {
       commande[cle] = String(donnees.coordonnees[cle] || "").trim();
@@ -529,7 +615,7 @@ function creerCommande(donnees) {
 
     // 6. Journal. La commande existe déjà : un échec ici est signalé, pas renvoyé.
     try {
-      journal_(classeur, "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
+      journal_(classeur, commande.type === "Bon à signer" ? "Bon à signer créé" : "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
     } catch (erreur) {
       console.error("Commande " + numero + " enregistrée, journal à vérifier : " + erreur.message);
     }
@@ -539,6 +625,9 @@ function creerCommande(donnees) {
       ok: true,
       commande: {
         numero: numero,
+        type: commande.type,
+        mailMagasin: "",
+        mailBsa: "",
         lignes: lignes.map(function (ligne) {
           return {
             id: ligne.id,
@@ -557,14 +646,46 @@ function creerCommande(donnees) {
   }
 }
 
-/** Photo en base64, UNIQUEMENT si son ID figure dans Produits ou Produits des offres. */
-function lirePhoto(idPhoto) {
-  if (typeof idPhoto !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(idPhoto)) return { ok: false, erreur: "photo" };
-  var classeur = classeur_();
-  var autorisee = ["Produits", "Produits des offres"].some(function (nom) {
-    return trouverLignes_(onglet_(classeur, nom), nom, "photo", idPhoto).length > 0;
+/** Vrai si une colonne photo de Produits ou de Produits des offres contient cet ID. */
+function photoCitee_(classeur, idPhoto) {
+  return ["Produits", "Produits des offres"].some(function (nom) {
+    var feuille = onglet_(classeur, nom);
+    var derniere = feuille.getLastRow();
+    if (derniere < 2) return false;
+    var colonnes = ["photo", "photo2", "photo3"].map(function (cle) {
+      return numeroColonne_(nom, cle);
+    });
+    return feuille
+      .getRange(2, 1, derniere - 1, ONGLETS[nom].length)
+      .createTextFinder(idPhoto)
+      .matchCase(true)
+      .matchEntireCell(true)
+      .findAll()
+      .some(function (plage) {
+        return colonnes.indexOf(plage.getColumn()) >= 0;
+      });
   });
-  if (!autorisee) return { ok: false, erreur: "photo" };
+}
+
+/** Vrai si le fichier est dans le dossier des photos (photo envoyée, produit pas encore enregistré). */
+function photoDuDossier_(idPhoto) {
+  try {
+    var parents = DriveApp.getFileById(idPhoto).getParents();
+    var dossier = proprietes_().getProperty("FOLDER_ID");
+    while (parents.hasNext()) if (parents.next().getId() === dossier) return true;
+  } catch (erreur) {
+    // Fichier inconnu.
+  }
+  return false;
+}
+
+/**
+ * Photo en base64, UNIQUEMENT si son ID figure dans Produits ou Produits des offres. Depuis /gestion, aussi une photo du
+ * dossier des photos qui vient d'être envoyée.
+ */
+function lirePhoto(idPhoto, gestion) {
+  if (typeof idPhoto !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(idPhoto)) return { ok: false, erreur: "photo" };
+  if (!photoCitee_(classeur_(), idPhoto) && !(gestion === true && photoDuDossier_(idPhoto))) return { ok: false, erreur: "photo" };
   var blob = DriveApp.getFileById(idPhoto).getBlob();
   var type = blob.getContentType();
   var octets = blob.getBytes();
@@ -573,6 +694,430 @@ function lirePhoto(idPhoto) {
     return { ok: false, erreur: "photo" };
   }
   return { ok: true, type: type, base64: Utilities.base64Encode(octets) };
+}
+
+/* ==========================================================================
+   Espace /gestion (le site a déjà vérifié le mot de passe ; le secret est exigé comme pour les autres actions)
+   ========================================================================== */
+
+/** Produit de l'onglet Produits pour /gestion, ou null si une case est inutilisable. */
+function produitGestion_(ligne) {
+  var produit = produitValide_(ligne);
+  if (!produit) return null;
+  produit.selectionne = lireTexte_(ligne.selectionne) === "OUI";
+  produit.archive = lireTexte_(ligne.archive) === "OUI";
+  return produit;
+}
+
+function nombreATraiter_(classeur) {
+  var feuille = onglet_(classeur, "Commandes");
+  var derniere = feuille.getLastRow();
+  if (derniere < 2) return 0;
+  return feuille
+    .getRange(2, numeroColonne_("Commandes", "statut"), derniere - 1, 1)
+    .getValues()
+    .filter(function (ligne) {
+      return A_TRAITER.indexOf(lireTexte_(ligne[0])) >= 0;
+    }).length;
+}
+
+/** Produits (archivés compris) et nombre de commandes à traiter. */
+function lireGestion() {
+  var classeur = classeur_();
+  var illisibles = 0;
+  var produits = toutLire_(onglet_(classeur, "Produits"), "Produits")
+    .filter(function (ligne) {
+      return lireTexte_(ligne.id) || lireTexte_(ligne.nom);
+    })
+    .map(function (ligne) {
+      var produit = produitGestion_(ligne);
+      if (!produit) illisibles++;
+      return produit;
+    })
+    .filter(Boolean);
+  return { ok: true, produits: produits, illisibles: illisibles, aTraiter: nombreATraiter_(classeur) };
+}
+
+function chercherProduit_(feuille, id) {
+  var ligne = codeValide_(id) ? trouverLignes_(feuille, "Produits", "id", id)[0] : 0;
+  return ligne ? lireLigne_(feuille, "Produits", ligne) : null;
+}
+
+/**
+ * Crée ou modifie un produit. L'identifiant d'un nouveau produit est choisi par le navigateur : la même demande reçue deux
+ * fois ne crée qu'un produit. Les offres déjà créées gardent leur copie.
+ */
+function enregistrerProduit(donnees) {
+  return sousVerrou_(function (classeur) {
+    var supplements = (donnees && donnees.supplements) || [];
+    var ligne = {};
+    ["id", "nom", "description", "caracteristiques", "conditionnement", "prixPiece", "piecesParCarton", "minimum", "paiement", "prixConseille", "photo"].forEach(function (cle) {
+      ligne[cle] = donnees ? donnees[cle] : "";
+    });
+    ligne.tva = donnees && donnees.tva / 10;
+    [0, 1].forEach(function (i) {
+      ligne["photo" + (i + 2)] = supplements[i] ? supplements[i].photo : "";
+      ligne["legende" + (i + 2)] = supplements[i] ? supplements[i].legende : "";
+    });
+    if (!produitValide_(ligne)) return { ok: false, erreur: "invalide" };
+    var feuille = onglet_(classeur, "Produits");
+    var existant = chercherProduit_(feuille, ligne.id);
+    ligne.modifieLe = new Date();
+    if (existant) {
+      modifierLigne_(feuille, "Produits", existant, ligne);
+    } else {
+      if (!donnees.nouveau) return { ok: false, erreur: "produit_inconnu" };
+      ligne.selectionne = "OUI";
+      ligne.archive = "NON";
+      ligne.creeLe = ligne.modifieLe;
+      ajouterLignes_(feuille, "Produits", [ligne]);
+    }
+    journal_(classeur, existant ? "Produit modifié" : "Produit ajouté", ligne.id + " · " + ligne.nom);
+    return { ok: true };
+  });
+}
+
+/** Archive ou restaure un produit. Rien n'est jamais supprimé. */
+function archiverProduit(id, archive) {
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Produits");
+    var produit = chercherProduit_(feuille, id);
+    if (!produit) return { ok: false, erreur: "produit_inconnu" };
+    modifierLigne_(feuille, "Produits", produit, { archive: archive === true ? "OUI" : "NON", modifieLe: new Date() });
+    journal_(classeur, archive === true ? "Produit archivé" : "Produit restauré", id + " · " + lireTexte_(produit.nom));
+    return { ok: true };
+  });
+}
+
+/** Coche ou décoche des produits : la colonne est lue puis réécrite d'un bloc. */
+function cocherProduits(ids, selectionne) {
+  if (!Array.isArray(ids) || !ids.length || !ids.every(codeValide_)) return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Produits");
+    var lignes = toutLire_(feuille, "Produits");
+    var connus = lignes.map(function (ligne) {
+      return lireTexte_(ligne.id);
+    });
+    var tousConnus = ids.every(function (id) {
+      return connus.indexOf(id) >= 0;
+    });
+    if (!tousConnus) return { ok: false, erreur: "produit_inconnu" };
+    feuille.getRange(2, numeroColonne_("Produits", "selectionne"), lignes.length, 1).setValues(
+      lignes.map(function (ligne, i) {
+        if (ids.indexOf(connus[i]) < 0) return [ecrireTexte_(ligne.selectionne)];
+        return [selectionne === true ? "OUI" : "NON"];
+      }),
+    );
+    return { ok: true };
+  });
+}
+
+/** Range une photo dans le dossier privé. Le site a vérifié le vrai type et la taille ; la taille est revue ici. */
+function enregistrerPhoto(type, base64) {
+  if (type !== "image/jpeg" || typeof base64 !== "string" || !base64) return { ok: false, erreur: "photo" };
+  var octets = Utilities.base64Decode(base64);
+  if (octets.length > PHOTO_MAX_OCTETS) return { ok: false, erreur: "photo" };
+  return sousVerrou_(function () {
+    var nom = "Photo " + Utilities.formatDate(new Date(), FUSEAU, "yyyy-MM-dd HH-mm-ss") + ".jpg";
+    return { ok: true, id: dossierPhotos_().createFile(Utilities.newBlob(octets, type, nom)).getId() };
+  });
+}
+
+/** Offre complète pour /gestion, brouillon compris. */
+function lireOffreGestion(idOffre) {
+  var classeur = classeur_();
+  var feuille = onglet_(classeur, "Offres");
+  var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
+  if (!ligne) return { ok: false, erreur: "offre_inconnue" };
+  var offre = lireLigne_(feuille, "Offres", ligne);
+  return {
+    ok: true,
+    offre: {
+      id: idOffre,
+      titre: lireTexte_(offre.titre),
+      statut: lireTexte_(offre.statut),
+      objet: lireTexte_(offre.objet),
+      introduction: lireTexte_(offre.introduction),
+      produits: produitsDeLOffre_(classeur, idOffre),
+    },
+  };
+}
+
+/**
+ * Copie les produits cochés dans l'offre en brouillon. Il n'y a jamais qu'un brouillon : s'il existe, sa copie est
+ * remplacée ; ses textes restent. Une offre ouverte ou fermée n'est jamais modifiée.
+ */
+function creerOffre() {
+  return sousVerrou_(function (classeur) {
+    var choisis = toutLire_(onglet_(classeur, "Produits"), "Produits").filter(function (ligne) {
+      var produit = produitGestion_(ligne);
+      return produit && produit.selectionne && !produit.archive;
+    });
+    if (!choisis.length) return { ok: false, erreur: "vide" };
+    var offres = onglet_(classeur, "Offres");
+    var figes = onglet_(classeur, "Produits des offres");
+    var brouillon = trouverLignes_(offres, "Offres", "statut", "Brouillon").pop();
+    var id = brouillon ? lireTexte_(lireLigne_(offres, "Offres", brouillon).id) : codeAleatoire_();
+    if (brouillon) supprimerLignes_(figes, trouverLignes_(figes, "Produits des offres", "idOffre", id));
+    ajouterLignes_(
+      figes,
+      "Produits des offres",
+      choisis.map(function (ligne, i) {
+        var copie = {};
+        ONGLETS["Produits des offres"].forEach(function (colonne) {
+          copie[colonne[0]] = colonne[2] === "t" ? lireTexte_(ligne[colonne[0]]) : ligne[colonne[0]];
+        });
+        copie.idOffre = id;
+        copie.ordre = i + 1;
+        return copie;
+      }),
+    );
+    if (!brouillon) {
+      ajouterLignes_(offres, "Offres", [{ id: id, titre: "Offres de la semaine", statut: "Brouillon", creeLe: new Date() }]);
+      journal_(classeur, "Offre créée", id + " · " + choisis.length + " produit(s)");
+    }
+    return { ok: true, id: id };
+  });
+}
+
+/** Objet et introduction du mail, sur un brouillon seulement. Vide = texte proposé par le site. */
+function enregistrerTextes(idOffre, objet, introduction) {
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Offres");
+    var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
+    if (!ligne) return { ok: false, erreur: "offre_inconnue" };
+    var offre = lireLigne_(feuille, "Offres", ligne);
+    if (lireTexte_(offre.statut) !== "Brouillon") return { ok: false, erreur: "statut_change", statut: lireTexte_(offre.statut) };
+    modifierLigne_(feuille, "Offres", offre, { objet: objet, introduction: introduction });
+    return { ok: true };
+  });
+}
+
+/** Change le statut d'une offre, seulement si personne ne l'a changé entre-temps. */
+function changerStatutOffre(idOffre, de, vers) {
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Offres");
+    var ligne = codeValide_(idOffre) ? trouverLignes_(feuille, "Offres", "id", idOffre)[0] : 0;
+    if (!ligne) return { ok: false, erreur: "offre_inconnue" };
+    var offre = lireLigne_(feuille, "Offres", ligne);
+    var statut = lireTexte_(offre.statut);
+    if (statut !== de) return { ok: false, erreur: "statut_change", statut: statut };
+    if (STATUTS_OFFRE.indexOf(vers) < 0 || (SUITES_OFFRE[de] || []).indexOf(vers) < 0) return { ok: false, erreur: "invalide" };
+    if (vers === "Ouverte" && !produitsDeLOffre_(classeur, idOffre).length) return { ok: false, erreur: "vide" };
+    modifierLigne_(feuille, "Offres", offre, { statut: vers });
+    journal_(classeur, "Offre : " + vers, idOffre);
+    return { ok: true };
+  });
+}
+
+function versIso_(valeur) {
+  return Object.prototype.toString.call(valeur) === "[object Date]" && !isNaN(valeur.getTime()) ? valeur.toISOString() : null;
+}
+
+function resumeCommande_(ligne) {
+  return {
+    numero: lireTexte_(ligne.numero),
+    date: versIso_(ligne.date),
+    magasin: lireTexte_(ligne.magasin),
+    ville: lireTexte_(ligne.ville),
+    cartons: lireEntier_(ligne.cartons) || 0,
+    totalHt: lireEntier_(ligne.totalHt) || 0,
+    statut: lireTexte_(ligne.statut),
+    type: lireTexte_(ligne.type) || "En ligne",
+  };
+}
+
+/** Les commandes les plus récentes, de la dernière à la plus ancienne. */
+function lireCommandes() {
+  var classeur = classeur_();
+  var commandes = toutLire_(onglet_(classeur, "Commandes"), "Commandes", COMMANDES_LUES_MAX)
+    .filter(function (ligne) {
+      return SUITES_COMMANDE[lireTexte_(ligne.statut)] && lireTexte_(ligne.numero);
+    })
+    .map(resumeCommande_)
+    .reverse();
+  return { ok: true, commandes: commandes, aTraiter: nombreATraiter_(classeur) };
+}
+
+function chercherCommande_(classeur, numero) {
+  if (typeof numero !== "string" || !/^CMD-\d{4}-\d{4,}$/.test(numero)) return null;
+  var feuille = onglet_(classeur, "Commandes");
+  var ligne = trouverLignes_(feuille, "Commandes", "numero", numero)[0];
+  return ligne ? lireLigne_(feuille, "Commandes", ligne) : null;
+}
+
+/** Vrai si l'offre, le magasin ou un produit vient de la démonstration : aucun mail ne part vers une vraie adresse. */
+function estDemo_(ligne, lignes) {
+  return [lireTexte_(ligne.idOffre), lireTexte_(ligne.codeMagasin)]
+    .concat(
+      lignes.map(function (l) {
+        return l.id;
+      }),
+    )
+    .some(function (id) {
+      return id.indexOf(PREFIXE_DEMO) === 0;
+    });
+}
+
+/** Commande complète : coordonnées, lignes, statut, état des mails. */
+function commandeComplete_(classeur, ligne) {
+  var commande = relireCommande_(classeur, ligne);
+  var resume = resumeCommande_(ligne);
+  Object.keys(resume).forEach(function (cle) {
+    commande[cle] = resume[cle];
+  });
+  commande.confirmeeLe = versIso_(ligne.confirmeeLe);
+  commande.demo = estDemo_(ligne, commande.lignes);
+  commande.coordonnees = {};
+  Object.keys(COORDONNEES).forEach(function (cle) {
+    commande.coordonnees[cle] = lireTexte_(ligne[cle]);
+  });
+  return commande;
+}
+
+function lireCommande(numero) {
+  var classeur = classeur_();
+  var ligne = chercherCommande_(classeur, numero);
+  return ligne ? { ok: true, commande: commandeComplete_(classeur, ligne) } : { ok: false, erreur: "commande_inconnue" };
+}
+
+/**
+ * Change le statut d'une commande, seulement s'il est encore celui que la personne a sous les yeux. À la confirmation,
+ * « Mail magasin » est vidé : il décrit désormais le mail de confirmation.
+ */
+function changerStatutCommande(numero, de, vers) {
+  return sousVerrou_(function (classeur) {
+    var ligne = chercherCommande_(classeur, numero);
+    if (!ligne) return { ok: false, erreur: "commande_inconnue" };
+    var statut = lireTexte_(ligne.statut);
+    if (statut !== de) return { ok: false, erreur: "statut_change", statut: statut };
+    if ((SUITES_COMMANDE[de] || []).indexOf(vers) < 0) return { ok: false, erreur: "invalide" };
+    var changements = { statut: vers };
+    if (vers === "Confirmée") {
+      changements.confirmeeLe = new Date();
+      changements.mailMagasin = "";
+    }
+    modifierLigne_(onglet_(classeur, "Commandes"), "Commandes", ligne, changements);
+    journal_(classeur, "Commande : " + vers, numero);
+    return { ok: true };
+  });
+}
+
+/* ==========================================================================
+   Mails (MailApp). Le site compose les textes ; le script choisit SEUL les destinataires.
+   ========================================================================== */
+
+function envoyerMail_(destinataire, mail, options) {
+  // Une seule adresse : ni liste, ni saut de ligne.
+  if (!/^[^\s,;<>"]+@[^\s,;<>"]+\.[^\s,;<>"]+$/.test(destinataire || "")) throw new Error("Destinataire absent ou invalide.");
+  var objet = String(mail.objet || "").replace(/\s+/g, " ").trim();
+  var message = {
+    to: destinataire,
+    subject: ((options.test ? "[TEST] " : "") + objet).slice(0, 250),
+    body: String(mail.texte || ""),
+    htmlBody: String(mail.html || ""),
+    name: EXPEDITEUR,
+    replyTo: options.reponse || REPONSE,
+  };
+  if (options.pdf) {
+    message.attachments = [Utilities.newBlob(Utilities.base64Decode(options.pdf.base64), "application/pdf", String(options.pdf.nom))];
+  }
+  if (options.images && options.images.length) {
+    message.inlineImages = {};
+    options.images.forEach(function (image) {
+      message.inlineImages[image.cid] = Utilities.newBlob(Utilities.base64Decode(image.base64), image.type, image.cid);
+    });
+  }
+  MailApp.sendEmail(message);
+}
+
+/** Mail attendu par le magasin selon l'état de la commande : un mail en retard sur le statut ne part plus. */
+function natureAttendue_(cible, statut) {
+  if (statut === "Annulée") return null;
+  if (cible === "bsa") return "alerte";
+  return A_TRAITER.indexOf(statut) >= 0 ? "reception" : "confirmation";
+}
+
+/**
+ * Envoie les mails d'une commande : { numero, mails: [{ cible: "magasin" | "bsa", nature, objet, html, texte }], pdf, forcer }.
+ * Sous verrou, un mail déjà « Envoyé » ne repart jamais. Un mail en « Échec » ne repart que si `forcer` (bouton « Renvoyer »).
+ * L'état « Échec » est écrit AVANT l'envoi, « Envoyé » après : une coupure ne provoque jamais de second envoi automatique.
+ * Un mail sans `html` (PDF ou texte non fabriqué) est seulement marqué en échec.
+ */
+function envoyerMailsCommande(donnees) {
+  if (!donnees || !Array.isArray(donnees.mails)) return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Commandes");
+    var ligne = chercherCommande_(classeur, donnees.numero);
+    if (!ligne) return { ok: false, erreur: "commande_inconnue" };
+    var commande = commandeComplete_(classeur, ligne);
+    var etats = { magasin: commande.mailMagasin, bsa: commande.mailBsa };
+    donnees.mails.forEach(function (mail) {
+      if (mail.cible !== "magasin" && mail.cible !== "bsa") return;
+      if (mail.nature !== natureAttendue_(mail.cible, commande.statut)) return;
+      if (etats[mail.cible] === "Envoyé" || (etats[mail.cible] && donnees.forcer !== true)) return;
+      var cellule = feuille.getRange(ligne._ligne, numeroColonne_("Commandes", mail.cible === "bsa" ? "mailBsa" : "mailMagasin"));
+      etats[mail.cible] = "Échec";
+      cellule.setValue("Échec");
+      SpreadsheetApp.flush();
+      if (!mail.html) return;
+      try {
+        var test = proprietes_().getProperty("DESTINATAIRE_TEST");
+        var vrai = mail.cible === "bsa" ? proprietes_().getProperty("DESTINATAIRE_COMMANDES") : commande.coordonnees.email;
+        envoyerMail_(commande.demo ? test : vrai, mail, {
+          test: commande.demo,
+          reponse: commande.demo ? test : mail.cible === "bsa" ? commande.coordonnees.email : REPONSE,
+          pdf: donnees.pdf,
+        });
+        etats[mail.cible] = "Envoyé";
+        cellule.setValue("Envoyé");
+      } catch (erreur) {
+        console.error("Mail " + mail.cible + " de " + commande.numero + " : " + erreur.message);
+      }
+    });
+    return { ok: true, mailMagasin: etats.magasin, mailBsa: etats.bsa };
+  });
+}
+
+/** Mail d'offre envoyé UNIQUEMENT à DESTINATAIRE_TEST. */
+function envoyerMailTest(donnees) {
+  if (!donnees || !donnees.html || !donnees.objet) return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function (classeur) {
+    try {
+      envoyerMail_(proprietes_().getProperty("DESTINATAIRE_TEST"), donnees, { test: true, pdf: donnees.pdf, images: donnees.images });
+    } catch (erreur) {
+      console.error("Mail de test : " + erreur.message);
+      return { ok: false, erreur: "mail" };
+    }
+    journal_(classeur, "Mail de test envoyé", String(donnees.objet).slice(0, 200));
+    return { ok: true };
+  });
+}
+
+/* ==========================================================================
+   Essais de connexion à /gestion, comptés pour tous les serveurs du site (CacheService)
+   ========================================================================== */
+
+/** Compte un essai AVANT la vérification du mot de passe : des essais simultanés ne passent pas la limite. */
+function compterEssai(cle) {
+  if (typeof cle !== "string" || !/^[A-Za-z0-9_-]{20,64}$/.test(cle)) return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function () {
+    var cache = CacheService.getScriptCache();
+    // Dates des essais : chacun compte pendant 15 minutes.
+    var limite = Date.now() - ESSAIS_DUREE_S * 1000;
+    var essais = JSON.parse(cache.get("essais:" + cle) || "[]").filter(function (date) {
+      return date > limite;
+    });
+    if (essais.length >= ESSAIS_MAX) return { ok: true, bloque: true };
+    essais.push(Date.now());
+    cache.put("essais:" + cle, JSON.stringify(essais), ESSAIS_DUREE_S);
+    return { ok: true, bloque: false };
+  });
+}
+
+function effacerEssais(cle) {
+  if (typeof cle === "string") CacheService.getScriptCache().remove("essais:" + cle);
+  return { ok: true };
 }
 
 function reponseJson_(objet) {
@@ -595,21 +1140,79 @@ function doPost(evenement) {
     return reponseJson_({ ok: false, erreur: "secret" });
   }
   try {
-    if (requete.action === "lireOffre") return reponseJson_(lireOffre(requete.idOffre, requete.codeMagasin));
-    if (requete.action === "creerCommande") return reponseJson_(creerCommande(requete.donnees));
-    if (requete.action === "lirePhoto") return reponseJson_(lirePhoto(requete.idPhoto));
-    return reponseJson_({ ok: false, erreur: "invalide" });
+    var action = Object.prototype.hasOwnProperty.call(ACTIONS, requete.action) ? ACTIONS[requete.action] : null;
+    return reponseJson_(action ? action(requete) : { ok: false, erreur: "invalide" });
   } catch (erreur) {
     console.error(String(requete.action) + " : " + erreur.message);
     return reponseJson_({ ok: false, erreur: "serveur" });
   }
 }
 
+var ACTIONS = {
+  lireOffre: function (r) { return lireOffre(r.idOffre, r.codeMagasin); },
+  creerCommande: function (r) { return creerCommande(r.donnees); },
+  lirePhoto: function (r) { return lirePhoto(r.idPhoto, r.gestion); },
+  lireGestion: function () { return lireGestion(); },
+  enregistrerProduit: function (r) { return enregistrerProduit(r.donnees); },
+  archiverProduit: function (r) { return archiverProduit(r.id, r.archive); },
+  cocherProduits: function (r) { return cocherProduits(r.ids, r.selectionne); },
+  enregistrerPhoto: function (r) { return enregistrerPhoto(r.type, r.base64); },
+  lireOffreGestion: function (r) { return lireOffreGestion(r.idOffre); },
+  creerOffre: function () { return creerOffre(); },
+  enregistrerTextes: function (r) { return enregistrerTextes(r.idOffre, r.objet, r.introduction); },
+  changerStatutOffre: function (r) { return changerStatutOffre(r.idOffre, r.de, r.vers); },
+  lireCommandes: function () { return lireCommandes(); },
+  lireCommande: function (r) { return lireCommande(r.numero); },
+  changerStatutCommande: function (r) { return changerStatutCommande(r.numero, r.de, r.vers); },
+  envoyerMailsCommande: function (r) { return envoyerMailsCommande(r.donnees); },
+  envoyerMailTest: function (r) { return envoyerMailTest(r.donnees); },
+  compterEssai: function (r) { return compterEssai(r.cle); },
+  effacerEssais: function (r) { return effacerEssais(r.cle); },
+};
+
 /* ==========================================================================
    À lancer à la main depuis l'éditeur
    ========================================================================== */
 
-/** Crée les onglets et le dossier des photos. N'efface jamais rien ; sans risque si on le relance. */
+/**
+ * Colonnes manquantes à la fin d'un onglet existant. S'arrête si un en-tête déjà là n'est pas celui attendu : rien n'est
+ * déplacé, renommé ni effacé.
+ */
+function colonnesManquantes_(feuille, nom) {
+  var colonnes = ONGLETS[nom];
+  var largeur = Math.min(colonnes.length, feuille.getMaxColumns());
+  var entetes = feuille.getRange(1, 1, 1, largeur).getValues()[0].map(function (entete) {
+    return String(entete).trim();
+  });
+  var presentes = 0;
+  while (presentes < largeur && entetes[presentes]) presentes++;
+  colonnes.forEach(function (colonne, i) {
+    if (i < largeur && entetes[i] && (i >= presentes || entetes[i] !== colonne[1])) {
+      throw new Error("Onglet « " + nom + " » : la colonne " + (i + 1) + " devrait s'appeler « " + colonne[1] + " ». Rien n'a été modifié.");
+    }
+  });
+  return colonnes.slice(presentes);
+}
+
+/** En-têtes et formats des colonnes, à partir de `debut`. */
+function poserColonnes_(feuille, colonnes, debut) {
+  if (!colonnes.length) return;
+  var manque = debut + colonnes.length - 1 - feuille.getMaxColumns();
+  if (manque > 0) feuille.insertColumnsAfter(feuille.getMaxColumns(), manque);
+  var entetes = colonnes.map(function (colonne) {
+    return colonne[1];
+  });
+  feuille.getRange(1, debut, 1, colonnes.length).setValues([entetes]).setFontWeight("bold");
+  // Formats posés sur toute la colonne : un collage de magasins garde ses zéros.
+  colonnes.forEach(function (colonne, i) {
+    feuille.getRange(2, debut + i, feuille.getMaxRows() - 1, 1).setNumberFormat(FORMATS[colonne[2]]);
+  });
+}
+
+/**
+ * Crée ce qui manque : onglets, colonnes (à la fin), dossier des photos. N'efface et ne déplace jamais rien ; à relancer
+ * sans risque après chaque mise à jour du script.
+ */
 function initialiser() {
   var classeur;
   try {
@@ -621,22 +1224,19 @@ function initialiser() {
   classeur.setSpreadsheetTimeZone(FUSEAU);
   proprietes_().setProperty("SHEET_ID", classeur.getId());
 
+  // Tous les onglets existants sont contrôlés avant la première écriture.
+  var manquantes = {};
   Object.keys(ONGLETS).forEach(function (nom) {
-    if (classeur.getSheetByName(nom)) {
-      onglet_(classeur, nom); // déjà là : on vérifie seulement ses en-têtes
-      return;
+    var feuille = classeur.getSheetByName(nom);
+    manquantes[nom] = feuille ? colonnesManquantes_(feuille, nom) : ONGLETS[nom];
+  });
+  Object.keys(ONGLETS).forEach(function (nom) {
+    var feuille = classeur.getSheetByName(nom);
+    if (!feuille) {
+      feuille = classeur.insertSheet(nom);
+      feuille.setFrozenRows(1);
     }
-    var feuille = classeur.insertSheet(nom);
-    var colonnes = ONGLETS[nom];
-    var entetes = colonnes.map(function (colonne) {
-      return colonne[1];
-    });
-    feuille.getRange(1, 1, 1, colonnes.length).setValues([entetes]).setFontWeight("bold");
-    feuille.setFrozenRows(1);
-    // Formats posés sur toute la colonne : un collage de magasins garde ses zéros.
-    colonnes.forEach(function (colonne, i) {
-      feuille.getRange(2, i + 1, feuille.getMaxRows() - 1, 1).setNumberFormat(FORMATS[colonne[2]]);
-    });
+    poserColonnes_(feuille, manquantes[nom], ONGLETS[nom].length - manquantes[nom].length + 1);
   });
   // Onglet vide créé par défaut par Google (« Feuille 1 »).
   classeur.getSheets().forEach(function (feuille) {
@@ -644,9 +1244,9 @@ function initialiser() {
   });
 
   var dossier = dossierPhotos_();
-  if (!proprietes_().getProperty("SECRET")) {
-    Logger.log("ATTENTION : la propriété SECRET n'est pas définie. Le site sera refusé.");
-  }
+  ["SECRET", "DESTINATAIRE_COMMANDES", "DESTINATAIRE_TEST"].forEach(function (cle) {
+    if (!proprietes_().getProperty(cle)) Logger.log("ATTENTION : la propriété " + cle + " n'est pas définie.");
+  });
   Logger.log("Classeur prêt : " + classeur.getUrl());
   Logger.log("Dossier des photos : " + dossier.getUrl());
 }
@@ -678,16 +1278,20 @@ function codeAleatoire_(prefixe) {
   return ((prefixe || "") + code).slice(0, 20);
 }
 
-/** Supprime des lignes, de bas en haut (les numéros restants ne bougent pas). */
+/** Supprime des lignes, de bas en haut (les numéros restants ne bougent pas), par blocs de lignes qui se suivent. */
 function supprimerLignes_(feuille, numeros) {
-  numeros
-    .slice()
-    .sort(function (a, b) {
-      return b - a;
-    })
-    .forEach(function (n) {
-      feuille.deleteRow(n);
-    });
+  var restantes = numeros.slice().sort(function (a, b) {
+    return a - b;
+  });
+  while (restantes.length) {
+    var premiere = restantes.pop();
+    var nombre = 1;
+    while (restantes.length && restantes[restantes.length - 1] === premiere - 1) {
+      premiere = restantes.pop();
+      nombre++;
+    }
+    feuille.deleteRows(premiere, nombre);
+  }
 }
 
 /** Lignes dont la colonne commence par DEMO, sans charger l'onglet. */
@@ -802,7 +1406,13 @@ function supprimerDemo() {
     var classeur = classeur_();
     var commandes = onglet_(classeur, "Commandes");
     var lignes = onglet_(classeur, "Lignes");
-    var commandesDemo = lignesDemo_(commandes, "Commandes", "idOffre");
+    var commandesDemo = toutLire_(commandes, "Commandes")
+      .filter(function (ligne) {
+        return estDemo_(ligne, []);
+      })
+      .map(function (ligne) {
+        return ligne._ligne;
+      });
     commandesDemo.forEach(function (n) {
       var numero = lireTexte_(lireLigne_(commandes, "Commandes", n).numero);
       supprimerLignes_(lignes, trouverLignes_(lignes, "Lignes", "numero", numero));
@@ -822,6 +1432,21 @@ function supprimerDemo() {
       }
     });
     supprimerLignes_(produits, produitsDemo);
+    // Offres préparées dans /gestion avec seulement des produits de démonstration.
+    var parOffre = {};
+    toutLire_(onglet_(classeur, "Produits des offres"), "Produits des offres").forEach(function (ligne) {
+      var id = lireTexte_(ligne.idOffre);
+      parOffre[id] = parOffre[id] !== false && lireTexte_(ligne.id).indexOf(PREFIXE_DEMO) === 0;
+    });
+    [["Produits des offres", "idOffre"], ["Offres", "id"]].forEach(function (cible) {
+      var feuille = onglet_(classeur, cible[0]);
+      var lignes = toutLire_(feuille, cible[0]).filter(function (ligne) {
+        return parOffre[lireTexte_(ligne[cible[1]])] === true;
+      });
+      supprimerLignes_(feuille, lignes.map(function (ligne) {
+        return ligne._ligne;
+      }));
+    });
     [["Produits des offres", "idOffre"], ["Offres", "id"], ["Magasins", "code"]].forEach(function (cible) {
       var feuille = onglet_(classeur, cible[0]);
       supprimerLignes_(feuille, lignesDemo_(feuille, cible[0], cible[1]));
