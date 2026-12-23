@@ -1071,6 +1071,36 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   de l'accueil : voile dégradé, avec un palier à 53 % au début du texte ; contraste ≥ 4,5:1 mesuré (sur-titre, titre,
   flèche). Captures : `docs/captures/session-14-bis/`.
 
+## 10 quindecies. Machine à offres, jour 1 (23 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Page `/offres?o=ID_OFFRE&m=CODE_MAGASIN` : un magasin ouvre son lien personnel, choisit des cartons, commande ferme.
+En français seulement, noindex, absente du sitemap et des menus.
+
+- **Architecture** : `app/offres/` est une **deuxième mise en page racine** (hors `[locale]`, sans menu, Lenis ni bulle ;
+  `proxy.ts` laisse passer `/offres`, `/en/offres` répond 404) → `components/offres/*` (3 écrans dans `boutique.tsx`,
+  bouton Retour géré par l'historique) → `app/api/offres/commande` et `app/api/offres/photo/[id]` →
+  `lib/offres/stockage.ts` (serveur seulement) → script Google **distinct** `apps-script/offres/Code.gs` → Google Sheet
+  « Offres magasins BSA » (onglets Produits, Offres, Produits des offres, Magasins, Commandes, Lignes, Journal).
+  Textes en français dans les composants, pas dans `messages/*.json` (page sans version anglaise).
+- **Variables** (`.env.local`, puis Vercel, Sensitive) : `OFFRES_SCRIPT_URL`, `OFFRES_SCRIPT_SECRET` (= propriété `SECRET`
+  du script). L'une des deux absente : démonstration en mémoire avec `npm run dev` (`stockage-local.ts`), page « Les
+  offres sont momentanément indisponibles. » en production.
+- **Règles** : montants en **centimes entiers**, TVA en millièmes, calculs dans `lib/offres/calcul.ts` (fonctions pures ;
+  mêmes règles recopiées dans `Code.gs`, à changer ensemble). Le script relit prix et stock du Sheet et refuse un total
+  différent. **Clé anti-doublon** (UUID) gardée jusqu'à la réussite, même après rechargement : une seule commande.
+  « Commande enregistrée » seulement après la réponse positive du script. Le magasin ne voit jamais le stock exact.
+  Sans offre et magasin reconnus, aucun prix ne part vers le navigateur. Offre en cache 60 s au plus, magasin jamais.
+  Colonnes du Sheet : ne pas les déplacer ni les renommer (le script s'arrête). Photos : 4 Mo au plus, pas de HEIC.
+- **Dépôt public** : jamais de vrai produit, prix, magasin, URL de script ni secret ; démonstration préfixée `DEMO`.
+- **Design** : palette du site + `#C8161D`, réservé aux prix. `robots.txt` inchangé (le `noindex` doit pouvoir être lu).
+- **Tests** : `npm run test:offres` (calculs, `Code.gs` avec de faux services Google) ; `npm run mock:offres` +
+  `tests/offres/parcours.mjs` (navigateur, voir son en-tête). Ils vérifient la logique, **pas** Apps Script : verrou et
+  écriture réelle à tester après l'installation (`docs/offres-installation.md`).
+- **Reste** : installation du Sheet, variables sur Vercel, essai réel, fusion. **Jour 2** : espace privé `/gestion`,
+  fiches PDF, bon de commande PDF, mails de confirmation et d'alerte ; y compresser les photos ajoutées et créer les
+  codes magasins avec `codeAleatoire_()`. **Jour 3** : envoi par l'API Brevo, tests complets, mise en ligne ;
+  `supprimerDemo` avant le premier vrai envoi ; décrire ces commandes dans la page Confidentialité.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
