@@ -57,9 +57,9 @@ Ne collez jamais le secret ni l'adresse du script dans un e-mail, un message ou 
    `printf 'OFFRES_SCRIPT_URL=%s\n' "$(pbpaste)" >> ~/bsa-site/.env.local`
 2. Lancez le site : `cd ~/bsa-site && git checkout machine-offres && npm run dev`
 3. Ouvrez le lien copié à l'étape C.11 et passez une commande.
-4. Vérifiez le Sheet : une ligne dans **Commandes**, une par produit dans **Lignes**, stock baissé dans **Produits**.
-5. Ouvrez le même lien dans deux fenêtres et cliquez sur **Commander** en même temps : deux numéros différents, stock
-   juste. C'est l'essai du verrou, impossible à faire sans le vrai Google.
+4. Vérifiez le Sheet : une ligne dans **Commandes**, une par produit dans **Lignes**.
+5. Ouvrez le même lien dans deux fenêtres et cliquez sur **Commander** en même temps : deux numéros
+   différents. C'est l'essai du verrou, impossible à faire sans le vrai Google.
 
 ## F. Plus tard, avant la mise en ligne
 

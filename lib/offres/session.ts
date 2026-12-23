@@ -4,7 +4,7 @@ import type { CommandeEnregistree } from "./types";
 /**
  * Panier d'un magasin pour une offre, gardé dans l'onglet (`sessionStorage`) et en mémoire si le stockage est refusé
  * (navigation privée, stockage plein). La clé anti-doublon y reste tant que la commande n'a pas abouti : recharger la
- * page après une coupure, puis recommander, ne crée pas une seconde commande. Aucune coordonnée n'y est écrite.
+ * page après une coupure, puis commander à nouveau, ne crée pas une seconde commande. Aucune coordonnée n'y est écrite.
  */
 export type Session = {
   quantites: Record<string, number>;

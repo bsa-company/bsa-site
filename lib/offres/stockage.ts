@@ -47,7 +47,6 @@ const produitSchema = z.object({
   paiement,
   prixConseille: entier.positive().nullable(),
   photo: z.string().nullable(),
-  stock: entier,
 });
 const texte = z.string();
 const lectureSchema = z.object({
@@ -69,7 +68,7 @@ const commandeSchema = z.union([
         .array(
           z.object({
             id: texte, nom: texte, piecesParCarton: entier.positive(), prixPiece: entier.positive(), tva, paiement,
-            cartons: entier.positive(), aRecommander: entier.min(0),
+            cartons: entier.positive(),
           }),
         )
         .min(1),

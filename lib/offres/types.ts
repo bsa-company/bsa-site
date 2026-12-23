@@ -5,7 +5,7 @@ export const CODE_RE = /^[A-Za-z0-9]{20}$/;
 /** Identifiant de fichier Google Drive (photo). */
 export const PHOTO_RE = /^[A-Za-z0-9_-]{10,100}$/;
 
-/** Produit figé dans une offre, avec le stock du moment. */
+/** Produit figé dans une offre. */
 export type ProduitOffre = {
   id: string;
   nom: string;
@@ -19,7 +19,6 @@ export type ProduitOffre = {
   paiement: ModePaiement;
   prixConseille: number | null;
   photo: string | null;
-  stock: number;
 };
 
 export type Offre = {
@@ -51,13 +50,11 @@ export type LigneCommande = {
   tva: TauxTva;
   paiement: ModePaiement;
   cartons: number;
-  aRecommander: number;
 };
 
-/** Ce que le navigateur reçoit d'une commande : jamais le nombre de cartons manquants. */
 export type CommandeEnregistree = {
   numero: string;
-  lignes: (Omit<LigneCommande, "aRecommander"> & { reapprovisionnement: boolean })[];
+  lignes: LigneCommande[];
 };
 
 export type RaisonRefus = "invalide" | "offre_fermee" | "offre_inconnue" | "magasin_inconnu" | "montants" | "serveur";

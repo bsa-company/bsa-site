@@ -30,7 +30,7 @@ const faux = async (chemin, corps) =>
   (await fetch(FAUX + chemin, corps ? { method: "POST", body: JSON.stringify(corps) } : undefined)).json();
 const compter = async () => {
   const etat = await faux("/__etat");
-  return { commandes: etat.Commandes.length, lignes: etat.Lignes.length, stock: etat.Produits.map((p) => p["Stock cartons"]), etat };
+  return { commandes: etat.Commandes.length, lignes: etat.Lignes.length, produits: JSON.stringify(etat.Produits), etat };
 };
 await faux("/__raz", {});
 const { idOffre, magasins } = await faux("/__etat");
@@ -104,7 +104,6 @@ async function parcours(largeur) {
   const ombre = await champ(page, 0).evaluate((e) => getComputedStyle(e.closest("label").parentElement).boxShadow);
   verifier(/rgb\(10, 10, 10\).*2px inset/.test(ombre), `${largeur} : bordure noire de 2 px (${ombre})`);
   await champ(page, 2).fill("7");
-  verifier(/réapprovisionnée/.test(await cartes.nth(2).getByRole("status").innerText()), `${largeur} : message de stock`);
   await capture(page, `${largeur}-2-offres`, { fullPage: true });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const [bas, haut] = await page.evaluate(() => [
@@ -207,7 +206,6 @@ async function pannes() {
   const fin = await compter();
   verifier(fin.commandes === depart.commandes + 1, "réponse perdue : aucune seconde commande");
   verifier(new Set(cles).size === 1 && cles.length === 3, `même clé à chaque essai (${cles.length} envois)`);
-  verifier(fin.stock[0] === depart.stock[0] - 4, "réponse perdue : stock baissé une seule fois");
   await page.context().close();
 
   // Prix changé dans l'offre pendant que le magasin remplit sa commande.
@@ -261,9 +259,8 @@ async function serveur() {
   verifier(numeros[0] === numeros[1] && new Set(numeros).size === 3, `numéros ${numeros}`);
   const fin = await compter();
   verifier(fin.commandes === depart.commandes + 3, "4 envois simultanés dont 2 identiques = 3 commandes");
-  verifier(fin.stock[0] === depart.stock[0] - 10 && fin.stock[1] === depart.stock[1] - 8, "stock juste");
+  verifier(fin.produits === depart.produits, "une commande ne modifie pas l'onglet Produits");
   verifier(fin.etat.Commandes.at(-1).Observations === "'=1+1", "formule neutralisée");
-  verifier(!JSON.stringify(reponses).includes("aRecommander"), "le manque de stock n'est pas chiffré");
 }
 if (partie("pannes")) await serveur();
 

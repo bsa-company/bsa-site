@@ -1086,9 +1086,10 @@ En français seulement, noindex, absente du sitemap et des menus.
   du script). L'une des deux absente : démonstration en mémoire avec `npm run dev` (`stockage-local.ts`), page « Les
   offres sont momentanément indisponibles. » en production.
 - **Règles** : montants en **centimes entiers**, TVA en millièmes, calculs dans `lib/offres/calcul.ts` (fonctions pures ;
-  mêmes règles recopiées dans `Code.gs`, à changer ensemble). Le script relit prix et stock du Sheet et refuse un total
+  mêmes règles recopiées dans `Code.gs`, à changer ensemble). Le script relit les prix du Sheet et refuse un total
   différent. **Clé anti-doublon** (UUID) gardée jusqu'à la réussite, même après rechargement : une seule commande.
-  « Commande enregistrée » seulement après la réponse positive du script. Le magasin ne voit jamais le stock exact.
+  « Commande enregistrée » seulement après la réponse positive du script. Pas de gestion du stock (décision
+  de BSA) : une commande ne modifie pas l'onglet Produits ; le verrou protège les numéros de commande et l'anti-doublon.
   Sans offre et magasin reconnus, aucun prix ne part vers le navigateur. Offre en cache 60 s au plus, magasin jamais.
   Colonnes du Sheet : ne pas les déplacer ni les renommer (le script s'arrête). Photos : 4 Mo au plus, pas de HEIC.
 - **Dépôt public** : jamais de vrai produit, prix, magasin, URL de script ni secret ; démonstration préfixée `DEMO`.

@@ -40,7 +40,6 @@ var ONGLETS = {
     ["prixPiece", "Prix HT pièce (centimes)", "n"],
     ["piecesParCarton", "Pièces par carton", "n"],
     ["minimum", "Minimum cartons", "n"],
-    ["stock", "Stock cartons", "n"],
     ["tva", "TVA", "v"],
     ["paiement", "Paiement", "t"],
     ["prixConseille", "Prix conseillé TTC (centimes)", "n"],
@@ -106,7 +105,6 @@ var ONGLETS = {
     ["totalHt", "Total HT (centimes)", "n"],
     ["totalTva", "Total TVA (centimes)", "n"],
     ["totalTtc", "Total TTC (centimes)", "n"],
-    ["aRecommander", "À recommander", "t"],
     ["statut", "Statut", "t"],
     ["observations", "Observations", "t"],
     ["cle", "Clé anti-doublon", "t"],
@@ -121,7 +119,6 @@ var ONGLETS = {
     ["paiement", "Paiement", "t"],
     ["cartons", "Cartons", "n"],
     ["montantHt", "Montant HT (centimes)", "n"],
-    ["aRecommander", "Cartons à recommander", "n"],
   ],
   "Journal": [
     ["date", "Date", "d"],
@@ -198,7 +195,7 @@ function calculerTotaux_(lignes) {
 }
 
 /** Produit figé lisible par le site, ou null si une case obligatoire est inutilisable (jamais de prix deviné). */
-function produitValide_(ligne, stock) {
+function produitValide_(ligne) {
   var produit = {
     id: lireTexte_(ligne.id),
     nom: lireTexte_(ligne.nom),
@@ -212,7 +209,6 @@ function produitValide_(ligne, stock) {
     paiement: lireTexte_(ligne.paiement) || "À 30 jours",
     prixConseille: lireEntier_(ligne.prixConseille) || null,
     photo: lireTexte_(ligne.photo) || null,
-    stock: stock,
   };
   var valide =
     codeValide_(produit.id) &&
@@ -306,22 +302,6 @@ function lireLignes_(feuille, nom, numeros) {
   });
 }
 
-/** Stock de tous les produits, en une lecture : ID → { ligne, stock }. */
-function lireStocks_(classeur) {
-  var feuille = onglet_(classeur, "Produits");
-  var derniere = feuille.getLastRow();
-  var stocks = {};
-  if (derniere < 2) return stocks;
-  var colonneStock = numeroColonne_("Produits", "stock");
-  feuille
-    .getRange(2, 1, derniere - 1, colonneStock)
-    .getValues()
-    .forEach(function (valeurs, i) {
-      stocks[lireTexte_(valeurs[0])] = { ligne: i + 2, stock: lireEntier_(valeurs[colonneStock - 1]) || 0 };
-    });
-  return stocks;
-}
-
 /** Numéros des lignes dont la colonne vaut exactement `valeur`, sans charger l'onglet (TextFinder). */
 function trouverLignes_(feuille, nom, cle, valeur) {
   var derniere = feuille.getLastRow();
@@ -367,16 +347,15 @@ function journal_(classeur, action, detail) {
   ajouterLignes_(onglet_(classeur, "Journal"), "Journal", [{ date: new Date(), action: action, detail: detail }]);
 }
 
-/** Produits figés d'une offre, dans l'ordre, avec le stock lu dans Produits. */
-function produitsDeLOffre_(classeur, idOffre, stocks) {
+/** Produits figés d'une offre, dans l'ordre. */
+function produitsDeLOffre_(classeur, idOffre) {
   var figes = onglet_(classeur, "Produits des offres");
   return lireLignes_(figes, "Produits des offres", trouverLignes_(figes, "Produits des offres", "idOffre", idOffre))
     .sort(function (a, b) {
       return (lireEntier_(a.ordre) || 0) - (lireEntier_(b.ordre) || 0);
     })
     .map(function (fige) {
-      var enStock = stocks[lireTexte_(fige.id)];
-      var produit = produitValide_(fige, enStock ? enStock.stock : 0);
+      var produit = produitValide_(fige);
       if (!produit) console.error("Produit ignoré, ligne " + fige._ligne + " de « Produits des offres » : case invalide.");
       return produit;
     })
@@ -412,11 +391,11 @@ function chercherMagasin_(classeur, code) {
    Actions appelées par le site
    ========================================================================== */
 
-/** Offre (produits figés, stock actuel) et magasin reconnu. Un paramètre vide n'est pas cherché. */
+/** Offre (produits figés) et magasin reconnu. Un paramètre vide n'est pas cherché. */
 function lireOffre(idOffre, codeMagasin) {
   var classeur = classeur_();
   var offre = idOffre ? chercherOffre_(classeur, idOffre) : null;
-  if (offre) offre.produits = offre.statut === "Ouverte" ? produitsDeLOffre_(classeur, idOffre, lireStocks_(classeur)) : [];
+  if (offre) offre.produits = offre.statut === "Ouverte" ? produitsDeLOffre_(classeur, idOffre) : [];
   return { ok: true, offre: offre, magasin: codeMagasin ? chercherMagasin_(classeur, codeMagasin) : null };
 }
 
@@ -435,7 +414,6 @@ function relireCommande_(classeur, commande) {
         tva: lireTva_(ligne.tva),
         paiement: lireTexte_(ligne.paiement),
         cartons: lireEntier_(ligne.cartons),
-        aRecommander: lireEntier_(ligne.aRecommander) || 0,
       };
     }),
   };
@@ -455,7 +433,7 @@ function prochainNumero_(commandes, maintenant) {
 
 /**
  * Enregistre une commande, entièrement sous verrou. Les prix viennent toujours de l'offre figée.
- * Ordre d'écriture : Lignes, PUIS Commandes (une commande n'existe que si sa ligne Commandes est là), puis stock.
+ * Ordre d'écriture : Lignes, PUIS Commandes (une commande n'existe que si sa ligne Commandes est là).
  */
 function creerCommande(donnees) {
   if (!commandeValide_(donnees)) return { ok: false, erreur: "invalide" };
@@ -482,8 +460,7 @@ function creerCommande(donnees) {
     if (!chercherMagasin_(classeur, donnees.codeMagasin)) return { ok: false, erreur: "magasin_inconnu" };
 
     // 3. Tout est recalculé ; le moindre écart avec ce que le magasin a vu arrête la commande.
-    var stocks = lireStocks_(classeur);
-    var produits = produitsDeLOffre_(classeur, donnees.idOffre, stocks);
+    var produits = produitsDeLOffre_(classeur, donnees.idOffre);
     var lignes = produits
       .filter(function (produit) {
         return donnees.quantites[produit.id];
@@ -499,8 +476,6 @@ function creerCommande(donnees) {
           paiement: produit.paiement,
           cartons: cartons,
           minimum: produit.minimum,
-          stock: produit.stock,
-          aRecommander: Math.max(0, cartons - Math.max(0, produit.stock)),
         };
       });
     var totaux = calculerTotaux_(lignes);
@@ -530,7 +505,6 @@ function creerCommande(donnees) {
           paiement: ligne.paiement,
           cartons: ligne.cartons,
           montantHt: ligne.prixPiece * ligne.piecesParCarton * ligne.cartons,
-          aRecommander: ligne.aRecommander,
         };
       }),
     );
@@ -545,11 +519,6 @@ function creerCommande(donnees) {
       totalHt: totaux.ht,
       totalTva: totaux.tva,
       totalTtc: totaux.ttc,
-      aRecommander: lignes.some(function (ligne) {
-        return ligne.aRecommander > 0;
-      })
-        ? "OUI"
-        : "NON",
       statut: "À confirmer",
       cle: donnees.cle,
     };
@@ -558,16 +527,11 @@ function creerCommande(donnees) {
     });
     ajouterLignes_(commandes, "Commandes", [commande]);
 
-    // 6. Stock (peut devenir négatif) et journal. La commande existe déjà : un échec ici est signalé, pas renvoyé.
+    // 6. Journal. La commande existe déjà : un échec ici est signalé, pas renvoyé.
     try {
-      var feuilleProduits = onglet_(classeur, "Produits");
-      lignes.forEach(function (ligne) {
-        var enStock = stocks[ligne.id];
-        if (enStock) feuilleProduits.getRange(enStock.ligne, numeroColonne_("Produits", "stock")).setValue(enStock.stock - ligne.cartons);
-      });
       journal_(classeur, "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
     } catch (erreur) {
-      console.error("Commande " + numero + " enregistrée, stock ou journal à vérifier : " + erreur.message);
+      console.error("Commande " + numero + " enregistrée, journal à vérifier : " + erreur.message);
     }
     SpreadsheetApp.flush();
 
@@ -584,7 +548,6 @@ function creerCommande(donnees) {
             tva: ligne.tva,
             paiement: ligne.paiement,
             cartons: ligne.cartons,
-            aRecommander: ligne.aRecommander,
           };
         }),
       },
@@ -744,14 +707,14 @@ function lignesDemo_(feuille, nom, cle) {
     });
 }
 
-/** Produits de démonstration : tout est inventé. Le stock du café est presque vide, celui de la boisson négatif. */
+/** Produits de démonstration : tout est inventé. */
 var PRODUITS_DEMO = [
-  { nom: "DEMO Biscuits nappés 200 g", description: "Biscuits croustillants nappés de chocolat.", caracteristiques: "Poids net : 200 g\nDDM : 9 mois", conditionnement: "Étui carton\nCarton prêt à poser en rayon", prixPiece: 85, piecesParCarton: 24, minimum: 4, stock: 100, tva: 5.5, paiement: "À 30 jours", prixConseille: 149, photo: true },
-  { nom: "DEMO Lessive liquide 2 L", description: "Lessive liquide pour blanc et couleurs, efficace dès 30 °C.", caracteristiques: "Contenance : 2 L\nEnviron 40 lavages", conditionnement: "Bidon avec bouchon doseur", prixPiece: 325, piecesParCarton: 6, minimum: 8, stock: 90, tva: 20, paiement: "À 30 jours", prixConseille: 599 },
-  { nom: "DEMO Café moulu 250 g", description: "Café moulu pour cafetière filtre.", caracteristiques: "Poids net : 250 g\nDDM : 18 mois", conditionnement: "", prixPiece: 199, piecesParCarton: 20, minimum: 3, stock: 5, tva: 5.5, paiement: "À 45 jours", prixConseille: null },
-  { nom: "DEMO Gel douche 750 ml", description: "Gel douche au format familial.", caracteristiques: "Contenance : 750 ml", conditionnement: "Flacon avec bouchon clapet", prixPiece: 115, piecesParCarton: 12, minimum: 6, stock: 140, tva: 20, paiement: "À la livraison", prixConseille: 249 },
-  { nom: "DEMO Boisson pétillante aux fruits, lot de 6 bouteilles de 33 cl", description: "", caracteristiques: "Volume : 6 × 33 cl", conditionnement: "Lot sous film", prixPiece: 245, piecesParCarton: 4, minimum: 10, stock: -12, tva: 5.5, paiement: "À 30 jours", prixConseille: 250 },
-  { nom: "DEMO Crackers salés 100 g", description: "Crackers pour l'apéritif.", caracteristiques: "", conditionnement: "", prixPiece: 62, piecesParCarton: 30, minimum: 1, stock: 60, tva: 10, paiement: "À la commande", prixConseille: 119 },
+  { nom: "DEMO Biscuits nappés 200 g", description: "Biscuits croustillants nappés de chocolat.", caracteristiques: "Poids net : 200 g\nDDM : 9 mois", conditionnement: "Étui carton\nCarton prêt à poser en rayon", prixPiece: 85, piecesParCarton: 24, minimum: 4, tva: 5.5, paiement: "À 30 jours", prixConseille: 149, photo: true },
+  { nom: "DEMO Lessive liquide 2 L", description: "Lessive liquide pour blanc et couleurs, efficace dès 30 °C.", caracteristiques: "Contenance : 2 L\nEnviron 40 lavages", conditionnement: "Bidon avec bouchon doseur", prixPiece: 325, piecesParCarton: 6, minimum: 8, tva: 20, paiement: "À 30 jours", prixConseille: 599 },
+  { nom: "DEMO Café moulu 250 g", description: "Café moulu pour cafetière filtre.", caracteristiques: "Poids net : 250 g\nDDM : 18 mois", conditionnement: "", prixPiece: 199, piecesParCarton: 20, minimum: 3, tva: 5.5, paiement: "À 45 jours", prixConseille: null },
+  { nom: "DEMO Gel douche 750 ml", description: "Gel douche au format familial.", caracteristiques: "Contenance : 750 ml", conditionnement: "Flacon avec bouchon clapet", prixPiece: 115, piecesParCarton: 12, minimum: 6, tva: 20, paiement: "À la livraison", prixConseille: 249 },
+  { nom: "DEMO Boisson pétillante aux fruits, lot de 6 bouteilles de 33 cl", description: "", caracteristiques: "Volume : 6 × 33 cl", conditionnement: "Lot sous film", prixPiece: 245, piecesParCarton: 4, minimum: 10, tva: 5.5, paiement: "À 30 jours", prixConseille: 250 },
+  { nom: "DEMO Crackers salés 100 g", description: "Crackers pour l'apéritif.", caracteristiques: "", conditionnement: "", prixPiece: 62, piecesParCarton: 30, minimum: 1, tva: 10, paiement: "À la commande", prixConseille: 119 },
 ];
 var PHOTO_DEMO =
   "iVBORw0KGgoAAAANSUhEUgAAAZAAAAEsAgMAAACQ2Q1RAAAACVBMVEX///+KiopSUlLaGJVfAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAcklEQVR42u3NoQ0AIAwAsBkM12H4D82Vu2GCLCTtA40AAAAAAAAA+s1bcCQSiUQikUgkEolEIpF0JmMXLIlEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikUgkEonk1wQAAAAAAHgvAYEHQmddk9VGAAAAAElFTkSuQmCC";

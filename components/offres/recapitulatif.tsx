@@ -1,7 +1,7 @@
 import { montantLigne, type LigneACalculer, type Totaux } from "@/lib/offres/calcul";
 import { euros, libellePaiement, pluriel, pourcentage } from "@/lib/offres/format";
 
-type Ligne = LigneACalculer & { id: string; nom: string; reapprovisionnement?: boolean };
+type Ligne = LigneACalculer & { id: string; nom: string };
 
 const rangee = "flex items-baseline justify-between gap-4";
 const montant = "shrink-0 whitespace-nowrap tabular-nums";
@@ -16,11 +16,6 @@ export function Recapitulatif({ lignes, totaux }: { lignes: Ligne[]; totaux: Tot
             <div className="min-w-0">
               <p className="break-words leading-6">{ligne.nom}</p>
               <p className="type-small text-gris-600">{pluriel(ligne.cartons, "carton")}</p>
-              {ligne.reapprovisionnement && (
-                <p className="type-small text-gris-600">
-                  Une partie sera réapprovisionnée&nbsp;: nous vous confirmerons le délai.
-                </p>
-              )}
             </div>
             <p className={montant}>{euros(montantLigne(ligne))}</p>
           </li>

@@ -38,8 +38,7 @@ function preparer() {
   };
   const commander = (donnees) => g.appeler("creerCommande", { donnees });
   const compter = () => ["Commandes", "Lignes"].map((nom) => g.classeur.lire(nom).length);
-  const stocks = () => g.classeur.lire("Produits").map((p) => p["Stock cartons"]);
-  return { ...g, offre, commande, commander, compter, stocks };
+  return { ...g, offre, commande, commander, compter };
 }
 const annee = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric" }).format(new Date());
 
@@ -81,10 +80,9 @@ describe("lecture", () => {
     assert.deepEqual(g.poster({ secret: "x".repeat(36), action: "lireOffre", idOffre: g.idOffre }), { ok: false, erreur: "secret" });
     assert.deepEqual(g.poster("pas du json"), { ok: false, erreur: "invalide" });
   });
-  it("offre ouverte : 6 produits dans l'ordre, stock lu dans Produits, magasin reconnu", () => {
+  it("offre ouverte : 6 produits dans l'ordre, magasin reconnu", () => {
     const g = preparer();
     assert.equal(g.offre.produits.length, 6);
-    assert.deepEqual(g.offre.produits.map((p) => p.stock), [100, 90, 5, 140, -12, 60]);
     assert.deepEqual(g.offre.produits.map((p) => p.tva), [55, 200, 55, 200, 55, 100]);
     assert.equal(g.offre.produits[2].prixConseille, null);
     const { magasin } = g.appeler("lireOffre", { idOffre: "", codeMagasin: g.magasins[0] });
@@ -130,9 +128,10 @@ describe("lecture", () => {
 });
 
 describe("commande", () => {
-  it("enregistre commande, lignes, stock et journal, avec les mêmes totaux que le site", () => {
+  it("enregistre commande, lignes et journal, avec les mêmes totaux que le site, sans toucher à Produits", () => {
     const g = preparer();
     const donnees = g.commande([4, 8, 7, 6, 10, 1]);
+    const produits = JSON.stringify(g.classeur.lire("Produits"));
     const { ok, commande } = g.commander(donnees);
     assert.ok(ok);
     assert.equal(commande.numero, `CMD-${annee}-0001`);
@@ -143,11 +142,10 @@ describe("commande", () => {
       [t.cartons, t.ht, t.totalTva, t.ttc],
     );
     assert.equal(ligne["Statut"], "À confirmer");
-    assert.equal(ligne["À recommander"], "OUI");
     assert.deepEqual([ligne["SIRET"], ligne["Code postal"]], ["01234567890123", "01000"]);
     assert.deepEqual([ligne["Société"], ligne["Téléphone"], ligne["Observations"]], ["'=HYPERLINK(\"x\")", "'+33 1 99 00 12 34", "'-10 % ?"]);
-    assert.deepEqual(g.classeur.lire("Lignes").map((l) => l["Cartons à recommander"]), [0, 0, 2, 0, 10, 0]);
-    assert.deepEqual(g.stocks(), [96, 82, -2, 134, -22, 59]);
+    assert.deepEqual(g.classeur.lire("Lignes").map((l) => l["Cartons"]), [4, 8, 7, 6, 10, 1]);
+    assert.equal(JSON.stringify(g.classeur.lire("Produits")), produits);
     assert.equal(g.classeur.lire("Journal").at(-1).Action, "Commande enregistrée");
     assert.equal(g.etat.verrous, 0);
   });
@@ -164,7 +162,7 @@ describe("commande", () => {
       assert.deepEqual([script.cartons, script.ht, script.tva, script.ttc], [site.cartons, site.ht, site.totalTva, site.ttc]);
     }
   });
-  it("même clé deux fois : une seule commande, stock baissé une fois, même réponse, même offre fermée entre-temps", () => {
+  it("même clé deux fois : une seule commande, même réponse, même offre fermée entre-temps", () => {
     const g = preparer();
     const donnees = g.commande([4]);
     const premiere = g.commander(donnees);
@@ -173,7 +171,6 @@ describe("commande", () => {
     assert.equal(seconde.doublon, true);
     assert.deepEqual(seconde.commande, premiere.commande);
     assert.deepEqual(g.compter(), [1, 1]);
-    assert.equal(g.stocks()[0], 96);
     assert.equal(g.commander({ ...donnees, codeMagasin: g.magasins[1] }).erreur, "invalide");
   });
   it("numéros continus par année", () => {
@@ -199,7 +196,6 @@ describe("commande", () => {
       assert.equal(reponse.produits[0].prixPiece, 85);
     }
     assert.deepEqual(g.compter(), [0, 0]);
-    assert.equal(g.stocks()[0], 100);
   });
   it("offre fermée ou inconnue, magasin inconnu, données invalides : refus, rien d'écrit", () => {
     const g = preparer();
@@ -229,7 +225,6 @@ describe("commande", () => {
     g.classeur.avantEcriture = null;
     assert.equal(g.commander(donnees).commande.numero, `CMD-${annee}-0001`);
     assert.deepEqual(g.compter(), [1, 2]);
-    assert.equal(g.stocks()[0], 96);
   });
   it("prix changé dans Produits après l'envoi de l'offre : c'est le prix figé qui compte", () => {
     const g = preparer();

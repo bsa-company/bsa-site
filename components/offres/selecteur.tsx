@@ -14,13 +14,11 @@ export function Selecteur({
   minimum,
   cartons,
   onChange,
-  reapprovisionnement,
 }: {
   nom: string;
   minimum: number;
   cartons: number;
   onChange: (cartons: number) => void;
-  reapprovisionnement: boolean;
 }) {
   /** Texte en cours de frappe, tant que le champ n'est pas quitté. */
   const [saisie, setSaisie] = useState<string | null>(null);
@@ -97,7 +95,6 @@ export function Selecteur({
       </div>
       <div role="status" className="min-h-7 pt-2 type-small">
         {rappel && <p>Minimum {pluriel(minimum, "carton")}</p>}
-        {reapprovisionnement && <p>Une partie sera réapprovisionnée&nbsp;: nous vous confirmerons le délai.</p>}
       </div>
     </div>
   );

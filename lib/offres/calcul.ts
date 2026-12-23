@@ -88,9 +88,6 @@ export const ajouterCarton = (quantite: number, minimum: number) => normaliserQu
 /** Appui sur « – » : au minimum, on revient à 0. */
 export const retirerCarton = (quantite: number, minimum: number) => (quantite <= minimum ? 0 : quantite - 1);
 
-/** Une commande n'est jamais refusée à cause du stock : ce qui manque est à recommander. */
-export const cartonsARecommander = (cartons: number, stock: number) => Math.max(0, cartons - Math.max(0, stock));
-
 /** Marge du magasin par pièce (HT), si le prix conseillé TTC existe et si elle est positive. */
 export function margeParPiece(produit: { prixPiece: number; tva: TauxTva; prixConseille: number | null }): number | null {
   if (!produit.prixConseille) return null;

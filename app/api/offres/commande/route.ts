@@ -39,10 +39,7 @@ export async function POST(requete: Request) {
     if (resultat.ok) {
       return repondre({
         ok: true,
-        commande: {
-          numero: resultat.numero,
-          lignes: resultat.lignes.map(({ aRecommander, ...ligne }) => ({ ...ligne, reapprovisionnement: aRecommander > 0 })),
-        },
+        commande: { numero: resultat.numero, lignes: resultat.lignes },
       });
     }
     // L'offre en cache n'est plus à jour : la page rechargée doit montrer les bons montants tout de suite.

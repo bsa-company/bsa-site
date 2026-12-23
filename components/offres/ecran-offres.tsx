@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cartonsARecommander, margeParPiece, prixCarton, type Totaux } from "@/lib/offres/calcul";
+import { margeParPiece, prixCarton, type Totaux } from "@/lib/offres/calcul";
 import { euros, libellePaiement, pluriel } from "@/lib/offres/format";
 import type { ProduitOffre } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
@@ -75,7 +75,6 @@ export function EcranOffres({
                   minimum={produit.minimum}
                   cartons={cartons}
                   onChange={(suivant) => onQuantite(produit.id, suivant)}
-                  reapprovisionnement={cartonsARecommander(cartons, produit.stock) > 0}
                 />
               </li>
             );

@@ -4,7 +4,6 @@ import { describe, it } from "node:test";
 import {
   ajouterCarton,
   calculerTotaux,
-  cartonsARecommander,
   margeParPiece,
   montantLigne,
   montantTva,
@@ -96,13 +95,6 @@ describe("quantités", () => {
   });
   it("saisie au clavier : 0, minimum, 999", () => {
     assert.deepEqual([0, -3, NaN, 1, 3, 4, 7, 5000].map((n) => normaliserQuantite(n, 4)), [0, 0, 0, 4, 4, 4, 7, 999]);
-  });
-  it("dépassement de stock : on recommande ce qui manque, jamais plus que la commande", () => {
-    assert.equal(cartonsARecommander(10, 60), 0);
-    assert.equal(cartonsARecommander(10, 10), 0);
-    assert.equal(cartonsARecommander(10, 7), 3);
-    assert.equal(cartonsARecommander(10, 0), 10);
-    assert.equal(cartonsARecommander(10, -25), 10);
   });
 });
 

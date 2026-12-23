@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { calculerTotaux, cartonsARecommander } from "./calcul";
+import { calculerTotaux } from "./calcul";
 import type { ResultatCommande, Stockage } from "./stockage";
 import type { LigneCommande, Magasin, ProduitOffre } from "./types";
 
@@ -25,7 +25,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "Poids net : 200 g\nDDM : 9 mois",
     conditionnement: "Étui carton\nCarton prêt à poser en rayon",
     prixPiece: 85, piecesParCarton: 24, minimum: 4, tva: 55, paiement: "À 30 jours", prixConseille: 149,
-    photo: "demo-epicerie-sucree", stock: 100,
+    photo: "demo-epicerie-sucree",
   }),
   produit(2, {
     nom: "DEMO Lessive liquide 2 L",
@@ -33,7 +33,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "Contenance : 2 L\nEnviron 40 lavages",
     conditionnement: "Bidon avec bouchon doseur",
     prixPiece: 325, piecesParCarton: 6, minimum: 8, tva: 200, paiement: "À 30 jours", prixConseille: 599,
-    photo: "demo-entretien", stock: 90,
+    photo: "demo-entretien",
   }),
   produit(3, {
     nom: "DEMO Café moulu 250 g",
@@ -41,7 +41,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "Poids net : 250 g\nDDM : 18 mois",
     conditionnement: "",
     prixPiece: 199, piecesParCarton: 20, minimum: 3, tva: 55, paiement: "À 45 jours", prixConseille: null,
-    photo: "demo-cafe-the", stock: 5,
+    photo: "demo-cafe-the",
   }),
   produit(4, {
     nom: "DEMO Gel douche 750 ml",
@@ -49,7 +49,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "Contenance : 750 ml",
     conditionnement: "Flacon avec bouchon clapet",
     prixPiece: 115, piecesParCarton: 12, minimum: 6, tva: 200, paiement: "À la livraison", prixConseille: 249,
-    photo: "demo-hygiene", stock: 140,
+    photo: "demo-hygiene",
   }),
   produit(5, {
     nom: "DEMO Boisson pétillante aux fruits, lot de 6 bouteilles de 33 cl",
@@ -57,7 +57,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "Volume : 6 × 33 cl",
     conditionnement: "Lot sous film",
     prixPiece: 245, piecesParCarton: 4, minimum: 10, tva: 55, paiement: "À 30 jours", prixConseille: 250,
-    photo: "demo-boissons", stock: -12,
+    photo: "demo-boissons",
   }),
   produit(6, {
     nom: "DEMO Crackers salés 100 g",
@@ -65,7 +65,7 @@ const PRODUITS: ProduitOffre[] = [
     caracteristiques: "",
     conditionnement: "",
     prixPiece: 62, piecesParCarton: 30, minimum: 1, tva: 100, paiement: "À la commande", prixConseille: 119,
-    photo: null, stock: 60,
+    photo: null,
   }),
 ];
 
@@ -89,28 +89,25 @@ const OFFRES = new Map([
 ]);
 
 type Commande = { cle: string; idOffre: string; codeMagasin: string; numero: string; lignes: LigneCommande[] };
-type Memoire = { stock: Map<string, number>; commandes: Commande[] };
+type Memoire = { commandes: Commande[] };
 
 /** Sur `globalThis` : la page et les routes sont des modules distincts en développement. */
 const globale = globalThis as typeof globalThis & { __offresDemo?: Memoire };
-const memoire = (): Memoire =>
-  (globale.__offresDemo ??= { stock: new Map(PRODUITS.map((p) => [p.id, p.stock])), commandes: [] });
-
-const produitsActuels = () => PRODUITS.map((p) => ({ ...p, stock: memoire().stock.get(p.id) ?? 0 }));
+const memoire = (): Memoire => (globale.__offresDemo ??= { commandes: [] });
 
 export const stockageLocal: Stockage = {
   async lireOffre(idOffre, codeMagasin) {
     const statut = OFFRES.get(idOffre);
     return {
       offre: statut
-        ? { id: idOffre, titre: "DEMO Offres de la semaine", statut, produits: statut === "Ouverte" ? produitsActuels() : [] }
+        ? { id: idOffre, titre: "DEMO Offres de la semaine", statut, produits: statut === "Ouverte" ? PRODUITS : [] }
         : null,
       magasin: MAGASINS.get(codeMagasin) ?? null,
     };
   },
 
   async creerCommande({ idOffre, codeMagasin, cle, quantites, totalHt }): Promise<ResultatCommande> {
-    const { stock, commandes } = memoire();
+    const { commandes } = memoire();
     const connue = commandes.find((commande) => commande.cle === cle);
     if (connue) {
       if (connue.idOffre !== idOffre || connue.codeMagasin !== codeMagasin) return { ok: false, erreur: "invalide" };
@@ -121,19 +118,17 @@ export const stockageLocal: Stockage = {
     if (statut === "Fermée") return { ok: false, erreur: "offre_fermee" };
     if (!MAGASINS.has(codeMagasin)) return { ok: false, erreur: "magasin_inconnu" };
 
-    const produits = produitsActuels();
-    const choisis = produits.filter((p) => quantites[p.id]);
+    const choisis = PRODUITS.filter((p) => quantites[p.id]);
     const lignes = choisis.map((p) => ({
       id: p.id, nom: p.nom, piecesParCarton: p.piecesParCarton, prixPiece: p.prixPiece, tva: p.tva, paiement: p.paiement,
-      cartons: quantites[p.id], aRecommander: cartonsARecommander(quantites[p.id], p.stock),
+      cartons: quantites[p.id],
     }));
     const permises = choisis.every((p) => quantites[p.id] >= p.minimum);
     if (lignes.length !== Object.keys(quantites).length || !permises || calculerTotaux(lignes).ht !== totalHt) {
-      return { ok: false, erreur: "montants", produits };
+      return { ok: false, erreur: "montants", produits: PRODUITS };
     }
     const numero = `CMD-${new Date().getFullYear()}-${String(commandes.length + 1).padStart(4, "0")}`;
     commandes.push({ cle, idOffre, codeMagasin, numero, lignes });
-    for (const p of choisis) stock.set(p.id, p.stock - quantites[p.id]);
     return { ok: true, numero, lignes };
   },
 
