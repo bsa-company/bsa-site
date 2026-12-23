@@ -247,6 +247,8 @@ for (const t of Object.values(T)) {
     // Contraste : fond réel derrière les textes (texte masqué), pire pixel contre le blanc.
     const areas = await page.locator("#premier-ecran article > a > span").evaluateAll((s) => s.map((e) => e.getBoundingClientRect().toJSON()));
     await page.addStyleTag({ content: "#premier-ecran article > a > span { opacity: 0 !important; } a.fixed { display: none !important; }" });
+    // Laisser le navigateur repeindre, sinon le texte blanc est encore sur la capture.
+    await page.waitForTimeout(600);
     const shot = await page.screenshot();
     for (const r of areas) {
       const data = await sharp(shot).extract({ left: Math.floor(r.x), top: Math.floor(r.y), width: Math.floor(r.width), height: Math.floor(r.height) }).removeAlpha().raw().toBuffer();

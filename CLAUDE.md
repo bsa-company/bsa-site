@@ -1061,8 +1061,10 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   (`rayonPages.*.texts`, sinon `rayonPage`) ; « 23 pays » calculé ; titre de la confidentialité sans doublon.
 - **Contrôles** : `tests/e2e/session-14.mjs` (1 383 contrôles, dont le contraste des blocs mobiles : 9,29:1 au pire),
   `demande.mjs` 49, `goodies.mjs` 800, `carte-reseau.mjs` 63, `controle-textes.mjs` 62 URL, sans écart. Comparaison au
-  pixel des 62 URL (390 et 1440 px) : hors pages concernées, seule la bulle WhatsApp mobile a disparu. Captures :
-  `docs/captures/session-14/`. Documentation PDF **2.1** (partie 3.9 à jour : deux cartes).
+  pixel des 62 URL (390 et 1440 px) : hors pages concernées, seule la bulle WhatsApp mobile a disparu. Refaits en
+  ligne après le déploiement (sauf `demande.mjs`, qui envoie des demandes : en local seulement, avec le faux script).
+  Lighthouse 13.9 en ligne (mobile) : accueil et /entreprises 99–100 (un passage à 97), /sourcing 99, le reste à 100,
+  CLS 0 ; avant : 99–100. Captures : `docs/captures/session-14/`. Documentation PDF **2.1** (partie 3.9 à jour : deux cartes).
 - **Écart préexistant, non traité** : léger débordement horizontal de `/entreprises/sur-mesure` à 390 px (partie goodies).
 
 ## 11. Plan des prochaines sessions
