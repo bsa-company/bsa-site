@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test:apps-script": "node --test tests/apps-script.test.mjs",
-    "mock:apps-script": "node tests/apps-script/mock-server.mjs"
+    "mock:apps-script": "node tests/apps-script/mock-server.mjs",
+    "test:offres": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/offres/*.test.mjs",
+    "mock:offres": "node tests/offres/faux-serveur.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
