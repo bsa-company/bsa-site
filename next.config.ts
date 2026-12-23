@@ -45,10 +45,22 @@ const NOINDEX_OUTSIDE_OFFICIAL_HOST = {
   headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
 };
 
+/**
+ * Machine à offres : lien personnel d'un magasin (code dans l'adresse). Jamais indexée, adresse jamais transmise à un
+ * autre site.
+ */
+const OFFRES_PRIVEES = ["/offres", "/api/offres/:path*"].map((source) => ({
+  source,
+  headers: [
+    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    { key: "Referrer-Policy", value: "no-referrer" },
+  ],
+}));
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   async headers() {
-    return [NOINDEX_OUTSIDE_OFFICIAL_HOST];
+    return [NOINDEX_OUTSIDE_OFFICIAL_HOST, ...OFFRES_PRIVEES];
   },
   async redirects() {
     return [...OLD_SITE_REDIRECTS, ...GOODIES_REDIRECTS].map((redirect) => ({ ...redirect, statusCode: 301 as const }));

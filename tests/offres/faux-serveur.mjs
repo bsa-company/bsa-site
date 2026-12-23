@@ -1,0 +1,55 @@
+// Faux Apps Script de la machine à offres (aucun compte Google) : exécute le vrai apps-script/offres/Code.gs en mémoire.
+//   npm run mock:offres        puis OFFRES_SCRIPT_URL=http://localhost:4020/exec OFFRES_SCRIPT_SECRET=<MOCK_SECRET> …
+// Pilotage : GET /__etat (liens, onglets) · POST /__mode {"mode":"succes"|"panne"|"html"|"perdu"|"muet"} · POST /__case
+// {"onglet","ligne","colonne","valeur"} · POST /__raz. « perdu » : la commande est enregistrée mais la réponse se perd.
+import http from "node:http";
+import { creerDemonstration } from "./faux-google.mjs";
+
+const PORT = Number(process.env.MOCK_PORT ?? 4020);
+const secret = process.env.MOCK_SECRET ?? "secret-de-test-assez-long-0123456789";
+const ONGLETS = ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal"];
+let google = creerDemonstration({ secret });
+let mode = "succes";
+/** Attente avant chaque réponse, en ms (le vrai script met 1 à 3 s). */
+const DELAI = Number(process.env.MOCK_DELAI ?? 0);
+const reponses = new Map();
+let compteur = 0;
+
+const json = (res, corps, statut = 200) => res.writeHead(statut, { "Content-Type": "application/json" }).end(JSON.stringify(corps));
+
+http
+  .createServer(async (req, res) => {
+    const url = new URL(req.url, `http://localhost:${PORT}`);
+    let corps = "";
+    for await (const morceau of req) corps += morceau;
+    if (url.pathname === "/__etat") {
+      const { idOffre, magasins } = google;
+      return json(res, { idOffre, magasins, ...Object.fromEntries(ONGLETS.map((nom) => [nom, google.classeur.lire(nom)])) });
+    }
+    if (url.pathname === "/__mode") return json(res, { mode: (mode = JSON.parse(corps).mode) });
+    if (url.pathname === "/__case") {
+      const { onglet, ligne, colonne, valeur } = JSON.parse(corps);
+      google.classeur.getSheetByName(onglet).getRange(ligne, colonne).setValue(valeur);
+      return json(res, { ok: true });
+    }
+    if (url.pathname === "/__raz") {
+      google = creerDemonstration({ secret });
+      mode = "succes";
+      return json(res, { ok: true });
+    }
+    if (url.pathname === "/exec" && req.method === "POST") {
+      if (DELAI) await new Promise((suite) => setTimeout(suite, DELAI));
+      const commande = JSON.parse(corps).action === "creerCommande";
+      if (commande && mode === "muet") return; // ne répond jamais
+      const reponse = commande && mode === "panne" ? { ok: false, erreur: "serveur" } : google.poster(corps);
+      const cle = String(++compteur);
+      reponses.set(cle, commande && (mode === "html" || mode === "perdu") ? null : reponse);
+      return res.writeHead(302, { Location: `http://localhost:${PORT}/echo?cle=${cle}` }).end();
+    }
+    if (url.pathname === "/echo") {
+      const reponse = reponses.get(url.searchParams.get("cle"));
+      return reponse ? json(res, reponse) : res.writeHead(200, { "Content-Type": "text/html" }).end("<html>Erreur Google</html>");
+    }
+    json(res, { ok: false }, 404);
+  })
+  .listen(PORT, () => console.log(`Faux Apps Script des offres : http://localhost:${PORT}/exec`));

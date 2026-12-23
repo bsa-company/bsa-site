@@ -42,6 +42,8 @@ const GUIDE_SET = {
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Machine à offres (app/offres) : page en français hors de `[locale]`, sans version anglaise.
+  if (pathname === "/offres") return NextResponse.next();
   const match = pathname.match(/^(?:\/(en))?\/sourcing\/([^/]+)\/?$/);
   if (match) {
     const locale = (match[1] ?? "fr") as keyof typeof SLUGS;
