@@ -18,6 +18,7 @@ export function EcranOffres({
   totaux,
   avis,
   onContinuer,
+  apercu = false,
 }: {
   produits: ProduitOffre[];
   cartonsDe: (id: string) => number;
@@ -25,6 +26,8 @@ export function EcranOffres({
   totaux: Totaux;
   avis: string;
   onContinuer: () => void;
+  /** Aperçu depuis /gestion : lecture seule, aucune commande possible. */
+  apercu?: boolean;
 }) {
   const [detail, setDetail] = useState<ProduitOffre | null>(null);
   // Safari ne donne pas le focus au bouton touché : on le garde pour le lui rendre à la fermeture.
@@ -70,12 +73,14 @@ export function EcranOffres({
                     Voir le détail
                   </button>
                 </article>
-                <Selecteur
-                  nom={produit.nom}
-                  minimum={produit.minimum}
-                  cartons={cartons}
-                  onChange={(suivant) => onQuantite(produit.id, suivant)}
-                />
+                <div inert={apercu} className={cn(apercu && "opacity-50")}>
+                  <Selecteur
+                    nom={produit.nom}
+                    minimum={produit.minimum}
+                    cartons={cartons}
+                    onChange={(suivant) => onQuantite(produit.id, suivant)}
+                  />
+                </div>
               </li>
             );
           })}
@@ -92,7 +97,7 @@ export function EcranOffres({
             <span className="block type-small">{pluriel(totaux.cartons, "carton")}</span>
             <span className="block whitespace-nowrap text-[1.375rem] font-semibold leading-7 tabular-nums">{euros(totaux.ht)} HT</span>
           </p>
-          <Button onClick={onContinuer} disabled={totaux.cartons === 0}>
+          <Button onClick={onContinuer} disabled={apercu || totaux.cartons === 0}>
             Continuer
           </Button>
         </div>
@@ -133,11 +138,18 @@ function Prix({ produit }: { produit: ProduitOffre }) {
   );
 }
 
-/** Fenêtre native : Échap, focus gardé dedans puis rendu au lien. */
+/**
+ * Fenêtre native : Échap, focus gardé dedans puis rendu au lien. Elle s'ouvre en haut, le focus sur le titre (un focus
+ * laissé au navigateur irait sur « Fermer » et ferait défiler) ; « Fermer » reste sous la partie qui défile.
+ */
 function Detail({ produit, onFermer }: { produit: ProduitOffre | null; onFermer: () => void }) {
   const fenetre = useRef<HTMLDialogElement>(null);
+  const contenu = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (produit) fenetre.current?.showModal();
+    if (!produit) return;
+    fenetre.current?.showModal();
+    contenu.current?.querySelector("h2")?.focus({ preventScroll: true });
+    contenu.current?.scrollTo(0, 0);
   }, [produit]);
   const blocs = produit
     ? [
@@ -152,12 +164,19 @@ function Detail({ produit, onFermer }: { produit: ProduitOffre | null; onFermer:
       aria-labelledby="titre-detail"
       onClose={onFermer}
       onClick={(evenement) => evenement.target === evenement.currentTarget && fenetre.current?.close()}
-      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[640px] overflow-y-auto overscroll-contain rounded-card bg-white text-noir transition-opacity duration-150 backdrop:bg-noir/60 starting:open:opacity-0"
+      className="m-auto max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-[640px] flex-col overflow-hidden rounded-card open:flex bg-white text-noir transition-opacity duration-150 backdrop:bg-noir/60 starting:open:opacity-0"
     >
       {produit && (
-        <div className="p-4 md:p-6">
-          <Photo id={produit.photo} nom={produit.nom} sizes="(min-width: 768px) 592px, 100vw" prioritaire />
-          <h2 id="titre-detail" className="mt-5 text-[1.375rem] font-bold leading-7">
+        <>
+        <div ref={contenu} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
+          <Photo
+            id={produit.photo}
+            nom={produit.nom}
+            sizes="(min-width: 768px) 592px, 100vw"
+            prioritaire
+            className="max-h-[calc(100dvh-164px)]"
+          />
+          <h2 id="titre-detail" tabIndex={-1} className="mt-5 outline-none text-[1.375rem] font-bold leading-7">
             {produit.nom}
           </h2>
           <Prix produit={produit} />
@@ -167,10 +186,13 @@ function Detail({ produit, onFermer }: { produit: ProduitOffre | null; onFermer:
               <p className="mt-1 whitespace-pre-line text-gris-600">{texte}</p>
             </section>
           ))}
-          <Button variant="secondaire" className="mt-6 w-full" onClick={() => fenetre.current?.close()}>
+        </div>
+        <div className="shrink-0 border-t border-gris-200 bg-white p-4 md:px-6">
+          <Button variant="secondaire" className="w-full" onClick={() => fenetre.current?.close()}>
             Fermer
           </Button>
         </div>
+        </>
       )}
     </dialog>
   );

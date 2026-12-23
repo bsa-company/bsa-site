@@ -6,7 +6,7 @@ import { controlClass, labelClass } from "@/components/ui/form-styles";
 import type { Totaux } from "@/lib/offres/calcul";
 import { siretLisible } from "@/lib/offres/format";
 import { coordonneesSchema, erreursDe, type Champ, type Coordonnees, type Erreurs } from "@/lib/offres/schema";
-import type { ProduitOffre } from "@/lib/offres/types";
+import type { ProduitOffre, TypeCommande } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { conteneur, lien, LienTelephone, titre } from "./cadre";
 import { Recapitulatif } from "./recapitulatif";
@@ -52,7 +52,7 @@ export function EcranCommande({
   onCoordonnees: (valeurs: Coordonnees) => void;
   etat: EtatEnvoi;
   avis: string;
-  onCommander: (valeurs: Coordonnees, piege: string) => void;
+  onCommander: (valeurs: Coordonnees, piege: string, type: TypeCommande) => void;
   onModifier: () => void;
 }) {
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -60,6 +60,8 @@ export function EcranCommande({
   const formulaire = useRef<HTMLFormElement>(null);
   const alerte = useRef<HTMLDivElement>(null);
   const envoi = etat === "envoi";
+  /** Bouton pressé en dernier : « Réessayer » refait la même demande. */
+  const [voulu, setVoulu] = useState<TypeCommande>("En ligne");
 
   // Le bouton désactivé pendant l'envoi a perdu le focus : il va au message.
   useEffect(() => {
@@ -76,12 +78,13 @@ export function EcranCommande({
     setErreurs((actuelles) => ({ ...actuelles, [champ]: erreursDe(coordonnees)[champ] }));
     if (champ === "siret") onCoordonnees({ ...coordonnees, siret: siretLisible(coordonnees.siret) });
   };
-  const envoyer = () => {
+  const envoyer = (type: TypeCommande) => {
     if (envoi) return;
+    setVoulu(type);
     const trouvees = erreursDe(coordonnees);
     setErreurs(trouvees);
     const lues = coordonneesSchema.safeParse(coordonnees);
-    if (lues.success) return onCommander(lues.data, piege);
+    if (lues.success) return onCommander(lues.data, piege, type);
     const premier = [...CHAMPS, ...FACTURATION].find(({ cle }) => trouvees[cle])?.cle ?? "observations";
     formulaire.current?.querySelector<HTMLElement>(`[name="${premier}"]`)?.focus();
   };
@@ -132,7 +135,7 @@ export function EcranCommande({
           aria-label="Vos coordonnées"
           onSubmit={(evenement) => {
             evenement.preventDefault();
-            envoyer();
+            envoyer("En ligne");
           }}
         >
           <fieldset disabled={envoi} className="grid gap-x-4 gap-y-2 min-[640px]:grid-cols-2">
@@ -184,7 +187,7 @@ export function EcranCommande({
                 <p className="font-semibold text-erreur">
                   La commande n&apos;a pas pu être confirmée. Réessayez, ou appelez le <LienTelephone />
                 </p>
-                <Button type="button" variant="secondaire" className="mt-3" onClick={envoyer}>
+                <Button type="button" variant="secondaire" className="mt-3" onClick={() => envoyer(voulu)}>
                   Réessayer
                 </Button>
               </div>
@@ -198,8 +201,20 @@ export function EcranCommande({
             </a>
           </p>
           <Button type="submit" disabled={envoi} className="mt-3 h-[52px] w-full md:h-[52px]">
-            {envoi ? "Envoi en cours…" : "Commander"}
+            {envoi && voulu === "En ligne" ? "Envoi en cours…" : "Commander"}
           </Button>
+          <Button
+            type="button"
+            variant="secondaire"
+            disabled={envoi}
+            onClick={() => envoyer("Bon à signer")}
+            className="mt-3 h-auto min-h-[52px] w-full whitespace-normal bg-white py-2 leading-5 md:h-auto"
+          >
+            {envoi && voulu === "Bon à signer" ? "Envoi en cours…" : "Je préfère un bon de commande à signer"}
+          </Button>
+          <p className="mt-2 type-small text-gris-600">
+            Avec le bon à signer, votre commande n&apos;est validée qu&apos;à la réception du bon signé.
+          </p>
           <p role="status" className="sr-only">
             {envoi ? "Envoi en cours" : ""}
           </p>

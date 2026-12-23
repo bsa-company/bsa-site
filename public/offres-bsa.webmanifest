@@ -1,0 +1,15 @@
+{
+  "id": "/gestion",
+  "name": "Offres BSA",
+  "short_name": "Offres BSA",
+  "start_url": "/gestion",
+  "scope": "/gestion",
+  "display": "browser",
+  "lang": "fr",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -62,7 +62,16 @@ export function Selecteur({
         >
           −
         </button>
-        <label className="flex min-w-0 flex-1 cursor-text items-center justify-center gap-[0.35ch] rounded-field font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-4 has-[:focus-visible]:outline-noir">
+        <label
+          // Un clic n'importe où entre les deux boutons (y compris sur « carton ») sélectionne le nombre, même si le champ
+          // a déjà le focus. Un glissé dans le champ garde la sélection de la personne.
+          onClick={(evenement) => {
+            const champ = evenement.currentTarget.control as HTMLInputElement | null;
+            if (!champ || (evenement.target === champ && champ.selectionStart !== champ.selectionEnd)) return;
+            champ.focus();
+            champ.select();
+          }}
+          className="flex min-w-0 flex-1 cursor-text items-center justify-center gap-[0.35ch] rounded-field font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-4 has-[:focus-visible]:outline-noir">
           <input
             type="text"
             inputMode="numeric"

@@ -1,0 +1,356 @@
+"use client";
+
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { controlClass, labelClass } from "@/components/ui/form-styles";
+import { conteneur, lien, titre } from "@/components/offres/cadre";
+import { ecartConseille, MODES_PAIEMENT, TAUX_TVA, type ModePaiement, type TauxTva } from "@/lib/offres/calcul";
+import { euros, pourcentage } from "@/lib/offres/format";
+import { erreursDeSaisie, LIMITES, nombresDe, produitDe, type ErreursSaisie, type Saisie } from "@/lib/offres/schema-gestion";
+import { cn } from "@/lib/utils";
+import { ChampPhoto } from "./champ-photo";
+import { ecrire, useNavigateur } from "./client";
+import { Fenetre } from "./fenetre";
+import { useGarde } from "./garde";
+import { allerA, Lien } from "./lien";
+
+type Brouillon = { id: string; saisie: Saisie };
+type ChampTexte = "nom" | "prixPiece" | "piecesParCarton" | "minimum" | "prixConseille";
+
+const nomBrouillon = (id: string | null) => `bsa:gestion:produit:v1:${id ?? "nouveau"}`;
+function lireBrouillon(id: string | null, vide: Saisie): Brouillon | null {
+  try {
+    const lu = JSON.parse(window.sessionStorage.getItem(nomBrouillon(id)) ?? "null") as Brouillon | null;
+    return lu?.id && lu.saisie ? { id: lu.id, saisie: { ...vide, ...lu.saisie } } : null;
+  } catch {
+    return null;
+  }
+}
+function garderBrouillon(id: string | null, brouillon: Brouillon | null) {
+  try {
+    if (brouillon) window.sessionStorage.setItem(nomBrouillon(id), JSON.stringify(brouillon));
+    else window.sessionStorage.removeItem(nomBrouillon(id));
+  } catch {
+    // Stockage refusé : la saisie reste dans la page.
+  }
+}
+
+/** Identifiant choisi ici, une fois : un double appui ou un envoi rejoué ne crée qu'un produit. */
+const nouvelIdentifiant = () => {
+  const signes = "abcdefghijkmnpqrstuvwxyz23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(20)), (octet) => signes[octet % 32]).join("");
+};
+
+/** `id` null : nouveau produit. Le brouillon de l'onglet n'est lu que dans le navigateur. */
+export function FormulaireProduit(proprietes: { id: string | null; enregistre: Saisie }) {
+  return useNavigateur() ? <Formulaire {...proprietes} /> : <div className="min-h-svh" aria-busy="true" />;
+}
+
+function Formulaire({ id: idConnu, enregistre }: { id: string | null; enregistre: Saisie }) {
+  const [depart] = useState(() => lireBrouillon(idConnu, enregistre));
+  const [id] = useState(() => idConnu ?? depart?.id ?? nouvelIdentifiant());
+  const [saisie, setSaisie] = useState<Saisie>(depart?.saisie ?? enregistre);
+  const [retrouve, setRetrouve] = useState(Boolean(depart));
+  const [erreurs, setErreurs] = useState<ErreursSaisie>({});
+  const [occupees, setOccupees] = useState<Record<string, boolean>>({});
+  const [envoi, setEnvoi] = useState(false);
+  const [message, setMessage] = useState("");
+  const enCours = useRef(false);
+  const formulaire = useRef<HTMLFormElement>(null);
+  const fiche = useRef<HTMLFormElement>(null);
+
+  const modifie = JSON.stringify(saisie) !== JSON.stringify(enregistre);
+  useEffect(() => {
+    garderBrouillon(idConnu, modifie ? { id, saisie } : null);
+  }, [idConnu, id, saisie, modifie]);
+  const garde = useGarde(modifie && !envoi, () => garderBrouillon(idConnu, null));
+
+  // Une photo envoyée arrive après d'autres frappes : toujours partir de la saisie du moment.
+  const changer = (modification: Partial<Saisie> | ((actuelle: Saisie) => Partial<Saisie>)) => {
+    setMessage("");
+    setSaisie((actuelle) => ({ ...actuelle, ...(typeof modification === "function" ? modification(actuelle) : modification) }));
+  };
+  const visibles = Object.fromEntries(Object.entries(erreursDeSaisie(saisie)).filter(([champ]) => champ in erreurs)) as ErreursSaisie;
+  const occuper = (cle: string) => (occupe: boolean) => setOccupees((toutes) => ({ ...toutes, [cle]: occupe }));
+
+  /** Produit vérifié, ou null après avoir montré la première erreur. */
+  const verifier = () => {
+    const trouvees = erreursDeSaisie(saisie);
+    setErreurs(trouvees);
+    if (Object.values(occupees).some(Boolean)) {
+      setMessage("Attendez la fin de l'envoi de la photo.");
+      return null;
+    }
+    const produit = produitDe(id, saisie);
+    if (produit) return produit;
+    const ordre = ["photo", "nom", "prixPiece", "piecesParCarton", "minimum", "prixConseille"] as const;
+    const premier = ordre.find((champ) => trouvees[champ]);
+    if (premier) formulaire.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`)?.focus();
+    else setMessage("Un texte est trop long. Raccourcissez-le, puis réessayez.");
+    return null;
+  };
+  const enregistrer = async () => {
+    if (enCours.current) return;
+    const produit = verifier();
+    if (!produit) return;
+    enCours.current = true;
+    setEnvoi(true);
+    setMessage("");
+    const reponse = await ecrire("/api/gestion/produits", { action: "enregistrer", nouveau: idConnu === null, produit });
+    if (reponse.ok) {
+      garderBrouillon(idConnu, null);
+      return allerA("/gestion", { remplacer: true });
+    }
+    enCours.current = false;
+    setEnvoi(false);
+    setMessage(
+      reponse.erreur === "produit_inconnu"
+        ? "Ce produit n'existe plus dans le Google Sheet."
+        : "Le produit n'a pas été enregistré. Votre saisie est gardée. Réessayez.",
+    );
+  };
+  const voirLaFiche = () => {
+    const produit = verifier();
+    if (!produit || !fiche.current) return;
+    (fiche.current.elements.namedItem("produit") as HTMLInputElement).value = JSON.stringify(produit);
+    fiche.current.submit();
+  };
+
+  const lus = nombresDe(saisie);
+  const carton = lus.prixPiece && lus.piecesParCarton ? lus.prixPiece * lus.piecesParCarton : null;
+  const marge = lus.prixPiece ? ecartConseille({ prixPiece: lus.prixPiece, tva: saisie.tva, prixConseille: lus.prixConseille }) : null;
+
+  const texte = (cle: ChampTexte, libelle: ReactNode, attributs: ComponentProps<"input"> = {}) => (
+    <div>
+      <label htmlFor={`champ-${cle}`} className={labelClass}>
+        {libelle}
+      </label>
+      <input
+        id={`champ-${cle}`}
+        data-champ={cle}
+        value={saisie[cle]}
+        onChange={(evenement) => changer({ [cle]: evenement.target.value })}
+        onBlur={() => saisie[cle].trim() && setErreurs((e) => ({ ...e, [cle]: "" }))}
+        autoComplete="off"
+        aria-invalid={Boolean(visibles[cle])}
+        aria-describedby={`erreur-${cle}`}
+        className={cn(controlClass, "h-12")}
+        {...attributs}
+      />
+      <p id={`erreur-${cle}`} className="min-h-6 pt-1 type-small text-erreur">
+        {visibles[cle]}
+      </p>
+    </div>
+  );
+  const choix = <T extends string | number>(cle: "tva" | "paiement", libelle: string, valeurs: readonly T[], afficher: (valeur: T) => string) => (
+    <div>
+      <label htmlFor={`champ-${cle}`} className={labelClass}>
+        {libelle}
+      </label>
+      <select
+        id={`champ-${cle}`}
+        value={saisie[cle]}
+        onChange={(e) => changer(cle === "tva" ? { tva: Number(e.target.value) as TauxTva } : { paiement: e.target.value as ModePaiement })}
+        className={cn(controlClass, "h-12")}
+      >
+        {valeurs.map((valeur) => (
+          <option key={valeur} value={valeur}>
+            {afficher(valeur)}
+          </option>
+        ))}
+      </select>
+      <p className="min-h-6" />
+    </div>
+  );
+  const zone = (cle: "description" | "caracteristiques" | "conditionnement", libelle: string, aide: string, max: number, lignes: number) => (
+    <div>
+      <label htmlFor={`champ-${cle}`} className={labelClass}>
+        {libelle}
+      </label>
+      <textarea
+        id={`champ-${cle}`}
+        rows={lignes}
+        maxLength={max}
+        value={saisie[cle]}
+        onChange={(evenement) => changer({ [cle]: evenement.target.value })}
+        aria-describedby={`aide-${cle}`}
+        className={cn(controlClass, "block py-3")}
+      />
+      <p id={`aide-${cle}`} className="pt-1 type-small text-gris-600">
+        {aide}
+      </p>
+    </div>
+  );
+
+  return (
+    <main className={cn(conteneur, "pb-12 pt-6 md:pt-10")}>
+      <div className="max-w-[640px]">
+        <Lien href="/gestion" className={cn("inline-flex min-h-11 items-center type-small font-semibold", lien)}>
+          Retour à la liste
+        </Lien>
+        <h1 className={cn(titre, "mt-1")}>{idConnu ? "Modifier le produit" : "Ajouter un produit"}</h1>
+        {retrouve && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 rounded-field bg-gris-100 px-4 py-1">
+            <p className="py-2 type-small">Votre saisie non enregistrée a été retrouvée.</p>
+            <button
+              type="button"
+              className={cn("min-h-11 type-small font-semibold", lien)}
+              onClick={() => {
+                setSaisie(enregistre);
+                setErreurs({});
+                setRetrouve(false);
+              }}
+            >
+              L&apos;effacer
+            </button>
+          </div>
+        )}
+        <form
+          ref={formulaire}
+          noValidate
+          className="mt-6"
+          onSubmit={(evenement) => {
+            evenement.preventDefault();
+            enregistrer();
+          }}
+        >
+          <p className="mb-4 type-small text-gris-600">Les champs marqués * sont obligatoires.</p>
+          <p className={labelClass} id="titre-photo">
+            Photo principale&nbsp;*
+          </p>
+          <ChampPhoto
+            key={retrouve ? "retrouve" : "propre"}
+            id="photo-principale"
+            nom="photo"
+            libelle="Ajouter une photo"
+            photo={saisie.photo}
+            erreur={visibles.photo}
+            onPhoto={(photo) => changer({ photo })}
+            onOccupe={occuper("principale")}
+          />
+          <div className="mt-3">{texte("nom", <>Nom du produit&nbsp;*</>, { maxLength: LIMITES.nom })}</div>
+          <div className="grid grid-cols-2 items-end gap-x-4 gap-y-2">
+            {texte("prixPiece", <>Prix HT la pièce&nbsp;(€)&nbsp;*</>, { inputMode: "decimal", maxLength: 12 })}
+            {texte("piecesParCarton", <>Pièces par carton&nbsp;*</>, { inputMode: "numeric", maxLength: 7 })}
+            {texte("minimum", <>Minimum (cartons)&nbsp;*</>, { inputMode: "numeric", maxLength: 5 })}
+            {choix("tva", "TVA\u00a0*", TAUX_TVA, pourcentage)}
+          </div>
+          {choix("paiement", "Paiement\u00a0*", MODES_PAIEMENT, (mode) => mode)}
+          <p aria-live="polite" className="rounded-field bg-gris-100 p-4">
+            {carton ? (
+              <>
+                Le carton&nbsp;: <strong className="whitespace-nowrap font-semibold">{euros(carton)}&nbsp;HT</strong>.
+                {lus.minimum && (
+                  <>
+                    {" "}
+                    Commande minimum&nbsp;: <strong className="whitespace-nowrap font-semibold">{euros(carton * lus.minimum)}&nbsp;HT</strong>.
+                  </>
+                )}
+              </>
+            ) : (
+              "Le prix du carton s'affichera ici."
+            )}
+          </p>
+          <div className="mt-5">{texte("prixConseille", "Prix de vente conseillé TTC (€), facultatif", { inputMode: "decimal", maxLength: 12 })}</div>
+          <p aria-live="polite" className={cn("type-small", marge !== null && "mb-4 rounded-field p-4", marge !== null && (marge < 0 ? "border border-noir font-semibold" : "bg-gris-100"))}>
+            {marge !== null &&
+              (marge < 0
+                ? `Attention : à ce prix conseillé, le magasin perd ${euros(-marge)} HT par pièce. Vous pouvez quand même enregistrer.`
+                : `Marge du magasin : ${euros(marge)} HT par pièce`)}
+          </p>
+
+          <h2 className="mt-6 text-[1.375rem] font-bold leading-7">Pour la fiche PDF</h2>
+          <div className="mt-4 grid gap-5">
+            {zone("description", "Description courte", `${saisie.description.length} / ${LIMITES.description} caractères`, LIMITES.description, 2)}
+            {zone("caracteristiques", "Caractéristiques", "Une par ligne", LIMITES.liste, 4)}
+            {zone("conditionnement", "Conditionnement", "Une ligne par information", LIMITES.liste, 4)}
+          </div>
+
+          <h2 className="mt-8 text-[1.375rem] font-bold leading-7">Photos supplémentaires</h2>
+          <p className="mt-1 type-small text-gris-600">2 maximum, pour la fiche PDF.</p>
+          <div className="mt-4 grid grid-cols-2 gap-4">
+            {Array.from({ length: Math.min(2, saisie.supplements.length + 1) }, (_, i) => {
+              const supplement = saisie.supplements[i];
+              return (
+                <div key={i}>
+                  <ChampPhoto
+                    key={supplement ? "posee" : "libre"}
+                    id={`photo-${i + 2}`}
+                    nom={`photo-${i + 2}`}
+                    libelle="Ajouter"
+                    petite
+                    photo={supplement?.photo ?? ""}
+                    onOccupe={occuper(`supplement-${i}`)}
+                    onPhoto={(photo) => {
+                      occuper(`supplement-${i}`)(false);
+                      changer(({ supplements }) => ({
+                        supplements: i < supplements.length ? supplements.map((s, j) => (j === i ? { ...s, photo } : s)) : [...supplements, { photo, legende: "" }],
+                      }));
+                    }}
+                  />
+                  {supplement && (
+                    <>
+                      <label htmlFor={`legende-${i}`} className={cn(labelClass, "mt-1")}>
+                        Légende
+                      </label>
+                      <input
+                        id={`legende-${i}`}
+                        value={supplement.legende}
+                        maxLength={LIMITES.legende}
+                        autoComplete="off"
+                        onChange={(evenement) =>
+                          changer(({ supplements }) => ({ supplements: supplements.map((s, j) => (j === i ? { ...s, legende: evenement.target.value } : s)) }))
+                        }
+                        className={cn(controlClass, "h-12")}
+                      />
+                      <button
+                        type="button"
+                        className={cn("min-h-11 type-small font-semibold", lien)}
+                        aria-label={`Retirer la photo ${i + 2}`}
+                        onClick={() => changer(({ supplements }) => ({ supplements: supplements.filter((_s, j) => j !== i) }))}
+                      >
+                        Retirer
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <p role="alert" className={cn(message && "mt-6 rounded-field border border-erreur p-4 font-semibold text-erreur")}>
+            {message}
+          </p>
+          <div className="mt-8 grid gap-3 md:grid-cols-2">
+            <Button variant="secondaire" className="h-[52px] md:h-[52px]" onClick={voirLaFiche} type="button">
+              Voir la fiche PDF
+            </Button>
+            <div
+              data-barre-mobile
+              className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-noir max-md:bg-white max-md:px-4 max-md:pb-[calc(14px+env(safe-area-inset-bottom))] max-md:pt-3.5"
+            >
+              <Button type="submit" disabled={envoi} className="h-[52px] w-full md:h-[52px]">
+                {envoi ? "Enregistrement…" : "Enregistrer"}
+              </Button>
+            </div>
+          </div>
+        </form>
+        <form ref={fiche} method="post" action="/api/gestion/fiche" target="_blank" hidden>
+          <input type="hidden" name="produit" defaultValue="" />
+        </form>
+      </div>
+      {garde.ouverte && (
+        <Fenetre
+          titre="Quitter sans enregistrer ?"
+          confirmer="Rester sur la page"
+          annuler="Quitter sans enregistrer"
+          onConfirmer={garde.rester}
+          onFermer={garde.rester}
+          onAnnuler={garde.quitter}
+        >
+          Vos changements seront perdus.
+        </Fenetre>
+      )}
+    </main>
+  );
+}
