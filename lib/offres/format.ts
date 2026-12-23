@@ -25,3 +25,16 @@ export function siretLisible(siret: string): string {
   const chiffres = siret.replace(/\s/g, "");
   return /^\d{14}$/.test(chiffres) ? chiffres.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/, "$1 $2 $3 $4") : siret;
 }
+
+const dateParis = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", ...options });
+const JOUR = dateParis({ day: "2-digit", month: "2-digit", year: "numeric" });
+const HEURE = dateParis({ hour: "2-digit", minute: "2-digit" });
+/** Heure de Paris partout, quel que soit le fuseau du serveur ou du téléphone. */
+export const jour = (iso: string | null) => (iso ? JOUR.format(new Date(iso)) : "");
+export const heure = (iso: string | null) => (iso ? HEURE.format(new Date(iso)).replace(":", `${NBSP}h${NBSP}`) : "");
+
+/** Texte en plusieurs lignes → lignes non vides. */
+export const enLignes = (texte: string) => texte.split("\n").map((ligne) => ligne.trim()).filter(Boolean);
+
+export const nomDuBon = (numero: string) => `BSA_Bon_de_commande_${numero}.pdf`;
+export const PDF_OFFRE = "BSA_Offres_de_la_semaine.pdf";

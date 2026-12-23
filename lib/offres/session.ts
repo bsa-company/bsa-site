@@ -30,7 +30,7 @@ function lire(nom: string): Session {
       session = {
         quantites: Object.fromEntries(quantites),
         cle: typeof brut.cle === "string" ? brut.cle : null,
-        merci: brut.merci?.numero && Array.isArray(brut.merci.lignes) ? brut.merci : null,
+        merci: brut.merci?.numero && brut.merci.jeton && Array.isArray(brut.merci.lignes) ? brut.merci : null,
       };
     }
   } catch {

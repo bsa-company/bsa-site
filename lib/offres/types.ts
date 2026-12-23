@@ -19,7 +19,16 @@ export type ProduitOffre = {
   paiement: ModePaiement;
   prixConseille: number | null;
   photo: string | null;
+  /** Photos supplémentaires, 2 au plus, avec une légende facultative (fiche PDF). */
+  supplements: { photo: string; legende: string }[];
 };
+
+/** Produit de la liste de /gestion. */
+export type ProduitGestion = ProduitOffre & { selectionne: boolean; archive: boolean };
+
+export type StatutOffre = "Brouillon" | "Ouverte" | "Fermée";
+/** Offre lue depuis /gestion. `objet` et `introduction` vides : textes proposés par le site. */
+export type OffreGestion = { id: string; titre: string; statut: StatutOffre; objet: string; introduction: string; produits: ProduitOffre[] };
 
 export type Offre = {
   id: string;
@@ -52,8 +61,45 @@ export type LigneCommande = {
   cartons: number;
 };
 
+export const TYPES_COMMANDE = ["En ligne", "Bon à signer"] as const;
+export type TypeCommande = (typeof TYPES_COMMANDE)[number];
+/** Vide : pas encore envoyé. */
+export type EtatMail = "" | "Envoyé" | "Échec";
+
 export type CommandeEnregistree = {
   numero: string;
+  type: TypeCommande;
+  lignes: LigneCommande[];
+  /** Jeton du lien vers le bon de commande : le numéro seul n'ouvre rien. */
+  jeton: string;
+};
+
+export const STATUTS_COMMANDE = ["En attente de signature", "À confirmer", "Confirmée", "Livrée", "Annulée"] as const;
+export type StatutCommande = (typeof STATUTS_COMMANDE)[number];
+export const estATraiter = (statut: StatutCommande) => statut === "À confirmer" || statut === "En attente de signature";
+
+export type ResumeCommande = {
+  numero: string;
+  /** Date ISO, ou null si la case du Sheet est illisible. */
+  date: string | null;
+  magasin: string;
+  ville: string;
+  cartons: number;
+  totalHt: number;
+  statut: StatutCommande;
+  type: TypeCommande;
+};
+
+export type CommandeComplete = ResumeCommande & {
+  confirmeeLe: string | null;
+  demo: boolean;
+  mailMagasin: EtatMail;
+  mailBsa: EtatMail;
+  coordonnees: Record<
+    | "magasin" | "societe" | "siret" | "contact" | "telephone" | "email" | "adresse" | "codePostal" | "ville"
+    | "facturationAdresse" | "facturationCodePostal" | "facturationVille" | "observations",
+    string
+  >;
   lignes: LigneCommande[];
 };
 

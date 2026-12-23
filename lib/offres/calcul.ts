@@ -88,11 +88,24 @@ export const ajouterCarton = (quantite: number, minimum: number) => normaliserQu
 /** Appui sur « – » : au minimum, on revient à 0. */
 export const retirerCarton = (quantite: number, minimum: number) => (quantite <= minimum ? 0 : quantite - 1);
 
-/** Marge du magasin par pièce (HT), si le prix conseillé TTC existe et si elle est positive. */
-export function margeParPiece(produit: { prixPiece: number; tva: TauxTva; prixConseille: number | null }): number | null {
+/** Prix conseillé TTC ramené en HT, moins le prix HT de la pièce. Peut être négatif (avertissement de /gestion). */
+export function ecartConseille(produit: { prixPiece: number; tva: TauxTva; prixConseille: number | null }): number | null {
   if (!produit.prixConseille) return null;
   const diviseur = 1000 + produit.tva;
-  const conseilleHt = Math.floor((produit.prixConseille * 2000 + diviseur) / (2 * diviseur));
-  const marge = conseilleHt - produit.prixPiece;
-  return marge > 0 ? marge : null;
+  return Math.floor((produit.prixConseille * 2000 + diviseur) / (2 * diviseur)) - produit.prixPiece;
 }
+
+/** Marge du magasin par pièce (HT), si le prix conseillé TTC existe et si elle est positive. */
+export function margeParPiece(produit: { prixPiece: number; tva: TauxTva; prixConseille: number | null }): number | null {
+  const ecart = ecartConseille(produit);
+  return ecart !== null && ecart > 0 ? ecart : null;
+}
+
+/** « 3,49 », « 3.5 », « 1 200 € » → centimes entiers, sans passer par un nombre décimal. null si ce n'est pas un prix. */
+export function lirePrix(saisie: string): number | null {
+  const lu = saisie.replace(/[\s\u00a0\u202f€]/g, "").match(/^(\d{1,6})(?:[.,](\d{1,2}))?$/);
+  return lu ? Number(lu[1]) * 100 + Number((lu[2] ?? "").padEnd(2, "0")) : null;
+}
+
+/** 349 → « 3,49 », pour un champ de saisie. */
+export const ecrirePrix = (centimes: number) => `${Math.trunc(centimes / 100)},${String(centimes % 100).padStart(2, "0")}`;

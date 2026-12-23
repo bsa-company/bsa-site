@@ -1,0 +1,42 @@
+import "server-only";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+/**
+ * `OFFRES_STOCKAGE=memoire`, en développement seulement (voir stockage.ts) : le VRAI script apps-script/offres/Code.gs
+ * s'exécute sur de faux services Google en mémoire (tests/offres/faux-google.mjs). Rien ne sort de l'ordinateur, aucun
+ * mail ne part, tout est perdu à l'arrêt. Les vrais verrous et la vraie écriture se testent avec le vrai Google.
+ *
+ * Avec OFFRES_MEMOIRE_URL (localhost seulement), la mémoire vit dans `npm run mock:offres`, que les tests pilotent.
+ */
+const SECRET = "secret-de-test-assez-long-0123456789";
+type Google = { poster(corps: unknown): unknown; etat: { mails: { to: string; subject: string }[] } };
+
+/** Sur `globalThis` : la page et les routes sont des modules distincts en développement. */
+const globale = globalThis as typeof globalThis & { __offresMemoire?: Promise<Google> };
+
+async function charger(): Promise<Google> {
+  const fichier = path.join(/* turbopackIgnore: true */ process.cwd(), "tests/offres/faux-google.mjs");
+  const { creerMemoire } = await import(/* turbopackIgnore: true */ pathToFileURL(fichier).href);
+  return creerMemoire({ secret: SECRET });
+}
+
+export async function appelerMemoire(corps: Record<string, unknown>, delai: number): Promise<unknown> {
+  const url = process.env.OFFRES_MEMOIRE_URL;
+  if (url) {
+    if (!["localhost", "127.0.0.1"].includes(new URL(url).hostname)) throw new Error("OFFRES_MEMOIRE_URL : localhost seulement");
+    const reponse = await fetch(url, {
+      method: "POST",
+      body: JSON.stringify({ ...corps, secret: SECRET }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(delai),
+    });
+    return reponse.json();
+  }
+  const google = await (globale.__offresMemoire ??= charger());
+  const avant = google.etat.mails.length;
+  // Aller-retour en JSON, comme par le réseau.
+  const reponse = JSON.parse(JSON.stringify(google.poster({ ...corps, secret: SECRET })));
+  for (const mail of google.etat.mails.slice(avant)) console.log(`[offres, mémoire] mail gardé, non envoyé : ${mail.subject}`);
+  return reponse;
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CARTONS_MAX } from "./calcul";
-import { CODE_RE } from "./types";
+import { CODE_RE, TYPES_COMMANDE } from "./types";
 
 /** Coordonnées et commande : même schéma dans le navigateur et sur la route /api/offres/commande. */
 const OBLIGATOIRE = "Ce champ est obligatoire.";
@@ -70,6 +70,7 @@ export const commandeSchema = z.object({
   idOffre: z.string().regex(CODE_RE),
   codeMagasin: z.string().regex(CODE_RE),
   cle: z.uuid(),
+  type: z.enum(TYPES_COMMANDE),
   quantites: z
     .record(z.string().regex(CODE_RE), z.number().int().min(1).max(CARTONS_MAX))
     .refine((quantites) => Object.keys(quantites).length > 0 && Object.keys(quantites).length <= 200),
