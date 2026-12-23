@@ -11,6 +11,7 @@ import { GroupSection } from "@/components/home/group-section";
 import { HeroSplit } from "@/components/home/hero-split";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { WhyBsa } from "@/components/home/why-bsa";
+import { MobileQuoteBar } from "@/components/sourcing/mobile-quote-bar";
 import { NetworkSection } from "@/components/sourcing/network-section";
 import { RayonsGrid } from "@/components/sourcing/rayons-grid";
 import { jsonLd, organizationJsonLd, pageMetadata } from "@/lib/seo";
@@ -55,6 +56,7 @@ export default async function HomePage() {
       <WhyBsa />
       <FaqSection />
       <FinalCta />
+      <MobileQuoteBar chooser whatsapp />
     </>
   );
 }

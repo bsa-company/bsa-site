@@ -484,7 +484,11 @@
 /* A9. Barre fixe de devis (mobile) : la page réserve sa hauteur en bas, rien n'est masqué dessous */
 @media (max-width: 47.99rem) {
   html[data-quote-bar-page] body {
-    padding-bottom: var(--quote-bar-h);
+    padding-bottom: calc(var(--quote-bar-h) + env(safe-area-inset-bottom));
+  }
+  /* Pages sans barre du bas : la place de la bulle WhatsApp (56 px + 16 px) sous le pied de page (session 14) */
+  html:not([data-quote-bar-page]) footer {
+    padding-bottom: calc(56px + max(16px, env(safe-area-inset-bottom)));
   }
 }
 

@@ -6,6 +6,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { OrigineRecorder } from "@/components/goodies/origine";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { QuoteChooser } from "@/components/layout/quote-chooser";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
@@ -46,7 +47,7 @@ export const viewport: Viewport = {
 };
 
 /** Messages nécessaires aux composants client (en-tête, méga-menus, menu mobile). Le reste reste côté serveur. */
-const CLIENT_NAMESPACES = ["common", "header", "menu", "rayons", "poles", "devis"] as const;
+const CLIENT_NAMESPACES = ["common", "header", "menu", "rayons", "poles", "devis", "quoteChooser"] as const;
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
@@ -77,6 +78,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </main>
           <SiteFooter />
           <WhatsAppButton />
+          <QuoteChooser />
         </NextIntlClientProvider>
         {/* Statistiques de visite sans cookie (Vercel Web Analytics), donc sans bandeau de consentement. Activées par
             NEXT_PUBLIC_VERCEL_ANALYTICS=1 une fois Web Analytics activé dans le tableau de bord Vercel : sinon son script

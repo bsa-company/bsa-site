@@ -6,7 +6,7 @@ export default async function NotFound() {
   const t = await getTranslations();
 
   return (
-    <section data-theme="clair" className="section-y">
+    <section id="premier-ecran" data-theme="clair" className="section-y">
       <div className="container-bsa">
         <p className="font-display text-[clamp(5rem,3rem+10vw,11rem)] font-extrabold leading-none tracking-[-0.04em]">404</p>
         <h1 className="type-h2 mt-4">{t("notFound.title")}</h1>

@@ -60,10 +60,6 @@ export function whatsappHref(message: string): string {
   return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
-export function mailtoHref(subject: string): string {
-  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
-}
-
 /**
  * Adresse officielle du site (en ligne depuis le 9 décembre 2026) : `bsa-company.com` redirige en 308 vers elle
  * (réglage du domaine sur Vercel). C'est le seul hôte ouvert aux moteurs de recherche (`next.config.ts`).

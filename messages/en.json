@@ -26,7 +26,7 @@
       "description": "Drop your logo and see it straight away on our promotional products: mugs, bottles, clothing, bags and accessories. Nothing is uploaded: everything stays on your device."
     },
     "privacy": {
-      "title": "Privacy policy | BSA Company",
+      "title": "Privacy policy",
       "description": "Data collected by the BSA Company website forms, why we use it, how long we keep it, your GDPR rights and our cookie-free visitor statistics."
     }
   },
@@ -50,7 +50,6 @@
     "linkedinLabel": "BSA Company on LinkedIn",
     "quoteSubjectSourcing": "Sourcing quote request",
     "quoteSubjectEntreprises": "Business quote request",
-    "quoteSubject": "Quote request",
     "seeAll": "See all",
     "tryLogo": "Try it with my logo"
   },
@@ -76,7 +75,7 @@
     "menu": "Menu",
     "openMega": "Show the {name} menu",
     "megaSourcing": {
-      "sup": "10 aisles",
+      "sup": "8 aisles, private labels and One Shot",
       "all": "Sourcing overview",
       "featuredEyebrow": "Private labels",
       "featuredTitle": "Develop your private labels.",
@@ -84,7 +83,7 @@
       "featuredCta": "Find out more"
     },
     "megaEntreprises": {
-      "sup": "3 offers",
+      "sup": "Our solutions",
       "all": "Business overview",
       "featuredEyebrow": "Your logo everywhere",
       "featuredTitle": "See your logo on our products.",
@@ -111,6 +110,18 @@
     "selection": "My selection ({n})",
     "selectionAria": "My selection, {n, plural, one {# item} other {# items}}",
     "clientArea": "Client area"
+  },
+  "quoteChooser": {
+    "title": "You are…",
+    "close": "Close",
+    "store": {
+      "title": "A store or retail chain",
+      "text": "Products, private labels, One Shot"
+    },
+    "company": {
+      "title": "A company",
+      "text": "Promotional products, supplies, Apple and Samsung"
+    }
   },
   "menu": {
     "home": "Home",
@@ -155,6 +166,7 @@
     "sourcing": {
       "eyebrow": "For retailers",
       "title": "Your products and private labels, sourced for you.",
+      "short": "Your products and private labels.",
       "lead": "Competitive products, private labels in grocery and household & personal care, One Shot deals.",
       "cta": "Explore sourcing",
       "checks": [
@@ -165,6 +177,7 @@
     "entreprises": {
       "eyebrow": "For companies",
       "title": "Promotional products, supplies and tech for your teams, with your logo.",
+      "short": "Promotional products, supplies and tech.",
       "lead": "Your logo on every item, office supplies, and Apple and Samsung hardware.",
       "cta": "Explore the offer",
       "checks": [
@@ -227,8 +240,8 @@
         "label": "of partner factories"
       },
       {
-        "value": "Dozens",
-        "label": "of countries in our network"
+        "value": "{countries}",
+        "label": "countries in our network"
       },
       {
         "value": "Hundreds",
@@ -247,15 +260,15 @@
   "networkMap": {
     "eyebrow": "Our network",
     "title": "An international network.",
-    "text": "Partner suppliers in dozens of countries, from France to China, to find the best product at the best price.",
+    "text": "Partner suppliers in {countries} countries, from France to China, to find the best product at the best price.",
     "maps": {
       "europe": {
         "label": "Europe and North Africa",
-        "alt": "Map of BSA's network in Europe and North Africa: 18 countries"
+        "alt": "Map of BSA's network in Europe and North Africa: {countries} countries"
       },
       "asie": {
         "label": "Asia",
-        "alt": "Map of BSA's network in Asia: 5 countries"
+        "alt": "Map of BSA's network in Asia: {countries} countries"
       }
     },
     "listLabel": "Countries in our network",
@@ -342,7 +355,7 @@
       },
       {
         "q": "Where are the products made?",
-        "a": "Dozens of countries across Europe, North Africa and Asia. See the main ones on our network map.",
+        "a": "{countries} countries across Europe, North Africa and Asia. See the main ones on our network map.",
         "liens": [
           {
             "texte": "our network map",
@@ -749,6 +762,13 @@
         "Beauty",
         "Household cleaning"
       ],
+      "texts": {
+        "products": "Aisles where we develop your private labels",
+        "mddTitle": "How we develop your private label",
+        "mddText": "From specifications to production, with the factories in our network.",
+        "ctaTitle": "A private-label project?",
+        "others": "All our aisles"
+      },
       "metaTitle": "Private-label development for retail chains",
       "metaDescription": "BSA develops private-label products for retail chains, in grocery and household & personal care: specification, choice of factory, samples, production."
     },
@@ -760,6 +780,11 @@
         "Limited quantities",
         "First come, first served"
       ],
+      "texts": {
+        "products": "What a One Shot deal looks like",
+        "ctaTitle": "Looking for a one-off lot for your stores?",
+        "others": "All our aisles"
+      },
       "metaTitle": "One Shot deals for retailers",
       "metaDescription": "One-off lots in limited quantities that go fast: get BSA's One Shot deals by email as soon as they are available."
     }

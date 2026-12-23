@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { SectionHead } from "@/components/ui/section-head";
+import { MAP_NETWORK } from "@/components/visuals/network-map-data";
 
 type Stat = { value: string; label: string; sub?: string };
 
@@ -9,7 +10,11 @@ type Stat = { value: string; label: string; sub?: string };
  */
 export async function GroupSection() {
   const t = await getTranslations("group");
-  const stats = t.raw("stats") as Stat[];
+  // `{countries}` : nombre de pays de la carte du réseau, jamais écrit en dur (session 14).
+  const stats = (t.raw("stats") as Stat[]).map((stat) => ({
+    ...stat,
+    value: stat.value.replace("{countries}", String(MAP_NETWORK.length)),
+  }));
 
   return (
     <section id="groupe" data-theme="clair" aria-labelledby="groupe-titre" className="section-y">

@@ -26,7 +26,7 @@
       "description": "Déposez votre logo et voyez-le tout de suite sur nos goodies : mugs, gourdes, textile, sacs et accessoires. Rien n'est envoyé : tout reste sur votre appareil."
     },
     "privacy": {
-      "title": "Politique de confidentialité | BSA Company",
+      "title": "Politique de confidentialité",
       "description": "Données collectées par les formulaires du site BSA Company, finalités, durées de conservation, droits RGPD et statistiques de visite sans cookie."
     }
   },
@@ -50,7 +50,6 @@
     "linkedinLabel": "BSA Company sur LinkedIn",
     "quoteSubjectSourcing": "Demande de devis Sourcing",
     "quoteSubjectEntreprises": "Demande de devis Entreprises",
-    "quoteSubject": "Demande de devis",
     "seeAll": "Voir tout",
     "tryLogo": "Essayer avec mon logo"
   },
@@ -76,7 +75,7 @@
     "menu": "Menu",
     "openMega": "Afficher le menu {name}",
     "megaSourcing": {
-      "sup": "10 rayons",
+      "sup": "8 rayons, MDD et One Shot",
       "all": "Tout le sourcing",
       "featuredEyebrow": "Marques de distributeur",
       "featuredTitle": "Développez vos MDD.",
@@ -84,7 +83,7 @@
       "featuredCta": "Découvrir"
     },
     "megaEntreprises": {
-      "sup": "3 pôles",
+      "sup": "Nos solutions",
       "all": "Tout l'univers Entreprises",
       "featuredEyebrow": "Votre logo partout",
       "featuredTitle": "Voyez votre logo sur nos produits.",
@@ -111,6 +110,18 @@
     "selection": "Ma sélection ({n})",
     "selectionAria": "Ma sélection, {n, plural, one {# objet} other {# objets}}",
     "clientArea": "Espace client"
+  },
+  "quoteChooser": {
+    "title": "Vous êtes…",
+    "close": "Fermer",
+    "store": {
+      "title": "Un magasin ou une enseigne",
+      "text": "Produits, MDD, One Shot"
+    },
+    "company": {
+      "title": "Une entreprise",
+      "text": "Goodies, fournitures, Apple et Samsung"
+    }
   },
   "menu": {
     "home": "Accueil",
@@ -155,6 +166,7 @@
     "sourcing": {
       "eyebrow": "Pour les enseignes",
       "title": "Vos produits et vos MDD, trouvés pour vous.",
+      "short": "Vos produits et vos MDD.",
       "lead": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot.",
       "cta": "Découvrir le sourcing",
       "checks": [
@@ -165,6 +177,7 @@
     "entreprises": {
       "eyebrow": "Pour les entreprises",
       "title": "Goodies, fournitures et tech pour vos équipes, à votre logo.",
+      "short": "Goodies, fournitures et tech.",
       "lead": "Votre logo sur tout le matériel, les fournitures du bureau et la tech Apple et Samsung.",
       "cta": "Découvrir l'offre",
       "checks": [
@@ -227,8 +240,8 @@
         "label": "d'usines partenaires"
       },
       {
-        "value": "Des dizaines",
-        "label": "de pays dans notre réseau"
+        "value": "{countries}",
+        "label": "pays dans notre réseau"
       },
       {
         "value": "Des centaines",
@@ -247,15 +260,15 @@
   "networkMap": {
     "eyebrow": "Notre réseau",
     "title": "Un réseau international.",
-    "text": "Des fournisseurs partenaires dans des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix.",
+    "text": "Des fournisseurs partenaires dans {countries} pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix.",
     "maps": {
       "europe": {
         "label": "Europe et Maghreb",
-        "alt": "Carte du réseau BSA en Europe et au Maghreb : 18 pays"
+        "alt": "Carte du réseau BSA en Europe et au Maghreb : {countries} pays"
       },
       "asie": {
         "label": "Asie",
-        "alt": "Carte du réseau BSA en Asie : 5 pays"
+        "alt": "Carte du réseau BSA en Asie : {countries} pays"
       }
     },
     "listLabel": "Pays de notre réseau",
@@ -342,7 +355,7 @@
       },
       {
         "q": "Où sont fabriqués les produits ?",
-        "a": "Des dizaines de pays en Europe, au Maghreb et en Asie. Retrouvez les principaux sur la carte de notre réseau.",
+        "a": "{countries} pays en Europe, au Maghreb et en Asie. Retrouvez les principaux sur la carte de notre réseau.",
         "liens": [
           {
             "texte": "la carte de notre réseau",
@@ -749,6 +762,13 @@
         "Beauté",
         "Entretien"
       ],
+      "texts": {
+        "products": "Les rayons où nous développons vos MDD",
+        "mddTitle": "Comment nous développons votre MDD",
+        "mddText": "Du cahier des charges à la production, avec les usines de notre réseau.",
+        "ctaTitle": "Un projet de MDD ?",
+        "others": "Tous nos rayons"
+      },
       "metaTitle": "Développement de MDD pour la grande distribution",
       "metaDescription": "BSA développe les produits à marque de distributeur des enseignes, en épicerie et en DPH : cahier des charges, sélection de l'usine, échantillons, production."
     },
@@ -760,6 +780,11 @@
         "Quantités limitées",
         "À saisir vite"
       ],
+      "texts": {
+        "products": "À quoi ressemble un One Shot",
+        "ctaTitle": "Un lot à trouver pour vos magasins ?",
+        "others": "Tous nos rayons"
+      },
       "metaTitle": "Opportunités One Shot pour les enseignes",
       "metaDescription": "Lots ponctuels en quantités limitées, à saisir vite : recevez les opportunités One Shot de BSA par e-mail dès qu'elles sont disponibles."
     }

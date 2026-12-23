@@ -2,7 +2,8 @@
    Premier écran de l'accueil (partie B1 + photos de la session 2 bis) : Sourcing | Entreprises.
    - Desktop (≥ 1024 px) : deux panneaux de 50 % (toujours) ; photo en object-fit: cover sous le texte ;
      hauteur : voir plus bas (au moins 100svh moins l'en-tête, plus si la photo l'exige).
-   - Sous 1024 px : panneaux empilés ; la photo (4:5, entière) porte le sur-titre et le titre,
+   - Sous 768 px (session 14) : deux blocs photo qui sont chacun un seul lien (fin du fichier).
+   - De 768 à 1023 px : panneaux empilés ; la photo (4:5, entière) porte le sur-titre et le titre,
      le reste du texte suit sur le fond uni du panneau.
    - Survol (desktop) : zoom de la photo à 1,04 (600 ms) ; voile noir de 15 % sur l'autre panneau (300 ms).
    ========================================================================== */
@@ -51,6 +52,11 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 300ms var(--ease-bsa);
+}
+
+/* Bloc-lien du mobile : absent à partir de 768 px */
+.tile {
+  display: none;
 }
 
 .content {
@@ -258,5 +264,77 @@
   }
   .panels:has(.panel:hover) .panel:not(:hover) .dim {
     opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile (< 768 px, session 14) : les deux univers dès l'ouverture. Hauteur totale = écran moins l'en-tête, la moitié
+   chacun (240 px au minimum), 8 px d'écart ; photo en fond sous le voile noir à 75 % du bloc Contact, texte blanc en bas.
+   -------------------------------------------------------------------------- */
+@media (max-width: 47.99rem) {
+  .panels {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(240px, 1fr));
+    gap: 8px;
+    min-height: calc(100svh - var(--header-total));
+    padding-inline: var(--gutter);
+  }
+
+  .panel,
+  .panel:not([data-photo]) {
+    min-height: 0;
+    border-radius: var(--radius-card);
+    background: var(--color-noir);
+  }
+
+  .media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  /* Le voile dégradé du desktop (haut noir ou blanc) laisse la place au voile uniforme du bloc-lien */
+  .media [data-image-slot] > span {
+    display: none;
+  }
+
+  .content {
+    display: none;
+  }
+
+  .tile {
+    position: relative;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 20px;
+    border-radius: inherit;
+    background: rgb(10 10 10 / 0.75);
+    color: var(--color-blanc);
+  }
+  .tile:focus-visible {
+    outline-color: var(--color-blanc);
+    outline-offset: -4px;
+  }
+  .panel {
+    transition: opacity 200ms var(--ease-bsa);
+  }
+  .panel:has(.tile:active) {
+    opacity: 0.92;
+  }
+
+  .tileRow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .tileTitle {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-wrap: balance;
   }
 }

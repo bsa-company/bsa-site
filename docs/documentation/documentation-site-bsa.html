@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.0, 20 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.1, 23 décembre 2026.">
 <style>
 
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal;
@@ -60,7 +60,7 @@
     padding-bottom: 6mm;
   }
   @bottom-left {
-    content: "Version 2.0 · 20 décembre 2026";
+    content: "Version 2.1 · 23 décembre 2026";
     font: 400 7.5pt/1 var(--texte);
     color: var(--gris-400);
     vertical-align: top;
@@ -655,8 +655,8 @@ hr {
     comptes, formulaires, procédures et dépannage.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>2.0</dd></div>
-    <div><dt>Date</dt><dd>20 décembre 2026</dd></div>
+    <div><dt>Version</dt><dd>2.1</dd></div>
+    <div><dt>Date</dt><dd>23 décembre 2026</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
     <div><dt>Dépôt</dt><dd>https://github.com/bsa-company/bsa-site</dd></div>
@@ -671,66 +671,66 @@ hr {
   <ol>
     <li class="toc-2"><a href="#lire-ce-document"><span class="toc-texte">Comment lire ce document</span><span class="toc-points"></span><span class="toc-page">4</span></a></li>
     <li class="toc-3"><a href="#conventions"><span class="toc-texte">Conventions</span><span class="toc-points"></span><span class="toc-page">4</span></a></li>
-    <li class="toc-2"><a href="#partie-1"><span class="toc-texte">1. Vue d'ensemble</span><span class="toc-points"></span><span class="toc-page">5</span></a></li>
-    <li class="toc-3"><a href="#a-quoi-sert-le-site"><span class="toc-texte">1.1 À quoi sert le site</span><span class="toc-points"></span><span class="toc-page">5</span></a></li>
-    <li class="toc-3"><a href="#deux-univers"><span class="toc-texte">1.2 Les deux univers</span><span class="toc-points"></span><span class="toc-page">5</span></a></li>
-    <li class="toc-3"><a href="#langues"><span class="toc-texte">1.3 Deux langues</span><span class="toc-points"></span><span class="toc-page">6</span></a></li>
-    <li class="toc-3"><a href="#plan-des-url"><span class="toc-texte">1.4 Plan complet des URL</span><span class="toc-points"></span><span class="toc-page">6</span></a></li>
-    <li class="toc-3"><a href="#schema-architecture"><span class="toc-texte">1.5 Schéma de l'architecture</span><span class="toc-points"></span><span class="toc-page">9</span></a></li>
-    <li class="toc-3"><a href="#etat-au-9-decembre"><span class="toc-texte">1.6 État au 20 décembre 2026</span><span class="toc-points"></span><span class="toc-page">10</span></a></li>
-    <li class="toc-2"><a href="#partie-2"><span class="toc-texte">2. Comptes et accès</span><span class="toc-points"></span><span class="toc-page">11</span></a></li>
-    <li class="toc-3"><a href="#tableau-des-comptes"><span class="toc-texte">2.1 Tableau des comptes</span><span class="toc-points"></span><span class="toc-page">11</span></a></li>
-    <li class="toc-3"><a href="#hors-perimetre"><span class="toc-texte">2.2 Hors du périmètre de ce document</span><span class="toc-points"></span><span class="toc-page">12</span></a></li>
-    <li class="toc-3"><a href="#donner-un-acces"><span class="toc-texte">2.3 Donner accès à une nouvelle personne</span><span class="toc-points"></span><span class="toc-page">12</span></a></li>
-    <li class="toc-2"><a href="#partie-3"><span class="toc-texte">3. Fonctionnement technique</span><span class="toc-points"></span><span class="toc-page">13</span></a></li>
-    <li class="toc-3"><a href="#pile-technique"><span class="toc-texte">3.1 Pile technique</span><span class="toc-points"></span><span class="toc-page">13</span></a></li>
-    <li class="toc-3"><a href="#arborescence-commentee"><span class="toc-texte">3.2 Arborescence commentée</span><span class="toc-points"></span><span class="toc-page">14</span></a></li>
-    <li class="toc-3"><a href="#rendu-deploiement"><span class="toc-texte">3.3 Rendu et déploiement</span><span class="toc-points"></span><span class="toc-page">14</span></a></li>
-    <li class="toc-3"><a href="#internationalisation"><span class="toc-texte">3.4 Internationalisation</span><span class="toc-points"></span><span class="toc-page">15</span></a></li>
-    <li class="toc-3"><a href="#design-system"><span class="toc-texte">3.5 Design system</span><span class="toc-points"></span><span class="toc-page">15</span></a></li>
-    <li class="toc-3"><a href="#images"><span class="toc-texte">3.6 Photos et images</span><span class="toc-points"></span><span class="toc-page">17</span></a></li>
-    <li class="toc-3"><a href="#configurateur"><span class="toc-texte">3.7 Configurateur « Votre logo partout »</span><span class="toc-points"></span><span class="toc-page">17</span></a></li>
-    <li class="toc-3"><a href="#bandeau-marques"><span class="toc-texte">3.8 Bandeau « Les marques que nous proposons »</span><span class="toc-points"></span><span class="toc-page">18</span></a></li>
-    <li class="toc-3"><a href="#carte-reseau"><span class="toc-texte">3.9 Carte « Un réseau international »</span><span class="toc-points"></span><span class="toc-page">19</span></a></li>
-    <li class="toc-3"><a href="#seo"><span class="toc-texte">3.10 Référencement (SEO)</span><span class="toc-points"></span><span class="toc-page">19</span></a></li>
-    <li class="toc-3"><a href="#variables-environnement"><span class="toc-texte">3.11 Variables d'environnement</span><span class="toc-points"></span><span class="toc-page">20</span></a></li>
-    <li class="toc-3"><a href="#mode-production"><span class="toc-texte">3.12 Mode production et « TODO-RAPHY »</span><span class="toc-points"></span><span class="toc-page">21</span></a></li>
-    <li class="toc-3"><a href="#statistiques"><span class="toc-texte">3.13 Statistiques</span><span class="toc-points"></span><span class="toc-page">21</span></a></li>
-    <li class="toc-3"><a href="#qualite-tests"><span class="toc-texte">3.14 Qualité et tests</span><span class="toc-points"></span><span class="toc-page">22</span></a></li>
-    <li class="toc-3"><a href="#partie-goodies"><span class="toc-texte">3.15 Partie goodies : phase 1 et phase 2</span><span class="toc-points"></span><span class="toc-page">22</span></a></li>
-    <li class="toc-2"><a href="#partie-4"><span class="toc-texte">4. Formulaires</span><span class="toc-points"></span><span class="toc-page">24</span></a></li>
-    <li class="toc-3"><a href="#trois-formulaires"><span class="toc-texte">4.1 Les formulaires</span><span class="toc-points"></span><span class="toc-page">24</span></a></li>
-    <li class="toc-3"><a href="#parcours-demande"><span class="toc-texte">4.2 Parcours complet d'une demande (phase 1)</span><span class="toc-points"></span><span class="toc-page">25</span></a></li>
-    <li class="toc-3"><a href="#google-sheet"><span class="toc-texte">4.3 Le Google Sheet « Demandes site BSA »</span><span class="toc-points"></span><span class="toc-page">26</span></a></li>
-    <li class="toc-3"><a href="#logos-drive"><span class="toc-texte">4.4 Enregistrement des logos dans Drive</span><span class="toc-points"></span><span class="toc-page">26</span></a></li>
-    <li class="toc-3"><a href="#mail-alerte"><span class="toc-texte">4.5 E-mail d'alerte</span><span class="toc-points"></span><span class="toc-page">27</span></a></li>
-    <li class="toc-3"><a href="#proprietes-script"><span class="toc-texte">4.6 Propriétés du script</span><span class="toc-points"></span><span class="toc-page">27</span></a></li>
-    <li class="toc-3"><a href="#anti-spam"><span class="toc-texte">4.7 Protections anti-spam et sécurité</span><span class="toc-points"></span><span class="toc-page">27</span></a></li>
-    <li class="toc-3"><a href="#mode-secours"><span class="toc-texte">4.8 Mode de secours</span><span class="toc-points"></span><span class="toc-page">28</span></a></li>
-    <li class="toc-3"><a href="#codes-reponse"><span class="toc-texte">4.9 Réponses de la route /api/formulaires</span><span class="toc-points"></span><span class="toc-page">28</span></a></li>
-    <li class="toc-3"><a href="#route-demande"><span class="toc-texte">4.10 Formulaire unique : route /api/demande</span><span class="toc-points"></span><span class="toc-page">29</span></a></li>
-    <li class="toc-2"><a href="#partie-5"><span class="toc-texte">5. Procédures pas à pas</span><span class="toc-points"></span><span class="toc-page">30</span></a></li>
-    <li class="toc-3"><a href="#proc-modifier-texte"><span class="toc-texte">5.1 Modifier un texte et le mettre en ligne</span><span class="toc-points"></span><span class="toc-page">30</span></a></li>
-    <li class="toc-3"><a href="#proc-image"><span class="toc-texte">5.2 Remplacer ou ajouter une photo</span><span class="toc-points"></span><span class="toc-page">31</span></a></li>
-    <li class="toc-3"><a href="#proc-verifier-deploiement"><span class="toc-texte">5.3 Vérifier le déploiement sur Vercel (et redéployer)</span><span class="toc-points"></span><span class="toc-page">31</span></a></li>
-    <li class="toc-3"><a href="#proc-rollback"><span class="toc-texte">5.4 Revenir à la version précédente (Instant Rollback)</span><span class="toc-points"></span><span class="toc-page">32</span></a></li>
-    <li class="toc-3"><a href="#proc-marque"><span class="toc-texte">5.5 Ajouter une marque au bandeau</span><span class="toc-points"></span><span class="toc-page">33</span></a></li>
-    <li class="toc-3"><a href="#proc-produit-configurateur"><span class="toc-texte">5.6 Ajouter un produit au configurateur</span><span class="toc-points"></span><span class="toc-page">34</span></a></li>
-    <li class="toc-3"><a href="#proc-destinataire"><span class="toc-texte">5.7 Ajouter un destinataire aux e-mails d'alerte</span><span class="toc-points"></span><span class="toc-page">35</span></a></li>
-    <li class="toc-3"><a href="#proc-secret"><span class="toc-texte">5.8 Changer le secret partagé</span><span class="toc-points"></span><span class="toc-page">35</span></a></li>
-    <li class="toc-3"><a href="#proc-todo"><span class="toc-texte">5.9 Remplir un « TODO-RAPHY »</span><span class="toc-points"></span><span class="toc-page">36</span></a></li>
-    <li class="toc-3"><a href="#proc-local"><span class="toc-texte">5.10 Lancer le site en local</span><span class="toc-points"></span><span class="toc-page">37</span></a></li>
-    <li class="toc-3"><a href="#proc-dns"><span class="toc-texte">5.11 DNS : valeurs, interdits, retour arrière</span><span class="toc-points"></span><span class="toc-page">38</span></a></li>
-    <li class="toc-3"><a href="#proc-plateforme"><span class="toc-texte">5.12 Brancher la plateforme d'Isaac (lot 2)</span><span class="toc-points"></span><span class="toc-page">39</span></a></li>
-    <li class="toc-3"><a href="#proc-script-google"><span class="toc-texte">5.13 Mettre à jour le script Google déjà en ligne</span><span class="toc-points"></span><span class="toc-page">40</span></a></li>
-    <li class="toc-3"><a href="#proc-reponses-raphael"><span class="toc-texte">5.14 Publier une réponse de Raphaël (partie goodies)</span><span class="toc-points"></span><span class="toc-page">41</span></a></li>
-    <li class="toc-2"><a href="#partie-6"><span class="toc-texte">6. Dépannage</span><span class="toc-points"></span><span class="toc-page">42</span></a></li>
-    <li class="toc-2"><a href="#partie-7"><span class="toc-texte">7. Passation et suivi</span><span class="toc-points"></span><span class="toc-page">45</span></a></li>
-    <li class="toc-3"><a href="#todo-restants"><span class="toc-texte">7.1 Informations à fournir (TODO-RAPHY restants)</span><span class="toc-points"></span><span class="toc-page">45</span></a></li>
-    <li class="toc-3"><a href="#securite"><span class="toc-texte">7.2 Tâches de sécurité</span><span class="toc-points"></span><span class="toc-page">47</span></a></li>
-    <li class="toc-3"><a href="#calendrier"><span class="toc-texte">7.3 Calendrier</span><span class="toc-points"></span><span class="toc-page">47</span></a></li>
-    <li class="toc-3"><a href="#controles-reguliers"><span class="toc-texte">7.4 Contrôles réguliers conseillés</span><span class="toc-points"></span><span class="toc-page">47</span></a></li>
-    <li class="toc-3"><a href="#points-attention"><span class="toc-texte">7.5 Points d'attention</span><span class="toc-points"></span><span class="toc-page">48</span></a></li>
+    <li class="toc-2"><a href="#partie-1"><span class="toc-texte">1. Vue d'ensemble</span><span class="toc-points"></span><span class="toc-page">6</span></a></li>
+    <li class="toc-3"><a href="#a-quoi-sert-le-site"><span class="toc-texte">1.1 À quoi sert le site</span><span class="toc-points"></span><span class="toc-page">6</span></a></li>
+    <li class="toc-3"><a href="#deux-univers"><span class="toc-texte">1.2 Les deux univers</span><span class="toc-points"></span><span class="toc-page">6</span></a></li>
+    <li class="toc-3"><a href="#langues"><span class="toc-texte">1.3 Deux langues</span><span class="toc-points"></span><span class="toc-page">7</span></a></li>
+    <li class="toc-3"><a href="#plan-des-url"><span class="toc-texte">1.4 Plan complet des URL</span><span class="toc-points"></span><span class="toc-page">7</span></a></li>
+    <li class="toc-3"><a href="#schema-architecture"><span class="toc-texte">1.5 Schéma de l'architecture</span><span class="toc-points"></span><span class="toc-page">10</span></a></li>
+    <li class="toc-3"><a href="#etat-au-9-decembre"><span class="toc-texte">1.6 État au 23 décembre 2026</span><span class="toc-points"></span><span class="toc-page">11</span></a></li>
+    <li class="toc-2"><a href="#partie-2"><span class="toc-texte">2. Comptes et accès</span><span class="toc-points"></span><span class="toc-page">12</span></a></li>
+    <li class="toc-3"><a href="#tableau-des-comptes"><span class="toc-texte">2.1 Tableau des comptes</span><span class="toc-points"></span><span class="toc-page">12</span></a></li>
+    <li class="toc-3"><a href="#hors-perimetre"><span class="toc-texte">2.2 Hors du périmètre de ce document</span><span class="toc-points"></span><span class="toc-page">13</span></a></li>
+    <li class="toc-3"><a href="#donner-un-acces"><span class="toc-texte">2.3 Donner accès à une nouvelle personne</span><span class="toc-points"></span><span class="toc-page">13</span></a></li>
+    <li class="toc-2"><a href="#partie-3"><span class="toc-texte">3. Fonctionnement technique</span><span class="toc-points"></span><span class="toc-page">14</span></a></li>
+    <li class="toc-3"><a href="#pile-technique"><span class="toc-texte">3.1 Pile technique</span><span class="toc-points"></span><span class="toc-page">14</span></a></li>
+    <li class="toc-3"><a href="#arborescence-commentee"><span class="toc-texte">3.2 Arborescence commentée</span><span class="toc-points"></span><span class="toc-page">15</span></a></li>
+    <li class="toc-3"><a href="#rendu-deploiement"><span class="toc-texte">3.3 Rendu et déploiement</span><span class="toc-points"></span><span class="toc-page">15</span></a></li>
+    <li class="toc-3"><a href="#internationalisation"><span class="toc-texte">3.4 Internationalisation</span><span class="toc-points"></span><span class="toc-page">16</span></a></li>
+    <li class="toc-3"><a href="#design-system"><span class="toc-texte">3.5 Design system</span><span class="toc-points"></span><span class="toc-page">16</span></a></li>
+    <li class="toc-3"><a href="#images"><span class="toc-texte">3.6 Photos et images</span><span class="toc-points"></span><span class="toc-page">18</span></a></li>
+    <li class="toc-3"><a href="#configurateur"><span class="toc-texte">3.7 Configurateur « Votre logo partout »</span><span class="toc-points"></span><span class="toc-page">18</span></a></li>
+    <li class="toc-3"><a href="#bandeau-marques"><span class="toc-texte">3.8 Bandeau « Les marques que nous proposons »</span><span class="toc-points"></span><span class="toc-page">19</span></a></li>
+    <li class="toc-3"><a href="#carte-reseau"><span class="toc-texte">3.9 Cartes « Un réseau international »</span><span class="toc-points"></span><span class="toc-page">20</span></a></li>
+    <li class="toc-3"><a href="#seo"><span class="toc-texte">3.10 Référencement (SEO)</span><span class="toc-points"></span><span class="toc-page">20</span></a></li>
+    <li class="toc-3"><a href="#variables-environnement"><span class="toc-texte">3.11 Variables d'environnement</span><span class="toc-points"></span><span class="toc-page">21</span></a></li>
+    <li class="toc-3"><a href="#mode-production"><span class="toc-texte">3.12 Mode production et « TODO-RAPHY »</span><span class="toc-points"></span><span class="toc-page">22</span></a></li>
+    <li class="toc-3"><a href="#statistiques"><span class="toc-texte">3.13 Statistiques</span><span class="toc-points"></span><span class="toc-page">23</span></a></li>
+    <li class="toc-3"><a href="#qualite-tests"><span class="toc-texte">3.14 Qualité et tests</span><span class="toc-points"></span><span class="toc-page">23</span></a></li>
+    <li class="toc-3"><a href="#partie-goodies"><span class="toc-texte">3.15 Partie goodies : phase 1 et phase 2</span><span class="toc-points"></span><span class="toc-page">24</span></a></li>
+    <li class="toc-2"><a href="#partie-4"><span class="toc-texte">4. Formulaires</span><span class="toc-points"></span><span class="toc-page">26</span></a></li>
+    <li class="toc-3"><a href="#trois-formulaires"><span class="toc-texte">4.1 Les formulaires</span><span class="toc-points"></span><span class="toc-page">26</span></a></li>
+    <li class="toc-3"><a href="#parcours-demande"><span class="toc-texte">4.2 Parcours complet d'une demande (phase 1)</span><span class="toc-points"></span><span class="toc-page">27</span></a></li>
+    <li class="toc-3"><a href="#google-sheet"><span class="toc-texte">4.3 Le Google Sheet « Demandes site BSA »</span><span class="toc-points"></span><span class="toc-page">28</span></a></li>
+    <li class="toc-3"><a href="#logos-drive"><span class="toc-texte">4.4 Enregistrement des logos dans Drive</span><span class="toc-points"></span><span class="toc-page">28</span></a></li>
+    <li class="toc-3"><a href="#mail-alerte"><span class="toc-texte">4.5 E-mail d'alerte</span><span class="toc-points"></span><span class="toc-page">29</span></a></li>
+    <li class="toc-3"><a href="#proprietes-script"><span class="toc-texte">4.6 Propriétés du script</span><span class="toc-points"></span><span class="toc-page">29</span></a></li>
+    <li class="toc-3"><a href="#anti-spam"><span class="toc-texte">4.7 Protections anti-spam et sécurité</span><span class="toc-points"></span><span class="toc-page">29</span></a></li>
+    <li class="toc-3"><a href="#mode-secours"><span class="toc-texte">4.8 Mode de secours</span><span class="toc-points"></span><span class="toc-page">30</span></a></li>
+    <li class="toc-3"><a href="#codes-reponse"><span class="toc-texte">4.9 Réponses de la route /api/formulaires</span><span class="toc-points"></span><span class="toc-page">30</span></a></li>
+    <li class="toc-3"><a href="#route-demande"><span class="toc-texte">4.10 Formulaire unique : route /api/demande</span><span class="toc-points"></span><span class="toc-page">31</span></a></li>
+    <li class="toc-2"><a href="#partie-5"><span class="toc-texte">5. Procédures pas à pas</span><span class="toc-points"></span><span class="toc-page">32</span></a></li>
+    <li class="toc-3"><a href="#proc-modifier-texte"><span class="toc-texte">5.1 Modifier un texte et le mettre en ligne</span><span class="toc-points"></span><span class="toc-page">32</span></a></li>
+    <li class="toc-3"><a href="#proc-image"><span class="toc-texte">5.2 Remplacer ou ajouter une photo</span><span class="toc-points"></span><span class="toc-page">33</span></a></li>
+    <li class="toc-3"><a href="#proc-verifier-deploiement"><span class="toc-texte">5.3 Vérifier le déploiement sur Vercel (et redéployer)</span><span class="toc-points"></span><span class="toc-page">33</span></a></li>
+    <li class="toc-3"><a href="#proc-rollback"><span class="toc-texte">5.4 Revenir à la version précédente (Instant Rollback)</span><span class="toc-points"></span><span class="toc-page">34</span></a></li>
+    <li class="toc-3"><a href="#proc-marque"><span class="toc-texte">5.5 Ajouter une marque au bandeau</span><span class="toc-points"></span><span class="toc-page">35</span></a></li>
+    <li class="toc-3"><a href="#proc-produit-configurateur"><span class="toc-texte">5.6 Ajouter un produit au configurateur</span><span class="toc-points"></span><span class="toc-page">36</span></a></li>
+    <li class="toc-3"><a href="#proc-destinataire"><span class="toc-texte">5.7 Ajouter un destinataire aux e-mails d'alerte</span><span class="toc-points"></span><span class="toc-page">37</span></a></li>
+    <li class="toc-3"><a href="#proc-secret"><span class="toc-texte">5.8 Changer le secret partagé</span><span class="toc-points"></span><span class="toc-page">37</span></a></li>
+    <li class="toc-3"><a href="#proc-todo"><span class="toc-texte">5.9 Remplir un « TODO-RAPHY »</span><span class="toc-points"></span><span class="toc-page">38</span></a></li>
+    <li class="toc-3"><a href="#proc-local"><span class="toc-texte">5.10 Lancer le site en local</span><span class="toc-points"></span><span class="toc-page">39</span></a></li>
+    <li class="toc-3"><a href="#proc-dns"><span class="toc-texte">5.11 DNS : valeurs, interdits, retour arrière</span><span class="toc-points"></span><span class="toc-page">40</span></a></li>
+    <li class="toc-3"><a href="#proc-plateforme"><span class="toc-texte">5.12 Brancher la plateforme d'Isaac (lot 2)</span><span class="toc-points"></span><span class="toc-page">41</span></a></li>
+    <li class="toc-3"><a href="#proc-script-google"><span class="toc-texte">5.13 Mettre à jour le script Google déjà en ligne</span><span class="toc-points"></span><span class="toc-page">42</span></a></li>
+    <li class="toc-3"><a href="#proc-reponses-raphael"><span class="toc-texte">5.14 Publier une réponse de Raphaël (partie goodies)</span><span class="toc-points"></span><span class="toc-page">43</span></a></li>
+    <li class="toc-2"><a href="#partie-6"><span class="toc-texte">6. Dépannage</span><span class="toc-points"></span><span class="toc-page">44</span></a></li>
+    <li class="toc-2"><a href="#partie-7"><span class="toc-texte">7. Passation et suivi</span><span class="toc-points"></span><span class="toc-page">47</span></a></li>
+    <li class="toc-3"><a href="#todo-restants"><span class="toc-texte">7.1 Informations à fournir (TODO-RAPHY restants)</span><span class="toc-points"></span><span class="toc-page">47</span></a></li>
+    <li class="toc-3"><a href="#securite"><span class="toc-texte">7.2 Tâches de sécurité</span><span class="toc-points"></span><span class="toc-page">49</span></a></li>
+    <li class="toc-3"><a href="#calendrier"><span class="toc-texte">7.3 Calendrier</span><span class="toc-points"></span><span class="toc-page">49</span></a></li>
+    <li class="toc-3"><a href="#controles-reguliers"><span class="toc-texte">7.4 Contrôles réguliers conseillés</span><span class="toc-points"></span><span class="toc-page">49</span></a></li>
+    <li class="toc-3"><a href="#points-attention"><span class="toc-texte">7.5 Points d'attention</span><span class="toc-points"></span><span class="toc-page">50</span></a></li>
   </ol>
 </nav>
 
@@ -759,8 +759,9 @@ hr {
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 20 décembre 2026 (version 2.0 : logo violet, réseau de 23 pays, partie
-    goodies et formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
+    <p>Ce PDF est une photographie du projet au 23 décembre 2026 (version 2.1 : fenêtre « Vous êtes… », accueil
+    mobile en deux blocs, deux cartes du réseau ; version 2.0, 20 décembre 2026 : logo violet, partie goodies et
+    formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
     et 1.1 : 18 décembre 2026 ; version 1.0 : 9 décembre 2026). La référence vivante est le fichier
     <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
     (design system, conventions de code, historique des sessions). En cas de différence, <code>CLAUDE.md</code> fait
@@ -808,7 +809,7 @@ hr {
         <td><strong>Sourcing</strong><br><span class="petit">activité historique</span></td>
         <td>Sourcing BtoB pour la grande distribution : BSA trouve des produits compétitifs et développe des produits
         à marque de distributeur (MDD) en épicerie et en DPH (droguerie, parfumerie, hygiène), grâce à un réseau
-        d'usines partenaires. Opportunités « One Shot ». 10 rayons : Épicerie salée, Épicerie sucrée, Boissons,
+        d'usines partenaires. Opportunités « One Shot ». 8 rayons, MDD et One Shot : Épicerie salée, Épicerie sucrée, Boissons,
         Apéritif, Café et thé, Hygiène, Beauté, Entretien, MDD, One Shot.</td>
         <td>Acheteurs des enseignes de la grande distribution (GMS).</td>
       </tr>
@@ -833,7 +834,7 @@ hr {
   <div class="encadre">
     <span class="encadre-titre">Chiffres autorisés</span>
     <p>Le site n'affiche que des chiffres validés par la direction : 20+ ans d'expérience, des centaines d'usines
-    partenaires, des dizaines de pays dans notre réseau dont 23 sur la carte (France, Espagne, Portugal, Italie,
+    partenaires, 23 pays dans notre réseau (nombre calculé depuis la carte, voir 3.9 : France, Espagne, Portugal, Italie,
     Allemagne, Belgique, Pays-Bas, Royaume-Uni, Suisse, Autriche, Danemark, Pologne, Lituanie, Hongrie, Croatie, Grèce,
     Maroc, Tunisie, Chine, Vietnam, Thaïlande, Corée du Sud, Japon), des centaines d'enseignes et de clients servis,
     devis sous 48&nbsp;h ; pour l'univers Entreprises : des dizaines de produits personnalisables, des
@@ -1053,7 +1054,7 @@ hr {
     en ligne.</li>
   </ul>
 
-  <h3 id="etat-au-9-decembre">1.6 État au 20 décembre 2026</h3>
+  <h3 id="etat-au-9-decembre">1.6 État au 23 décembre 2026</h3>
   <table>
     <thead><tr><th class="col-35">Élément</th><th>État</th></tr></thead>
     <tbody>
@@ -1062,7 +1063,7 @@ hr {
       client, guides, formulaire unique.</td></tr>
       <tr><td>Plateforme BSA (lot 2)</td><td>Code écrit et testé avec une fausse plateforme locale, <strong>éteint en
       production</strong> : aucune variable <code>BSA_*</code> sur Vercel (phase 1). Branchement : procédure 5.12.</td></tr>
-      <tr><td>Logo et réseau</td><td>Logo violet plein #4324A0 sur fond clair ; carte du réseau à 23 pays.</td></tr>
+      <tr><td>Logo et réseau</td><td>Logo violet plein #4324A0 sur fond clair ; deux cartes du réseau, 23 pays.</td></tr>
       <tr><td>Adresse officielle</td><td>https://www.bsa-company.com, en ligne depuis le 9 décembre 2026 ;
       bsa-company.com redirige (308) vers www.</td></tr>
       <tr><td>Formulaires → Google Sheet</td><td>En service depuis le 4 décembre 2026, testés en réel (lignes
@@ -1373,6 +1374,16 @@ hr {
     <li><strong>Boutons</strong> (<code>components/ui/button.tsx</code>) : 52 px de haut en mobile, 48 px en desktop ;
     variantes <code>principal</code>, <code>secondaire</code>, <code>principalSombre</code>,
     <code>secondaireSombre</code>.</li>
+    <li><strong>Boutons « Demander un devis »</strong> : sur l'accueil (en-tête, bloc Contact, barre du bas) et sur les
+    pages légales (en-tête), ils ouvrent la <strong>fenêtre « Vous êtes… »</strong>
+    (<code>components/layout/quote-chooser.tsx</code>, textes <code>quoteChooser</code>) : « Un magasin ou une enseigne »
+    mène au formulaire de <code>/sourcing</code>, « Une entreprise » à celui de <code>/entreprises</code>. Ailleurs, ils
+    mènent directement au formulaire de l'univers.</li>
+    <li><strong>Accueil sous 768 px</strong> : deux blocs photo visibles ensemble dès l'ouverture, chacun un seul lien vers
+    son univers (<code>components/home/hero-split.tsx</code>, titres courts <code>hero.*.short</code>).</li>
+    <li><strong>Barre du bas et bulle WhatsApp sous 768 px</strong> : la barre de devis apparaît après le premier écran
+    (accueil compris). La bulle n'existe que sur les pages sans barre (pages légales, page introuvable) ; elle s'efface au
+    premier écran et dès qu'elle couvrirait un bouton ou un lien.</li>
     <li><strong>Ambiances</strong> : chaque section déclare <code>data-theme="clair | gris | blanc | sombre"</code>.</li>
     <li><strong>Photos</strong> : un emplacement sans fichier affiche un fond uni avec grain et icône, jamais de texte
     « photo à venir » (<code>components/visuals/media.tsx</code>).</li>
@@ -1464,30 +1475,26 @@ hr {
     Les pages rayons affichent les marques de leur rayon.</li>
   </ul>
 
-  <h3 id="carte-reseau">3.9 Carte « Un réseau international »</h3>
+  <h3 id="carte-reseau">3.9 Cartes « Un réseau international »</h3>
   <ul>
     <li>Même section sur l'accueil (sous « Le groupe ») et sur <code>/sourcing</code>
     (<code>components/sourcing/network-section.tsx</code>, ancre <code>#reseau</code>) : sur-titre « Notre réseau »,
-    titre « Un réseau international. », texte validé, puis la carte de l'Europe et du Maghreb au Japon sur toute la
-    largeur du conteneur, puis la liste numérotée des <strong>23 pays</strong> (décembre 2026 ; 11 auparavant). Les
-    23 pays en noir, les autres en gris clair ; le Maroc est dessiné sans le Sahara occidental.</li>
-    <li><strong>Plus de pastilles de noms</strong> : à toutes les tailles, chaque pays porte un repère numéroté (cercle
-    noir, contour blanc, chiffre blanc) de 22 px dès 1024 px, 20 px de 768 à 1023 px, 18 px en dessous ; centré sur le
-    pays, ou décalé dans une zone libre et relié au pays par un trait de 1 px et un point, quand le pays est trop
-    petit. La liste reprend les numéros : 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous. Le survol à la
-    souris et le toucher relient la carte et la liste.</li>
-    <li>Générée par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projection Natural Earth 1
-    centrée sur 64° E, longitude −19° à 147°, latitude 4,5° à 70°) : tracés dans
-    <code>public/images/carte-reseau.svg</code> (67 Ko, 24 Ko compressé). Les positions des repères sont calculées par
-    <code>scripts/place-network-labels.mjs</code> (Chromium, environ 5 minutes, résultat reproductible) pour trois
-    plages de largeur, et rangées dans <code>scripts/generate-network-map.mjs</code>. Contrôle au pixel près (aucun
-    repère qui se chevauche ou sort de la carte, aucun trait croisé, de 320 à 1920 px, FR et EN) :
-    <code>tests/e2e/carte-reseau.mjs</code>. À 320 px, quelques traits passent sur un pays voisin du réseau, sans
-    gêner la lecture.</li>
-    <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation (les pays passent au noir
-    l'un après l'autre) et le survol croisé carte / liste. Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
-    <li>Changer la liste des pays impose de régénérer la carte, de recalculer les repères et de modifier les textes
-    FR / EN : seulement avec une validation écrite de la direction.</li>
+    titre « Un réseau international. », texte validé, puis <strong>deux cartes zoomées</strong>, chacune à sa propre
+    échelle, « Europe et Maghreb » (18 pays) et « Asie » (5 pays), puis la liste des 23 pays. Côte à côte dès 768 px,
+    l'une sous l'autre en dessous. Les pays du réseau en noir, les autres en gris clair ; le Maroc est dessiné sans le
+    Sahara occidental.</li>
+    <li>Aucun nom ni numéro écrit en permanence : au survol ou au toucher d'un pays (carte ou liste), une pastille noire
+    affiche son nom. Liste sur 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous.</li>
+    <li>Générées par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projections coniques
+    conformes) : tracés dans <code>public/images/carte-reseau.svg</code> (34 Ko compressé), cadres et points d'ancrage
+    dans <code>components/visuals/network-map-data.ts</code>. Contrôle : <code>tests/e2e/carte-reseau.mjs</code>.</li>
+    <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation, le survol et la pastille.
+    Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
+    <li><strong>« 23 pays » est calculé</strong> : le chiffre clé, le texte de la section, la FAQ de l'accueil et le texte
+    alternatif des cartes prennent la longueur de la liste des pays (<code>MAP_NETWORK</code>) à la place du repère
+    <code>{countries}</code> des fichiers <code>messages/</code>. Ne jamais y écrire le nombre en dur.</li>
+    <li>Changer la liste des pays impose de régénérer les cartes et d'ajouter le nom du pays en FR et en EN : seulement
+    avec une validation écrite de la direction.</li>
   </ul>
 
   <h3 id="seo">3.10 Référencement (SEO)</h3>
@@ -1616,7 +1623,10 @@ npx next typegen                  <span class="c"># après l'ajout d'une route :
       canonique et hreflang de chaque page FR et EN, liens sans redirection, choix de langue, menu et pied de page,
       FAQ affichée = JSON-LD, mots interdits, sitemap, noindex (800 contrôles en phase 1, 812 avec
       <code>MOCK=1</code>).</td></tr>
-      <tr><td><code>carte-reseau.mjs</code></td><td>Carte des 23 pays, 4 pages × 13 largeurs (60 contrôles).</td></tr>
+      <tr><td><code>carte-reseau.mjs</code></td><td>Carte des 23 pays, 4 pages × 13 largeurs (63 contrôles).</td></tr>
+      <tr><td><code>session-14.mjs</code></td><td>Fenêtre « Vous êtes… » (souris, clavier, toucher WebKit « iPhone 15 »),
+      accueil mobile en deux blocs, bulle WhatsApp et barre du bas, titres des pages, textes MDD, One Shot et « 23 pays »
+      (1 383 contrôles, aucun envoi).</td></tr>
       <tr><td><code>controle-textes.mjs</code></td><td>Toutes les URL du sitemap : textes interdits, « Chine » seulement
       dans la section réseau, icônes et logo servis.</td></tr>
       <tr><td><code>logo-violet.mjs</code>, <code>marge-logo.mjs</code></td><td>Couleur rendue du logo (#4324A0), netteté

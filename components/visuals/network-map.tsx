@@ -81,7 +81,7 @@ export async function NetworkMaps({ className }: { className?: string }) {
           key={frame.key}
           frame={frame}
           label={t(`maps.${frame.key}.label`)}
-          alt={t(`maps.${frame.key}.alt`)}
+          alt={t(`maps.${frame.key}.alt`, { countries: frame.countries.length })}
           offset={NETWORK_MAPS.slice(0, index).reduce((sum, previous) => sum + previous.countries.length, 0)}
         />
       ))}

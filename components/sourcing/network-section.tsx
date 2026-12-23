@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { SectionHead } from "@/components/ui/section-head";
 import { NetworkCountryList, NetworkMaps } from "@/components/visuals/network-map";
+import { MAP_NETWORK } from "@/components/visuals/network-map-data";
 import { NetworkMapScope } from "@/components/visuals/network-map-scope";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +22,7 @@ export async function NetworkSection({ className }: { className?: string }) {
         <div className="max-w-[720px]">
           <SectionHead id="reseau-titre" eyebrow={t("eyebrow")} title={t("title")} />
           <div data-reveal>
-            <p className="mt-5 type-lead text-gris-600">{t("text")}</p>
+            <p className="mt-5 type-lead text-gris-600">{t("text", { countries: MAP_NETWORK.length })}</p>
           </div>
         </div>
         <NetworkMaps className="mt-6 md:mt-8" />

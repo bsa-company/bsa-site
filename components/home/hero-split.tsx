@@ -17,6 +17,8 @@ import styles from "./hero-split.module.css";
  * - Fonds unis (noir / gris 100) dessous, en secours.
  * Survol (desktop) : la photo du panneau survolé zoome à 1,04 (600 ms), l'autre panneau reçoit un voile
  * noir supplémentaire de 15 % (300 ms). Les panneaux gardent toujours 50 % de largeur.
+ * Sous 768 px (session 14) : deux blocs photo l'un sous l'autre, visibles ensemble sans défiler ; tout le bloc est un seul
+ * lien (`.tile`, titre court) et le contenu desktop est masqué.
  */
 export async function HeroSplit() {
   const t = await getTranslations();
@@ -45,7 +47,7 @@ export async function HeroSplit() {
   ];
 
   return (
-    <section aria-labelledby="hero-titre">
+    <section id="premier-ecran" aria-labelledby="hero-titre">
       <h1 id="hero-titre" className="sr-only">
         {t("hero.title")}
       </h1>
@@ -81,6 +83,14 @@ export async function HeroSplit() {
                   <span aria-hidden="true" className={styles.dim} />
                 </div>
               )}
+
+              <Link href={panel.href} className={styles.tile}>
+                <span className="eyebrow text-white">{t(`hero.${panel.key}.eyebrow`)}</span>
+                <span className={styles.tileRow}>
+                  <span className={styles.tileTitle}>{t(`hero.${panel.key}.short`)}</span>
+                  <ArrowRight aria-hidden="true" className="size-6 shrink-0" />
+                </span>
+              </Link>
 
               <div className={styles.content}>
                 <div className={styles.head}>

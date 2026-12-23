@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Accordion } from "@/components/ui/accordion";
 import { SectionHead } from "@/components/ui/section-head";
+import { MAP_NETWORK } from "@/components/visuals/network-map-data";
 import { conditionMet } from "@/lib/goodies/conditions";
 import { jsonLd } from "@/lib/seo";
 import { isProductionSite, isTodo, phoneDisplay, site } from "@/lib/site";
@@ -69,7 +70,11 @@ export async function FaqSection({
 }) {
   const t = await getTranslations();
   const locale = await getLocale();
-  const fill = (text: string) => text.replace("{phone}", phoneDisplay(locale)).replace("{email}", site.email);
+  const fill = (text: string) =>
+    text
+      .replace("{phone}", phoneDisplay(locale))
+      .replace("{email}", site.email)
+      .replace("{countries}", String(MAP_NETWORK.length));
   // Clés dynamiques (namespaces de FAQ) : les messages sont lus tels quels.
   const raw = t.raw((itemsKey ?? `${namespace}.items`) as "faq.items") as FaqItem[];
   const all = raw.filter((item) => conditionMet(item.si)).map((item) => ({ ...item, a: fill(item.a) }));

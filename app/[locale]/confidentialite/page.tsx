@@ -69,7 +69,10 @@ export default async function PrivacyPage() {
   return (
     <section data-theme="clair" className="section-y">
       <div className="container-bsa">
-        <SectionHead as="h1" title={t("title")} lead={t("intro")} />
+        {/* Bloc du haut : la bulle WhatsApp reste masquée tant qu'il est visible (mobile). */}
+        <div id="premier-ecran">
+          <SectionHead as="h1" title={t("title")} lead={t("intro")} />
+        </div>
         <div className="mt-(--head-gap) grid max-w-3xl gap-10 border-t border-gris-200 pt-10">
           {sections.map((section) => (
             <div key={section.title}>

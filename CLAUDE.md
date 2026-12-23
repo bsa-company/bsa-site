@@ -28,20 +28,21 @@ catalogue de la plateforme n'a pas de chiffre validé).
 
 ### Chiffres validés (les SEULS autorisés)
 
-- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **des dizaines de pays dans notre réseau, dont
-  23 sur la carte (session 12, décision de Raphy), dans cet ordre : France, Espagne, Portugal, Italie, Allemagne,
+- Sourcing : 20+ ans d'expérience · des centaines d'usines partenaires · **23 pays dans notre réseau (session 14 : « 23 pays »
+  partout à la place de « des dizaines de pays » ; nombre CALCULÉ, `MAP_NETWORK.length`, repère `{countries}` des
+  messages, jamais écrit en dur), dans cet ordre : France, Espagne, Portugal, Italie, Allemagne,
   Belgique, Pays-Bas, Royaume-Uni, Suisse, Autriche, Danemark, Pologne, Lituanie, Hongrie, Croatie, Grèce, Maroc,
   Tunisie, Chine, Vietnam, Thaïlande, Corée du Sud, Japon** (11 en session 9) · des centaines d'enseignes et de clients
   servis · devis sous 48 h.
-  Libellé du chiffre clé : « de pays dans notre réseau » (EN « of countries in our network »).
+  Libellé du chiffre clé : « 23 » + « pays dans notre réseau » (EN « countries in our network »).
 - **BSA ne produit pas** (décision de Raphy, session 9) : BSA achète à des fournisseurs qui produisent dans ces pays.
   Jamais « nous produisons », « où nous produisons », « nos pays de production », « fabriquons », « notre production »
   (EN « we produce », « where we produce », « our factories ») ; « nos usines » s'écrit **« nos usines partenaires »**
   (EN « our partner factories »). Montrer la puissance internationale de BSA sans rien qui la minimise : jamais
   « intermédiaire », « négoce », « revendeur », « nous achetons » dans les textes du Sourcing ou du réseau.
   Texte de la section réseau (au caractère près) : « Un réseau international. » / « Des fournisseurs partenaires dans
-  des dizaines de pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix. » (EN « An
-  international network. » / « Partner suppliers in dozens of countries, from France to China, to find the best
+  23 pays, de la France à la Chine, pour trouver le meilleur produit au meilleur prix. » (EN « An
+  international network. » / « Partner suppliers in 23 countries, from France to China, to find the best
   product at the best price. »). Session 10 (décisions de BSA) : « Un réseau international d'usines partenaires »
   (EN « An international network of partner factories ») à la place de « Production en France et dans toute
   l'Europe » ; « en France et à l'international » (EN « in France and internationally ») à la place de « en France et
@@ -50,8 +51,8 @@ catalogue de la plateforme n'a pas de chiffre validé).
   dont… les Pays-Bas, la Pologne et la Lituanie » (ni Chine ni Vietnam). On garde « Un réseau d'usines qui produit
   pour vous » et les textes et étapes MDD (c'est l'usine qui produit). Interdits : « Production en France »,
   « dans toute l'Europe », « across Europe » (`tests/e2e/controle-textes.mjs`), sauf la réponse de FAQ de la
-  session 12 : « Où sont fabriqués les produits ? » → FR « Des dizaines de pays en Europe, au Maghreb et en Asie.
-  Retrouvez les principaux sur la carte de notre réseau. » / EN « Dozens of countries across Europe, North Africa and
+  session 12 : « Où sont fabriqués les produits ? » → FR « 23 pays en Europe, au Maghreb et en Asie.
+  Retrouvez les principaux sur la carte de notre réseau. » / EN « 23 countries across Europe, North Africa and
   Asia. See the main ones on our network map. » (« la carte de notre réseau » = lien vers `#reseau`). Elle n'existe que
   dans la FAQ de l'accueil (celle de /sourcing n'a pas cette question ; l'accueil n'a pas de JSON-LD FAQPage).
 - **« Chine » et « Vietnam » n'apparaissent QUE dans la carte et la liste du réseau** (section « Un réseau
@@ -292,7 +293,7 @@ positionné par rapport au bloc fixe : l'`overflow: hidden` de la 2e ligne ne le
 souligné (2 px, noir). Mobile : en-tête 60 px (menu, logo, bouton devis compact) ; menu plein écran en accordéon,
 sélecteur [Sourcing | Entreprises] et FR/EN en haut, téléphone et « Demander un devis » en bas.
 « Demander un devis » mène au formulaire de `/sourcing` dans l'univers Sourcing (rayon pré-sélectionné sur une page
-rayon), au bloc contact de l'accueil ailleurs. Session 12 : sur toutes les pages goodies (goodies, catalogue, familles,
+rayon), ailleurs (accueil et pages légales) il ouvre la fenêtre « Vous êtes… » (session 14, § 10 quaterdecies). Session 12 : sur toutes les pages goodies (goodies, catalogue, familles,
 fiches, Ma sélection, sur mesure, occasions, catalogue à vos couleurs, configurateur, guides),
 `/entreprises?pole=logo#devis` (`isGoodiesPath()`, `lib/goodies/menu.ts`) ; les guides font partie de l'univers
 Entreprises. « Ma sélection ({n}) » (à partir d'un objet, rendu dans le navigateur) puis « Espace client » (si
@@ -318,7 +319,9 @@ pas de gadget. `prefers-reduced-motion` : aucun déplacement, bandeau des marque
 
 Zones tactiles ≥ 44 × 44 px (vérifié par script sur les 3 types de page). Barre fixe de devis
 (`components/sourcing/mobile-quote-bar.tsx`, 64 px, fond blanc, bordure haute gris 200), visible après le premier écran
-(`#premier-ecran`) ; elle masque alors la bulle WhatsApp (`html[data-quote-bar]`) et la page réserve 64 px en bas :
+(`#premier-ecran`) ; la page réserve 64 px (+ zone de sécurité) en bas ; la bulle WhatsApp
+n'apparaît jamais sur ces pages en mobile (session 14, `html[data-quote-bar-page]`) :
+- accueil (session 14, `chooser`) : « Demander un devis » (fenêtre « Vous êtes… ») + WhatsApp ;
 - `/sourcing` et pages rayons : « Demander un devis » (formulaire Sourcing, rayon pré-sélectionné) + WhatsApp ;
 - `/entreprises` et pages pôles : « Demander un devis » (`/entreprises#devis`, pôle pré-coché) + bouton carré vers le
   configurateur (`/entreprises` et page Personnalisation) + WhatsApp ;
@@ -346,7 +349,9 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   la photo l'exige** (le mur clair n'occupe que 45 % de la photo Entreprises) : formule dans `hero-split.module.css`
   (titre de 2 lignes en FR, 3 en EN) — environ 760 px à 1024, 877 px à 1440, 1044 px à 1920. L'encadré coché du
   panneau Entreprises est masqué en desktop (il couvrirait le téléphone et le tapis de souris) ; celui du panneau
-  Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 1024 px** : panneaux empilés ; la photo 4:5
+  Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 768 px (session 14)** : deux blocs photo l'un
+  sous l'autre, hauteur totale 100svh moins l'en-tête, 8 px d'écart, chacun un seul lien (titre court `hero.*.short`,
+  voile noir 75 %). **De 768 à 1023 px** : panneaux empilés ; la photo 4:5
   entière porte le sur-titre et le titre, le reste suit sur le fond uni.
 - **Premiers écrans /sourcing et /entreprises** (`ArtDirectedMedia`, `<picture>`) : photo 16:9 à partir de 1024 px
   (/entreprises : **1280 px** — de 1024 à 1279 px, le chapeau chevauche la pochette et le titre touche la doudoune,
@@ -455,6 +460,7 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 | `components/visuals/art-directed-media.tsx` | Photo de premier écran 16:9 / 4:5 (`<picture>`, préchargement par requête média) |
 | `components/visuals/network-map.tsx` (+ `network-map-scope.tsx`, `network-map-data.ts`, `public/images/carte-reseau.svg`) | Deux cartes « Un réseau international » (Europe et Maghreb, Asie), pastilles et liste des 23 pays (A11) |
 | `components/brands/*` | Bandeau des marques, logo d'une marque en couleurs (règle C) |
+| `components/layout/quote-chooser.tsx` | Fenêtre « Vous êtes… » (`QuoteChooser`, dans le layout) et `QuoteChooserButton` qui l'ouvre (session 14) |
 | `components/layout/logo.tsx` | Logo BSA Company, noir ou blanc, petite taille (§ 3, Logo) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
@@ -1037,8 +1043,27 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
 - **Lighthouse 13.9** (CLI, mobile, www.bsa-company.com, 2 passages avant et après le déploiement) : accueil 91–99 →
   **99–100**, /sourcing 99–100 → **100** ; accessibilité, bonnes pratiques, SEO 100 ; CLS 0 ; LCP 1,3 à 2,0 s. Tracés
   des deux cartes : 34 Ko compressés (24 Ko pour la carte unique), chargés hors du premier écran.
-- **Documentation PDF** : la partie 3.9 (carte, `place-network-labels.mjs`) décrit encore la carte de la session 12 ;
-  à régénérer à la prochaine mise à jour de la documentation.
+- **Documentation PDF** : la partie 3.9 (carte, `place-network-labels.mjs`) décrivait encore la carte de la session 12 ;
+  corrigé en session 14 (version 2.1).
+
+## 10 quaterdecies. Session 14 (23 décembre 2026) — 9 corrections après l'audit
+
+- **Fenêtre « Vous êtes… »** (`components/layout/quote-chooser.tsx`, textes `quoteChooser`) : « Demander un devis » de
+  l'en-tête (et du menu mobile) sur l'accueil et les pages légales, du bloc Contact et de la barre du bas de l'accueil.
+  Deux cartes → `/sourcing#devis` et `/entreprises#devis`. Page introuvable : lien vers `/#contact`, inchangé. Le
+  `mailto:` du bloc Contact est supprimé (`mailtoHref` aussi) ; l'adresse y reste en texte.
+- **Accueil sous 768 px** : deux blocs photo dès l'ouverture (`hero-split`) ; dès 768 px, rien n'a changé (pixels
+  identiques à 768, 1024 et 1440 px, hors « 23 pays »).
+- **Bulle WhatsApp sous 768 px** (`whatsapp-button.tsx`) : masquée au premier écran (`#premier-ecran`, posé aussi sur le
+  haut des pages légales et la page introuvable), sur toutes les pages à barre de devis, et dès qu'elle couvrirait un
+  bouton ou un lien ; pied de page allongé de 72 px sur les pages sans barre. **Barre du bas** ajoutée à l'accueil.
+- **Textes** : menus « 8 rayons, MDD et One Shot » et « Nos solutions » ; textes propres aux pages MDD et One Shot
+  (`rayonPages.*.texts`, sinon `rayonPage`) ; « 23 pays » calculé ; titre de la confidentialité sans doublon.
+- **Contrôles** : `tests/e2e/session-14.mjs` (1 383 contrôles, dont le contraste des blocs mobiles : 9,29:1 au pire),
+  `demande.mjs` 49, `goodies.mjs` 800, `carte-reseau.mjs` 63, `controle-textes.mjs` 62 URL, sans écart. Comparaison au
+  pixel des 62 URL (390 et 1440 px) : hors pages concernées, seule la bulle WhatsApp mobile a disparu. Captures :
+  `docs/captures/session-14/`. Documentation PDF **2.1** (partie 3.9 à jour : deux cartes).
+- **Écart préexistant, non traité** : léger débordement horizontal de `/entreprises/sur-mesure` à 390 px (partie goodies).
 
 ## 11. Plan des prochaines sessions
 

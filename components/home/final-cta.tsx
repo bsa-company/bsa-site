@@ -1,12 +1,13 @@
 import { Phone, Truck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { QuoteChooserButton } from "@/components/layout/quote-chooser";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { Media } from "@/components/visuals/media";
 import { getMedia } from "@/lib/media";
 import { devisEntreprisesHref, devisHref } from "@/lib/rayons";
-import { mailtoHref, phoneDisplay, site, whatsappHref } from "@/lib/site";
+import { phoneDisplay, site, whatsappHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** Photo de fond du bloc (docs/images-a-generer.md, `cta-camion`). */
@@ -14,10 +15,9 @@ const CTA_IMAGE = "/images/commun/camion-gros-plan.webp";
 
 /**
  * Appel à l'action final : bloc noir arrondi (16 px), photo du camion BSA en fond sous un voile noir à 75 %.
- * - Accueil (`cta`) : le devis part par e-mail pré-rempli.
+ * - Accueil (`cta`) : le bouton de devis ouvre la fenêtre « Vous êtes… » (session 14).
  * - Sourcing (`sourcingPage.cta`) et Entreprises (`entreprisesPage.cta`) : le bouton mène au formulaire de devis
  *   de la page.
- * TODO (session « formulaires de devis + Supabase ») : remplacer les liens mailto restants.
  */
 export async function FinalCta({
   namespace = "cta",
@@ -61,9 +61,7 @@ export async function FinalCta({
                 {t("common.quote")}
               </Link>
             ) : (
-              <a href={mailtoHref(t("common.quoteSubject"))} className={buttonVariants({ variant: "principalSombre" })}>
-                {t("common.quote")}
-              </a>
+              <QuoteChooserButton className={buttonVariants({ variant: "principalSombre" })}>{t("common.quote")}</QuoteChooserButton>
             )}
             <a href={site.phone.href} className={buttonVariants({ variant: "secondaireSombre" })}>
               <Phone aria-hidden="true" />

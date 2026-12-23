@@ -22,8 +22,8 @@ import { join } from "node:path";
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIR = join(ROOT, "docs/documentation");
 /** Version et date du document : couverture, métadonnées ; le pied de page est dans style.css (@page). */
-const VERSION = "2.0";
-const DATE = "20 décembre 2026";
+const VERSION = "2.1";
+const DATE = "23 décembre 2026";
 const HTML_OUT = join(DIR, "documentation-site-bsa.html");
 const PDF_OUT = join(DIR, "Documentation site BSA.pdf");
 

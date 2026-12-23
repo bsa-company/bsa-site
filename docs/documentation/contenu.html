@@ -29,8 +29,9 @@
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 20 décembre 2026 (version 2.0 : logo violet, réseau de 23 pays, partie
-    goodies et formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
+    <p>Ce PDF est une photographie du projet au 23 décembre 2026 (version 2.1 : fenêtre « Vous êtes… », accueil
+    mobile en deux blocs, deux cartes du réseau ; version 2.0, 20 décembre 2026 : logo violet, partie goodies et
+    formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
     et 1.1 : 18 décembre 2026 ; version 1.0 : 9 décembre 2026). La référence vivante est le fichier
     <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
     (design system, conventions de code, historique des sessions). En cas de différence, <code>CLAUDE.md</code> fait
@@ -78,7 +79,7 @@
         <td><strong>Sourcing</strong><br><span class="petit">activité historique</span></td>
         <td>Sourcing BtoB pour la grande distribution : BSA trouve des produits compétitifs et développe des produits
         à marque de distributeur (MDD) en épicerie et en DPH (droguerie, parfumerie, hygiène), grâce à un réseau
-        d'usines partenaires. Opportunités « One Shot ». 10 rayons : Épicerie salée, Épicerie sucrée, Boissons,
+        d'usines partenaires. Opportunités « One Shot ». 8 rayons, MDD et One Shot : Épicerie salée, Épicerie sucrée, Boissons,
         Apéritif, Café et thé, Hygiène, Beauté, Entretien, MDD, One Shot.</td>
         <td>Acheteurs des enseignes de la grande distribution (GMS).</td>
       </tr>
@@ -103,7 +104,7 @@
   <div class="encadre">
     <span class="encadre-titre">Chiffres autorisés</span>
     <p>Le site n'affiche que des chiffres validés par la direction : 20+ ans d'expérience, des centaines d'usines
-    partenaires, des dizaines de pays dans notre réseau dont 23 sur la carte (France, Espagne, Portugal, Italie,
+    partenaires, 23 pays dans notre réseau (nombre calculé depuis la carte, voir 3.9 : France, Espagne, Portugal, Italie,
     Allemagne, Belgique, Pays-Bas, Royaume-Uni, Suisse, Autriche, Danemark, Pologne, Lituanie, Hongrie, Croatie, Grèce,
     Maroc, Tunisie, Chine, Vietnam, Thaïlande, Corée du Sud, Japon), des centaines d'enseignes et de clients servis,
     devis sous 48&nbsp;h ; pour l'univers Entreprises : des dizaines de produits personnalisables, des
@@ -323,7 +324,7 @@
     en ligne.</li>
   </ul>
 
-  <h3 id="etat-au-9-decembre">1.6 État au 20 décembre 2026</h3>
+  <h3 id="etat-au-9-decembre">1.6 État au 23 décembre 2026</h3>
   <table>
     <thead><tr><th class="col-35">Élément</th><th>État</th></tr></thead>
     <tbody>
@@ -332,7 +333,7 @@
       client, guides, formulaire unique.</td></tr>
       <tr><td>Plateforme BSA (lot 2)</td><td>Code écrit et testé avec une fausse plateforme locale, <strong>éteint en
       production</strong> : aucune variable <code>BSA_*</code> sur Vercel (phase 1). Branchement : procédure 5.12.</td></tr>
-      <tr><td>Logo et réseau</td><td>Logo violet plein #4324A0 sur fond clair ; carte du réseau à 23 pays.</td></tr>
+      <tr><td>Logo et réseau</td><td>Logo violet plein #4324A0 sur fond clair ; deux cartes du réseau, 23 pays.</td></tr>
       <tr><td>Adresse officielle</td><td>https://www.bsa-company.com, en ligne depuis le 9 décembre 2026 ;
       bsa-company.com redirige (308) vers www.</td></tr>
       <tr><td>Formulaires → Google Sheet</td><td>En service depuis le 4 décembre 2026, testés en réel (lignes
@@ -643,6 +644,16 @@
     <li><strong>Boutons</strong> (<code>components/ui/button.tsx</code>) : 52 px de haut en mobile, 48 px en desktop ;
     variantes <code>principal</code>, <code>secondaire</code>, <code>principalSombre</code>,
     <code>secondaireSombre</code>.</li>
+    <li><strong>Boutons « Demander un devis »</strong> : sur l'accueil (en-tête, bloc Contact, barre du bas) et sur les
+    pages légales (en-tête), ils ouvrent la <strong>fenêtre « Vous êtes… »</strong>
+    (<code>components/layout/quote-chooser.tsx</code>, textes <code>quoteChooser</code>) : « Un magasin ou une enseigne »
+    mène au formulaire de <code>/sourcing</code>, « Une entreprise » à celui de <code>/entreprises</code>. Ailleurs, ils
+    mènent directement au formulaire de l'univers.</li>
+    <li><strong>Accueil sous 768 px</strong> : deux blocs photo visibles ensemble dès l'ouverture, chacun un seul lien vers
+    son univers (<code>components/home/hero-split.tsx</code>, titres courts <code>hero.*.short</code>).</li>
+    <li><strong>Barre du bas et bulle WhatsApp sous 768 px</strong> : la barre de devis apparaît après le premier écran
+    (accueil compris). La bulle n'existe que sur les pages sans barre (pages légales, page introuvable) ; elle s'efface au
+    premier écran et dès qu'elle couvrirait un bouton ou un lien.</li>
     <li><strong>Ambiances</strong> : chaque section déclare <code>data-theme="clair | gris | blanc | sombre"</code>.</li>
     <li><strong>Photos</strong> : un emplacement sans fichier affiche un fond uni avec grain et icône, jamais de texte
     « photo à venir » (<code>components/visuals/media.tsx</code>).</li>
@@ -734,30 +745,26 @@
     Les pages rayons affichent les marques de leur rayon.</li>
   </ul>
 
-  <h3 id="carte-reseau">3.9 Carte « Un réseau international »</h3>
+  <h3 id="carte-reseau">3.9 Cartes « Un réseau international »</h3>
   <ul>
     <li>Même section sur l'accueil (sous « Le groupe ») et sur <code>/sourcing</code>
     (<code>components/sourcing/network-section.tsx</code>, ancre <code>#reseau</code>) : sur-titre « Notre réseau »,
-    titre « Un réseau international. », texte validé, puis la carte de l'Europe et du Maghreb au Japon sur toute la
-    largeur du conteneur, puis la liste numérotée des <strong>23 pays</strong> (décembre 2026 ; 11 auparavant). Les
-    23 pays en noir, les autres en gris clair ; le Maroc est dessiné sans le Sahara occidental.</li>
-    <li><strong>Plus de pastilles de noms</strong> : à toutes les tailles, chaque pays porte un repère numéroté (cercle
-    noir, contour blanc, chiffre blanc) de 22 px dès 1024 px, 20 px de 768 à 1023 px, 18 px en dessous ; centré sur le
-    pays, ou décalé dans une zone libre et relié au pays par un trait de 1 px et un point, quand le pays est trop
-    petit. La liste reprend les numéros : 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous. Le survol à la
-    souris et le toucher relient la carte et la liste.</li>
-    <li>Générée par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projection Natural Earth 1
-    centrée sur 64° E, longitude −19° à 147°, latitude 4,5° à 70°) : tracés dans
-    <code>public/images/carte-reseau.svg</code> (67 Ko, 24 Ko compressé). Les positions des repères sont calculées par
-    <code>scripts/place-network-labels.mjs</code> (Chromium, environ 5 minutes, résultat reproductible) pour trois
-    plages de largeur, et rangées dans <code>scripts/generate-network-map.mjs</code>. Contrôle au pixel près (aucun
-    repère qui se chevauche ou sort de la carte, aucun trait croisé, de 320 à 1920 px, FR et EN) :
-    <code>tests/e2e/carte-reseau.mjs</code>. À 320 px, quelques traits passent sur un pays voisin du réseau, sans
-    gêner la lecture.</li>
-    <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation (les pays passent au noir
-    l'un après l'autre) et le survol croisé carte / liste. Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
-    <li>Changer la liste des pays impose de régénérer la carte, de recalculer les repères et de modifier les textes
-    FR / EN : seulement avec une validation écrite de la direction.</li>
+    titre « Un réseau international. », texte validé, puis <strong>deux cartes zoomées</strong>, chacune à sa propre
+    échelle, « Europe et Maghreb » (18 pays) et « Asie » (5 pays), puis la liste des 23 pays. Côte à côte dès 768 px,
+    l'une sous l'autre en dessous. Les pays du réseau en noir, les autres en gris clair ; le Maroc est dessiné sans le
+    Sahara occidental.</li>
+    <li>Aucun nom ni numéro écrit en permanence : au survol ou au toucher d'un pays (carte ou liste), une pastille noire
+    affiche son nom. Liste sur 4 colonnes dès 1024 px, 3 de 768 à 1023 px, 2 en dessous.</li>
+    <li>Générées par <code>scripts/generate-network-map.mjs</code> (Natural Earth 1:50m, projections coniques
+    conformes) : tracés dans <code>public/images/carte-reseau.svg</code> (34 Ko compressé), cadres et points d'ancrage
+    dans <code>components/visuals/network-map-data.ts</code>. Contrôle : <code>tests/e2e/carte-reseau.mjs</code>.</li>
+    <li>Seul un petit composant client (<code>network-map-scope.tsx</code>) gère l'animation, le survol et la pastille.
+    Rien ne bouge avec <code>prefers-reduced-motion</code>.</li>
+    <li><strong>« 23 pays » est calculé</strong> : le chiffre clé, le texte de la section, la FAQ de l'accueil et le texte
+    alternatif des cartes prennent la longueur de la liste des pays (<code>MAP_NETWORK</code>) à la place du repère
+    <code>{countries}</code> des fichiers <code>messages/</code>. Ne jamais y écrire le nombre en dur.</li>
+    <li>Changer la liste des pays impose de régénérer les cartes et d'ajouter le nom du pays en FR et en EN : seulement
+    avec une validation écrite de la direction.</li>
   </ul>
 
   <h3 id="seo">3.10 Référencement (SEO)</h3>
@@ -886,7 +893,10 @@ npx next typegen                  <span class="c"># après l'ajout d'une route :
       canonique et hreflang de chaque page FR et EN, liens sans redirection, choix de langue, menu et pied de page,
       FAQ affichée = JSON-LD, mots interdits, sitemap, noindex (800 contrôles en phase 1, 812 avec
       <code>MOCK=1</code>).</td></tr>
-      <tr><td><code>carte-reseau.mjs</code></td><td>Carte des 23 pays, 4 pages × 13 largeurs (60 contrôles).</td></tr>
+      <tr><td><code>carte-reseau.mjs</code></td><td>Carte des 23 pays, 4 pages × 13 largeurs (63 contrôles).</td></tr>
+      <tr><td><code>session-14.mjs</code></td><td>Fenêtre « Vous êtes… » (souris, clavier, toucher WebKit « iPhone 15 »),
+      accueil mobile en deux blocs, bulle WhatsApp et barre du bas, titres des pages, textes MDD, One Shot et « 23 pays »
+      (1 383 contrôles, aucun envoi).</td></tr>
       <tr><td><code>controle-textes.mjs</code></td><td>Toutes les URL du sitemap : textes interdits, « Chine » seulement
       dans la section réseau, icônes et logo servis.</td></tr>
       <tr><td><code>logo-violet.mjs</code>, <code>marge-logo.mjs</code></td><td>Couleur rendue du logo (#4324A0), netteté

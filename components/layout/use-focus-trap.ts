@@ -85,7 +85,7 @@ export function useFocusTrap({ active, containerRef, initialFocusRef, onEscape }
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown);
-      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus();
+      if (previouslyFocused && document.contains(previouslyFocused)) previouslyFocused.focus({ preventScroll: true });
     };
   }, [active, containerRef, initialFocusRef]);
 }

@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/routing";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
 import { Logo } from "@/components/layout/logo";
 import { MegaPanel } from "@/components/layout/mega-menu";
+import { QuoteChooserButton } from "@/components/layout/quote-chooser";
 import { SelectionCounter } from "@/components/goodies/selection-counter";
 import { UniverseSwitch } from "@/components/layout/universe-switch";
 import { useFocusTrap } from "@/components/layout/use-focus-trap";
@@ -35,6 +36,9 @@ const OPEN_DELAY = 120;
 const CLOSE_DELAY = 200;
 /** A7 : au-delà de 120 px de défilement vers le bas, l'en-tête se condense. */
 const CONDENSE_AFTER = 120;
+
+/** Pages dont le bouton « Demander un devis » ouvre la fenêtre « Vous êtes… » (session 14). */
+const QUOTE_CHOOSER_PATHS = ["/", "/mentions-legales", "/confidentialite"];
 
 const navItemClass =
   "inline-flex h-11 items-center gap-1.5 font-display text-[1.0625rem] font-bold decoration-2 underline-offset-[10px] transition-colors duration-200 hover:text-gris-600";
@@ -65,7 +69,8 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
 
   /* Lien « Demander un devis » : le formulaire de l'univers en cours (Sourcing : rayon pré-sélectionné sur une page
      rayon ; Entreprises : pôle pré-coché sur une page pôle ; partie goodies, session 12 : « Goodies et objets
-     publicitaires » coché, /entreprises?pole=logo#devis), le bloc contact de l'accueil ailleurs. */
+     publicitaires » coché, /entreprises?pole=logo#devis) ; accueil et pages légales (session 14) : la fenêtre
+     « Vous êtes… » ; ailleurs (page introuvable), le bloc contact de l'accueil. */
   const currentRayon = params.rayon ? rayonBySlug(locale, params.rayon) : undefined;
   const currentPole = params.pole ? poleBySlug(locale, params.pole) : undefined;
   const quotePole = isGoodiesPath(pathname, currentPole?.key) ? "logo" : currentPole?.key;
@@ -78,6 +83,10 @@ export function SiteHeader({ announcement }: { announcement: ReactNode }) {
       <Link href={devisEntreprisesHref(quotePole)} onClick={closeMenu} className={className}>
         {children}
       </Link>
+    ) : QUOTE_CHOOSER_PATHS.includes(pathname) ? (
+      <QuoteChooserButton onOpen={closeMenu} className={className}>
+        {children}
+      </QuoteChooserButton>
     ) : (
       <AnchorLink href={homeAnchor("contact")} onClick={closeMenu} className={className}>
         {children}

@@ -27,6 +27,9 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
   const others = RAYONS.filter((other) => other.key !== rayon.key);
   // Une seule image carrée par rayon (docs/images-a-generer.md) : carte de la grille et premier écran.
   const source = await getMedia(rayon.image);
+  // Textes propres aux pages MDD et One Shot (`rayonPages.*.texts`, session 14), sinon les textes communs des rayons.
+  const text = (key: "products" | "mddTitle" | "mddText" | "ctaTitle" | "others") =>
+    tp.has(`texts.${key}` as "title") ? tp(`texts.${key}` as "title") : t(key);
   const isMdd = rayon.key === "mdd";
   const isOneShot = rayon.key === "oneshot";
 
@@ -95,7 +98,7 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
         <div className="container-bsa">
           <div data-reveal>
             <h2 id="produits-titre" className="type-h2">
-              {t("products")}
+              {text("products")}
             </h2>
             <ul className="mt-(--head-gap) flex flex-wrap gap-2">
               {products.map((product) => (
@@ -134,9 +137,9 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
             <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div data-reveal>
                 <h2 id="mdd-rayon-titre" className="type-h2">
-                  {t("mddTitle")}
+                  {text("mddTitle")}
                 </h2>
-                <p className="mt-5 type-lead text-gris-600">{t("mddText")}</p>
+                <p className="mt-5 type-lead text-gris-600">{text("mddText")}</p>
                 <Link href={devisHref("mdd", "mdd")} className={cn(buttonVariants({ variant: "principal" }), "mt-8")}>
                   {t("mddCta")}
                   <ArrowRight aria-hidden="true" className="arrow-slide" />
@@ -151,9 +154,9 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
               </span>
               <div className="flex-1">
                 <h2 id="mdd-rayon-titre" className="type-h3">
-                  {t("mddTitle")}
+                  {text("mddTitle")}
                 </h2>
-                <p className="mt-2 text-gris-600">{t("mddText")}</p>
+                <p className="mt-2 text-gris-600">{text("mddText")}</p>
               </div>
               <Link href={devisHref(rayon.key, "mdd")} className={cn(buttonVariants({ variant: "secondaire" }), "w-full md:w-auto")}>
                 {t("mddCta")}
@@ -170,7 +173,7 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
           <div data-theme="sombre" data-reveal className="grain relative flex flex-col gap-8 overflow-hidden rounded-card p-8 md:flex-row md:items-end md:justify-between md:p-16">
             <div>
               <h2 id="devis-rayon-titre" className="type-h2 max-w-[18ch]">
-                {t("ctaTitle")}
+                {text("ctaTitle")}
               </h2>
               <p className="mt-4 type-lead text-gris-400">{t("ctaText")}</p>
             </div>
@@ -186,7 +189,7 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
       <section data-theme="clair" aria-labelledby="autres-titre" className="pb-(--section-y)">
         <div className="container-bsa">
           <h2 id="autres-titre" className="type-h2">
-            {t("others")}
+            {text("others")}
           </h2>
           <ul data-reveal className="mt-(--head-gap) grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {others.map((other) => (

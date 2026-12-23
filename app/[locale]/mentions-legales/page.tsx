@@ -75,7 +75,10 @@ export default async function LegalPage() {
   return (
     <section data-theme="clair" className="section-y">
       <div className="container-bsa">
-        <SectionHead as="h1" title={t("title")} lead={t("intro")} />
+        {/* Bloc du haut : la bulle WhatsApp reste masquée tant qu'il est visible (mobile). */}
+        <div id="premier-ecran">
+          <SectionHead as="h1" title={t("title")} lead={t("intro")} />
+        </div>
         <dl className="mt-(--head-gap) grid max-w-4xl border-t border-gris-200">
           {rows.map((row) => (
             <div key={row.label} className="grid gap-2 border-b border-gris-200 py-6 md:grid-cols-[14rem_1fr] md:gap-8">

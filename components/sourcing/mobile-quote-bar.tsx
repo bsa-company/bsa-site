@@ -4,6 +4,7 @@ import { useEffect, useState, type ComponentProps } from "react";
 import { Stamp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { QuoteChooserButton } from "@/components/layout/quote-chooser";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { devisHref, type RayonKey } from "@/lib/rayons";
@@ -18,8 +19,9 @@ type Href = ComponentProps<typeof Link>["href"];
  * - Sourcing et pages rayons : formulaire de /sourcing (rayon pré-sélectionné) + WhatsApp.
  * - Entreprises et pages pôles (session 3) : formulaire de /entreprises (pôle pré-coché) + configurateur + WhatsApp.
  * - Configurateur : « Demander un devis pour ce pack » seul, toujours visible (`alwaysVisible`).
- * Sinon, elle apparaît après le premier écran (#premier-ecran). Visible, elle masque la bulle WhatsApp flottante
- * (attribut `data-quote-bar` sur <html>) pour éviter tout chevauchement.
+ * - Accueil (session 14) : le bouton ouvre la fenêtre « Vous êtes… » (`chooser`) + WhatsApp.
+ * Sinon, elle apparaît après le premier écran (#premier-ecran). Visible, sa hauteur (plus la zone de sécurité du bas) est
+ * réservée en bas de page ; la bulle WhatsApp n'est jamais affichée sur ces pages en mobile (`data-quote-bar-page`).
  */
 export function MobileQuoteBar({
   rayon,
@@ -28,6 +30,7 @@ export function MobileQuoteBar({
   whatsapp = false,
   configurator = false,
   alwaysVisible = false,
+  chooser = false,
 }: {
   rayon?: RayonKey;
   quoteHref?: Href;
@@ -37,6 +40,8 @@ export function MobileQuoteBar({
   /** Bouton carré vers le configurateur « Votre logo partout ». */
   configurator?: boolean;
   alwaysVisible?: boolean;
+  /** Le bouton ouvre la fenêtre « Vous êtes… » au lieu de mener à un formulaire. */
+  chooser?: boolean;
 }) {
   const t = useTranslations("common");
   const [scrolledPast, setScrolledPast] = useState(false);
@@ -80,18 +85,26 @@ export function MobileQuoteBar({
     return () => mq.removeEventListener("change", sync);
   }, [visible]);
 
+  const quoteClass = cn(buttonVariants({ variant: "principal" }), "h-12 min-w-0 flex-1");
+
   return (
     <div
       inert={!visible}
       data-theme="blanc"
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex h-(--quote-bar-h) items-center gap-3 border-t border-gris-200 bg-white px-(--gutter) pb-[env(safe-area-inset-bottom)] transition-transform duration-250 ease-(--ease-bsa) md:hidden",
+        "fixed inset-x-0 bottom-0 z-40 flex h-[calc(var(--quote-bar-h)+env(safe-area-inset-bottom))] items-center gap-3 border-t border-gris-200 bg-white px-(--gutter) pb-[env(safe-area-inset-bottom)] transition-transform duration-250 ease-(--ease-bsa) md:hidden",
         visible ? "translate-y-0" : "translate-y-full",
       )}
     >
-      <Link href={quoteHref ?? devisHref(rayon)} className={cn(buttonVariants({ variant: "principal" }), "h-12 min-w-0 flex-1")}>
-        <span className="truncate">{quoteLabel ?? t("quote")}</span>
-      </Link>
+      {chooser ? (
+        <QuoteChooserButton className={quoteClass}>
+          <span className="truncate">{quoteLabel ?? t("quote")}</span>
+        </QuoteChooserButton>
+      ) : (
+        <Link href={quoteHref ?? devisHref(rayon)} className={quoteClass}>
+          <span className="truncate">{quoteLabel ?? t("quote")}</span>
+        </Link>
+      )}
       {configurator && (
         <Link
           href="/entreprises/votre-logo"
