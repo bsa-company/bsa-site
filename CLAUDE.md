@@ -1156,6 +1156,28 @@ Un appel au script coûte 2 à 3 s : **aucun écran déjà connu ne l'attend**. 
   confirmation 2,5 s (10 s avant). Le tout premier chargement, cache vide, attend toujours Google.
 - **Tests** : `cache.test.mjs` ; `gestion-parcours.mjs` (parties `fond`, `coupe`, `mise` en plus) sur `next build` + `next start`.
 
+## 10 octodecies. Machine à offres, jour 3 (24 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâche du matin. Code dans `lib/offres/envoi/`.
+
+- **`.env.local` contient une VRAIE clé Brevo.** Tests, serveurs et builds : toujours `OFFRES_STOCKAGE=memoire` ET
+  `OFFRES_BREVO=memoire`, avec la barrière `tests/offres/sans-reseau.mjs` (`NODE_OPTIONS=--import=…`), qui fait échouer toute
+  connexion sortante. `brevo.ts` est le seul fichier qui parle à Brevo. En local, rien de réel sans `OFFRES_BREVO=reel`.
+- **Verrou** (`raisonsDuVerrou`, `regles.ts`), vérifié sur le serveur à chaque étape : `VERCEL_ENV=production`,
+  `OFFRES_ENVOI_REEL=oui`, date de Paris ≥ `OFFRES_ENVOI_DEPUIS`, offre validée sans produit DEMO. Sinon mode « Essai » : le
+  circuit complet, vers `OFFRES_BREVO_TEST` seulement.
+- **Brevo** : l'outil ne touche qu'à ses objets, reconnus par le préfixe `[Outil offres]` ET leur identifiant dans le Sheet. Il
+  ne supprime aucun contact, ne réabonne personne, n'écrit que l'attribut `CODE_OFFRES`. 100 requêtes par heure hors contacts.
+- **Codes** : écrits dans le Sheet, PUIS dans Brevo ; un code attribué ne change jamais. Aucun code ne part vers /gestion.
+- **Envoi** (`envoi.ts`) : le Sheet est la mémoire. Chaque étape est notée avant et après la demande à Brevo, sous un bail
+  (une seule exécution), et peut être coupée puis relancée. Au moindre doute, rien ne part. Un lot par jour ouvré, à 10 h.
+  Toute nouvelle étape doit entrer dans `envoi-coupures.test.mjs`, qui coupe avant et après chacune.
+- **Tâche** `/api/taches/offres` : `CRON_SECRET`, deux passages (`vercel.json`), l'offre gratuite n'en garantissant pas l'heure.
+- **Groupes sensibles** : en pause au départ, relus à chaque lot. Frein automatique : `frein()`.
+- **Lien d'un magasin** : `app/offres/page.tsx` accepte les réécritures du suivi des clics ; code vide = page « réservée ».
+- **Tests** : `envoi*.test.mjs`, `synchro.test.mjs` (21 000 contacts), `envois-parcours.mjs` (PARTIE=essai et reel).
+- **Reste** : essais réels (`docs/offres-installation.md`, partie I), jamais faits : aucun appel à Brevo pendant la session.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels

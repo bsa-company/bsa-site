@@ -119,3 +119,74 @@ Tant que ce n'est pas fait, le site marche avec l'ancien script, mais plus lente
 
 Bon à savoir : une modification faite à la main dans le Sheet apparaît dans l'outil en 60 secondes au plus, sans recharger la page.
 Le site garde une copie chiffrée des dernières lectures (offres, commandes, coordonnées des magasins) dans le cache de Vercel.
+
+## I. Jour 3 : envoi aux magasins avec Brevo
+
+À faire dans cet ordre. Tant que `OFFRES_ENVOI_REEL` ne vaut pas `oui`, aucun magasin ne peut recevoir de mail : seule
+l'adresse `OFFRES_BREVO_TEST` le peut.
+
+### I.1. Le script Google
+
+1. Refaites les étapes 1 à 4 de la partie H (copier le nouveau `Code.gs`, le coller, enregistrer).
+2. Fonction **initialiser**, **Exécuter**. Le journal finit par « Classeur prêt ». Les nouvelles colonnes sont ajoutées à la
+   fin, avec quatre nouveaux onglets : Réglages, Envois, Destinataires, Lots. Rien n'est effacé.
+   Aucune nouvelle autorisation n'est attendue ; si Google en demande une, arrêtez-vous et lisez-la avant d'accepter.
+3. **Déployer** → **Gérer les déploiements** → crayon → **Nouvelle version** → **Déployer**.
+
+Ne déplacez et ne renommez aucune colonne, et ne modifiez pas à la main les codes, l'onglet Destinataires ni l'onglet Lots.
+
+### I.2. Brevo
+
+1. **Adresse de test** : ajoutez-la dans vos contacts Brevo si elle n'y est pas. L'outil ne crée jamais de contact.
+2. **Adresses IP** : Vercel n'a pas d'adresse fixe, et Brevo peut refuser une adresse inconnue. **Settings** → **Security** →
+   **Authorized IPs** → « Blocking unauthorized IP addresses », ligne des clés API → **Deactivate for API** → **Deactivate
+   blocking** (l'écran peut être traduit). La clé devient alors utilisable depuis n'importe où : ne la partagez jamais.
+
+### I.3. Variables sur Vercel (projet bsa-site, Settings, Environment Variables)
+
+Environnement **Production** seulement pour les six dernières. Cochez **Sensitive** pour les secrets.
+
+| Variable | Rôle | Secret |
+|---|---|---|
+| `OFFRES_SCRIPT_URL` | Adresse du script Google des offres | oui |
+| `OFFRES_SCRIPT_SECRET` | Secret partagé avec le script (propriété `SECRET`) | oui |
+| `OFFRES_GESTION_HASH` | Empreinte du mot de passe de /gestion | oui |
+| `OFFRES_SESSION_SECRET` | Signature de la connexion à /gestion | oui |
+| `BREVO_API_KEY` | Clé Brevo | oui |
+| `BREVO_LISTE_MAGASINS` | Numéro de la liste « Magasins - base complete » | non |
+| `OFFRES_BREVO_TEST` | Seule adresse qui reçoit quand l'envoi est verrouillé | non |
+| `OFFRES_ENVOI_DEPUIS` | Premier jour où l'envoi est permis : `2027-01-04` | non |
+| `CRON_SECRET` | Protège la tâche du matin : 32 caractères au hasard (`openssl rand -hex 32`) | oui |
+| `OFFRES_ENVOI_REEL` | Le verrou. **Ne la créez pas maintenant.** `oui` ouvre l'envoi, toute autre valeur le ferme | non |
+
+Ne mettez jamais `OFFRES_STOCKAGE`, `OFFRES_BREVO` ni `OFFRES_MEMOIRE_URL` sur Vercel : elles servent aux tests.
+Une variable changée n'agit qu'après un nouveau déploiement.
+
+### I.4. Mise en ligne, envoi verrouillé
+
+1. Script publié (I.1), Brevo réglé (I.2), variables posées **sans** `OFFRES_ENVOI_REEL` (I.3).
+2. Fusionnez `machine-offres` dans `main` : le site se met en ligne.
+3. https://www.bsa-company.com/gestion → **Magasins** : le bandeau dit « Mode essai ».
+4. **Synchroniser**, page ouverte jusqu'au bout. Vérifiez les nombres. Quittée en route, elle reprend au même endroit.
+5. **Offres** → cochez un vrai produit → **Préparer l'envoi** → **Recevoir un mail de test**, puis **Envoyer un essai par
+   Brevo**. Le mail arrive en quelques minutes à l'adresse de test, et à elle seule.
+6. Dans ce mail, vérifiez l'expéditeur, le PDF joint, la désinscription, puis cliquez et passez une **commande de test**.
+   Une offre sans produit DEMO suit le vrai circuit : la commande arrive à `DESTINATAIRE_COMMANDES`. Annulez-la ensuite.
+7. **Envois** → ouvrez l'essai, vérifiez les chiffres, puis **Fermer l'offre**.
+8. Script Google : exécutez **supprimerDemo**.
+
+### I.5. Ouvrir le verrou
+
+1. Attendez la fin des autres campagnes Brevo, et au plus tôt le jour écrit dans `OFFRES_ENVOI_DEPUIS`.
+2. **Magasins** : choisissez les groupes sensibles. Tous sont en pause au départ.
+3. Vercel : créez `OFFRES_ENVOI_REEL` = `oui` (Production), puis redéployez. Le bandeau dit « Envoi réel possible ».
+4. Préparez l'offre, demandez un nouveau mail de test, commencez par un **Maximum** de 50 à 100 magasins.
+5. Pour refermer : supprimez `OFFRES_ENVOI_REEL` et redéployez. Pour un envoi en cours, utilisez d'abord **Arrêter l'envoi** :
+   un lot déjà programmé dans Brevo partirait sans cela.
+
+### I.6. Pendant un envoi
+
+- Un lot par jour ouvré, programmé à 10 h. Les tâches passent le matin (6 h et 7 h, heure universelle, à une heure près).
+- Si le lot précédent a trop de rejets ou de plaintes, l'envoi s'arrête seul et un mail part à `DESTINATAIRE_TEST`.
+- Si le lot n'est pas prêt à 9 h 45, rien ne part ce jour-là. Il part le jour ouvré suivant.
+- Ne modifiez pas dans Brevo les campagnes et les listes « [Outil offres] » : l'envoi s'arrêterait.
