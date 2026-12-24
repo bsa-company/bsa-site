@@ -1327,6 +1327,13 @@
         ]
       },
       {
+        "title": "Commandes des magasins",
+        "text": "Quand un magasin commande par le lien personnel reçu dans un e-mail de BSA Company, nous enregistrons les coordonnées professionnelles saisies (magasin, société, SIRET, contact, téléphone, e-mail, adresses) et la commande, pour la traiter et préremplir la suivante. Google (enregistrement et e-mails de commande), Vercel (hébergement du site) et Brevo (envoi de nos offres) interviennent comme prestataires.",
+        "items": [
+          "Vous pouvez vous opposer à recevoir nos offres à tout moment, par le lien de désinscription présent dans chaque e-mail d'offre ou en écrivant à contact@bsa-company.com."
+        ]
+      },
+      {
         "title": "Combien de temps nous les gardons",
         "items": [
           "Nous conservons une demande et ses pièces jointes 3 ans après notre dernier échange avec vous, puis nous les supprimons.",

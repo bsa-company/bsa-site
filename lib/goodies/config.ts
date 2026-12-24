@@ -23,7 +23,7 @@ export const ESPACE_CLIENT_URL = "";
  * Version de la mention de confidentialité affichée sous les formulaires et de la politique mise à jour (C5) :
  * date de mise en ligne, envoyée dans `privacyNotice` de chaque demande, affichée en bas de /confidentialite.
  */
-export const PRIVACY_NOTICE_VERSION = "2026-12-20";
+export const PRIVACY_NOTICE_VERSION = "2026-12-23";
 
 /** Nom de l'interlocuteur (point 12) : affiché nulle part tant qu'il est null ; les textes disent « votre interlocuteur ». */
 export const INTERLOCUTEUR: string | null = null;
