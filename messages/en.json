@@ -1327,6 +1327,13 @@
         ]
       },
       {
+        "title": "Store orders",
+        "text": "When a store orders through the personal link received in a BSA Company email, we record the business contact details entered (store, company, SIRET number, contact, phone, email, addresses) and the order, to process it and to pre-fill the next one. Google (order records and order emails), Vercel (website hosting) and Brevo (sending our offers) act as service providers.",
+        "items": [
+          "You can object to receiving our offers at any time, using the unsubscribe link in every offer email or by writing to contact@bsa-company.com."
+        ]
+      },
+      {
         "title": "How long we keep it",
         "items": [
           "We keep a request and its attachments for 3 years after our last exchange with you, then delete them.",

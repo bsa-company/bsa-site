@@ -3,6 +3,7 @@ import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { ACHATS_PUBLISHED, GUIDES_PUBLISHED, PLATFORM_ON } from "./lib/goodies/config";
 import { catalogueTable } from "./lib/goodies/familles";
+import { COOKIE, sessionValide } from "./lib/offres/acces";
 import { ACHATS_SLUGS, CONFIGURATEUR_SLUGS, GOODIES_PAGE_SLUGS, GUIDE_SLUGS, POLE_SLUGS } from "./lib/pole-slugs";
 import { RAYON_SLUGS } from "./lib/rayon-slugs";
 
@@ -42,6 +43,16 @@ const GUIDE_SET = {
  */
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  // Machine à offres (app/offres) : page en français hors de `[locale]`, sans version anglaise.
+  if (pathname === "/offres") return NextResponse.next();
+  // Espace de gestion (app/gestion) : premier tri seulement, chaque page et chaque route vérifie elle-même la session.
+  if (/^\/gestion(\/|$)/.test(pathname)) {
+    if (pathname === "/gestion/connexion" || sessionValide(request.cookies.get(COOKIE)?.value)) return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/gestion/connexion";
+    url.search = pathname === "/gestion" ? "" : `?suite=${encodeURIComponent(pathname)}`;
+    return NextResponse.redirect(url, 307);
+  }
   const match = pathname.match(/^(?:\/(en))?\/sourcing\/([^/]+)\/?$/);
   if (match) {
     const locale = (match[1] ?? "fr") as keyof typeof SLUGS;

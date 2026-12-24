@@ -644,6 +644,9 @@ npm run build    # toutes les pages sont statiques
 npm run lint
 npx tsc --noEmit
 npm run test:apps-script   # tests de apps-script/Code.gs
+npm run test:offres        # machine à offres : calculs, script, accès, PDF, mails (DOC_TOOLS pour lire le texte des PDF)
+npm run mock:offres        # faux script Google des offres (port 4020)
+npm run offres:mot-de-passe # choisit le mot de passe de /gestion (écrit dans .env.local)
 ```
 
 ## 8. Ne pas toucher (sans session dédiée)
@@ -1070,6 +1073,110 @@ du catalogue de la plateforme, objet par objet (jamais écrits dans le code).
   `tests/e2e/debordement.mjs` : 62 URL × 320, 360, 375, 390, 430 px. FAQ : « Retrouvez-les sur la carte ». Blocs mobiles
   de l'accueil : voile dégradé, avec un palier à 53 % au début du texte ; contraste ≥ 4,5:1 mesuré (sur-titre, titre,
   flèche). Captures : `docs/captures/session-14-bis/`.
+
+## 10 quindecies. Machine à offres, jour 1 (23 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Page `/offres?o=ID_OFFRE&m=CODE_MAGASIN` : un magasin ouvre son lien personnel, choisit des cartons, commande ferme.
+En français seulement, noindex, absente du sitemap et des menus.
+
+- **Architecture** : `app/offres/` est une **deuxième mise en page racine** (hors `[locale]`, sans menu, Lenis ni bulle ;
+  `proxy.ts` laisse passer `/offres`, `/en/offres` répond 404) → `components/offres/*` (3 écrans dans `boutique.tsx`,
+  bouton Retour géré par l'historique) → `app/api/offres/commande` et `app/api/offres/photo/[id]` →
+  `lib/offres/stockage.ts` (serveur seulement) → script Google **distinct** `apps-script/offres/Code.gs` → Google Sheet
+  « Offres magasins BSA » (onglets Produits, Offres, Produits des offres, Magasins, Commandes, Lignes, Journal).
+  Textes en français dans les composants, pas dans `messages/*.json` (page sans version anglaise).
+- **Variables** (`.env.local`, puis Vercel, Sensitive) : `OFFRES_SCRIPT_URL`, `OFFRES_SCRIPT_SECRET` (= propriété `SECRET`
+  du script). L'une des deux absente : démonstration en mémoire avec `npm run dev` (`stockage-memoire.ts`), page « Les
+  offres sont momentanément indisponibles. » en production.
+- **Règles** : montants en **centimes entiers**, TVA en millièmes, calculs dans `lib/offres/calcul.ts` (fonctions pures ;
+  mêmes règles recopiées dans `Code.gs`, à changer ensemble). Le script relit les prix du Sheet et refuse un total
+  différent. **Clé anti-doublon** (UUID) gardée jusqu'à la réussite, même après rechargement : une seule commande.
+  « Commande enregistrée » seulement après la réponse positive du script. Pas de gestion du stock (décision
+  de BSA) : une commande ne modifie pas l'onglet Produits ; le verrou protège les numéros de commande et l'anti-doublon.
+  Sans offre et magasin reconnus, aucun prix ne part vers le navigateur. Cache : voir § 10 septdecies.
+  Colonnes du Sheet : ne pas les déplacer ni les renommer (le script s'arrête). Photos : 4 Mo au plus, pas de HEIC.
+- **Dépôt public** : jamais de vrai produit, prix, magasin, URL de script ni secret ; démonstration préfixée `DEMO`.
+- **Design** : palette du site + `#C8161D`, réservé aux prix. `robots.txt` inchangé (le `noindex` doit pouvoir être lu).
+- **Tests** : `npm run test:offres` (calculs, `Code.gs` avec de faux services Google) ; `npm run mock:offres` +
+  `tests/offres/parcours.mjs` (navigateur, voir son en-tête). Ils vérifient la logique, **pas** Apps Script : verrou et
+  écriture réelle à tester après l'installation (`docs/offres-installation.md`).
+- **Reste** : voir le jour 2 ci-dessous.
+
+## 10 sexdecies. Machine à offres, jour 2 (23 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Espace privé `/gestion` (liste, produit, préparer l'envoi, aperçu, commandes), PDF, mails de commande, deux façons de commander.
+
+- **`.env.local` pointe vers le VRAI Google Sheet.** Tests et développement : toujours `OFFRES_STOCKAGE=memoire`, prioritaire
+  sur tout, refusé en production (aucun repli sur le script). `OFFRES_MEMOIRE_URL` : la mémoire est tenue par le faux script
+  (`npm run mock:offres`), pour les tests.
+- **Accès** (`lib/offres/acces.ts`) : un mot de passe, choisi par `npm run offres:mot-de-passe` ; variables
+  `OFFRES_GESTION_HASH` (empreinte scrypt) et `OFFRES_SESSION_SECRET`. Cookie signé `bsa_gestion`, 90 jours ; changer le mot
+  de passe déconnecte tout le monde. 8 essais ratés par adresse, puis 15 minutes d'attente (compteur dans le script).
+  `proxy.ts` ne fait qu'un premier tri : **chaque page (`PageGestion`) et chaque route (`refus()`) vérifie elle-même la
+  session**, et les écritures vérifient l'origine. Toute nouvelle page ou route de gestion doit faire pareil.
+- **Script** : `Code.gs` ajoute ses colonnes À LA FIN des onglets du jour 1 ; `initialiser()` est relançable sans perte. Un seul
+  brouillon d'offre, recalé sur les produits cochés à chaque ouverture de « Préparer l'envoi » ; une offre ouverte est figée.
+- **PDF** (`lib/offres/pdf/`, pdfkit, Fira Sans dans `polices/`, OFL) : une page par produit, bon de commande. Un bon s'ouvre
+  avec un jeton signé (`jetons.ts`) ou une session, jamais avec son seul numéro. Le PDF d'une offre n'est public qu'ouverte.
+  Polices et logo sont déclarés dans `outputFileTracingIncludes` : y ajouter tout nouveau fichier lu sur le disque.
+- **Mails** (`lib/offres/mails/`, `expedition.ts`) : composés par le site, envoyés par le script (`MailApp`) APRÈS
+  l'enregistrement ; un échec s'affiche « Échec » avec « Renvoyer », jamais de doublon. Propriétés du script
+  `DESTINATAIRE_COMMANDES` et `DESTINATAIRE_TEST`. **Données DEMO : tous les mails vont à `DESTINATAIRE_TEST`, « [TEST] ».**
+- **Statuts** : « À confirmer » (en ligne) ou « En attente de signature » (bon) → Confirmée → Livrée ; ou Annulée.
+- **Tests** : `gestion.test.mjs`, `documents.test.mjs`, `gestion-parcours.mjs` et `parcours.mjs` (voir leurs en-têtes ; ne
+  lancer que contre la mémoire). `exemples.mjs <dossier>` rend les PDF d'exemple à regarder.
+- **Reste** : mise à jour du script et essais réels (`docs/offres-installation.md`, partie G), variables sur Vercel, fusion.
+  **Jour 3** : Brevo (bouton « Envoyer aux magasins », lien de désinscription, ouverture de l'offre à l'envoi : aujourd'hui
+  seulement par `/api/gestion/offre`), codes des magasins, `supprimerDemo` avant le premier vrai envoi, page Confidentialité.
+
+## 10 septdecies. Machine à offres, vitesse et mise en page (23 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Un appel au script coûte 2 à 3 s : **aucun écran déjà connu ne l'attend**. Remplace ce que le jour 1 dit du cache de 60 s.
+
+- **Lectures** : toujours par `lib/offres/donnees.ts`, jamais `stockage.ts` directement. `lib/offres/cache.ts` garde la dernière
+  version connue (Runtime Cache de Vercel par `@vercel/functions`, une Map en local), la rend tout de suite, puis la relit en
+  arrière-plan au-delà de 10 s. Valeurs chiffrées avec une clé tirée du secret et liées à leur nom (un magasin ne peut pas
+  recevoir la copie d'un autre). Chaque écriture corrige, pose ou oublie la copie concernée : toute nouvelle écriture doit le
+  faire aussi. **Le cache ne vérifie aucun droit** : session (`refus()`) ou lien du magasin d'abord.
+- **Pages de /gestion** : aucune donnée dans le HTML (coquille statique et squelette) ; les données viennent de
+  `/api/gestion/*`. `components/gestion/donnees.ts` est la mémoire de l'onglet : file d'écritures ordonnée, affichage immédiat,
+  retour à l'état réel en cas d'échec. Liens par `Lien` (next/link) ; Next garde les pages quittées, masquées : `Neuf` remet un
+  formulaire à neuf, et les tests ne cherchent que les éléments visibles. Connexion et déconnexion : vrais chargements.
+- **Commande et confirmation** : UN appel, réponse, puis PDF et mails dans `apres()` (`after()` de Next). Mail encore vide
+  après 2 minutes : « Non envoyé » et « Renvoyer ». Le script reste seul juge des doublons.
+- **PDF et photos** : gardés sous une clé tirée du contenu exact ; le PDF est préparé dès la création de l'offre.
+- **`Code.gs`** : classeur ouvert une fois, lectures par plages, verrou plus court ; colonnes, règles et sécurité inchangées. Le
+  site accepte encore l'ancienne version du script, en plus lent.
+- **Mode mémoire** : accepté aussi par un build de production LOCAL (`next start`), nécessaire pour mesurer ; toujours refusé
+  sur Vercel (`VERCEL`). `OFFRES_LATENCE_MS` simule la durée d'un appel.
+- **Mise en page** : `conteneur` de `components/gestion/cadre.tsx` (1 120 px, bords de l'en-tête) ; liste 800, formulaire 720,
+  messages 640, connexion 400, commande d'un magasin 1 080. Un squelette a la mise en page exacte de son écran. Il n'existe pas
+  de point de rupture `sm` : `sm:` ne fait rien.
+- **Mesures** (2 500 ms par appel, `tests/offres/vitesse.mjs`) : navigation 30 ms, squelette 30 ms, case 4 ms, commande 2,6 s,
+  confirmation 2,5 s (10 s avant). Le tout premier chargement, cache vide, attend toujours Google.
+- **Tests** : `cache.test.mjs` ; `gestion-parcours.mjs` (parties `fond`, `coupe`, `mise` en plus) sur `next build` + `next start`.
+
+## 10 octodecies. Machine à offres, jour 3 (24 décembre 2026) — branche `machine-offres`, PAS fusionnée
+
+Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâche du matin. Code dans `lib/offres/envoi/`.
+
+- **`.env.local` contient une VRAIE clé Brevo.** Tests, serveurs et builds : toujours `OFFRES_STOCKAGE=memoire` ET
+  `OFFRES_BREVO=memoire`, avec la barrière `tests/offres/sans-reseau.mjs` (`NODE_OPTIONS=--import=…`), qui fait échouer toute
+  connexion sortante. `brevo.ts` est le seul fichier qui parle à Brevo. En local, rien de réel sans `OFFRES_BREVO=reel`.
+- **Verrou** (`raisonsDuVerrou`, `regles.ts`), vérifié sur le serveur à chaque étape : `VERCEL_ENV=production`,
+  `OFFRES_ENVOI_REEL=oui`, date de Paris ≥ `OFFRES_ENVOI_DEPUIS`, offre validée sans produit DEMO. Sinon mode « Essai » : le
+  circuit complet, vers `OFFRES_BREVO_TEST` seulement.
+- **Brevo** : l'outil ne touche qu'à ses objets, reconnus par le préfixe `[Outil offres]` ET leur identifiant dans le Sheet. Il
+  ne supprime aucun contact, ne réabonne personne, n'écrit que l'attribut `CODE_OFFRES`. 100 requêtes par heure hors contacts.
+- **Codes** : écrits dans le Sheet, PUIS dans Brevo ; un code attribué ne change jamais. Aucun code ne part vers /gestion.
+- **Envoi** (`envoi.ts`) : le Sheet est la mémoire. Chaque étape est notée avant et après la demande à Brevo, sous un bail
+  (une seule exécution), et peut être coupée puis relancée. Au moindre doute, rien ne part. Un lot par jour ouvré, à 10 h.
+  Toute nouvelle étape doit entrer dans `envoi-coupures.test.mjs`, qui coupe avant et après chacune.
+- **Tâche** `/api/taches/offres` : `CRON_SECRET`, deux passages (`vercel.json`), l'offre gratuite n'en garantissant pas l'heure.
+- **Groupes sensibles** : en pause au départ, relus à chaque lot. Frein automatique : `frein()`.
+- **Lien d'un magasin** : `app/offres/page.tsx` accepte les réécritures du suivi des clics ; code vide = page « réservée ».
+- **Tests** : `envoi*.test.mjs`, `synchro.test.mjs` (21 000 contacts), `envois-parcours.mjs` (PARTIE=essai et reel).
+- **Reste** : essais réels (`docs/offres-installation.md`, partie I), jamais faits : aucun appel à Brevo pendant la session.
 
 ## 11. Plan des prochaines sessions
 

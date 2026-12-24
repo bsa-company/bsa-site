@@ -45,10 +45,41 @@ const NOINDEX_OUTSIDE_OFFICIAL_HOST = {
   headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
 };
 
+/**
+ * Machine à offres : lien personnel d'un magasin (code dans l'adresse). Jamais indexée, adresse jamais transmise à un
+ * autre site.
+ */
+const OFFRES_PRIVEES = ["/offres", "/api/offres/:path*"].map((source) => ({
+  source,
+  headers: [
+    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    { key: "Referrer-Policy", value: "no-referrer" },
+  ],
+}));
+
+/**
+ * Espace de gestion des offres : jamais indexé, jamais gardé en cache, jamais affiché dans une page d'un autre site.
+ * `same-origin` et non `no-referrer` : avec ce dernier, le formulaire de la fiche PDF enverrait `Origin: null`.
+ */
+const GESTION_PRIVEE = ["/gestion", "/gestion/:path*", "/api/gestion/:path*"].map((source) => ({
+  source,
+  headers: [
+    { key: "X-Robots-Tag", value: "noindex, nofollow" },
+    { key: "Referrer-Policy", value: "same-origin" },
+    { key: "Cache-Control", value: "private, no-store" },
+    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  ],
+}));
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // PDF des offres : pdfkit lit ses propres fichiers ; polices et logo sont lus sur le disque par les routes.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/{offres,gestion}/**": ["./polices/fira-sans/**", "./public/brand/bsa-company-violet-petit.svg", "./public/brand/bsa-company-mail.png"],
+  },
   async headers() {
-    return [NOINDEX_OUTSIDE_OFFICIAL_HOST];
+    return [NOINDEX_OUTSIDE_OFFICIAL_HOST, ...OFFRES_PRIVEES, ...GESTION_PRIVEE];
   },
   async redirects() {
     return [...OLD_SITE_REDIRECTS, ...GOODIES_REDIRECTS].map((redirect) => ({ ...redirect, statusCode: 301 as const }));
