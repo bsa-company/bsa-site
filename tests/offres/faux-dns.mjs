@@ -9,3 +9,18 @@ export function creerMx(reponses = {}, appels = []) {
     return reponse.map((exchange, i) => ({ priority: 10 * (i + 1), exchange }));
   };
 }
+
+/**
+ * Faux https://dns.google/resolve. `reponses` : domaine → corps JSON, statut HTTP, « panne » (connexion refusée), « delai », ou un
+ * autre texte, rendu tel quel.
+ * Domaine inconnu : 503, le recours est en panne.
+ */
+export function creerHttps(reponses = {}, appels = []) {
+  return async (url) => {
+    appels.push(url);
+    const reponse = reponses[new URL(url).searchParams.get("name")] ?? 503;
+    if (reponse === "panne") throw new TypeError("fetch failed");
+    if (reponse === "delai") throw new DOMException("délai", "TimeoutError");
+    return typeof reponse === "number" ? new Response("", { status: reponse }) : new Response(typeof reponse === "string" ? reponse : JSON.stringify(reponse));
+  };
+}

@@ -1,7 +1,7 @@
 // Phase « messageries » de la synchronisation : MX, coupures, panne DNS, réglages. Résolveur simulé, aucun vrai DNS.
 import assert from "node:assert/strict";
 import { Resolver } from "node:dns/promises";
-import { after, describe, it } from "node:test";
+import { after, describe, it, mock } from "node:test";
 import { contactsFictifs } from "./faux-brevo.mjs";
 import { creerMonde, magasins } from "./monde.mjs";
 
@@ -16,7 +16,9 @@ const groupeDe = async (email) => (await magasins.chercherMagasins(email)).trouv
 const GOOGLE = ["ASPMX.L.Google.com."];
 
 describe("messageries", () => {
-  it("la barrière des tests refuse toute vraie résolution MX", () => {
+  it("la barrière des tests refuse toute vraie résolution MX, par DNS et par HTTPS", async () => {
+    await assert.rejects(fetch("https://dns.google/resolve?name=demo.example&type=MX"), /interdite/);
+    assert.equal(globalThis.__reseauInterdit.pop(), "dns.google");
     assert.throws(() => new Resolver().resolveMx("demo.example"), /interdite/);
     assert.equal(globalThis.__reseauInterdit.pop(), "demo.example");
   });
@@ -30,7 +32,9 @@ describe("messageries", () => {
     const monde = creerMonde({ mx, contacts: [...contactsDe([...Object.keys(mx), ...autres, ...fixes]), { email: "bis@g1.example", attributs: { ENSEIGNE: "DEMO Marché" } }] });
     const etat = await monde.synchroniser();
     assert.deepEqual([etat.phase, etat.domaines, etat.domainesTotal, etat.avis], ["finie", 19, 19, ""]);
-    assert.deepEqual([...monde.dns.appels].sort(), [...Object.keys(mx), ...autres].sort());
+    // En erreur ou muet : redemandé une fois. Les autres : une seule demande.
+    assert.deepEqual([...monde.dns.appels].sort(), [...Object.keys(mx), ...autres, "panne.example", "muet.example"].sort());
+    assert.deepEqual(monde.dns.appelsHttps.sort(), ["muet", "panne"].map((d) => `https://dns.google/resolve?name=${d}.example&type=MX`));
     assert.equal(reglage(monde, "domainesgoogle"), '["g1.example","g2.example","g3.example"]');
     assert.deepEqual(await groupeDe("bis@g1.example"), ["google"]);
     assert.deepEqual(await groupeDe("m7@panne.example"), []);
@@ -77,12 +81,12 @@ describe("messageries", () => {
         assert.deepEqual(liste(monde), Object.keys(mx).sort(), ou);
         assert.deepEqual([etat.domaines, etat.domainesTotal], [200, 200], ou);
         assert.equal(new Set(monde.dns.appels).size, 200, ou);
-        assert.ok(monde.dns.appels.length <= 240, `${ou} : ${monde.dns.appels.length} demandes`);
+        assert.ok(monde.dns.appels.length <= 208, `${ou} : ${monde.dns.appels.length} demandes`);
         assert.deepEqual(avancees, [...avancees].sort((a, b) => a - b), ou);
       }
     }
   });
-  it("40 demandes en même temps, pas plus", async () => {
+  it("8 demandes en même temps, pas plus", async () => {
     const monde = creerMonde({ contacts: contactsDe(domaines(130)) });
     let enCours = 0;
     let maximum = 0;
@@ -93,7 +97,60 @@ describe("messageries", () => {
       return [];
     });
     await monde.synchroniser();
-    assert.equal(maximum, 40);
+    assert.equal(maximum, 8);
+  });
+  it("DNS en erreur : second essai par DNS, puis HTTPS ; ni nom ni adresse dans les journaux", async () => {
+    const mxHttps = (...serveurs) => ({ Status: 0, Answer: serveurs.map((s) => ({ name: "x.", type: 15, TTL: 300, data: `10 ${s}` })) });
+    const https = {
+      "h-google.example": mxHttps("mx.autre.example.", "ASPMX.L.GOOGLE.COM."), "h-autre.example": mxHttps("mx.autre.example."), "h-nul.example": mxHttps("."),
+      "h-sans.example": { Status: 0 }, "h-cname.example": { Status: 0, Answer: [{ type: 5, data: "ghs.google.com." }] }, "h-inexistant.example": { Status: 3 },
+      "h-servfail.example": { Status: 2 }, "h-429.example": 429, "h-panne.example": "panne", "h-delai.example": "delai", "h-html.example": "<html>",
+    };
+    const perdus = ["h-servfail.example", "h-429.example", "h-panne.example", "h-delai.example", "h-html.example"];
+    const mx = { ...Object.fromEntries(Object.keys(https).map((d) => [d, "ETIMEOUT"])), "second.example": "ESERVFAIL" };
+    const monde = creerMonde({ mx, https, contacts: contactsDe([...Object.keys(mx), ...domaines(20)]) });
+    // Au second essai, le DNS répond.
+    const simule = await globalThis.__offresMx;
+    globalThis.__offresMx = Promise.resolve(async (domaine) => {
+      try {
+        return await simule(domaine);
+      } finally {
+        if (domaine === "second.example") mx[domaine] = GOOGLE;
+      }
+    });
+    monde.google.appeler("ecrireReglage", { cle: "domainesgoogle", valeur: '["h-429.example"]' });
+    const journal = [];
+    const espions = ["log", "warn", "error"].map((nom) => mock.method(console, nom, (...textes) => journal.push(textes.join(" "))));
+    const etat = await monde.synchroniser();
+    espions.forEach((e) => e.mock.restore());
+    assert.deepEqual([etat.phase, etat.avis], ["finie", ""]);
+    assert.deepEqual(liste(monde), ["h-429.example", "h-google.example", "second.example"], "en erreur partout : l'état connu est gardé");
+    assert.equal(monde.dns.appels.filter((d) => d === "h-google.example").length, 2);
+    assert.deepEqual(monde.dns.appelsHttps.map((u) => new URL(u).searchParams.get("name")).sort(), Object.keys(https).sort());
+    assert.ok(monde.dns.appelsHttps.every((u) => !/@|%40/.test(u)));
+    const texte = journal.join("\n");
+    for (const morceau of ["ETIMEOUT 22", "ESERVFAIL 1", "HTTPS_STATUS_2 1", "HTTPS_429 1", "HTTPS_DELAI 1", "HTTPS_ILLISIBLE 1", "AUTRE 1", `${perdus.length} sans réponse`]) assert.ok(texte.includes(morceau), `${morceau} : ${texte}`);
+    assert.ok(!/\.example|@/.test(texte), texte);
+  });
+  it("coupée au milieu des recours HTTPS : reprise, erreurs déjà comptées gardées", async () => {
+    const tous = domaines(40);
+    const mx = Object.fromEntries(tous.map((d) => [d, "ETIMEOUT"]));
+    // 13 domaines sur 40 sans aucune réponse, tous au début : 32,5 %.
+    const https = Object.fromEntries(tous.slice(13).map((d) => [d, { Status: 0, Answer: [{ type: 15, data: "1 smtp.google.com." }] }]));
+    for (const [enPlus, avis, trouves] of [[{}, "panne", ["ancien.example"]], [{ [tous[0]]: { Status: 3 } }, "", tous.slice(13)]]) {
+      const monde = creerMonde({ mx, https: { ...https, ...enPlus }, contacts: contactsDe(tous) });
+      monde.google.appeler("ecrireReglage", { cle: "domainesgoogle", valeur: '["ancien.example"]' });
+      let etat;
+      do ({ etat } = await magasins.synchroniser(!etat, 0)); while (etat.phase !== "messageries" || etat.domaines < 16);
+      Object.assign(monde.mort, { a: monde.mort.n + 4 }); // bail, réglages, magasins, puis l'écriture de l'avancement
+      await assert.rejects(magasins.synchroniser(false, 0));
+      assert.ok(monde.mort.morte);
+      monde.revivre();
+      while (etat.phase !== "finie") ({ etat } = await magasins.synchroniser(false, 0));
+      assert.deepEqual([etat.domaines, etat.domainesTotal, etat.avis], [40, 40, avis]);
+      assert.deepEqual(liste(monde), trouves);
+      assert.equal(monde.dns.appelsHttps.length, 48, "seule l'étape coupée est refaite");
+    }
   });
   it("panne DNS générale : plus de 30 % d'erreurs, l'ancienne liste reste et la page le dit ; les inexistants ne comptent pas", async () => {
     const tous = domaines(10);

@@ -1,7 +1,7 @@
 // Banc d'essai de l'envoi : vrai Code.gs sur faux Google, faux Brevo, horloge avancée à la main. Aucun réseau.
 import { mock } from "node:test";
 import { creerBrevo, LISTE_MAGASINS } from "./faux-brevo.mjs";
-import { creerMx } from "./faux-dns.mjs";
+import { creerHttps, creerMx } from "./faux-dns.mjs";
 import { creerGoogle } from "./faux-google.mjs";
 
 Object.assign(process.env, { OFFRES_STOCKAGE: "memoire", OFFRES_BREVO: "memoire", OFFRES_BREVO_TEST: "essai@demo-magasins.example", BREVO_LISTE_MAGASINS: String(LISTE_MAGASINS) });
@@ -22,10 +22,11 @@ export const figer = (jour, heure) => {
 };
 
 /** Une « mort » coupe tout : plus aucune demande n'aboutit, ni à Google ni à Brevo, comme un serveur tué. */
-/** `mx` : réponses du faux DNS par domaine, voir faux-dns.mjs. */
-export function creerMonde({ contacts, mx = {}, ...options }) {
-  const dns = { reponses: mx, appels: [] };
+/** `mx` et `https` : réponses du faux DNS et du faux dns.google par domaine, voir faux-dns.mjs. */
+export function creerMonde({ contacts, mx = {}, https = {}, ...options }) {
+  const dns = { reponses: mx, appels: [], https, appelsHttps: [] };
   globalThis.__offresMx = Promise.resolve(creerMx(dns.reponses, dns.appels));
+  globalThis.__offresHttps = Promise.resolve(creerHttps(dns.https, dns.appelsHttps));
   const google = creerGoogle({ secret: SECRET });
   google.contexte.initialiser();
   const brevo = creerBrevo({ contacts, ...options });
