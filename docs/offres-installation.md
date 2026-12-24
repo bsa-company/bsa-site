@@ -168,6 +168,7 @@ Une variable changée n'agit qu'après un nouveau déploiement.
 2. Fusionnez `machine-offres` dans `main` : le site se met en ligne.
 3. https://www.bsa-company.com/gestion → **Magasins** : le bandeau dit « Mode essai ».
 4. **Synchroniser**, page ouverte jusqu'au bout. Vérifiez les nombres. Quittée en route, elle reprend au même endroit.
+   À la fin, elle cherche quelles adresses sont hébergées par Google (« Messageries vérifiées : X domaines sur Y »).
 5. **Offres** → cochez un vrai produit → **Préparer l'envoi** → **Recevoir un mail de test**, puis **Envoyer un essai par
    Brevo**. Le mail arrive en quelques minutes à l'adresse de test, et à elle seule.
 6. Dans ce mail, vérifiez l'expéditeur, le PDF joint, la désinscription, puis cliquez et passez une **commande de test**.
@@ -178,7 +179,7 @@ Une variable changée n'agit qu'après un nouveau déploiement.
 ### I.5. Ouvrir le verrou
 
 1. Attendez la fin des autres campagnes Brevo, et au plus tôt le jour écrit dans `OFFRES_ENVOI_DEPUIS`.
-2. **Magasins** : choisissez les groupes sensibles. Tous sont en pause au départ.
+2. **Magasins** : synchronisez, puis choisissez les groupes sensibles (I.7). Tous sont en pause au départ.
 3. Vercel : créez `OFFRES_ENVOI_REEL` = `oui` (Production), puis redéployez. Le bandeau dit « Envoi réel possible ».
 4. Préparez l'offre, demandez un nouveau mail de test, commencez par un **Maximum** de 50 à 100 magasins.
 5. Pour refermer : supprimez `OFFRES_ENVOI_REEL` et redéployez. Pour un envoi en cours, utilisez d'abord **Arrêter l'envoi** :
@@ -187,6 +188,23 @@ Une variable changée n'agit qu'après un nouveau déploiement.
 ### I.6. Pendant un envoi
 
 - Un lot par jour ouvré, programmé à 10 h. Les tâches passent le matin (6 h et 7 h, heure universelle, à une heure près).
-- Si le lot précédent a trop de rejets ou de plaintes, l'envoi s'arrête seul et un mail part à `DESTINATAIRE_TEST`.
+- Si le lot précédent a trop de rejets ou de plaintes, l'envoi s'arrête seul et un mail part à `DESTINATAIRE_TEST`. Sur un
+  lot : au moins 3 rejets définitifs ET 3 % des mails (3 sur 50, 15 sur 500). Depuis le début : plus de 2 %, dès 500 mails.
 - Si le lot n'est pas prêt à 9 h 45, rien ne part ce jour-là. Il part le jour ouvré suivant.
 - Ne modifiez pas dans Brevo les campagnes et les listes « [Outil offres] » : l'envoi s'arrêterait.
+
+### I.7. Groupes sensibles
+
+Huit groupes : Carrefour franchisés (`@franchise.carrefour.com`) ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc ;
+Système U ; Adresses Google ; Adresses d'annuaire.
+
+- **En pause** : aucun mail. **Petite dose** : 16 % des mails du jour, 80 au plus, tous groupes confondus (50 mails par jour : 8 ;
+  100 : 16 ; 500 et plus : 80). **Actif** : aucun frein.
+- Un magasin présent dans deux groupes suit le plus strict : un seul groupe en pause, et il ne reçoit rien.
+- Le réglage s'applique aussi aux envois en cours, dès le lot suivant.
+- Un nouveau groupe est en pause tant que vous ne l'avez pas réglé. Les autres réglages ne changent pas.
+- **Adresses Google** : `gmail.com`, `googlemail.com`, `systeme-u.fr` et les domaines en `.leclerc`, toujours. Les autres
+  domaines sont vérifiés par la synchronisation (leur serveur de réception, le « MX »). **Avant la première synchronisation
+  qui suit cette mise à jour, ils ne sont pas encore reconnus : synchronisez avant tout envoi.**
+- Si trop de vérifications échouent (plus de 30 %), la page le dit et l'ancienne liste est gardée. Synchronisez plus tard.
+- Le script Google ne change pas. La liste est dans l'onglet Réglages, ligne `domainesgoogle` : ne la modifiez pas.

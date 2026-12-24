@@ -12,9 +12,10 @@ import {
   suspendre, type Campagne, type ContactBrevo, type Notre,
 } from "./brevo";
 import { adressePdf, contenuIntact, empreinteOffre, mailArret, mailCampagne } from "./campagne";
+import { lireDomainesGoogle } from "./messageries";
 import { lireGroupes, listeDesMagasins, oublierIndex, oublierReglages, preparerAdresseDeTest } from "./magasins";
 import {
-  aParis, choisir, choisirLot, departDu, enseigneDe, estOuvre, frein, jourOuvreSuivant, premierJour, PREPARATION, raisonsDuVerrou, statutInterdit,
+  aParis, choisir, choisirLot, departDu, enseigneDe, estOuvre, frein, groupesDe, jourOuvreSuivant, premierJour, PREPARATION, raisonsDuVerrou, statutInterdit,
   type Choix, type Groupe, type Resultats,
 } from "./regles";
 
@@ -88,7 +89,7 @@ export async function validerEnvoi(v: Validation, maintenant = new Date()): Prom
     } else {
       listeDesMagasins();
       const [tous, reglages] = await Promise.all([stockage.lireMagasins(true), stockage.lireReglages()]);
-      magasins = choisir(tous, v.choix, lireGroupes(reglages.groupes), jour, (n) => randomInt(n)).map(({ magasin, groupes }) => [magasin.code, groupes.join(",")]);
+      magasins = choisir(tous, v.choix, lireGroupes(reglages.groupes), jour, (n) => randomInt(n), lireDomainesGoogle(reglages.domainesgoogle)).map(({ magasin, groupes }) => [magasin.code, groupes.join(",")]);
       if (magasins.length !== v.attendu) {
         await oublierIndex();
         await oublierReglages();
@@ -413,10 +414,15 @@ async function avancerSousBail(jeton: string, envoi: Envoi, horloge: () => Date)
     return "reporte";
   }
   if (!enPlan) {
-    const reglage = lireGroupes((await stockage.lireReglages()).groupes);
-    const choisis = essai
-      ? attente
-      : choisirLot(attente.map((d) => ({ ordre: d.ordre, groupes: d.groupes.split(",").filter(Boolean) as Groupe[] })), places, reglage);
+    let choisis: { ordre: number }[] = attente;
+    if (!essai) {
+      const reglages = await stockage.lireReglages();
+      // Groupes DU JOUR : une synchronisation a pu trouver d'autres adresses Google depuis la validation.
+      const google = lireDomainesGoogle(reglages.domainesgoogle);
+      const duJour = new Map((await stockage.lireMagasins(true)).map((m) => [m.code, groupesDe(m, google)]));
+      const enFile = attente.map((d) => ({ ordre: d.ordre, groupes: duJour.get(d.code) ?? (d.groupes.split(",").filter(Boolean) as Groupe[]) }));
+      choisis = choisirLot(enFile, places, lireGroupes(reglages.groupes));
+    }
     if (!choisis.length) return terminer(envoi, `${milliers(attente.length)} magasins n'ont pas été contactés : leur groupe est en pause.`);
     const { lot } = exiger(await stockage.creerLot({ jeton, idOffre: envoi.idOffre, jour, ordres: choisis.map((d) => d.ordre) }));
     dernier = {

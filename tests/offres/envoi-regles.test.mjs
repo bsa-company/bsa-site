@@ -2,10 +2,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  aParis, bilan, choisir, choisirLot, compter, contacteEnDecembre, departDu, estOuvre, frein, groupesDe, joursDEnvoi, joursNecessaires, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
+  aParis, bilan, choisir, choisirLot, compter, contacteEnDecembre, departDu, doseDuJour, estOuvre, frein, GROUPES, groupeQuiDecide, groupesDe, joursDEnvoi, joursNecessaires, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
 } from "../../lib/offres/envoi/regles.ts";
 import { JOURS_ENVOI } from "./faux-brevo.mjs";
 
+/** Aucun domaine Google trouvé par la synchronisation. */
+const AUCUN = new Set();
 const paris = (jour, heure = "07:00") => new Date(`${jour}T${heure}:00+01:00`);
 
 describe("verrou d'envoi : chaque condition bloque à elle seule", () => {
@@ -48,7 +50,7 @@ describe("jours", () => {
 });
 
 describe("groupes sensibles", () => {
-  const groupes = (plus) => groupesDe({ email: "x@demo.example", enseigne: "", magasin: "", statut: "", ...plus });
+  const groupes = (plus, google = AUCUN) => groupesDe({ email: "x@demo.example", enseigne: "", magasin: "", statut: "", ...plus }, google);
   it("reconnus par l'adresse, l'enseigne ou le nom du magasin", () => {
     assert.deepEqual(groupes({ email: "Magasin_12@Carrefour.com" }), ["carrefour"]);
     assert.deepEqual(groupes({ email: "x@fr.carrefour.com" }), ["carrefour"]);
@@ -59,6 +61,30 @@ describe("groupes sensibles", () => {
     assert.deepEqual(groupes({ enseigne: "Autre", magasin: "Franprix Centre" }), ["franprix"]);
     assert.deepEqual(groupes({ enseigne: "PROXI SUPER", statut: "Annuaire" }), ["proxi", "annuaire"]);
     for (const enseigne of ["Super Utopie", "Proximarché", "Superette"]) assert.deepEqual(groupes({ enseigne }), [], enseigne);
+  });
+  it("Carrefour : franchisés et autres adresses, jamais les deux", () => {
+    for (const email of ["x@franchise.carrefour.com", " X@Franchise.Carrefour.COM "]) assert.deepEqual(groupes({ email }), ["carrefourfranchise"], email);
+    for (const email of ["x@carrefour.com", "x@fr.carrefour.com", "x@a.franchise.carrefour.com", "franchise.carrefour.com@carrefour.com"]) assert.deepEqual(groupes({ email }), ["carrefour"], email);
+    for (const email of ["x@franchisecarrefour.com", "x@carrefour.com.example", "x@franchise.carrefour.fr"]) assert.deepEqual(groupes({ email }), [], email);
+  });
+  it("Google : domaines fixes, puis la liste trouvée par la synchronisation", () => {
+    for (const email of ["x@gmail.com", "X@GMAIL.COM", "x@googlemail.com", "x@systeme-u.fr", "x@demo.leclerc", "x@a.b.leclerc"]) assert.deepEqual(groupes({ email }), ["google"], email);
+    for (const email of ["x@notgmail.com", "x@gmail.com.example", "x@leclerc.example", "x@demoleclerc"]) assert.deepEqual(groupes({ email }), [], email);
+    assert.deepEqual(groupes({ email: "x@Trouve.example" }, new Set(["trouve.example"])), ["google"]);
+    assert.deepEqual(groupes({ email: "x@franchise.carrefour.com" }, new Set(["franchise.carrefour.com"])), ["carrefourfranchise", "google"]);
+  });
+  it("ordre et libellés de la page Magasins", () => {
+    assert.deepEqual(Object.keys(GROUPES), ["carrefourfranchise", "carrefour", "proxi", "franprix", "leclerc", "systemeu", "google", "annuaire"]);
+    assert.deepEqual([GROUPES.carrefourfranchise, GROUPES.carrefour, GROUPES.google], ["Carrefour franchisés", "Carrefour, autres adresses", "Adresses Google (Gmail, Système U, Leclerc)"]);
+  });
+  it("magasin dans deux groupes : le plus strict décide", () => {
+    const deux = groupes({ email: "x@gmail.com", magasin: "Proxi" });
+    assert.deepEqual(deux, ["proxi", "google"]);
+    for (const [proxi, google, mode] of [["Actif", "Pause", "Pause"], ["Pause", "Actif", "Pause"], ["Petite dose", "Pause", "Pause"], ["Actif", "Petite dose", "Petite dose"], ["Actif", "Actif", "Actif"]]) {
+      const reglage = { ...TOUS_EN_PAUSE, proxi, google };
+      assert.equal(groupeQuiDecide(deux, reglage).mode, mode, `${proxi} + ${google}`);
+      assert.equal(choisirLot([{ ordre: 1, groupes: deux }], 50, reglage).length, mode === "Pause" ? 0 : 1);
+    }
   });
 });
 
@@ -79,8 +105,8 @@ describe("choix des destinataires", () => {
     magasin(6004, { enseigne: "B" }), magasin(5), magasin(6005, { email: "" }),
   ];
   it("l'écran et le serveur trouvent le même nombre ; les exclus le sont toujours", () => {
-    const vu = bilan(compter(tous), choix, actifs, "2027-01-04");
-    const retenus = choisir(tous, choix, actifs, "2027-01-04", hasard);
+    const vu = bilan(compter(tous, AUCUN), choix, actifs, "2027-01-04");
+    const retenus = choisir(tous, choix, actifs, "2027-01-04", hasard, AUCUN);
     assert.deepEqual(vu.ecartes, { delai: 20, decembre: 40, pause: 50 });
     // Une adresse en double dans la base n'est retenue qu'une fois.
     assert.equal(retenus.length, 930);
@@ -96,21 +122,51 @@ describe("choix des destinataires", () => {
   it("décembre coché : J01 et J08 écartés ; J09, J13, ATTENTE et vide gardés ; même nombre à l'écran et au choix", () => {
     const base = JOURS_ENVOI.flatMap((jourEnvoi, j) => Array.from({ length: 10 }, (_, i) => magasin(j * 100 + i, { jourEnvoi })));
     for (const [exclureDecembre, jours] of [[true, ["J09", "J13", "ATTENTE", ""]], [false, JOURS_ENVOI]]) {
-      const vu = bilan(compter(base), { ...choix, exclureDecembre }, actifs, "2027-01-04");
-      const retenus = choisir(base, { ...choix, exclureDecembre }, actifs, "2027-01-04", hasard);
+      const vu = bilan(compter(base, AUCUN), { ...choix, exclureDecembre }, actifs, "2027-01-04");
+      const retenus = choisir(base, { ...choix, exclureDecembre }, actifs, "2027-01-04", hasard, AUCUN);
       assert.deepEqual([vu.total, vu.ecartes.decembre], [jours.length * 10, exclureDecembre ? 20 : 0]);
       assert.equal(retenus.length, vu.total);
       assert.deepEqual([...new Set(retenus.map((r) => r.magasin.jourEnvoi))].sort(), [...jours].sort());
     }
   });
   it("délai 0 et décembre décoché : ces magasins reviennent ; maximum respecté", () => {
-    assert.equal(bilan(compter(tous), { ...choix, delai: 0, exclureDecembre: false }, actifs, "2027-01-04").total, 991);
-    assert.equal(bilan(compter(tous), { ...choix, delai: 3 }, actifs, "2027-01-05").total, 951);
-    assert.equal(choisir(tous, { ...choix, maximum: 100 }, actifs, "2027-01-04", hasard).length, 100);
-    assert.equal(bilan(compter(tous), { ...choix, maximum: 100 }, actifs, "2027-01-04").total, 100);
+    assert.equal(bilan(compter(tous, AUCUN), { ...choix, delai: 0, exclureDecembre: false }, actifs, "2027-01-04").total, 991);
+    assert.equal(bilan(compter(tous, AUCUN), { ...choix, delai: 3 }, actifs, "2027-01-05").total, 951);
+    assert.equal(choisir(tous, { ...choix, maximum: 100 }, actifs, "2027-01-04", hasard, AUCUN).length, 100);
+    assert.equal(bilan(compter(tous, AUCUN), { ...choix, maximum: 100 }, actifs, "2027-01-04").total, 100);
   });
   it("nombre de jours", () => {
-    assert.deepEqual([joursNecessaires(2140, 0, 500), joursNecessaires(0, 81, 500), joursNecessaires(10, 100, 50)], [5, 2, 3]);
+    assert.deepEqual([joursNecessaires(2140, 0, 500), joursNecessaires(0, 81, 500), joursNecessaires(10, 100, 50)], [5, 2, 13]);
+  });
+  it("petite dose : 16 % des mails du jour, 80 au plus, 1 au moins", () => {
+    assert.deepEqual([1, 6, 7, 50, 75, 100, 500, 1000].map(doseDuJour), [1, 1, 1, 8, 12, 16, 80, 80]);
+  });
+  it("nombre de jours annoncé = nombre de lots, avec ou sans maximum, dose jamais dépassée", () => {
+    const reglage = { ...TOUS_EN_PAUSE, proxi: "Petite dose", google: "Petite dose" };
+    for (const [normaux, doses] of [[1000, 160], [400, 100], [84, 16], [85, 16], [0, 90], [300, 0], [37, 61]]) {
+      const base = [...Array.from({ length: normaux }, (_, i) => magasin(i)), ...Array.from({ length: doses }, (_, i) => magasin(10_000 + i, i % 2 ? { magasin: "Proxi" } : { email: `g${i}@gmail.com` }))];
+      for (const parJour of [50, 100, 500, 1000]) {
+        for (const maximum of [null, 60, 333]) {
+          const demande = { ...choix, parJour, maximum };
+          const vu = bilan(compter(base, AUCUN), demande, reglage, "2027-01-04");
+          // Deux ordres : au hasard, et le pire, où toutes les « Petite dose » sont à la fin.
+          for (const ordonner of [hasard, (n) => n - 1]) {
+            let attente = choisir(base, demande, reglage, "2027-01-04", ordonner, AUCUN).map(({ groupes }, i) => ({ ordre: i + 1, groupes }));
+            assert.equal(attente.length, vu.total);
+            let lots = 0;
+            while (attente.length) {
+              const lot = choisirLot(attente, parJour, reglage);
+              assert.ok(lot.length > 0 && lot.length <= parJour);
+              assert.ok(lot.filter((m) => m.groupes.length).length <= doseDuJour(parJour));
+              const partis = new Set(lot.map((m) => m.ordre));
+              attente = attente.filter((m) => !partis.has(m.ordre));
+              lots++;
+            }
+            assert.equal(lots, vu.jours, `${normaux} + ${doses}, ${parJour} par jour, maximum ${maximum}`);
+          }
+        }
+      }
+    }
   });
   it("lot du jour : 80 « Petite dose » au plus, partagés entre les groupes ; un groupe mis en pause attend", () => {
     const attente = [
@@ -124,6 +180,9 @@ describe("choix des destinataires", () => {
     const compte = (g) => lot.filter((m) => m.groupes.includes(g)).length;
     assert.deepEqual([lot.length, compte("proxi"), compte("leclerc"), compte("franprix")], [680, 60, 20, 0]);
     assert.equal(choisirLot(attente, 500, reglage).length, 500);
+    // Volume réellement disponible : 50 places, donc 8 « Petite dose ».
+    const reduit = choisirLot(attente, 50, reglage);
+    assert.deepEqual([reduit.length, reduit.filter((m) => m.groupes.length).length], [50, 8]);
   });
 });
 
@@ -134,6 +193,11 @@ describe("frein", () => {
     assert.match(frein([lot(1000, 0), lot(1000, 30)]), /30 sur 1000, soit 3/);
     assert.equal(frein([lot(100, 2)]), null);
     assert.match(frein([lot(100, 3)]), /dernier lot/);
+  });
+  it("rejets d'un lot : au moins 3", () => {
+    assert.equal(frein([lot(50, 2)]), null);
+    assert.match(frein([lot(50, 3)]), /3 sur 50, soit 6/);
+    assert.match(frein([lot(500, 15)]), /15 sur 500, soit 3/);
   });
   it("rejets cumulés : au-delà de 2 %, à partir de 500 mails", () => {
     assert.equal(frein([lot(250, 7), lot(240, 7)]), null);
