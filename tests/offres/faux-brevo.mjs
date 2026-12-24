@@ -2,7 +2,10 @@
 // Il JUGE chaque demande : toute écriture sur un objet que l'outil n'a pas créé, tout champ de contact autre que
 // CODE_OFFRES, toute suppression et tout import finissent dans `violations`. Un test réussi les laisse vides.
 const PREFIXE = "[Outil offres]";
-const NORMAUX = ["ENSEIGNE", "MAGASIN", "VILLE", "CODE_POSTAL", "SOCIETE", "PRENOM", "NOM", "STATUT", "LOT", "JOUR_ENVOI"];
+/** Ceux du vrai compte : ni VILLE, ni CODE_POSTAL. */
+export const NORMAUX = ["ENSEIGNE", "MAGASIN", "COMPANY", "JOUR_ENVOI", "LOT", "STATUT", "NOM", "PRENOM"];
+/** Valeurs de JOUR_ENVOI : seuls J01 à J08 sont partis en décembre. */
+export const JOURS_ENVOI = ["J01", "J08", "J09", "J13", "ATTENTE", ""];
 export const LISTE_MAGASINS = 7;
 
 const ENSEIGNES = ["DEMO Marché", "DEMO Halles", "DEMO Proxi", "DEMO Franprix", "DEMO Leclerc", "DEMO Super U", "DEMO Primeur", "DEMO Épicerie", "DEMO Cave", "DEMO Bio"];
@@ -12,7 +15,7 @@ export function contactsFictifs(nombre, { enseignes = ENSEIGNES, plus = () => ({
     const { attributs = {}, ...reste } = plus(i);
     return {
       email: `magasin${i + 1}@demo-magasins.example`,
-      attributs: { ENSEIGNE: enseignes[i % enseignes.length], MAGASIN: `DEMO Magasin ${i + 1}`, VILLE: `DEMO Ville ${i % 400}`, CODE_POSTAL: String(1000 + (i % 95000)).padStart(5, "0"), SOCIETE: `DEMO Société ${i + 1}`, ...attributs },
+      attributs: { ENSEIGNE: enseignes[i % enseignes.length], MAGASIN: `DEMO Magasin ${i + 1}`, COMPANY: `DEMO Société ${i + 1}`, ...attributs },
       ...reste,
     };
   });
@@ -40,7 +43,7 @@ export function creerBrevo({ contacts = [], demonstration = false, test = "essai
     return contact;
   };
   contacts.forEach(ajouterContact);
-  if (demonstration) contactsFictifs(1200, { plus: (i) => ({ bloque: i % 40 === 0, attributs: i % 9 === 0 ? { JOUR_ENVOI: "DEMO 12" } : i % 50 === 1 ? { STATUT: "Annuaire" } : {} }) }).forEach(ajouterContact);
+  if (demonstration) contactsFictifs(1200, { plus: (i) => ({ bloque: i % 40 === 0, attributs: i % 9 === 0 ? { JOUR_ENVOI: JOURS_ENVOI[(i / 9) % JOURS_ENVOI.length] } : i % 50 === 1 ? { STATUT: "Annuaire" } : {} }) }).forEach(ajouterContact);
   if (demonstration || test) ajouterContact({ email: test, attributs: { ENSEIGNE: "DEMO Essai", MAGASIN: "DEMO Essai" }, magasins: false });
   /** Campagne du client, que l'outil ne doit jamais toucher. */
   const autreCampagne = ({ name = "Balle toupie", status = "queued", scheduledAt = null, lists = [LISTE_MAGASINS], stats = null, sentDate = null, segments = [] }) => {

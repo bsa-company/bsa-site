@@ -140,6 +140,9 @@ export const recevable = (m: MagasinConnu) => m.pret && !m.etat && !statutInterd
 export const sansEnseigne = "Sans enseigne";
 export const enseigneDe = (m: { enseigne: string }) => m.enseigne.trim() || sansEnseigne;
 
+/** Les envois J01 à J08 sont partis en décembre ; J09 à J13 ont été suspendus avant, et ATTENTE n'a rien reçu. */
+export const contacteEnDecembre = (jourEnvoi: string) => /^\s*j0[1-8]\s*$/i.test(jourEnvoi);
+
 /** Magasins identiques pour le choix, comptés ensemble : 21 000 magasins tiennent en quelques centaines de cases. */
 export type Case = { enseigne: string; groupes: Groupe[]; decembre: boolean; /** Jour du dernier mail, ou "". */ dernier: string; nombre: number };
 export function compter(magasins: MagasinConnu[]): Case[] {
@@ -147,7 +150,7 @@ export function compter(magasins: MagasinConnu[]): Case[] {
   for (const m of magasins) {
     if (!recevable(m)) continue;
     const une = {
-      enseigne: enseigneDe(m), groupes: groupesDe(m), decembre: Boolean(m.jourEnvoi),
+      enseigne: enseigneDe(m), groupes: groupesDe(m), decembre: contacteEnDecembre(m.jourEnvoi),
       dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "",
     };
     const cle = JSON.stringify(une);
@@ -230,7 +233,7 @@ export function choisir<M extends MagasinConnu>(
   const retenus = magasins.filter((m) => {
     const adresse = m.email.trim().toLowerCase();
     if (!recevable(m) || vus.has(adresse) || !enseignes.has(enseigneDe(m))) return false;
-    const vue = { groupes: groupesDe(m), decembre: Boolean(m.jourEnvoi), dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "" };
+    const vue = { groupes: groupesDe(m), decembre: contacteEnDecembre(m.jourEnvoi), dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "" };
     if (ecart(vue, choix, groupes, aujourdhui)) return false;
     vus.add(adresse);
     return true;

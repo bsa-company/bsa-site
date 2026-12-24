@@ -1,7 +1,7 @@
 // Envoi aux magasins, bout en bout : lots, frein, arrêt, désinscriptions, verrou. Faux Brevo, faux Google, aucun réseau.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
-import { contactsFictifs } from "./faux-brevo.mjs";
+import { contactsFictifs, JOURS_ENVOI } from "./faux-brevo.mjs";
 import { aller, CHOIX, creerMonde, envoi, fermerVerrou, figer, magasins, ouvrirVerrou, stockage } from "./monde.mjs";
 
 const ENSEIGNES = ["DEMO Marché", "DEMO Halles"];
@@ -48,10 +48,11 @@ const sansFaute = (monde) => {
 
 describe("envoi à 1 200 magasins sur 3 jours", () => {
   it("lots exacts, bon lien pour chacun, aucun exclu contacté, week-end et fin d'envoi", async () => {
-    // Sur 1 300 : 25 désinscrits, 25 déjà prévus en décembre, 25 en pause (Proxi), 25 d'annuaire en pause.
+    // Sur 1 300 : 25 désinscrits, 25 contactés en décembre (J01, J08), 25 en pause (Proxi), 25 d'annuaire en pause.
+    // Les autres portent J09, J13, ATTENTE ou rien : ils sont tous gardés.
     const monde = await pret({
       nombre: 1300,
-      plus: (i) => (i < 25 ? { bloque: true } : i < 50 ? { attributs: { JOUR_ENVOI: "12" } } : i < 75 ? { attributs: { MAGASIN: "Proxi DEMO" } } : i < 100 ? { attributs: { STATUT: "Annuaire" } } : {}),
+      plus: (i) => (i < 25 ? { bloque: true } : i < 50 ? { attributs: { JOUR_ENVOI: i % 2 ? "J01" : "J08" } } : i < 75 ? { attributs: { MAGASIN: "Proxi DEMO" } } : i < 100 ? { attributs: { STATUT: "Annuaire" } } : { attributs: { JOUR_ENVOI: JOURS_ENVOI[2 + (i % 4)] } }),
     });
     aller("2027-01-07", "15:00"); // jeudi après-midi : premier départ vendredi
     const valide = await monde.valider();

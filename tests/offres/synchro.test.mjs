@@ -1,7 +1,7 @@
 // Synchronisation des 21 000 magasins : codes, coupures, reprise. Faux Brevo, faux Google, aucun réseau.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { contactsFictifs, LISTE_MAGASINS } from "./faux-brevo.mjs";
+import { contactsFictifs, LISTE_MAGASINS, NORMAUX } from "./faux-brevo.mjs";
 import { creerMonde, magasins, stockage } from "./monde.mjs";
 
 const codes = (monde) => new Map(monde.ligne("Magasins").map((l) => [l.email, l.code]));
@@ -86,10 +86,40 @@ describe("synchronisation de 21 000 magasins", () => {
 describe("synchronisation, cas particuliers", () => {
   const petite = () => creerMonde({ contacts: contactsFictifs(1200) });
   it("attribut manquant dans Brevo : arrêt clair, rien n'est écrit", async () => {
-    const monde = creerMonde({ contacts: contactsFictifs(3), attributs: ["ENSEIGNE", "MAGASIN"] });
-    await assert.rejects(monde.synchroniser(), /Il manque dans Brevo : VILLE, CODE_POSTAL/);
-    assert.equal(monde.ligne("Magasins").length, 0);
-    assert.ok(monde.brevo.etat.appels.every((a) => a.methode === "GET"));
+    for (const absent of ["ENSEIGNE", "MAGASIN", "PRENOM", "NOM", "STATUT", "LOT", "JOUR_ENVOI"]) {
+      const monde = creerMonde({ contacts: contactsFictifs(3), attributs: NORMAUX.filter((nom) => nom !== absent) });
+      await assert.rejects(monde.synchroniser(), new RegExp(`Il manque dans Brevo : ${absent}\\. Rien n'a été modifié`));
+      assert.equal(monde.ligne("Magasins").length, 0);
+      assert.ok(monde.brevo.etat.appels.every((a) => a.methode === "GET"));
+    }
+  });
+  it("ni VILLE ni CODE_POSTAL dans Brevo : synchronisation complète, société lue dans COMPANY", async () => {
+    const monde = petite();
+    assert.ok(!["VILLE", "CODE_POSTAL", "SOCIETE"].some((nom) => monde.brevo.etat.attributs.has(nom)));
+    const etat = await monde.synchroniser();
+    assert.deepEqual([etat.phase, etat.lus, etat.ecrits], ["finie", 1200, 1200]);
+    verifier(monde, 1200);
+    const ligne = monde.ligne("Magasins").find((l) => l.email === "magasin6@demo-magasins.example");
+    assert.deepEqual([ligne.societe, ligne.ville, ligne.codePostal], ["DEMO Société 6", "", ""]);
+  });
+  it("ville, code postal et société : lus s'ils existent ; vides ou disparus de Brevo, ceux du Sheet restent", async () => {
+    const connus = { VILLE: "DEMO Ville", CODE_POSTAL: "01000", COMPANY: "DEMO Société" };
+    const monde = creerMonde({ contacts: contactsFictifs(3, { plus: () => ({ attributs: connus }) }), attributs: [...NORMAUX, "VILLE", "CODE_POSTAL"] });
+    const controler = () => {
+      const lignes = monde.ligne("Magasins");
+      assert.equal(lignes.length, 3);
+      for (const l of lignes) assert.deepEqual([l.ville, l.codePostal, l.societe], ["DEMO Ville", "01000", "DEMO Société"]);
+    };
+    await monde.synchroniser();
+    controler();
+    for (const vider of [(a, nom) => (a[nom] = ""), (a, nom) => delete a[nom]]) {
+      for (const contact of monde.brevo.etat.contacts.values()) for (const nom of Object.keys(connus)) vider(contact.attributes, nom);
+      await monde.synchroniser();
+      controler();
+    }
+    for (const nom of Object.keys(connus)) monde.brevo.etat.attributs.delete(nom);
+    await monde.synchroniser();
+    controler();
   });
   it("CODE_OFFRES présent avant l'outil : il n'est pas repris", async () => {
     const monde = petite();

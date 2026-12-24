@@ -211,14 +211,14 @@ function Recherche() {
         Chercher un magasin
       </h2>
       <label className="relative mt-4 block md:w-96">
-        <span className="sr-only">Nom, enseigne, ville, code postal ou adresse mail</span>
+        <span className="sr-only">Enseigne, nom, ville, code postal ou adresse mail</span>
         <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-3.5 size-5 text-gris-600" />
         <input
           type="search"
           value={texte}
           maxLength={100}
           onChange={(e) => setTexte(e.target.value)}
-          placeholder="Nom, ville ou adresse mail"
+          placeholder="Enseigne, nom ou adresse mail"
           autoComplete="off"
           className={cn(controlClass, "h-12 pl-11 placeholder:text-gris-600")}
         />
