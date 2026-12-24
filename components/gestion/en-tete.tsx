@@ -8,15 +8,17 @@ import { ecrire, useATraiter } from "./client";
 import { toutEnregistre } from "./donnees";
 import { allerA, Lien } from "./lien";
 
-export function EnTeteGestion({ onglet: courant }: { onglet: "offres" | "commandes" }) {
+export type Onglet = "offres" | "commandes" | "envois" | "magasins";
+
+/** Quatre onglets : sur téléphone, ils passent sous le logo. */
+export function EnTeteGestion({ onglet: courant }: { onglet: Onglet }) {
   const nombre = useATraiter();
-  const surCommandes = courant === "commandes";
-  const onglet = (href: string, actif: boolean, contenu: React.ReactNode) => (
+  const onglet = (nom: Onglet, href: string, contenu: React.ReactNode, actif = courant === nom) => (
     <Lien
       href={href}
       aria-current={actif ? "page" : undefined}
       className={cn(
-        "flex h-14 items-center gap-1.5 border-y-[3px] border-transparent font-semibold",
+        "flex h-12 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap max-md:text-[0.9375rem] md:h-14 border-y-[3px] border-transparent font-semibold",
         actif ? "border-b-noir" : "text-gris-600 hover:text-noir",
       )}
     >
@@ -25,13 +27,13 @@ export function EnTeteGestion({ onglet: courant }: { onglet: "offres" | "command
   );
   return (
     <header className="sticky top-0 z-20 border-b border-gris-200 bg-white">
-      <div className={cn(conteneur, "flex h-14 items-center gap-5 md:gap-8")}>
-        <Logo className="h-8 shrink-0" priority />
-        <nav aria-label="Espace offres" className="flex gap-5 md:gap-8">
-          {onglet("/gestion", !surCommandes, "Offres")}
+      <div className={cn(conteneur, "flex flex-wrap items-center md:h-14 md:flex-nowrap md:gap-8")}>
+        <Logo className="my-3 h-8 shrink-0 md:my-0" priority />
+        <nav aria-label="Espace offres" className="flex gap-4 max-md:order-last max-md:w-full max-md:justify-between md:gap-8">
+          {onglet("offres", "/gestion", "Offres")}
           {onglet(
+            "commandes",
             "/gestion/commandes",
-            surCommandes,
             <>
               Commandes
               {nombre > 0 && (
@@ -42,6 +44,8 @@ export function EnTeteGestion({ onglet: courant }: { onglet: "offres" | "command
               )}
             </>,
           )}
+          {onglet("envois", "/gestion/envois", "Envois")}
+          {onglet("magasins", "/gestion/magasins", "Magasins")}
         </nav>
         <button
           type="button"
@@ -53,8 +57,8 @@ export function EnTeteGestion({ onglet: courant }: { onglet: "offres" | "command
           }}
           className="-mr-3 ml-auto flex h-11 min-w-11 items-center justify-center gap-2 rounded-field px-3 type-small font-semibold hover:bg-gris-100"
         >
-          <LogOut aria-hidden="true" className="size-5 md:size-4" />
-          <span className="max-md:sr-only">Se déconnecter</span>
+          <LogOut aria-hidden="true" className="size-5 lg:size-4" />
+          <span className="max-lg:sr-only">Se déconnecter</span>
         </button>
       </div>
     </header>

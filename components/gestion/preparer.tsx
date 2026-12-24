@@ -5,14 +5,18 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import { Button, buttonVariants } from "@/components/ui/button";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
 import { lien, titre } from "@/components/offres/cadre";
-import { PDF_OFFRE, pluriel } from "@/lib/offres/format";
+import { jourLong, PDF_OFFRE, pluriel } from "@/lib/offres/format";
+import type { Choix } from "@/lib/offres/envoi/regles";
 import { introductionProposee, mailOffre, objetPropose } from "@/lib/offres/mails/offre";
 import { LIMITES } from "@/lib/offres/schema-gestion";
 import type { OffreGestion } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { Attente, conteneur, Neuf } from "./cadre";
 import { ecrire } from "./client";
-import { cleDOffre, noterTextes, offreConnue, preparerOffre, toutEnregistre, useDonnees, useListes } from "./donnees";
+import { Destinataires, resultat, CHOIX_DE_DEPART } from "./destinataires";
+import { chargerDestinataires, chargerEnvois, cleDOffre, noterEcriture, noterTextes, offreConnue, preparerOffre, toutEnregistre, useDonnees, useListes } from "./donnees";
+import { BandeauEssai } from "./essai";
+import { Fenetre } from "./fenetre";
 import { Lien } from "./lien";
 import { Recharger } from "./recharger";
 
@@ -21,13 +25,13 @@ const grandBouton = "h-[52px] w-full md:h-[52px]";
 const petitBouton = "h-11 w-full px-4 md:h-11 md:w-auto";
 
 /**
- * À partir de 1 024 px : réglages à gauche (400 px, fixes au défilement), aperçu à droite. En dessous, une colonne : champs,
+ * À partir de 1 024 px : réglages à gauche (400 px), aperçu à droite, fixe au défilement. En dessous, une colonne : champs,
  * aperçu, puis envoi (`contents` + `order`).
  */
 const page = "mx-auto grid max-w-[720px] gap-8 lg:max-w-none lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-12";
-const reglages = "contents lg:sticky lg:top-[81px] lg:block lg:self-start";
+const reglages = "contents lg:block";
 /** Aperçu : tout l'écran sous l'en-tête (57 px), moins les marges de 24 px. */
-const cadreApercu = "order-2 flex min-w-0 flex-col lg:order-none lg:h-[max(560px,calc(100dvh-105px))]";
+const cadreApercu = "order-2 flex min-w-0 flex-col lg:sticky lg:top-[81px] lg:order-none lg:self-start lg:h-[max(560px,calc(100dvh-105px))]";
 const marges = "pb-16 pt-6 md:pt-10 lg:py-6";
 
 export function PageEnvoi() {
@@ -59,7 +63,12 @@ function Envoi() {
   // Même sélection que la dernière fois : elle s'affiche sans attendre. Sinon, seulement l'offre qui vient d'être préparée.
   const offre = prepare ? donnees.offre : offreConnue(donnees);
   if (erreur && erreur !== "vide" && !offre) return <Recharger />;
-  return offre ? <Preparer key={cleDOffre(offre)} offre={offre} /> : <SqueletteEnvoi />;
+  return (
+    <>
+      <BandeauEssai />
+      {offre ? <Preparer key={cleDOffre(offre)} offre={offre} /> : <SqueletteEnvoi />}
+    </>
+  );
 }
 
 const Retour = () => (
@@ -103,6 +112,12 @@ function Preparer({ offre }: { offre: OffreGestion }) {
   const enregistres = useRef(textes);
   const [etatTextes, setEtatTextes] = useState<"" | "enregistre" | "echec">("");
   const [test, setTest] = useState<"repos" | "envoi" | "envoye" | "echec">("repos");
+  const { destinataires, pannes } = useDonnees();
+  const [choix, setChoix] = useState<Choix>(choixGarde);
+  const choisir = (nouveau: Choix) => setChoix((choixGarde = nouveau));
+  useEffect(() => {
+    void chargerDestinataires();
+  }, []);
 
   /** Un texte laissé tel que proposé n'est pas gardé : il suivra la sélection. */
   const enregistrer = async (): Promise<boolean> => {
@@ -115,6 +130,9 @@ function Preparer({ offre }: { offre: OffreGestion }) {
     const reponse = await ecrire("/api/gestion/offre", { action: "textes", idOffre: offre.id, ...gardes });
     if (reponse.ok) {
       enregistres.current = textes;
+      // Un autre texte est une autre version : elle n'a pas été testée.
+      if (destinataires) noterEcriture({ destinataires: { ...destinataires, teste: null } });
+      setTest("repos");
       noterTextes(gardes.objet, gardes.introduction);
     }
     setEtatTextes(reponse.ok ? "enregistre" : "echec");
@@ -123,7 +141,12 @@ function Preparer({ offre }: { offre: OffreGestion }) {
   const envoyerTest = async () => {
     if (test === "envoi") return;
     setTest("envoi");
-    const ok = (await enregistrer()) && (await ecrire("/api/gestion/offre", { action: "test", idOffre: offre.id })).ok;
+    const recu = (await enregistrer()) && (await ecrire<{ empreinte: string }>("/api/gestion/offre", { action: "test", idOffre: offre.id }));
+    const ok = Boolean(recu && recu.ok);
+    if (recu && recu.ok) {
+      noterEcriture();
+      await chargerDestinataires();
+    }
     setTest(ok ? "envoye" : "echec");
   };
 
@@ -165,8 +188,9 @@ function Preparer({ offre }: { offre: OffreGestion }) {
               {etatTextes === "echec" && "Le texte n'a pas été enregistré. Vérifiez la connexion, puis modifiez-le à nouveau."}
             </p>
           </div>
-          <section aria-label="Envoi" className="order-3 lg:mt-3">
-            <Button onClick={envoyerTest} disabled={test === "envoi"} className={grandBouton}>
+          <section aria-label="Envoi" className="order-3 min-w-0 lg:mt-3">
+            <Destinataires donnees={destinataires} panne={pannes.destinataires} choix={choix} onChoix={choisir} />
+            <Button onClick={envoyerTest} disabled={test === "envoi"} variant="secondaire" className={cn(grandBouton, "mt-8")}>
               {test === "envoi" ? "Envoi du test…" : "Recevoir un mail de test"}
             </Button>
             <p role="status" className={cn("min-h-6 pt-2 type-small", test === "echec" ? "text-erreur" : "text-gris-600")}>
@@ -174,17 +198,138 @@ function Preparer({ offre }: { offre: OffreGestion }) {
               {test === "echec" && "Le mail de test n'est pas parti. Réessayez."}
               {(test === "repos" || test === "envoi") && "Il part uniquement vers l'adresse de test, jamais vers un magasin."}
             </p>
-            <Button disabled aria-describedby="aide-envoi" className={cn(grandBouton, "mt-4")}>
-              Envoyer aux magasins
-            </Button>
-            <p id="aide-envoi" className="pt-2 type-small text-gris-600">
-              Disponible après le branchement de Brevo
-            </p>
+            <Envoyer offre={offre} textes={textes} choix={choix} enregistrer={enregistrer} />
           </section>
         </div>
         <Apercus offre={offre} textes={textes} />
       </div>
     </main>
+  );
+}
+
+/** Choix des destinataires, gardé tant que l'onglet reste ouvert. */
+let choixGarde: Choix = CHOIX_DE_DEPART;
+
+const ERREURS_ENVOI: Record<string, string> = {
+  offre_changee: "L'offre a changé depuis votre aperçu. Rechargez la page, puis demandez un nouveau mail de test.",
+  sans_test: "Cette version de l'offre n'a pas été testée. Demandez d'abord un mail de test.",
+  verrou: "L'envoi réel est verrouillé. Aucun mail n'est parti.",
+  demo: "L'offre contient un produit de démonstration. Aucun mail n'est parti.",
+  envoi_en_cours: "Un autre envoi est en cours. Attendez sa fin, ou arrêtez-le dans « Envois ».",
+  occupe: "Un envoi est déjà en préparation. Regardez l'onglet « Envois ».",
+  statut_change: "Cette offre a déjà été envoyée. Regardez l'onglet « Envois ».",
+  aucun_magasin: "Aucun magasin ne correspond à ce choix.",
+};
+
+/** Bouton final et fenêtre de confirmation. Tout est revérifié par le serveur. */
+function Envoyer({
+  offre,
+  textes,
+  choix,
+  enregistrer,
+}: {
+  offre: OffreGestion;
+  textes: { objet: string; introduction: string };
+  choix: Choix;
+  enregistrer: () => Promise<boolean>;
+}) {
+  const routeur = useRouter();
+  const { destinataires } = useDonnees();
+  const [ouverte, setOuverte] = useState(false);
+  const [verifie, setVerifie] = useState(false);
+  const [envoi, setEnvoi] = useState(false);
+  const [erreur, setErreur] = useState("");
+  const essai = destinataires?.essai ?? true;
+  const vu = destinataires && resultat(destinataires, choix);
+  const total = essai ? 1 : (vu?.total ?? 0);
+  const teste = destinataires?.teste ?? null;
+  const ouvrir = async () => {
+    setErreur("");
+    setVerifie(false);
+    if (await enregistrer()) setOuverte(true);
+  };
+  const confirmer = async () => {
+    if (!teste || envoi) return;
+    setEnvoi(true);
+    const reponse = await ecrire<{ idOffre: string }>("/api/gestion/envois", {
+      action: "valider", idOffre: offre.id, empreinte: teste, mode: essai ? "Essai" : "Réel", choix, attendu: total, verifie: true,
+    });
+    if (reponse.ok) {
+      noterEcriture({ offre: null, destinataires: null });
+      await chargerEnvois();
+      routeur.push(`/gestion/envois/${offre.id}` as "/gestion");
+      return;
+    }
+    const { message, total: nouveau } = reponse as { message?: string; total?: number };
+    setErreur(
+      message ??
+        (reponse.erreur === "total_change" ? `Le nombre de magasins a changé : ${nouveau} maintenant. Vérifiez, puis recommencez.` : null) ??
+        ERREURS_ENVOI[reponse.erreur] ??
+        "La réponse s'est perdue. Regardez l'onglet « Envois » avant de recommencer.",
+    );
+    noterEcriture();
+    await chargerDestinataires();
+    setEnvoi(false);
+    setOuverte(false);
+  };
+  return (
+    <>
+      <Button disabled={!destinataires || total === 0} aria-describedby="aide-envoi" onClick={ouvrir} className={cn(grandBouton, "mt-4")}>
+        {essai ? "Envoyer un essai par Brevo" : "Envoyer aux magasins"}
+      </Button>
+      <p id="aide-envoi" className="pt-2 type-small text-gris-600">
+        {essai ? "Le vrai circuit d'envoi, vers la seule adresse de test." : "Vous confirmerez dans une fenêtre avant tout envoi."}
+      </p>
+      <p role="alert" className="pt-2 font-semibold text-erreur empty:hidden">
+        {erreur}
+      </p>
+      {ouverte && vu && (
+        <Fenetre
+          large
+          titre={essai ? "Envoyer un essai ?" : `Envoyer à ${pluriel(total, "magasin")} ?`}
+          confirmer={envoi ? "Un instant…" : essai ? "Envoyer l'essai" : "Envoyer aux magasins"}
+          annuler="Annuler"
+          desactive={!verifie || !teste || envoi}
+          onConfirmer={confirmer}
+          onFermer={() => !envoi && setOuverte(false)}
+        >
+          <div className="grid gap-5 text-noir min-[480px]:grid-cols-[minmax(0,1fr)_170px]">
+            <dl className="grid content-start gap-3">
+              {[
+                ["Objet", textes.objet],
+                ["Produits", String(offre.produits.length)],
+                ["Destinataires", essai ? "L'adresse de test, et elle seule" : pluriel(total, "magasin")],
+                ["Durée", essai ? "Un seul mail" : `${pluriel(vu.jours, "jour")}, ${vu.periode}`],
+                ["Premier départ", essai ? "Dans les minutes qui suivent" : `${jourLong(destinataires!.debut)} à 10\u00a0h`],
+              ].map(([nom, valeur]) => (
+                <div key={nom}>
+                  <dt className="type-small text-gris-600">{nom}</dt>
+                  <dd className="font-semibold break-words">{valeur}</dd>
+                </div>
+              ))}
+            </dl>
+            <Miniature offre={offre} textes={textes} />
+          </div>
+          <label className="mt-5 flex min-h-11 cursor-pointer items-center gap-3 text-noir">
+            <input type="checkbox" checked={verifie} onChange={(e) => setVerifie(e.target.checked)} className="size-6 shrink-0 accent-noir" />
+            <span>J&apos;ai vérifié les prix et reçu le mail de test</span>
+          </label>
+          {!teste && <p className="mt-2 font-semibold text-erreur">Aucun mail de test n&apos;a été envoyé pour cette version de l&apos;offre. Fermez cette fenêtre et demandez-en un.</p>}
+        </Fenetre>
+      )}
+    </>
+  );
+}
+
+function Miniature({ offre, textes }: { offre: OffreGestion; textes: { objet: string; introduction: string } }) {
+  const { html } = mailOffre({
+    ...offre, ...textes, lien: "/gestion/apercu", logo: "/brand/bsa-company-mail.png",
+    photo: ({ photo }) => (photo ? `/api/gestion/photo/${photo}` : null),
+  });
+  return (
+    <div aria-hidden="true" className="h-[230px] w-[170px] overflow-hidden rounded-[8px] border border-gris-300 bg-gris-100 max-[479px]:hidden">
+      <iframe title="Miniature du mail" tabIndex={-1} inert srcDoc={html} sandbox="allow-same-origin" scrolling="no" className="pointer-events-none h-[511px] w-[378px] origin-top-left scale-[0.45]" />
+    </div>
   );
 }
 
@@ -317,7 +462,7 @@ function ApercuMail({
         ...offre,
         ...montres,
         lien: "/gestion/apercu",
-        photo: (produit) => (produit.photo ? `/api/offres/photo/${produit.photo}?l=1200` : null),
+        photo: (produit) => (produit.photo ? `/api/gestion/photo/${produit.photo}` : null),
         logo: "/brand/bsa-company-mail.png",
       }),
     [offre, montres],

@@ -20,7 +20,7 @@ export default function GestionLayout({ children }: LayoutProps<"/gestion">) {
   return (
     <html
       lang="fr"
-      className={`${display.variable} ${text.variable} [scroll-padding-top:4.5rem] has-[[data-barre]]:[scroll-padding-bottom:6.5rem] max-md:has-[[data-barre-mobile]]:[scroll-padding-bottom:6.5rem] has-[dialog[open]]:overflow-hidden`}
+      className={`${display.variable} ${text.variable} [scroll-padding-top:7.5rem] md:[scroll-padding-top:4.5rem] has-[[data-barre]]:[scroll-padding-bottom:6.5rem] max-md:has-[[data-barre-mobile]]:[scroll-padding-bottom:6.5rem] has-[dialog[open]]:overflow-hidden`}
     >
       <body
         data-theme="blanc"

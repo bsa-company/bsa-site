@@ -1,4 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
+import type { ResumeMagasins } from "@/lib/offres/envoi/magasins";
+import type { Case, ReglageGroupes } from "@/lib/offres/envoi/regles";
+import type { Envoi } from "@/lib/offres/stockage";
 import type { ProduitSaisi } from "@/lib/offres/schema-gestion";
 import { estATraiter, type CommandeComplete, type OffreGestion, type ProduitGestion, type ProduitOffre, type ResumeCommande } from "@/lib/offres/types";
 import { aTraiterConnu, ecrire, lire, noterATraiter, useActualisation, type Reponse } from "./client";
@@ -29,12 +32,19 @@ type Etat = {
   commandes: ResumeCommande[] | null;
   details: Record<string, CommandeComplete>;
   offre: OffreGestion | null;
+  envois: Envoi[] | null;
+  magasins: ResumeMagasins | null;
+  /** Pour « Préparer l'envoi ». `teste` : empreinte de la version reçue par mail de test, si c'est celle du moment. */
+  destinataires: { cases: Case[]; reglage: ReglageGroupes; teste: string | null; essai: boolean; debut: string } | null;
+  /** Vrai : aucun magasin ne peut recevoir de mail. null : pas encore su. */
+  essai: boolean | null;
   /** Dernière demande restée sans réponse. */
-  pannes: { gestion: boolean; commandes: boolean };
+  pannes: { gestion: boolean; commandes: boolean; envois: boolean; magasins: boolean; destinataires: boolean };
 };
 const VIDE: Etat = {
-  produits: null, illisibles: 0, enregistrement: "", echecs: [], commandes: null, details: {}, offre: null,
-  pannes: { gestion: false, commandes: false },
+  produits: null, illisibles: 0, enregistrement: "", echecs: [], commandes: null, details: {}, offre: null, envois: null, magasins: null,
+  destinataires: null, essai: null,
+  pannes: { gestion: false, commandes: false, envois: false, magasins: false, destinataires: false },
 };
 
 let etat = VIDE;
@@ -203,6 +213,29 @@ export const chargerCommandes = () =>
     });
   });
 
+const sansPanne = (nom: keyof Etat["pannes"], panne = false) => ({ pannes: { ...etat.pannes, [nom]: panne } });
+export const chargerEnvois = () =>
+  charger("envois", () => lire<{ envois: Envoi[]; essai: boolean }>("/api/gestion/envois"), (reponse) =>
+    changer(reponse.ok ? { envois: reponse.envois, essai: reponse.essai, ...sansPanne("envois") } : sansPanne("envois", true)),
+  );
+export const chargerMagasins = () =>
+  charger("magasins", () => lire<{ resume: ResumeMagasins; essai: boolean }>("/api/gestion/magasins"), (reponse) =>
+    changer(reponse.ok ? { magasins: reponse.resume, essai: reponse.essai, ...sansPanne("magasins") } : sansPanne("magasins", true)),
+  );
+export const chargerDestinataires = () =>
+  charger("destinataires", () => lire<NonNullable<Etat["destinataires"]>>("/api/gestion/destinataires"), (reponse) =>
+    changer(
+      reponse.ok
+        ? { destinataires: { cases: reponse.cases, reglage: reponse.reglage, teste: reponse.teste, essai: reponse.essai, debut: reponse.debut }, essai: reponse.essai, ...sansPanne("destinataires") }
+        : sansPanne("destinataires", true),
+    ),
+  );
+/** Une écriture vient de changer ces données : ce qu'une lecture en cours rapporterait est déjà vieux. */
+export function noterEcriture(changements: Partial<Pick<Etat, "magasins" | "destinataires" | "offre">> = {}) {
+  ecritures++;
+  changer(changements);
+}
+
 /** Commande à jour, rendue par le serveur : détail, ligne de la liste, nombre à traiter. */
 export function noterCommande(commande: CommandeComplete) {
   ecritures++;
@@ -250,12 +283,14 @@ export async function preparerOffre(): Promise<string | null> {
 export const noterTextes = (objet: string, introduction: string) => etat.offre && changer({ offre: { ...etat.offre, objet, introduction } });
 
 /** Chaque écran relit son sujet à l'ouverture, au retour sur l'onglet et toutes les 40 s, et précharge l'autre liste. */
-export function useListes(sujet: "gestion" | "commandes" | null) {
+export function useListes(sujet: "gestion" | "commandes" | "envois" | "magasins" | null) {
   useEffect(() => {
     void (async () => {
       if (sujet === "commandes") {
         await chargerCommandes();
         if (!etat.produits) await chargerGestion();
+      } else if (sujet === "envois" || sujet === "magasins") {
+        await (sujet === "envois" ? chargerEnvois() : chargerMagasins());
       } else {
         if (sujet || !etat.produits) await chargerGestion();
         if (!etat.commandes) await chargerCommandes();
@@ -265,5 +300,7 @@ export function useListes(sujet: "gestion" | "commandes" | null) {
   useActualisation(() => {
     if (sujet === "gestion") void chargerGestion();
     if (sujet === "commandes") void chargerCommandes();
+    if (sujet === "envois") void chargerEnvois();
+    if (sujet === "magasins") void chargerMagasins();
   });
 }

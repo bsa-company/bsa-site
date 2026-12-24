@@ -15,15 +15,25 @@ export default function OffresPage({ searchParams }: PageProps<"/offres">) {
   );
 }
 
+/**
+ * Le suivi des clics de Brevo et les messageries réécrivent les liens : paramètres ajoutés, répétés, « & » resté en
+ * « &amp; », espace en trop. Un code vide ou une balise non remplacée mène à la page « réservée », jamais à une erreur.
+ */
+function lireParametre(recus: Record<string, string | string[] | undefined>, nom: string): string {
+  const valeur = recus[nom] ?? recus[`amp;${nom}`];
+  return ((Array.isArray(valeur) ? valeur.find(Boolean) : valeur) ?? "").trim();
+}
+
 async function Contenu({ searchParams }: Pick<PageProps<"/offres">, "searchParams">) {
-  const { o, m } = await searchParams;
+  const recus = await searchParams;
+  const [o, m] = [lireParametre(recus, "o"), lireParametre(recus, "m")];
   const reservee = (
     <>
       <EnTete />
       <PageReservee />
     </>
   );
-  if (typeof o !== "string" || typeof m !== "string" || !CODE_RE.test(o) || !CODE_RE.test(m)) return reservee;
+  if (!CODE_RE.test(o) || !CODE_RE.test(m)) return reservee;
 
   // Rien n'est préparé d'avance : le script n'est appelé que pour une vraie visite.
   await connection();

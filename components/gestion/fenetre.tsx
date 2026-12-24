@@ -2,6 +2,9 @@
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export const boutonRouge = "border-erreur bg-erreur hover:border-erreur hover:bg-white hover:text-erreur";
 
 /** Fenêtre de confirmation du site (élément `dialog` natif : Échap, focus gardé dedans). Montée = ouverte. */
 export function Fenetre({
@@ -12,6 +15,9 @@ export function Fenetre({
   onConfirmer,
   onFermer,
   onAnnuler = onFermer,
+  desactive = false,
+  danger = false,
+  large = false,
 }: {
   titre: string;
   children?: ReactNode;
@@ -22,6 +28,10 @@ export function Fenetre({
   onFermer: () => void;
   /** Second bouton, s'il ne fait pas que fermer. */
   onAnnuler?: () => void;
+  desactive?: boolean;
+  /** Bouton rouge. */
+  danger?: boolean;
+  large?: boolean;
 }) {
   const fenetre = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -44,7 +54,7 @@ export function Fenetre({
         onFermer();
       }}
       onClick={(evenement) => evenement.target === evenement.currentTarget && onFermer()}
-      className="m-auto w-[calc(100%-32px)] max-w-[440px] rounded-card bg-white text-noir backdrop:bg-noir/60"
+      className={cn("m-auto w-[calc(100%-32px)] rounded-card bg-white text-noir backdrop:bg-noir/60", large ? "max-w-[560px]" : "max-w-[440px]")}
     >
       <div className="p-5 md:p-6">
         <h2 id={id} tabIndex={-1} className="font-display text-[1.375rem] font-bold leading-7 outline-none">
@@ -52,7 +62,7 @@ export function Fenetre({
         </h2>
         {children && <div className="mt-2 text-gris-600">{children}</div>}
         <div className="mt-6 grid gap-3">
-          <Button className="h-[52px] md:h-[52px]" onClick={onConfirmer}>
+          <Button className={cn("h-[52px] md:h-[52px]", danger && boutonRouge)} disabled={desactive} onClick={onConfirmer}>
             {confirmer}
           </Button>
           <Button variant="secondaire" className="h-[52px] md:h-[52px]" onClick={onAnnuler}>

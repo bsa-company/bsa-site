@@ -16,13 +16,16 @@ import { Recharger } from "./recharger";
 
 const lienAction = cn("inline-flex min-h-11 items-center type-small font-semibold", lien);
 
-/** Vignette carrée ; cadre gris si la photo manque. */
+/**
+ * Vignette carrée ; cadre gris si la photo manque. Par la route de gestion : un produit qui vient d'être saisi s'affiche
+ * avant d'être enregistré, et l'adresse publique répondrait encore 404 (la photo restait alors absente jusqu'au rechargement).
+ */
 export function Vignette({ id }: { id: string | null }) {
   const [absente, setAbsente] = useState(false);
   return (
     <span className="relative block size-16 shrink-0 overflow-hidden rounded-[8px] bg-[#f7f7f6]">
       {id && !absente && (
-        <Image src={`/api/offres/photo/${id}?l=160`} alt="" fill sizes="64px" unoptimized className="object-contain" onError={() => setAbsente(true)} />
+        <Image src={`/api/gestion/photo/${id}?l=160`} alt="" fill sizes="64px" unoptimized className="object-contain" onError={() => setAbsente(true)} />
       )}
     </span>
   );
@@ -123,7 +126,7 @@ export function ListeOffres() {
                 <div className="min-w-0 flex-1 md:flex md:items-center md:gap-6">
                   {/* Décoché : 55 % d'opacité, texte noir pur, encore lisible (4,7:1). Les actions gardent leur contraste. */}
                   <div className={cn("flex gap-3 transition-opacity duration-150 md:min-w-0 md:flex-1 md:items-center", !produit.selectionne && "text-[#000] opacity-55")}>
-                    <Vignette id={produit.photo} />
+                    <Vignette key={produit.photo} id={produit.photo} />
                     <div className="min-w-0">
                       <h2 className="font-sans text-base font-semibold leading-6 break-words">{produit.nom}</h2>
                       <p className={cn("mt-0.5 type-small", produit.selectionne && "text-gris-600")}>
