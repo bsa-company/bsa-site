@@ -82,6 +82,7 @@ async function inspecter(page, nom) {
 }
 
 /* 1. Parcours complet à 3 largeurs ------------------------------------------------------------------------------- */
+let dejaCommande = false;
 async function parcours(largeur) {
   const page = await ouvrir(largeur);
   const cartes = page.locator("main li");
@@ -122,7 +123,10 @@ async function parcours(largeur) {
 
   await page.getByRole("button", { name: "Continuer" }).click();
   verifier((await h1(page)) === "Vérifiez et commandez", `${largeur} : écran 2`);
-  verifier((await page.getByLabel("SIRET *").inputValue()) === "000 000 000 00000", `${largeur} : préremplissage`);
+  // La commande de la largeur précédente a enregistré les coordonnées saisies : elles reviennent d'elles-mêmes.
+  verifier((await page.getByLabel("SIRET *").inputValue()) === (dejaCommande ? "012 345 678 90123" : "000 000 000 00000"), `${largeur} : préremplissage`);
+  if (dejaCommande) verifier((await page.getByLabel("E-mail *").inputValue()) === "achats@magasin.example", `${largeur} : e-mail de commande retrouvé`);
+  dejaCommande = true;
   await inspecter(page, `commande ${largeur}`);
   await capture(page, `${largeur}-4-commande`, { fullPage: true });
 

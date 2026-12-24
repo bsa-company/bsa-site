@@ -273,6 +273,9 @@ async function parcours(largeur) {
     else await page.getByRole("button", { name: "Enregistrer" }).click();
     await page.waitForURL(`${BASE}/gestion`);
     await page.getByText(`Produit parcours ${i}`).waitFor();
+    // Sa photo aussi, sans recharger la page.
+    const vignette = page.locator("main:visible li").filter({ hasText: `Produit parcours ${i}` }).locator("img");
+    await attendre(() => vignette.evaluateAll((l) => l.length === 1 && l[0].complete && l[0].naturalWidth > 0), `photo de « Produit parcours ${i} » dans la liste, sans recharger`);
     // La liste l'a déjà ; un vrai rechargement attend qu'il soit dans le Sheet.
     await enregistreDansLeSheet(page);
   }
@@ -289,7 +292,7 @@ async function parcours(largeur) {
   await page.getByRole("button", { name: "Préparer l'envoi (4 produits)" }).click();
   await page.waitForURL(`${BASE}/gestion/envoi`);
   await page.waitForLoadState("networkidle");
-  verifier((await page.getByLabel("Objet").inputValue()).replace(/\s/g, " ") === "4 produits en stock cette semaine, livrés franco en 7 à 10 jours", `${largeur} : objet proposé`);
+  verifier((await page.getByLabel("Objet").inputValue()).replace(/\s/g, " ") === "4 produits en stock cette semaine, livraison franco en 7 à 10 jours", `${largeur} : objet proposé`);
   const cadre = page.frameLocator('iframe[title="Aperçu du mail"]');
   const mail = net(await cadre.locator("body").innerText());
   verifier([1, 2, 4, 6].every((i) => mail.includes(`Produit parcours ${i}`)) && ![3, 5].some((i) => mail.includes(`Produit parcours ${i}`)), `${largeur} : 4 produits dans le mail`);
@@ -316,7 +319,7 @@ async function parcours(largeur) {
   await page.waitForTimeout(1000);
   await inspecter(page, `envoi, page de commande ${largeur}`);
   await capture(page, `${largeur}-09-envoi-page`);
-  verifier(await page.getByRole("button", { name: "Envoyer aux magasins" }).isDisabled(), `${largeur} : envoi réel désactivé`);
+  verifier(await page.getByRole("button", { name: "Envoyer un essai par Brevo" }).isVisible() && !(await page.getByRole("button", { name: "Envoyer aux magasins" }).count()), `${largeur} : envoi réel impossible`);
   await page.getByRole("button", { name: "Recevoir un mail de test" }).click();
   await page.getByText("Le mail de test est parti").waitFor({ timeout: 40_000 });
   const mails = (await etat()).mails;
