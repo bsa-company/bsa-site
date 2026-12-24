@@ -75,11 +75,13 @@ export function departDu(jour: string): Date {
 /* ---------- Groupes sensibles ---------- */
 
 export const GROUPES = {
-  carrefour: "Adresses @carrefour.com",
+  carrefourfranchise: "Carrefour franchisés",
+  carrefour: "Carrefour, autres adresses",
   proxi: "Proxi",
   franprix: "Franprix",
   leclerc: "Leclerc",
   systemeu: "Système U (Super U, Hyper U, U Express, Utile)",
+  google: "Adresses Google (Gmail, Système U, Leclerc)",
   annuaire: "Adresses d'annuaire",
 } as const;
 export type Groupe = keyof typeof GROUPES;
@@ -88,22 +90,35 @@ export const MODES_GROUPE = ["Actif", "Petite dose", "Pause"] as const;
 export type ModeGroupe = (typeof MODES_GROUPE)[number];
 export type ReglageGroupes = Record<Groupe, ModeGroupe>;
 export const TOUS_EN_PAUSE = Object.fromEntries(NOMS_GROUPES.map((g) => [g, "Pause"])) as ReglageGroupes;
-/** Tous groupes « Petite dose » confondus. */
-export const PETITE_DOSE_PAR_JOUR = 80;
+/** Places des groupes « Petite dose », tous confondus : 16 % des mails du jour, 80 au plus, 1 au moins. */
+export const doseDuJour = (parJour: number) => Math.min(80, Math.max(1, Math.floor((parJour * 16) / 100)));
 
 /** Sans accent, en minuscules, ponctuation remplacée par des espaces. */
 export const normaliser = (texte: string) =>
   texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/** Un magasin peut relever de plusieurs groupes. Au moindre doute, il est sensible. */
-export function groupesDe({ email, enseigne, magasin, statut }: { email: string; enseigne: string; magasin: string; statut: string }): Groupe[] {
+export const domaineDe = (email: string) => email.slice(email.lastIndexOf("@") + 1).trim().toLowerCase();
+/** Toujours chez Google, sans vérification. */
+export const estDomaineGoogleFixe = (domaine: string) => ["gmail.com", "googlemail.com", "systeme-u.fr"].includes(domaine) || domaine.endsWith(".leclerc");
+
+/**
+ * Un magasin peut relever de plusieurs groupes. Au moindre doute, il est sensible. `google` : autres domaines dont la
+ * messagerie est chez Google, trouvés par la synchronisation.
+ */
+export function groupesDe(
+  { email, enseigne, magasin, statut }: { email: string; enseigne: string; magasin: string; statut: string },
+  google: ReadonlySet<string>,
+): Groupe[] {
   const noms = `${normaliser(enseigne)} | ${normaliser(magasin)}`;
   const groupes: Groupe[] = [];
-  if (/@([\w-]+\.)*carrefour\.com$/i.test(email.trim())) groupes.push("carrefour");
+  const domaine = domaineDe(email);
+  if (domaine === "franchise.carrefour.com") groupes.push("carrefourfranchise");
+  else if (domaine === "carrefour.com" || domaine.endsWith(".carrefour.com")) groupes.push("carrefour");
   if (/\bproxi\b/.test(noms)) groupes.push("proxi");
   if (/\bfranprix\b/.test(noms)) groupes.push("franprix");
   if (/\be? ?leclerc\b/.test(noms)) groupes.push("leclerc");
   if (/\b(super|hyper|marche|systeme) ?u\b|\bu ?express\b/.test(noms) || /\butile\b/.test(normaliser(enseigne))) groupes.push("systemeu");
+  if (estDomaineGoogleFixe(domaine) || google.has(domaine)) groupes.push("google");
   if (/\bannuaires?\b/.test(normaliser(statut))) groupes.push("annuaire");
   return groupes;
 }
@@ -145,12 +160,12 @@ export const contacteEnDecembre = (jourEnvoi: string) => /^\s*j0[1-8]\s*$/i.test
 
 /** Magasins identiques pour le choix, comptés ensemble : 21 000 magasins tiennent en quelques centaines de cases. */
 export type Case = { enseigne: string; groupes: Groupe[]; decembre: boolean; /** Jour du dernier mail, ou "". */ dernier: string; nombre: number };
-export function compter(magasins: MagasinConnu[]): Case[] {
+export function compter(magasins: MagasinConnu[], google: ReadonlySet<string>): Case[] {
   const cases = new Map<string, Case>();
   for (const m of magasins) {
     if (!recevable(m)) continue;
     const une = {
-      enseigne: enseigneDe(m), groupes: groupesDe(m), decembre: contacteEnDecembre(m.jourEnvoi),
+      enseigne: enseigneDe(m), groupes: groupesDe(m, google), decembre: contacteEnDecembre(m.jourEnvoi),
       dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "",
     };
     const cle = JSON.stringify(une);
@@ -187,11 +202,12 @@ export type Bilan = {
   ecartes: Record<Exclude<Ecart, "">, number>;
   auDela: number;
 };
-/** Jours nécessaires : le plafond du jour, dont au plus 80 magasins en « Petite dose ». */
+/** Jours nécessaires : le plafond du jour, dont la « Petite dose ». Exact, car `choisirLot` sert la dose en premier. */
 export function joursNecessaires(normaux: number, doses: number, parJour: number): number {
-  const dose = Math.min(PETITE_DOSE_PAR_JOUR, parJour);
-  return Math.max(Math.ceil((normaux + doses) / parJour), Math.ceil(doses / dose));
+  return Math.max(Math.ceil((normaux + doses) / parJour), Math.ceil(doses / doseDuJour(parJour)));
 }
+/** Avec un maximum, part des « Petite dose » parmi les retenus : les proportions sont gardées. */
+const partDesDoses = (doses: number, trouves: number, total: number) => (trouves ? Math.ceil((doses * total) / trouves) : 0);
 export function bilan(cases: Case[], choix: Choix, groupes: ReglageGroupes, aujourdhui: string): Bilan {
   const enseignes = new Set(choix.enseignes);
   const ecartes = { delai: 0, decembre: 0, pause: 0 };
@@ -206,8 +222,7 @@ export function bilan(cases: Case[], choix: Choix, groupes: ReglageGroupes, aujo
   }
   const trouves = normaux + doses;
   const total = choix.maximum === null ? trouves : Math.min(trouves, choix.maximum);
-  // Avec un maximum, le tirage garde à peu près les proportions.
-  const part = trouves ? Math.ceil((doses * total) / trouves) : 0;
+  const part = partDesDoses(doses, trouves, total);
   return { total, jours: total ? joursNecessaires(total - part, part, choix.parJour) : 0, ecartes, auDela: trouves - total };
 }
 
@@ -227,20 +242,27 @@ export function choisir<M extends MagasinConnu>(
   groupes: ReglageGroupes,
   aujourdhui: string,
   hasard: (n: number) => number,
+  google: ReadonlySet<string>,
 ): { magasin: M; groupes: Groupe[] }[] {
   const enseignes = new Set(choix.enseignes);
   const vus = new Set<string>();
-  const retenus = magasins.filter((m) => {
+  const retenus: { magasin: M; groupes: Groupe[] }[] = [];
+  for (const m of magasins) {
     const adresse = m.email.trim().toLowerCase();
-    if (!recevable(m) || vus.has(adresse) || !enseignes.has(enseigneDe(m))) return false;
-    const vue = { groupes: groupesDe(m), decembre: contacteEnDecembre(m.jourEnvoi), dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "" };
-    if (ecart(vue, choix, groupes, aujourdhui)) return false;
+    if (!recevable(m) || vus.has(adresse) || !enseignes.has(enseigneDe(m))) continue;
+    const siens = groupesDe(m, google);
+    const vue = { groupes: siens, decembre: contacteEnDecembre(m.jourEnvoi), dernier: m.dernierEnvoi ? aParis(new Date(m.dernierEnvoi)).jour : "" };
+    if (ecart(vue, choix, groupes, aujourdhui)) continue;
     vus.add(adresse);
-    return true;
-  });
-  return melanger(retenus, hasard)
-    .slice(0, choix.maximum ?? undefined)
-    .map((magasin) => ({ magasin, groupes: groupesDe(magasin) }));
+    retenus.push({ magasin: m, groupes: siens });
+  }
+  const tires = melanger(retenus, hasard);
+  if (choix.maximum === null || choix.maximum >= tires.length) return tires;
+  // Autant de « Petite dose » que dans le bilan affiché : le nombre de jours annoncé reste juste.
+  const enDose = (r: { groupes: Groupe[] }) => groupeQuiDecide(r.groupes, groupes).mode === "Petite dose";
+  const part = partDesDoses(tires.filter(enDose).length, tires.length, choix.maximum);
+  const places = { dose: part, normal: choix.maximum - part };
+  return tires.filter((r) => places[enDose(r) ? "dose" : "normal"]-- > 0);
 }
 
 /* ---------- Lot du jour ---------- */
@@ -248,7 +270,8 @@ export function choisir<M extends MagasinConnu>(
 export type EnAttente = { ordre: number; groupes: Groupe[] };
 /**
  * Prochains destinataires, dans l'ordre figé. Le réglage des groupes DU JOUR s'applique : un groupe mis en pause attend, et
- * les groupes en « Petite dose » se partagent 80 places, à tour de rôle.
+ * les groupes en « Petite dose » se partagent les places de `doseDuJour`, à tour de rôle. Elles sont servies en premier : sinon
+ * des magasins en « Petite dose » s'accumuleraient à la fin, et l'envoi durerait plus que les jours annoncés.
  */
 export function choisirLot<T extends EnAttente>(attente: T[], places: number, reglage: ReglageGroupes): T[] {
   const tries = [...attente].sort((a, b) => a.ordre - b.ordre);
@@ -257,18 +280,19 @@ export function choisirLot<T extends EnAttente>(attente: T[], places: number, re
     tries.filter((m) => decisions.get(m)!.mode === "Petite dose" && decisions.get(m)!.groupe === g),
   );
   const doses: T[] = [];
-  const dose = Math.min(PETITE_DOSE_PAR_JOUR, places);
+  const dose = Math.min(doseDuJour(places), places);
   for (let rang = 0; doses.length < dose && files.some((file) => rang < file.length); rang++) {
     for (const file of files) if (rang < file.length && doses.length < dose) doses.push(file[rang]);
   }
   const permises = new Set(doses);
-  return tries.filter((m) => decisions.get(m)!.mode === "Actif" || permises.has(m)).slice(0, places);
+  let actifs = places - doses.length;
+  return tries.filter((m) => permises.has(m) || (decisions.get(m)!.mode === "Actif" && actifs-- > 0));
 }
 
 /* ---------- Frein automatique ---------- */
 
 export type Resultats = { envoyes: number; arrives: number; rejets: number; plaintes: number; desinscrits: number; clics: number };
-const SEUILS = { rejetsLot: 0.03, rejetsCumul: 0.02, cumulDes: 500, plaintes: 0.001, plaintesMin: 2 };
+const SEUILS = { rejetsLot: 0.03, rejetsLotMin: 3, rejetsCumul: 0.02, cumulDes: 500, plaintes: 0.001, plaintesMin: 2 };
 const taux = (n: number, sur: number) => `${((n / sur) * 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 })}\u00a0%`;
 /** Raison d'arrêter l'envoi, ou null. `lots` : lots partis depuis la dernière reprise ; le dernier est celui à contrôler. */
 export function frein(lots: Resultats[]): string | null {
@@ -279,7 +303,7 @@ export function frein(lots: Resultats[]): string | null {
     envoyes: 0, rejets: 0, plaintes: 0,
   });
   const chiffres = (r: { envoyes: number; rejets: number }) => `${r.rejets} sur ${r.envoyes}, soit ${taux(r.rejets, r.envoyes)}`;
-  if (dernier.rejets >= dernier.envoyes * SEUILS.rejetsLot) return `Trop de rejets définitifs sur le dernier lot : ${chiffres(dernier)}.`;
+  if (dernier.rejets >= SEUILS.rejetsLotMin && dernier.rejets >= dernier.envoyes * SEUILS.rejetsLot) return `Trop de rejets définitifs sur le dernier lot : ${chiffres(dernier)}.`;
   if (cumul.envoyes >= SEUILS.cumulDes && cumul.rejets > cumul.envoyes * SEUILS.rejetsCumul) return `Trop de rejets définitifs depuis le début : ${chiffres(cumul)}.`;
   for (const r of [dernier, cumul]) {
     if (r.plaintes >= SEUILS.plaintesMin && r.plaintes >= r.envoyes * SEUILS.plaintes) {

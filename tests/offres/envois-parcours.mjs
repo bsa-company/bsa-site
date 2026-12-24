@@ -92,6 +92,21 @@ await page.getByRole("heading", { name: "Magasins", exact: true }).waitFor();
 verifier((await c.request.post(`${BASE}/api/gestion/envois`, { headers: { origin: "https://autre.example" }, data: { action: "arreter", idOffre: "abcdefghijkmnpqrstuv" } })).status() === 403, "autre origine refusée");
 
 /* ---------- Magasins ---------- */
+// Phase « messageries » figée, telle que la page la reçoit : la barre et son texte.
+let suite = false;
+await page.route("**/api/gestion/magasins", async (route) => {
+  if (route.request().method() !== "POST") return route.continue();
+  while (!suite) await new Promise((r) => setTimeout(r, 100));
+  suite = false;
+  await route.fulfill({ json: { ok: true, etat: { numero: "1", phase: "messageries", lus: 1200, total: 1200, ecrits: 1200, aEcrire: 1200, domaines: 1240, domainesTotal: 4310, avis: "", nouveaux: 0, sansAdresse: 0, absents: 0, debut: new Date().toISOString(), fin: "" } } });
+});
+await page.getByRole("button", { name: "Synchroniser", exact: true }).click();
+suite = true;
+await page.getByText(/^Messageries vérifiées : 1\s240 domaines sur 4\s310$/).waitFor();
+verifier((await page.locator("progress").evaluate((p) => p.value / p.max)).toFixed(3) === "0.288", "barre des messageries");
+await regarder("messageries");
+await page.unrouteAll({ behavior: "ignoreErrors" });
+await page.reload();
 await page.getByRole("button", { name: "Synchroniser", exact: true }).click();
 await page.getByText(/Dernière synchronisation le/).waitFor({ timeout: 60_000 });
 verifier(/Magasins prêts\s*1\s170/.test(await page.locator("dl").innerText()), `magasins prêts : ${await page.locator("dl").innerText()}`);
@@ -106,6 +121,17 @@ const reponses = await Promise.all(["/api/gestion/magasins", "/api/gestion/magas
 const codes = (await faux("/__etat")).Magasins.map((m) => m.Code).filter((code) => !code.startsWith("DEMO"));
 verifier(codes.length === 1200 && !codes.some((code) => reponses.some((r) => r.includes(code))), "aucun code de magasin dans les réponses");
 await regarder("magasins");
+await page.setViewportSize({ width: 375, height: 812 });
+const lignes = await page.locator("section[aria-labelledby=titre-groupes] li").evaluateAll((l) =>
+  l.map((li) => ({
+    nom: li.querySelector("legend").textContent,
+    coupe: [...li.querySelectorAll("p, p span, label > span")].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") || li.scrollWidth > li.clientWidth,
+    dehors: [...li.querySelectorAll("p, label > span")].some((e) => e.getBoundingClientRect().right > innerWidth - 16),
+  })),
+);
+verifier(lignes.map((l) => l.nom).join(" ; ") === "Carrefour franchisés ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc ; Système U (Super U, Hyper U, U Express, Utile) ; Adresses Google (Gmail, Système U, Leclerc) ; Adresses d'annuaire", `ordre des groupes : ${lignes.map((l) => l.nom)}`);
+verifier(lignes.every((l) => !l.coupe && !l.dehors), `375 : libellés coupés ${JSON.stringify(lignes)}`);
+verifier(await page.getByText("En pause : aucun mail. Petite dose : 16 % des mails du jour, 80 au plus, tous groupes confondus. Un magasin présent dans deux groupes suit le plus strict.").isVisible(), "texte d'explication");
 await page.locator("fieldset").filter({ hasText: "Proxi" }).getByText("Petite dose").click();
 await page.getByText("Enregistré", { exact: true }).waitFor();
 

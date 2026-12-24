@@ -112,6 +112,27 @@ describe("envoi à 1 200 magasins sur 3 jours", () => {
   });
 });
 
+describe("groupes du jour", () => {
+  it("adresses Google trouvées après la validation : le lot suivant en tient compte", async () => {
+    const monde = await pret({ nombre: 100, choix: { parJour: 50 } });
+    assert.equal((await monde.valider()).total, 100);
+    await journee(monde, JOURS[0]);
+    assert.equal(recus(monde).length, 50);
+    monde.dns.reponses["demo-magasins.example"] = ["aspmx.l.google.com"];
+    await monde.synchroniser();
+    monde.regler({ google: "Petite dose" });
+    assert.equal(await journee(monde, JOURS[1]), "programme");
+    assert.equal(recus(monde).length, 58);
+    monde.regler({ google: "Pause" });
+    assert.equal(await journee(monde, JOURS[2]), "termine");
+    sansFaute(monde);
+  });
+  it("domaine Google connu à la validation : en pause, aucun magasin n'est retenu", async () => {
+    const monde = await pret({ nombre: 60, mx: { "demo-magasins.example": ["aspmx.l.google.com"] } });
+    assert.equal((await monde.valider()).erreur, "aucun_magasin");
+  });
+});
+
 describe("validation", () => {
   it("refusée : version non testée, offre changée, nombre différent, verrou, produit DEMO, offre déjà envoyée", async () => {
     const monde = await pret({ nombre: 60 });

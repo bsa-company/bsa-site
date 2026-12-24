@@ -40,7 +40,7 @@ const DELAI_MS = 20_000;
 const PATIENCE_MS = 45_000;
 const globale = globalThis as typeof globalThis & { __offresBrevo?: Promise<{ appeler: Appel }> };
 
-function mode(): "memoire" | "reel" {
+export function mode(): "memoire" | "reel" {
   const voulu = process.env.OFFRES_BREVO;
   const memoire = modeStockage() === "memoire";
   if (voulu === "memoire") {

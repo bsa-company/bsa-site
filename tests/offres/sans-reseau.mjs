@@ -3,6 +3,7 @@
 // Les tentatives sont comptées dans globalThis.__reseauInterdit : un test vérifie que la liste est vide.
 import net from "node:net";
 import dns from "node:dns";
+import { syncBuiltinESMExports } from "node:module";
 
 const tentatives = (globalThis.__reseauInterdit ??= []);
 /** Exception du seul `next build`, qui télécharge les polices : SANS_RESEAU_SAUF=fonts.googleapis.com,fonts.gstatic.com */
@@ -25,6 +26,11 @@ dns.lookup = function (hote, ...reste) {
   if (!local(hote)) refuser(hote);
   return chercher.call(this, hote, ...reste);
 };
+// Aucune résolution DNS directe (MX compris) : les tests utilisent un résolveur simulé.
+for (const objet of [dns, dns.promises, dns.Resolver.prototype, dns.promises.Resolver.prototype]) {
+  for (const nom of Object.getOwnPropertyNames(objet)) if (/^(resolve|reverse)/.test(nom) && typeof objet[nom] === "function") objet[nom] = (hote) => refuser(hote);
+}
+syncBuiltinESMExports();
 const demander = globalThis.fetch;
 globalThis.fetch = (entree, options) => {
   const { hostname } = new URL(entree instanceof Request ? entree.url : String(entree));

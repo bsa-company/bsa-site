@@ -1,6 +1,7 @@
 // Banc d'essai de l'envoi : vrai Code.gs sur faux Google, faux Brevo, horloge avancée à la main. Aucun réseau.
 import { mock } from "node:test";
 import { creerBrevo, LISTE_MAGASINS } from "./faux-brevo.mjs";
+import { creerMx } from "./faux-dns.mjs";
 import { creerGoogle } from "./faux-google.mjs";
 
 Object.assign(process.env, { OFFRES_STOCKAGE: "memoire", OFFRES_BREVO: "memoire", OFFRES_BREVO_TEST: "essai@demo-magasins.example", BREVO_LISTE_MAGASINS: String(LISTE_MAGASINS) });
@@ -21,7 +22,10 @@ export const figer = (jour, heure) => {
 };
 
 /** Une « mort » coupe tout : plus aucune demande n'aboutit, ni à Google ni à Brevo, comme un serveur tué. */
-export function creerMonde({ contacts, ...options }) {
+/** `mx` : réponses du faux DNS par domaine, voir faux-dns.mjs. */
+export function creerMonde({ contacts, mx = {}, ...options }) {
+  const dns = { reponses: mx, appels: [] };
+  globalThis.__offresMx = Promise.resolve(creerMx(dns.reponses, dns.appels));
   const google = creerGoogle({ secret: SECRET });
   google.contexte.initialiser();
   const brevo = creerBrevo({ contacts, ...options });
@@ -45,7 +49,7 @@ export function creerMonde({ contacts, ...options }) {
     piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", prixConseille: null, photo: "photo_de_test", supplements: [],
   };
   const monde = {
-    google, brevo, mort,
+    google, brevo, mort, dns,
     lire: (onglet) => google.classeur.lire(onglet),
     ligne: (nom) => google.contexte.toutLire_(google.classeur, nom),
     /** Le serveur suivant repart à neuf : le bail du mort finit par expirer. */

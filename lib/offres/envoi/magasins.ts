@@ -5,6 +5,7 @@ import { stockage, type ContactAReporter } from "../stockage";
 import {
   ATTRIBUT_CODE, attributs, contactParEmail, contactsDeLaListe, creerAttributCode, ecrireCodes, ErreurBrevo, type ContactBrevo,
 } from "./brevo";
+import { avancerMessageries, lireDomainesGoogle } from "./messageries";
 import {
   compter, groupesDe, NOMS_GROUPES, normaliser, recevable, statutInterdit, TOUS_EN_PAUSE, type Case, type Groupe, type MagasinConnu, type ReglageGroupes,
 } from "./regles";
@@ -25,13 +26,18 @@ export function listeDesMagasins(): number {
 /** État gardé dans le Sheet : une étape coupée se refait, une synchronisation coupée reprend où elle en était. */
 export type EtatSynchro = {
   numero: string;
-  phase: "lecture" | "codes" | "finie";
+  phase: "lecture" | "codes" | "messageries" | "finie";
   /** Contacts lus dans Brevo, sur `total`. */
   lus: number;
   total: number;
   /** Codes écrits dans Brevo, sur `aEcrire`. */
   ecrits: number;
   aEcrire: number;
+  /** Domaines dont la messagerie est vérifiée, sur `domainesTotal`. */
+  domaines: number;
+  domainesTotal: number;
+  /** Liste des adresses Google non mise à jour : panne DNS générale, ou liste trop longue. */
+  avis: "" | "panne" | "trop";
   nouveaux: number;
   /** Contacts Brevo sans adresse utilisable. */
   sansAdresse: number;
@@ -87,7 +93,8 @@ export async function synchroniser(nouvelle: boolean, dureeMs = DUREE_ETAPE_MS):
     if (!etat || (etat.phase === "finie" && nouvelle)) {
       await preparerAttributs(reglages);
       etat = {
-        numero: String(Date.now()), phase: "lecture", lus: 0, total: 0, ecrits: 0, aEcrire: 0, nouveaux: 0, sansAdresse: 0, absents: 0,
+        numero: String(Date.now()), phase: "lecture", lus: 0, total: 0, ecrits: 0, aEcrire: 0, domaines: 0, domainesTotal: 0, avis: "",
+        nouveaux: 0, sansAdresse: 0, absents: 0,
         debut: new Date().toISOString(), fin: "",
       };
     }
@@ -130,10 +137,19 @@ export async function synchroniser(nouvelle: boolean, dureeMs = DUREE_ETAPE_MS):
           if (!note.ok) throw new Error(note.erreur);
         }
         const reste = restants - codes.length;
-        await noter({ ecrits: Math.max(0, etat.aEcrire - reste), ...(reste ? {} : { phase: "finie" as const, fin: new Date().toISOString() }) });
+        await noter({ ecrits: Math.max(0, etat.aEcrire - reste), ...(reste ? {} : { phase: "messageries" as const, domaines: 0, domainesTotal: 0, avis: "" as const }) });
+      } else if (etat.phase === "messageries") {
+        const emails = (await stockage.lireMagasins()).map((m) => m.email);
+        const { faits, total, reglage, finie, avis } = await avancerMessageries(emails, reglages, etat.numero, limite);
+        if (reglage) {
+          const note = await stockage.ecrireReglage(reglage.cle, reglage.valeur);
+          if (!note.ok) throw new Error(note.erreur);
+          reglages[reglage.cle] = reglage.valeur;
+        }
+        await noter({ domaines: faits, domainesTotal: total, avis, ...(finie ? { phase: "finie" as const, fin: new Date().toISOString() } : {}) });
       }
     } while (etat.phase !== "finie" && Date.now() < limite);
-    if (etat.phase === "finie") await oublier(NOM.index);
+    if (etat.phase === "finie") await Promise.all([oublier(NOM.index), oublier(NOM.reglages)]);
     return { ok: true, etat };
   } finally {
     await stockage.rendreBail("synchro", jeton).catch(() => {});
@@ -191,26 +207,30 @@ export type ResumeMagasins = {
   reglage: ReglageGroupes;
   synchro: EtatSynchro | null;
 };
-const parGroupe = (magasins: MagasinConnu[]) => {
+const parGroupe = (magasins: MagasinConnu[], google: ReadonlySet<string>) => {
   const nombres = Object.fromEntries(NOMS_GROUPES.map((g) => [g, 0])) as Record<Groupe, number>;
-  for (const m of magasins) if (recevable(m)) for (const g of groupesDe(m)) nombres[g]++;
+  for (const m of magasins) if (recevable(m)) for (const g of groupesDe(m, google)) nombres[g]++;
   return nombres;
 };
-/** Le détail par case ne change qu'avec l'index : il est calculé une fois, puis gardé. */
+/** Le détail par case ne change qu'avec l'index et la liste des domaines Google : il est calculé une fois, puis gardé. */
 async function calculs() {
-  const { valeur, perime } = await lireIndex();
-  const magasins = valeur ?? [];
+  const [index, lus] = await Promise.all([lireIndex(), lireReglages()]);
+  const magasins = index.valeur ?? [];
+  const reglages = lus.valeur ?? {};
+  const perime = index.perime || lus.perime;
+  const cle = `${cleDe(magasins)}|${reglages.domainesgoogle ?? ""}`;
   const garde = memoire;
-  if (garde && garde.magasins.length === magasins.length && garde.cle === cleDe(magasins)) return { ...garde, perime };
+  if (garde && garde.magasins.length === magasins.length && garde.cle === cle) return { ...garde, reglages, perime };
+  const google = lireDomainesGoogle(reglages.domainesgoogle);
   const bloques = magasins.filter((m) => m.etat === "Désinscrit ou rejeté" || statutInterdit(m.statut)).length;
   const prets = magasins.filter(recevable).length;
   memoire = {
-    cle: cleDe(magasins), magasins, cases: compter(magasins), groupes: parGroupe(magasins), prets, bloques, problemes: magasins.length - prets - bloques,
+    cle, magasins, google, cases: compter(magasins, google), groupes: parGroupe(magasins, google), prets, bloques, problemes: magasins.length - prets - bloques,
     cherchables: magasins.map((m) => normaliser(`${m.enseigne} ${m.magasin} ${m.societe} ${m.ville} ${m.codePostal} ${m.email}`)),
   };
-  return { ...memoire, perime };
+  return { ...memoire, reglages, perime };
 }
-type Calculs = { cle: string; magasins: MagasinConnu[]; cases: Case[]; groupes: Record<Groupe, number>; prets: number; bloques: number; problemes: number; cherchables: string[] };
+type Calculs = { cle: string; magasins: MagasinConnu[]; google: ReadonlySet<string>; cases: Case[]; groupes: Record<Groupe, number>; prets: number; bloques: number; problemes: number; cherchables: string[] };
 let memoire: Calculs | null = null;
 /** Empreinte rapide : tout ce qui change le choix d'un magasin la change. */
 function cleDe(magasins: MagasinConnu[]): string {
@@ -223,18 +243,18 @@ function cleDe(magasins: MagasinConnu[]): string {
 }
 
 export async function resumeMagasins(): Promise<{ resume: ResumeMagasins; perime: boolean }> {
-  const [c, reglages] = await Promise.all([calculs(), lireReglages()]);
+  const c = await calculs();
   return {
     resume: {
       prets: c.prets, bloques: c.bloques, problemes: c.problemes, total: c.magasins.length, groupes: c.groupes,
-      reglage: lireGroupes(reglages.valeur?.groupes), synchro: lireEtat(reglages.valeur?.synchro),
+      reglage: lireGroupes(c.reglages.groupes), synchro: lireEtat(c.reglages.synchro),
     },
-    perime: c.perime || reglages.perime,
+    perime: c.perime,
   };
 }
 export async function casesDesMagasins(): Promise<{ cases: Case[]; reglage: ReglageGroupes; perime: boolean }> {
-  const [c, reglages] = await Promise.all([calculs(), lireReglages()]);
-  return { cases: c.cases, reglage: lireGroupes(reglages.valeur?.groupes), perime: c.perime || reglages.perime };
+  const c = await calculs();
+  return { cases: c.cases, reglage: lireGroupes(c.reglages.groupes), perime: c.perime };
 }
 
 export type MagasinTrouve = Omit<MagasinConnu, "pret" | "statut"> & { groupes: Groupe[]; recevable: boolean };
@@ -242,7 +262,7 @@ export type MagasinTrouve = Omit<MagasinConnu, "pret" | "statut"> & { groupes: G
 export async function chercherMagasins(texte: string, max = 30): Promise<{ trouves: MagasinTrouve[]; nombre: number }> {
   const mots = normaliser(texte).split(" ").filter(Boolean);
   if (!mots.length) return { trouves: [], nombre: 0 };
-  const { magasins, cherchables } = await calculs();
+  const { magasins, google, cherchables } = await calculs();
   let nombre = 0;
   const trouves: MagasinTrouve[] = [];
   for (let i = 0; i < magasins.length; i++) {
@@ -251,7 +271,7 @@ export async function chercherMagasins(texte: string, max = 30): Promise<{ trouv
     const { pret: _pret, statut: _statut, ...m } = magasins[i];
     void _pret;
     void _statut;
-    trouves.push({ ...m, groupes: groupesDe(magasins[i]), recevable: recevable(magasins[i]) });
+    trouves.push({ ...m, groupes: groupesDe(magasins[i], google), recevable: recevable(magasins[i]) });
   }
   return { trouves, nombre };
 }

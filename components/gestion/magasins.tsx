@@ -6,7 +6,7 @@ import { titre } from "@/components/offres/cadre";
 import { Button } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/form-styles";
 import type { EtatSynchro, MagasinTrouve } from "@/lib/offres/envoi/magasins";
-import { GROUPES, MODES_GROUPE, NOMS_GROUPES, PETITE_DOSE_PAR_JOUR, type Groupe, type ModeGroupe } from "@/lib/offres/envoi/regles";
+import { GROUPES, MODES_GROUPE, NOMS_GROUPES, type Groupe, type ModeGroupe } from "@/lib/offres/envoi/regles";
 import { heure, jour, milliers, pluriel } from "@/lib/offres/format";
 import { cn } from "@/lib/utils";
 import { Attente, conteneur } from "./cadre";
@@ -81,7 +81,8 @@ function Synchronisation() {
   };
 
   const enCodes = connu?.phase === "codes";
-  const [fait, total] = connu ? (enCodes ? [connu.ecrits, connu.aEcrire] : [connu.lus, connu.total]) : [0, 0];
+  const enMessageries = connu?.phase === "messageries";
+  const [fait, total] = !connu ? [0, 0] : enMessageries ? [connu.domaines, connu.domainesTotal] : enCodes ? [connu.ecrits, connu.aEcrire] : [connu.lus, connu.total];
   const chiffres = resume && ([
     ["Magasins prêts", resume.prets],
     ["Désinscrits ou rejetés", resume.bloques],
@@ -120,12 +121,20 @@ function Synchronisation() {
         </div>
       )}
       <p role="status" className="mt-2 min-h-5 type-small text-gris-600">
-        {travail && !total && "Lecture de Brevo…"}
-        {(travail || interrompue) && total > 0 && `${enCodes ? "Codes envoyés à Brevo" : "Lecture de Brevo"} : ${milliers(fait)} magasins sur ${milliers(total)}`}
+        {travail && !total && (enMessageries ? "Vérification des messageries…" : "Lecture de Brevo…")}
+        {(travail || interrompue) && total > 0 && enMessageries && `Messageries vérifiées : ${milliers(fait)} domaines sur ${milliers(total)}`}
+        {(travail || interrompue) && total > 0 && !enMessageries && `${enCodes ? "Codes envoyés à Brevo" : "Lecture de Brevo"} : ${milliers(fait)} magasins sur ${milliers(total)}`}
         {!travail && !interrompue && connu?.fin && `Dernière synchronisation le ${jour(connu.fin)} à ${heure(connu.fin)}, ${pluriel(connu.total, "contact")} dans Brevo.`}
         {!travail && resume && !connu && "Aucune synchronisation pour l'instant."}
       </p>
       {travail && <p className="mt-1 type-small text-gris-600">Gardez cette page ouverte. Si vous la quittez, la synchronisation reprendra au même endroit.</p>}
+      {!travail && connu?.phase === "finie" && connu.avis && (
+        <p className="mt-2 text-erreur">
+          {connu.avis === "panne"
+            ? "Trop de messageries n'ont pas pu être vérifiées. L'ancienne liste des adresses Google est gardée. Synchronisez de nouveau plus tard."
+            : "La liste des adresses Google est trop longue pour le Google Sheet. Elle n'a pas été enregistrée : l'ancienne est gardée."}
+        </p>
+      )}
       <p role="alert" className="mt-2 font-semibold text-erreur empty:hidden">
         {erreur}
       </p>
@@ -152,7 +161,7 @@ function Groupes() {
         Groupes sensibles
       </h2>
       <p className="mt-2 text-gris-600">
-        En pause : aucun mail. Petite dose : {PETITE_DOSE_PAR_JOUR} mails par jour au plus, tous groupes confondus. Le réglage s&apos;applique aussi aux envois en cours.
+        En pause&nbsp;: aucun mail. Petite dose&nbsp;: 16&nbsp;% des mails du jour, 80 au plus, tous groupes confondus. Un magasin présent dans deux groupes suit le plus strict.
       </p>
       <ul className="mt-4 divide-y divide-gris-200 border-y border-gris-200">
         {NOMS_GROUPES.map((groupe) => (
