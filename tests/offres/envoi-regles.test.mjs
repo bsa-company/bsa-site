@@ -31,6 +31,11 @@ describe("verrou d'envoi : chaque condition bloque à elle seule", () => {
     assert.deepEqual(verrou({}, undefined, { produits: [{ id: "DEMOproduit000000001", nom: "Café" }] }), ["demo"]);
     assert.deepEqual(verrou({}, undefined, { id: "DEMOoffre00000000001" }), ["demo"]);
   });
+  it("« Démo » : avec ou sans accent, majuscules et espaces ignorés, mot entier", () => {
+    const produit = (nom) => verrou({}, undefined, { produits: [...offre.produits, { id: "c".repeat(20), nom }] });
+    for (const nom of ["Démo", "DÉMO test", "  démo", "Demo", "DEMO Café", "Démo test iPhone", "\u00a0De\u0301mo", "Démo-test"]) assert.deepEqual(produit(nom), ["demo"], nom);
+    for (const nom of ["Démonte-pneu", "Balle toupie", "Démonstration"]) assert.deepEqual(produit(nom), [], nom);
+  });
 });
 
 describe("jours", () => {
