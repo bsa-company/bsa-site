@@ -5,6 +5,8 @@ import { describe, it } from "node:test";
 import { calculerTotaux } from "../../lib/offres/calcul.ts";
 import { creerDemonstration, creerGoogle } from "./faux-google.mjs";
 
+/** Colonnes de chaque onglet dans les versions déjà installées chez BSA. */
+const JOUR_2 = { Produits: 20, Offres: 6, "Produits des offres": 18, Magasins: 11, Commandes: 27, Lignes: 9, Journal: 3 };
 const JOUR_1 = { Produits: 16, Offres: 4, "Produits des offres": 14, Magasins: 11, Commandes: 23, Lignes: 9, Journal: 3 };
 const id = (lettre, n = 1) => lettre.repeat(19) + n;
 const produit = (n, plus = {}) => ({
@@ -42,32 +44,38 @@ function preparer() {
 const mail = (cible, nature) => ({ cible, nature, objet: `Objet\n${cible}`, html: "<p>Texte</p>", texte: "Texte" });
 const pdf = { nom: "bon.pdf", base64: Buffer.from("%PDF").toString("base64") };
 
-describe("mise à jour d'un Sheet du jour 1", () => {
-  it("initialiser ajoute les colonnes à la fin, sans rien perdre ni déplacer, et peut être relancé", () => {
+describe("mise à jour d'un Sheet déjà installé", () => {
+  for (const [version, ANCIEN] of [["jour 1", JOUR_1], ["jour 2", JOUR_2]]) it(`${version} : initialiser ajoute les colonnes à la fin, sans rien perdre ni déplacer, et les nouveaux onglets, et peut être relancé`, () => {
     const g = creerGoogle();
     const entiers = Object.fromEntries(Object.entries(g.contexte.ONGLETS).map(([nom, colonnes]) => [nom, [...colonnes]]));
-    for (const [nom, n] of Object.entries(JOUR_1)) g.contexte.ONGLETS[nom].splice(n);
+    for (const [nom, n] of Object.entries(ANCIEN)) g.contexte.ONGLETS[nom].splice(n);
+    for (const nom of Object.keys(entiers)) if (!ANCIEN[nom]) delete g.contexte.ONGLETS[nom];
     g.contexte.initialiser();
     g.contexte.creerDemo();
+    assert.equal(g.classeur.getSheets().length, 7);
     const { idOffre, m } = Object.fromEntries([["idOffre", g.classeur.lire("Offres")[0].ID], ["m", g.classeur.lire("Magasins")[0].Code]]);
     const { offre } = g.appeler("lireOffre", { idOffre, codeMagasin: "" });
     const p = offre.produits[0];
     const donnees = { idOffre, codeMagasin: m, cle: randomUUID(), quantites: { [p.id]: 4 }, totalHt: p.prixPiece * p.piecesParCarton * 4, coordonnees };
     assert.ok(g.appeler("creerCommande", { donnees }).ok);
     const avant = Object.fromEntries(Object.keys(JOUR_1).map((nom) => [nom, g.classeur.getSheetByName(nom).cases.map((l) => [...l])]));
-    assert.equal(avant.Commandes[0].length, 23);
+    assert.equal(avant.Commandes[0].length, ANCIEN.Commandes);
 
-    for (const [nom, colonnes] of Object.entries(entiers)) g.contexte.ONGLETS[nom].splice(0, Infinity, ...colonnes);
+    for (const [nom, colonnes] of Object.entries(entiers)) (g.contexte.ONGLETS[nom] ??= []).splice(0, Infinity, ...colonnes);
     for (let fois = 0; fois < 2; fois++) {
       g.contexte.initialiser();
-      for (const [nom, n] of Object.entries(JOUR_1)) {
+      for (const [nom, n] of Object.entries(ANCIEN)) {
         const { cases } = g.classeur.getSheetByName(nom);
         assert.deepEqual(cases.map((l) => l.slice(0, n)), avant[nom], nom);
         assert.deepEqual(cases[0], entiers[nom].map((c) => c[1]), nom);
         assert.ok(g.classeur.getSheetByName(nom).gras);
       }
     }
-    assert.equal(g.classeur.getSheetByName("Commandes").maxColonnes, 27);
+    assert.deepEqual(g.classeur.getSheets().map((f) => f.nom), Object.keys(entiers));
+    for (const [nom, colonnes] of Object.entries(entiers)) {
+      assert.deepEqual(g.classeur.getSheetByName(nom).cases[0], colonnes.map((c) => c[1]), nom);
+      assert.ok(g.classeur.getSheetByName(nom).maxColonnes >= colonnes.length, nom);
+    }
     // Les anciennes données restent lisibles : commande sans « Type » = « En ligne ».
     const { commandes } = g.appeler("lireCommandes");
     assert.deepEqual([commandes[0].type, commandes[0].statut, commandes[0].totalHt], ["En ligne", "À confirmer", 8160]);

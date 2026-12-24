@@ -1,5 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { getCache } from "@vercel/functions";
 import { after } from "next/server";
 import { cleDesLiens } from "./stockage";
@@ -31,6 +32,7 @@ const JOUR = 24 * 3600;
 const FRAIS_MS = 10_000;
 /** Le Runtime Cache refuse plus de 2 Mo par valeur. */
 const MORCEAU = 1_200_000;
+const COMPRESSE = "gz:";
 
 const globale = globalThis as typeof globalThis & {
   __offresCache?: { valeurs: Map<string, string>; etiquettes: Map<string, number>; lectures: Map<string, { debut: number; promesse: Promise<unknown> }>; files: Map<string, Promise<unknown>> };
@@ -61,14 +63,19 @@ function dechiffrer(cle: string, recu: string): string {
 async function prendre<T>(cle: string): Promise<T | null> {
   try {
     const recu = await magasin().get(cle);
-    return typeof recu === "string" ? (JSON.parse(dechiffrer(cle, recu)) as T) : null;
+    if (typeof recu !== "string") return null;
+    const texte = dechiffrer(cle, recu);
+    return JSON.parse(texte.startsWith(COMPRESSE) ? gunzipSync(Buffer.from(texte.slice(COMPRESSE.length), "base64")).toString("utf8") : texte) as T;
   } catch {
     return null;
   }
 }
 async function ranger(cle: string, valeur: unknown, ttl: number): Promise<void> {
   try {
-    await magasin().set(cle, chiffrer(cle, JSON.stringify(valeur)), { ttl, tags: [ESPACE], name: cle.split(":")[0] });
+    const json = JSON.stringify(valeur);
+    // Les 21 000 magasins (2,5 Mo) ne tiennent dans une valeur du cache que compressés.
+    const texte = json.length > 200_000 ? COMPRESSE + gzipSync(json).toString("base64") : json;
+    await magasin().set(cle, chiffrer(cle, texte), { ttl, tags: [ESPACE], name: cle.split(":")[0] });
   } catch (erreur) {
     console.error(`[offres] cache : ${(erreur as Error)?.name}`);
   }
@@ -121,12 +128,12 @@ function charger<T>(cle: string, lire: () => Promise<T | null>): Promise<T | nul
   return promesse;
 }
 
-/** Dernière version connue (relue en arrière-plan si elle a plus de 10 s), sinon lecture du Sheet. */
-export async function lireAvecCache<T>(nom: string, lire: () => Promise<T | null>, ageMax = 7 * JOUR): Promise<Lecture<T | null>> {
+/** Dernière version connue (relue en arrière-plan si elle a plus de `frais` ms), sinon lecture du Sheet. */
+export async function lireAvecCache<T>(nom: string, lire: () => Promise<T | null>, ageMax = 7 * JOUR, frais = FRAIS_MS): Promise<Lecture<T | null>> {
   const cle = (await generationMemoire()) + nom;
   const connue = await entreeValide<T>(cle);
   if (!connue || (connue.lu && Date.now() - connue.lu > ageMax * 1000)) return { valeur: await charger(cle, lire), perime: false };
-  const perime = Date.now() - connue.lu > FRAIS_MS;
+  const perime = Date.now() - connue.lu > frais;
   if (perime) apres(() => charger(cle, lire));
   return { valeur: connue.v, perime };
 }

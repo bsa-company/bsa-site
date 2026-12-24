@@ -58,7 +58,7 @@ var ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // 32 signes, sans l, o, 0, 1
 
 /**
  * Les nouvelles colonnes s'ajoutent TOUJOURS à la fin d'un onglet (initialiser les crée sur un Sheet existant).
- * Onglets : colonnes [clé, en-tête, type]. Types : t = texte, n = nombre entier, v = TVA, d = date.
+ * Onglets : colonnes [clé, en-tête, type]. Types : t = texte, j = texte JSON long, n = nombre entier, v = TVA, d = date.
  */
 var ONGLETS = {
   "Produits": [
@@ -90,6 +90,8 @@ var ONGLETS = {
     ["creeLe", "Créée le", "d"],
     ["objet", "Objet du mail", "t"],
     ["introduction", "Introduction", "t"],
+    ["testEmpreinte", "Version testée", "t"],
+    ["testLe", "Mail de test envoyé le", "d"],
   ],
   "Produits des offres": [
     ["idOffre", "ID offre", "t"],
@@ -123,6 +125,15 @@ var ONGLETS = {
     ["adresse", "Adresse de livraison", "t"],
     ["codePostal", "Code postal", "t"],
     ["ville", "Ville", "t"],
+    ["idBrevo", "ID Brevo", "t"],
+    ["statut", "Statut", "t"],
+    ["jourEnvoi", "Jour d'envoi", "t"],
+    ["etat", "État Brevo", "t"],
+    ["codeBrevo", "Code dans Brevo", "t"],
+    ["synchro", "N° de synchronisation", "t"],
+    ["dernierEnvoi", "Dernier mail", "d"],
+    ["emailCommande", "E-mail de commande", "t"],
+    ["coordonneesLe", "Coordonnées saisies le", "d"],
   ],
   "Commandes": [
     ["numero", "N°", "t"],
@@ -152,6 +163,7 @@ var ONGLETS = {
     ["mailMagasin", "Mail magasin", "t"],
     ["mailBsa", "Mail BSA", "t"],
     ["confirmeeLe", "Confirmée le", "d"],
+    ["enseigne", "Enseigne", "t"],
   ],
   "Lignes": [
     ["numero", "N° commande", "t"],
@@ -169,14 +181,68 @@ var ONGLETS = {
     ["action", "Action", "t"],
     ["detail", "Détail", "t"],
   ],
+  "Réglages": [
+    ["cle", "Réglage", "t"],
+    ["valeur", "Valeur", "j"],
+  ],
+  "Envois": [
+    ["idOffre", "ID offre", "t"],
+    ["mode", "Mode", "t"],
+    ["statut", "Statut", "t"],
+    ["creeLe", "Créé le", "d"],
+    ["premierJour", "Premier jour", "t"],
+    ["parJour", "Mails par jour", "n"],
+    ["total", "Destinataires", "n"],
+    ["objet", "Objet du mail", "t"],
+    ["reglages", "Réglages", "j"],
+    ["raison", "Raison de l'arrêt", "t"],
+    ["changeLe", "Dernier changement", "d"],
+  ],
+  "Destinataires": [
+    ["idOffre", "ID offre", "t"],
+    ["ordre", "Ordre", "n"],
+    ["code", "Code magasin", "t"],
+    ["email", "E-mail", "t"],
+    ["idBrevo", "ID Brevo", "t"],
+    ["enseigne", "Enseigne", "t"],
+    ["groupe", "Groupe sensible", "t"],
+    ["lot", "Lot", "n"],
+    ["etat", "État", "t"],
+  ],
+  "Lots": [
+    ["idOffre", "ID offre", "t"],
+    ["lot", "Lot", "n"],
+    ["jour", "Jour", "t"],
+    ["etape", "Étape", "t"],
+    ["prevus", "Magasins prévus", "n"],
+    ["liste", "ID liste Brevo", "t"],
+    ["campagne", "ID campagne Brevo", "t"],
+    ["heure", "Heure de départ", "t"],
+    ["enseignes", "Magasins par enseigne", "j"],
+    ["controle", "Contrôle", "t"],
+    ["detail", "Détail", "t"],
+    ["statsLe", "Résultats lus le", "d"],
+    ["envoyes", "Envoyés", "n"],
+    ["arrives", "Arrivés", "n"],
+    ["rejets", "Rejets définitifs", "n"],
+    ["plaintes", "Plaintes", "n"],
+    ["desinscrits", "Désinscriptions", "n"],
+    ["clics", "Clics", "n"],
+  ],
 };
-var FORMATS = { t: "@", n: "0", v: "0.0", d: "dd/mm/yyyy hh:mm" };
+var FORMATS = { t: "@", j: "@", n: "0", v: "0.0", d: "dd/mm/yyyy hh:mm" };
+/** Une cellule contient 50 000 caractères au plus. */
+var LONGUEUR_MAX_JSON = 45000;
 
 /** Coordonnées saisies par le magasin → longueur maximale. */
 var COORDONNEES = {
   magasin: 160, societe: 160, siret: 20, contact: 120, telephone: 40, email: 254, adresse: 300, codePostal: 10,
   ville: 120, facturationAdresse: 300, facturationCodePostal: 10, facturationVille: 120, observations: 500,
 };
+/** Ce que voit un magasin dans son formulaire. */
+var CHAMPS_MAGASIN = ["enseigne", "magasin", "societe", "siret", "contact", "telephone", "email", "adresse", "codePostal", "ville"];
+/** Repris d'une commande dans la ligne du magasin (l'e-mail va dans « E-mail de commande »). */
+var CHAMPS_RETENUS = ["magasin", "societe", "siret", "contact", "telephone", "adresse", "codePostal", "ville"];
 var COORDONNEES_FACULTATIVES = ["facturationAdresse", "facturationCodePostal", "facturationVille", "observations"];
 
 /* ==========================================================================
@@ -388,6 +454,14 @@ function place_(feuille) {
   return { derniere: feuille.getLastRow(), max: feuille.getMaxRows() };
 }
 
+/** Valeur écrite dans une cellule, selon le type de sa colonne. */
+function cellule_(colonne, valeur) {
+  if (colonne[2] === "t") return ecrireTexte_(valeur);
+  if (valeur === undefined || valeur === null) return "";
+  if (colonne[2] === "j" && String(valeur).length > LONGUEUR_MAX_JSON) throw new Error("Valeur trop longue : " + colonne[1]);
+  return valeur;
+}
+
 /** Ajoute des lignes en bas de l'onglet, format posé AVANT les valeurs (sinon Sheets mange les zéros). */
 function ajouterLignes_(feuille, nom, objets, place) {
   if (!objets.length) return;
@@ -407,9 +481,7 @@ function ajouterLignes_(feuille, nom, objets, place) {
   plage.setValues(
     objets.map(function (objet) {
       return colonnes.map(function (colonne) {
-        var valeur = objet[colonne[0]];
-        if (colonne[2] === "t") return ecrireTexte_(valeur);
-        return valeur === undefined || valeur === null ? "" : valeur;
+        return cellule_(colonne, objet[colonne[0]]);
       });
     }),
   );
@@ -419,9 +491,7 @@ function ajouterLignes_(feuille, nom, objets, place) {
 function modifierLigne_(feuille, nom, objet, changements) {
   var colonnes = ONGLETS[nom];
   var ligne = colonnes.map(function (colonne) {
-    var valeur = colonne[0] in changements ? changements[colonne[0]] : objet[colonne[0]];
-    if (colonne[2] === "t") return ecrireTexte_(valeur);
-    return valeur === undefined || valeur === null ? "" : valeur;
+    return cellule_(colonne, colonne[0] in changements ? changements[colonne[0]] : objet[colonne[0]]);
   });
   feuille.getRange(objet._ligne, 1, 1, colonnes.length).setValues([ligne]);
 }
@@ -530,9 +600,11 @@ function chercherMagasin_(classeur, code) {
   if (!ligne) return null;
   var lu = lireLigne_(feuille, "Magasins", ligne);
   var magasin = {};
-  ONGLETS["Magasins"].forEach(function (colonne) {
-    if (colonne[0] !== "code") magasin[colonne[0]] = lireTexte_(lu[colonne[0]]);
+  CHAMPS_MAGASIN.forEach(function (cle) {
+    magasin[cle] = lireTexte_(lu[cle]);
   });
+  // Adresse saisie dans une commande : elle préremplit la suivante, sans jamais remplacer l'adresse du contact Brevo.
+  magasin.email = lireTexte_(lu.emailCommande) || magasin.email;
   return magasin;
 }
 
@@ -667,14 +739,32 @@ function creerCommande(donnees) {
       statut: donnees.type === "Bon à signer" ? "En attente de signature" : "À confirmer",
       cle: donnees.cle,
       type: donnees.type || "En ligne",
+      enseigne: magasin.enseigne,
     };
     Object.keys(COORDONNEES).forEach(function (cle) {
       commande[cle] = String(donnees.coordonnees[cle] || "").trim();
     });
     ajouterLignes_(commandes, "Commandes", [commande], placeCommandes);
+    retenirCoordonnees_(classeur, commande);
     journal_(commande.type === "Bon à signer" ? "Bon à signer créé" : "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
     return { ok: true, commande: completer_(commande, lignes) };
   });
+}
+
+/** Coordonnées de la commande gardées dans la ligne du magasin. Un échec ici ne touche jamais à la commande enregistrée. */
+function retenirCoordonnees_(classeur, commande) {
+  try {
+    var feuille = onglet_(classeur, "Magasins");
+    var ligne = trouverLignes_(feuille, "Magasins", "code", commande.codeMagasin)[0];
+    if (!ligne) return;
+    var changements = { emailCommande: commande.email, coordonneesLe: commande.date };
+    CHAMPS_RETENUS.forEach(function (cle) {
+      changements[cle] = commande[cle];
+    });
+    modifierLigne_(feuille, "Magasins", lireLigne_(feuille, "Magasins", ligne), changements);
+  } catch (erreur) {
+    console.error("Coordonnées de " + commande.numero + " non retenues : " + erreur.message);
+  }
 }
 
 /** Vrai si une colonne photo de Produits ou de Produits des offres contient cet ID. */
@@ -1186,6 +1276,659 @@ function envoyerMailTest(donnees) {
 }
 
 /* ==========================================================================
+   Magasins et envois (Brevo). Le script ne parle JAMAIS à Brevo : le site le fait et note chaque étape ici.
+   Tout ce qui décide d'un envoi s'écrit sous verrou, par la seule personne ou tâche qui tient le « bail ».
+   ========================================================================== */
+
+/** Une seule opération longue à la fois (synchronisation, envoi), même avec deux onglets ou deux tâches. */
+function prendreBail(nom, jeton, secondes) {
+  if (["envoi", "synchro"].indexOf(nom) < 0 || typeof jeton !== "string" || jeton.length < 20) return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function () {
+    var bail = JSON.parse(proprietes_().getProperty("BAIL_" + nom) || "{}");
+    if (bail.jeton && bail.jeton !== jeton && bail.fin > Date.now()) return { ok: false, erreur: "occupe" };
+    proprietes_().setProperty("BAIL_" + nom, JSON.stringify({ jeton: jeton, fin: Date.now() + Math.min(600, secondes) * 1000 }));
+    return { ok: true };
+  }, true);
+}
+function rendreBail(nom, jeton) {
+  return sousVerrou_(function () {
+    if (bailTenu_(nom, jeton)) proprietes_().setProperty("BAIL_" + nom, "{}");
+    return { ok: true };
+  }, true);
+}
+function bailTenu_(nom, jeton) {
+  var bail = JSON.parse(proprietes_().getProperty("BAIL_" + nom) || "{}");
+  return Boolean(jeton) && bail.jeton === jeton && bail.fin > Date.now();
+}
+/** Écriture réservée à celui qui tient le bail. */
+function sousBail_(nom, jeton, action) {
+  return sousVerrou_(function (classeur) {
+    return bailTenu_(nom, jeton) ? action(classeur) : { ok: false, erreur: "occupe" };
+  });
+}
+
+function lireReglages() {
+  var reglages = {};
+  toutLire_(classeur_(), "Réglages").forEach(function (ligne) {
+    if (lireTexte_(ligne.cle)) reglages[lireTexte_(ligne.cle)] = String(ligne.valeur);
+  });
+  return { ok: true, reglages: reglages };
+}
+function ecrireReglage(cle, valeur) {
+  if (typeof cle !== "string" || !/^[a-z]{2,40}$/.test(cle) || typeof valeur !== "string") return { ok: false, erreur: "invalide" };
+  return sousVerrou_(function (classeur) {
+    var feuille = onglet_(classeur, "Réglages");
+    var connue = toutLire_(classeur, "Réglages").filter(function (ligne) {
+      return lireTexte_(ligne.cle) === cle;
+    })[0];
+    if (connue) modifierLigne_(feuille, "Réglages", connue, { valeur: valeur });
+    else ajouterLignes_(feuille, "Réglages", [{ cle: cle, valeur: valeur }]);
+    return { ok: true };
+  });
+}
+
+/* ---------- Magasins ---------- */
+
+function normaliserEmail_(email) {
+  return lireTexte_(email).toLowerCase();
+}
+function millisecondes_(valeur) {
+  return Object.prototype.toString.call(valeur) === "[object Date]" && !isNaN(valeur.getTime()) ? valeur.getTime() : 0;
+}
+
+/**
+ * Tous les magasins venus de Brevo, en tableaux pour rester léger (21 000 lignes) :
+ * [enseigne, magasin, société, ville, code postal, e-mail, statut, jour d'envoi, état, prêt (1 ou 0), dernier mail (ms)].
+ * `codes` : ajoute le code, pour préparer un envoi seulement.
+ */
+function lireMagasins(codes) {
+  var magasins = toutLire_(classeur_(), "Magasins")
+    .filter(function (ligne) {
+      return lireTexte_(ligne.idBrevo) && lireTexte_(ligne.etat) !== "Adresse de test";
+    })
+    .map(function (ligne) {
+      var magasin = ["enseigne", "magasin", "societe", "ville", "codePostal", "email", "statut", "jourEnvoi", "etat"].map(function (cle) {
+        return lireTexte_(ligne[cle]);
+      });
+      magasin.push(codeValide_(lireTexte_(ligne.code)) && lireTexte_(ligne.codeBrevo) === "OUI" ? 1 : 0, millisecondes_(ligne.dernierEnvoi));
+      if (codes === true) magasin.push(lireTexte_(ligne.code));
+      return magasin;
+    });
+  return { ok: true, magasins: magasins };
+}
+
+/** Réécrit des lignes modifiées par blocs qui se suivent ; trop de blocs : une seule écriture, de la première à la dernière. */
+function reecrireLignes_(feuille, nom, lignes, modifiees) {
+  var numeros = Object.keys(modifiees).map(Number).sort(function (a, b) {
+    return a - b;
+  });
+  if (!numeros.length) return;
+  var blocs = [];
+  numeros.forEach(function (n) {
+    var bloc = blocs[blocs.length - 1];
+    if (bloc && bloc[1] === n - 1) bloc[1] = n;
+    else blocs.push([n, n]);
+  });
+  if (blocs.length > 20) blocs = [[numeros[0], numeros[numeros.length - 1]]];
+  var colonnes = ONGLETS[nom];
+  blocs.forEach(function (bloc) {
+    // La ligne n du Sheet est à la place n - 2.
+    var valeurs = lignes.slice(bloc[0] - 2, bloc[1] - 1).map(function (ligne) {
+      return colonnes.map(function (colonne) {
+        return cellule_(colonne, colonne[2] === "t" ? lireTexte_(ligne[colonne[0]]) : ligne[colonne[0]]);
+      });
+    });
+    feuille.getRange(bloc[0], 1, valeurs.length, colonnes.length).setValues(valeurs);
+  });
+}
+
+/**
+ * Reporte des contacts Brevo dans l'onglet Magasins, rapprochés par adresse mail. UN CODE DÉJÀ ATTRIBUÉ NE CHANGE JAMAIS.
+ * Aucune ligne n'est supprimée ; les coordonnées saisies dans une commande l'emportent sur celles de Brevo.
+ * r.test : adresse de test, ajoutée à part si elle n'est pas déjà connue. Rend [adresse, code] pour chaque contact.
+ */
+function fusionnerMagasins(r) {
+  if (!Array.isArray(r.contacts) || r.contacts.length > 2000) return { ok: false, erreur: "invalide" };
+  return sousBail_(r.test === true ? "envoi" : "synchro", r.jeton, function (classeur) {
+    var lignes = toutLire_(classeur, "Magasins");
+    var parEmail = {};
+    var parId = {};
+    var pris = {};
+    var modifiees = {};
+    lignes.forEach(function (ligne) {
+      var email = normaliserEmail_(ligne.email);
+      var code = lireTexte_(ligne.code);
+      if (code) pris[code] = true;
+      // Une démonstration n'est jamais rapprochée d'un vrai contact.
+      if (code.indexOf(PREFIXE_DEMO) === 0) return;
+      if (email && !parEmail[email]) parEmail[email] = ligne;
+      else if (email && lireTexte_(ligne.etat) !== "Adresse en double") {
+        ligne.etat = "Adresse en double";
+        modifiees[ligne._ligne] = true;
+      }
+      if (lireTexte_(ligne.idBrevo) && !parId[lireTexte_(ligne.idBrevo)]) parId[lireTexte_(ligne.idBrevo)] = ligne;
+    });
+    var nouvelles = [];
+    var codes = [];
+    r.contacts.forEach(function (contact) {
+      var email = normaliserEmail_(contact.email);
+      // Adresse changée dans Brevo : même contact, même code.
+      var ligne = parEmail[email] || parId[contact.idBrevo];
+      if (ligne && r.test === true && codeValide_(lireTexte_(ligne.code)) && lireTexte_(ligne.idBrevo)) {
+        return codes.push([email, lireTexte_(ligne.code)]);
+      }
+      var nouvelle = !ligne;
+      if (nouvelle) {
+        ligne = {};
+        nouvelles.push(ligne);
+      } else if (ligne._ligne) {
+        modifiees[ligne._ligne] = true;
+      }
+      if (!codeValide_(lireTexte_(ligne.code))) {
+        // Sheet repris d'une sauvegarde : le code déjà dans Brevo est gardé s'il n'appartient à personne d'autre.
+        var repris = codeValide_(contact.code) && !pris[contact.code] && contact.code.indexOf(PREFIXE_DEMO) !== 0;
+        var code = repris ? contact.code : codeAleatoire_();
+        while (!repris && pris[code]) code = codeAleatoire_();
+        ligne.code = code;
+        pris[code] = true;
+      }
+      ligne.email = email;
+      ligne.idBrevo = contact.idBrevo;
+      ["enseigne", "statut", "jourEnvoi"].forEach(function (cle) {
+        ligne[cle] = contact[cle];
+      });
+      ["magasin", "societe", "contact", "codePostal", "ville"].forEach(function (cle) {
+        if (!millisecondes_(ligne.coordonneesLe) && contact[cle]) ligne[cle] = contact[cle];
+      });
+      ligne.etat = r.test === true ? "Adresse de test" : contact.bloque ? "Désinscrit ou rejeté" : "";
+      ligne.codeBrevo = contact.code === lireTexte_(ligne.code) ? "OUI" : "";
+      if (r.test !== true) ligne.synchro = String(r.synchro);
+      parEmail[email] = ligne;
+      parId[contact.idBrevo] = ligne;
+      codes.push([email, lireTexte_(ligne.code)]);
+    });
+    var feuille = onglet_(classeur, "Magasins");
+    reecrireLignes_(feuille, "Magasins", lignes, modifiees);
+    ajouterLignes_(feuille, "Magasins", nouvelles);
+    return { ok: true, nouveaux: nouvelles.length, codes: r.test === true ? codes : [] };
+  });
+}
+
+/** Codes enregistrés dans le Sheet et pas encore dans Brevo : [ID Brevo, code]. */
+function codesAEcrire(max) {
+  var restants = toutLire_(classeur_(), "Magasins").filter(function (ligne) {
+    return codeACopier_(ligne);
+  });
+  return {
+    ok: true,
+    restants: restants.length,
+    codes: restants.slice(0, Math.min(1000, max || 500)).map(function (ligne) {
+      return [lireTexte_(ligne.idBrevo), lireTexte_(ligne.code)];
+    }),
+  };
+}
+function codeACopier_(ligne) {
+  return (
+    lireTexte_(ligne.idBrevo) && codeValide_(lireTexte_(ligne.code)) && lireTexte_(ligne.codeBrevo) === "" &&
+    ["", "Désinscrit ou rejeté", "Adresse de test"].indexOf(lireTexte_(ligne.etat)) >= 0
+  );
+}
+
+/** Après l'écriture dans Brevo : r.ecrits et r.refuses, listes d'ID Brevo. */
+function noterCodes(r) {
+  return sousBail_(r.bail === "envoi" ? "envoi" : "synchro", r.jeton, function (classeur) {
+    var lignes = toutLire_(classeur, "Magasins");
+    var faits = {};
+    (r.ecrits || []).forEach(function (id) {
+      faits[id] = "OUI";
+    });
+    (r.refuses || []).forEach(function (id) {
+      faits[id] = "REFUSÉ";
+    });
+    if (!lignes.length) return { ok: true };
+    onglet_(classeur, "Magasins").getRange(2, numeroColonne_("Magasins", "codeBrevo"), lignes.length, 1).setValues(
+      lignes.map(function (ligne) {
+        return [ecrireTexte_(faits[lireTexte_(ligne.idBrevo)] || lireTexte_(ligne.codeBrevo))];
+      }),
+    );
+    return { ok: true };
+  });
+}
+
+/** Fin de la lecture de Brevo. r.complet : tous les contacts ont été vus, les absents sont sortis de la liste. */
+function terminerSynchro(r) {
+  return sousBail_("synchro", r.jeton, function (classeur) {
+    var lignes = toutLire_(classeur, "Magasins");
+    var absents = 0;
+    if (r.complet === true && lignes.length) {
+      onglet_(classeur, "Magasins").getRange(2, numeroColonne_("Magasins", "etat"), lignes.length, 1).setValues(
+        lignes.map(function (ligne) {
+          var etat = lireTexte_(ligne.etat);
+          var absent = lireTexte_(ligne.idBrevo) && lireTexte_(ligne.synchro) !== String(r.synchro) && etat !== "Adresse de test" && etat !== "Adresse en double";
+          if (absent) absents++;
+          return [absent ? "Absent de Brevo" : ecrireTexte_(etat)];
+        }),
+      );
+    }
+    journal_("Magasins synchronisés", lignes.length + " ligne(s), " + absents + " absent(s) de Brevo");
+    return { ok: true, absents: absents };
+  });
+}
+
+/* ---------- Envois ---------- */
+
+/** Version exacte de l'offre reçue par mail de test (empreinte calculée par le site). */
+function noterTest(idOffre, empreinte) {
+  return sousVerrou_(function (classeur) {
+    var offre = chercherLigne_(classeur, "Offres", "id", idOffre);
+    if (!offre) return { ok: false, erreur: "offre_inconnue" };
+    modifierLigne_(onglet_(classeur, "Offres"), "Offres", offre, { testEmpreinte: empreinte, testLe: new Date() });
+    return { ok: true };
+  });
+}
+function lireTest(idOffre) {
+  var offre = chercherLigne_(classeur_(), "Offres", "id", idOffre);
+  return offre ? { ok: true, empreinte: lireTexte_(offre.testEmpreinte) } : { ok: false, erreur: "offre_inconnue" };
+}
+
+/** Offre telle que la personne l'a vue, comparée à celle du Sheet : mêmes textes, mêmes produits, mêmes prix. */
+function memeOffre_(classeur, offre, vue) {
+  var decrire = function (o) {
+    return JSON.stringify([
+      o.objet, o.introduction,
+      o.produits.map(function (p) {
+        return [
+          p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva,
+          p.paiement, p.prixConseille, p.photo,
+          p.supplements.map(function (s) {
+            return [s.photo, s.legende];
+          }),
+        ];
+      }),
+    ]);
+  };
+  if (!vue || !Array.isArray(vue.produits) || !vue.produits.length) return false;
+  return decrire(vue) === decrire(offreGestion_(offre, produitsDeLOffre_(classeur, lireTexte_(offre.id))));
+}
+function offreDemo_(vue) {
+  return [vue.id].concat(
+    vue.produits.map(function (p) {
+      return p.id;
+    }),
+    vue.produits.map(function (p) {
+      return p.nom;
+    }),
+  ).some(function (texte) {
+    return String(texte).indexOf(PREFIXE_DEMO) === 0;
+  });
+}
+
+function chercherEnvoi_(classeur, idOffre) {
+  return chercherLigne_(classeur, "Envois", "idOffre", idOffre);
+}
+function lignesDeLOffre_(classeur, nom, idOffre) {
+  return toutLire_(classeur, nom).filter(function (ligne) {
+    return lireTexte_(ligne.idOffre) === idOffre;
+  });
+}
+function numerosDe_(lignes) {
+  return lignes.map(function (ligne) {
+    return ligne._ligne;
+  });
+}
+
+/**
+ * 1re étape : la ligne de l'envoi, « En préparation ». Rien ne peut partir. Une préparation coupée se recommence depuis
+ * le début. Un seul envoi réel à la fois.
+ */
+function creerEnvoi(r) {
+  if (["Réel", "Essai"].indexOf(r.mode) < 0 || !r.vue || !(r.parJour > 0) || !(r.total > 0)) return { ok: false, erreur: "invalide" };
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var offre = chercherLigne_(classeur, "Offres", "id", r.idOffre);
+    if (!offre) return { ok: false, erreur: "offre_inconnue" };
+    if (lireTexte_(offre.statut) !== "Brouillon") return { ok: false, erreur: "statut_change", statut: lireTexte_(offre.statut) };
+    if (!memeOffre_(classeur, offre, r.vue)) return { ok: false, erreur: "offre_changee" };
+    if (r.mode === "Réel" && offreDemo_(r.vue)) return { ok: false, erreur: "demo" };
+    var envois = toutLire_(classeur, "Envois");
+    var occupe = envois.some(function (envoi) {
+      return lireTexte_(envoi.idOffre) !== r.idOffre && lireTexte_(envoi.statut) === "En cours" && lireTexte_(envoi.mode) === "Réel";
+    });
+    if (occupe && r.mode === "Réel") return { ok: false, erreur: "envoi_en_cours" };
+    var ligne = {
+      idOffre: r.idOffre, mode: r.mode, statut: "En préparation", creeLe: new Date(), premierJour: r.premierJour, parJour: r.parJour,
+      total: r.total, objet: r.objet, reglages: r.reglages, raison: "", changeLe: new Date(),
+    };
+    var ancien = chercherEnvoi_(classeur, r.idOffre);
+    if (ancien && lireTexte_(ancien.statut) !== "En préparation") return { ok: false, erreur: "statut_change", statut: lireTexte_(ancien.statut) };
+    supprimerLignes_(onglet_(classeur, "Destinataires"), numerosDe_(lignesDeLOffre_(classeur, "Destinataires", r.idOffre)));
+    if (ancien) modifierLigne_(onglet_(classeur, "Envois"), "Envois", ancien, ligne);
+    else ajouterLignes_(onglet_(classeur, "Envois"), "Envois", [ligne]);
+    return { ok: true };
+  });
+}
+
+/** 2e étape, par blocs : r.magasins = [code, groupe sensible], dans l'ordre mélangé. L'adresse vient du Sheet, jamais du site. */
+function ajouterDestinataires(r) {
+  if (!Array.isArray(r.magasins) || !r.magasins.length || r.magasins.length > 5000) return { ok: false, erreur: "invalide" };
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    if (!envoi || lireTexte_(envoi.statut) !== "En préparation") return { ok: false, erreur: "statut_change" };
+    var deja = lignesDeLOffre_(classeur, "Destinataires", r.idOffre);
+    if (deja.length !== r.debut) return { ok: false, erreur: "invalide" };
+    var emails = {};
+    deja.forEach(function (ligne) {
+      emails[lireTexte_(ligne.email)] = true;
+    });
+    var essai = lireTexte_(envoi.mode) === "Essai";
+    var parCode = {};
+    toutLire_(classeur, "Magasins").forEach(function (ligne) {
+      parCode[lireTexte_(ligne.code)] = ligne;
+    });
+    var lignes = [];
+    var bons = r.magasins.every(function (choisi, i) {
+      var magasin = parCode[choisi[0]];
+      if (!magasin || !codeValide_(choisi[0])) return false;
+      var email = normaliserEmail_(magasin.email);
+      var etat = lireTexte_(magasin.etat);
+      // Sans code dans le Sheet ET dans Brevo, désinscrit, rejeté ou en double : jamais.
+      if (!email || emails[email] || !lireTexte_(magasin.idBrevo) || lireTexte_(magasin.codeBrevo) !== "OUI") return false;
+      if (etat && !(essai && etat === "Adresse de test")) return false;
+      emails[email] = true;
+      lignes.push({
+        idOffre: r.idOffre, ordre: r.debut + i + 1, code: choisi[0], email: email, idBrevo: lireTexte_(magasin.idBrevo),
+        enseigne: lireTexte_(magasin.enseigne), groupe: choisi[1], lot: "", etat: "",
+      });
+      return true;
+    });
+    if (!bons) return { ok: false, erreur: "destinataires" };
+    ajouterLignes_(onglet_(classeur, "Destinataires"), "Destinataires", lignes);
+    return { ok: true };
+  });
+}
+
+/** 3e étape : la liste est complète, l'offre s'ouvre (elle est figée) et l'envoi commence. */
+function validerEnvoi(r) {
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    var offre = chercherLigne_(classeur, "Offres", "id", r.idOffre);
+    if (!envoi || !offre || lireTexte_(envoi.statut) !== "En préparation") return { ok: false, erreur: "statut_change" };
+    if (lireTexte_(offre.statut) !== "Brouillon" || !memeOffre_(classeur, offre, r.vue)) return { ok: false, erreur: "offre_changee" };
+    if (lignesDeLOffre_(classeur, "Destinataires", r.idOffre).length !== lireEntier_(envoi.total)) return { ok: false, erreur: "destinataires" };
+    // Textes figés tels qu'ils partent.
+    modifierLigne_(onglet_(classeur, "Offres"), "Offres", offre, { statut: "Ouverte" });
+    modifierLigne_(onglet_(classeur, "Envois"), "Envois", envoi, { statut: "En cours", changeLe: new Date() });
+    journal_("Envoi validé (" + lireTexte_(envoi.mode) + ")", r.idOffre + " · " + envoi.total + " magasin(s)");
+    return { ok: true };
+  });
+}
+
+var STATS = ["envoyes", "arrives", "rejets", "plaintes", "desinscrits", "clics"];
+function lotLu_(ligne) {
+  var lot = {
+    lot: lireEntier_(ligne.lot), jour: lireTexte_(ligne.jour), etape: lireTexte_(ligne.etape), prevus: lireEntier_(ligne.prevus) || 0,
+    liste: lireTexte_(ligne.liste), campagne: lireTexte_(ligne.campagne), heure: lireTexte_(ligne.heure),
+    enseignes: JSON.parse(String(ligne.enseignes) || "{}"), controle: lireTexte_(ligne.controle), detail: lireTexte_(ligne.detail),
+    statsLe: versIso_(ligne.statsLe),
+  };
+  STATS.forEach(function (cle) {
+    lot[cle] = lireEntier_(ligne[cle]);
+  });
+  return lot;
+}
+
+/** Envois du plus récent au plus ancien, leurs lots, et les commandes de chaque offre par enseigne (sans les annulées). */
+function lireEnvois() {
+  var classeur = classeur_();
+  var lots = {};
+  toutLire_(classeur, "Lots").forEach(function (ligne) {
+    var id = lireTexte_(ligne.idOffre);
+    (lots[id] = lots[id] || []).push(lotLu_(ligne));
+  });
+  var envois = toutLire_(classeur, "Envois").filter(function (ligne) {
+    return codeValide_(lireTexte_(ligne.idOffre));
+  });
+  var commandes = {};
+  envois.forEach(function (ligne) {
+    commandes[lireTexte_(ligne.idOffre)] = {};
+  });
+  toutLire_(classeur, "Commandes").forEach(function (ligne) {
+    var offre = commandes[lireTexte_(ligne.idOffre)];
+    var statut = lireTexte_(ligne.statut);
+    if (!offre || statut === "Annulée" || !SUITES_COMMANDE[statut]) return;
+    var enseigne = lireTexte_(ligne.enseigne);
+    var total = (offre[enseigne] = offre[enseigne] || [0, 0, 0, 0]);
+    var ht = lireEntier_(ligne.totalHt) || 0;
+    total[0]++;
+    total[1] += ht;
+    if (statut === "Confirmée" || statut === "Livrée") {
+      total[2]++;
+      total[3] += ht;
+    }
+  });
+  var offres = {};
+  toutLire_(classeur, "Offres").forEach(function (ligne) {
+    offres[lireTexte_(ligne.id)] = lireTexte_(ligne.statut);
+  });
+  return {
+    ok: true,
+    envois: envois
+      .map(function (ligne) {
+        var id = lireTexte_(ligne.idOffre);
+        return {
+          idOffre: id, mode: lireTexte_(ligne.mode), statut: lireTexte_(ligne.statut), creeLe: versIso_(ligne.creeLe),
+          premierJour: lireTexte_(ligne.premierJour), parJour: lireEntier_(ligne.parJour) || 0, total: lireEntier_(ligne.total) || 0,
+          objet: lireTexte_(ligne.objet), raison: lireTexte_(ligne.raison), offre: offres[id] || "",
+          lots: (lots[id] || []).sort(function (a, b) {
+            return a.lot - b.lot;
+          }),
+          // [enseigne, commandes, montant HT, confirmées, montant HT confirmé]
+          commandes: Object.keys(commandes[id]).map(function (enseigne) {
+            return [enseigne].concat(commandes[id][enseigne]);
+          }),
+        };
+      })
+      .reverse(),
+  };
+}
+
+/** Destinataires d'une offre : ceux d'un lot, ou ceux qui attendent encore (`lot` 0). [ordre, code, ID Brevo, enseigne, groupe] */
+function lireDestinataires(idOffre, lot) {
+  var destinataires = lignesDeLOffre_(classeur_(), "Destinataires", idOffre).filter(function (ligne) {
+    return (lireEntier_(ligne.lot) || 0) === lot && lireTexte_(ligne.etat) === "";
+  });
+  return {
+    ok: true,
+    destinataires: destinataires.map(function (ligne) {
+      return [lireEntier_(ligne.ordre), lireTexte_(ligne.code), lireTexte_(ligne.idBrevo), lireTexte_(ligne.enseigne), lireTexte_(ligne.groupe)];
+    }),
+  };
+}
+
+/**
+ * Attribue des destinataires au lot du jour. Un magasin attribué l'est pour toujours : il ne peut plus entrer dans un autre
+ * lot. Refusé s'il existe déjà un lot ce jour-là ou un lot pas terminé.
+ */
+function creerLot(r) {
+  if (!Array.isArray(r.ordres) || !r.ordres.length || !/^\d{4}-\d{2}-\d{2}$/.test(r.jour)) return { ok: false, erreur: "invalide" };
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    if (!envoi || lireTexte_(envoi.statut) !== "En cours") return { ok: false, erreur: "arrete" };
+    var lots = lignesDeLOffre_(classeur, "Lots", r.idOffre).map(lotLu_);
+    var libre = lots.every(function (lot) {
+      return lot.jour < r.jour && lot.etape === "Programmé" && lot.controle;
+    });
+    if (!libre || r.ordres.length > lireEntier_(envoi.parJour)) return { ok: false, erreur: "invalide" };
+    var numero = lots.length + 1;
+    var destinataires = lignesDeLOffre_(classeur, "Destinataires", r.idOffre);
+    var choisis = {};
+    r.ordres.forEach(function (ordre) {
+      choisis[ordre] = true;
+    });
+    var pris = destinataires.filter(function (ligne) {
+      return choisis[lireEntier_(ligne.ordre)] && !lireEntier_(ligne.lot) && !lireTexte_(ligne.etat);
+    });
+    if (pris.length !== r.ordres.length || Object.keys(choisis).length !== r.ordres.length) return { ok: false, erreur: "destinataires" };
+    pris.forEach(function (ligne) {
+      ligne.lot = numero;
+    });
+    ecrireColonne_(classeur, "Destinataires", "lot", destinataires);
+    ajouterLignes_(onglet_(classeur, "Lots"), "Lots", [
+      { idOffre: r.idOffre, lot: numero, jour: r.jour, etape: "Préparé", prevus: pris.length, enseignes: "{}" },
+    ]);
+    return { ok: true, lot: numero };
+  });
+}
+
+/** Réécrit une seule colonne, de la première à la dernière ligne données (elles se suivent dans l'onglet). */
+function ecrireColonne_(classeur, nom, cle, lignes) {
+  if (!lignes.length) return;
+  var parNumero = {};
+  lignes.forEach(function (ligne) {
+    parNumero[ligne._ligne] = ligne;
+  });
+  var debut = lignes[0]._ligne;
+  var nombre = lignes[lignes.length - 1]._ligne - debut + 1;
+  if (nombre !== lignes.length) throw new Error("Onglet « " + nom + " » : les lignes d'une même offre doivent se suivre.");
+  var colonne = numeroColonne_(nom, cle);
+  onglet_(classeur, nom).getRange(debut, colonne, nombre, 1).setValues(
+    lignes.map(function (ligne) {
+      return [cellule_(ONGLETS[nom][colonne - 1], ligne[cle])];
+    }),
+  );
+}
+
+/** Étapes d'un lot. Tout ce qui rapproche d'un départ est refusé dès que l'envoi n'est plus « En cours ». */
+var ETAPES = ["Préparé", "Liste demandée", "Liste prête", "Campagne demandée", "Brouillon prêt", "Programmation", "Programmé"];
+var CHAMPS_LOT = ["etape", "jour", "liste", "campagne", "heure", "enseignes", "controle", "detail", "prevus"];
+function noterLot(r) {
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    var lots = lignesDeLOffre_(classeur, "Lots", r.idOffre);
+    var lot = lots.filter(function (ligne) {
+      return lireEntier_(ligne.lot) === r.lot;
+    })[0];
+    var changements = {};
+    var connus = Object.keys(r.changements || {}).every(function (cle) {
+      changements[cle] = r.changements[cle];
+      return CHAMPS_LOT.indexOf(cle) >= 0;
+    });
+    if (!envoi || !lot || !connus || (changements.etape && ETAPES.indexOf(changements.etape) < 0)) return { ok: false, erreur: "invalide" };
+    var enCours = lireTexte_(envoi.statut) === "En cours";
+    // « Programmé » constate un fait : il se note toujours. Le site suspend alors la campagne si l'envoi est arrêté.
+    if (changements.etape && changements.etape !== "Programmé" && !enCours) return { ok: false, erreur: "arrete" };
+    if (changements.jour) {
+      var double = lots.some(function (autre) {
+        return autre !== lot && lireTexte_(autre.jour) === changements.jour;
+      });
+      if (double) return { ok: false, erreur: "invalide" };
+    }
+    modifierLigne_(onglet_(classeur, "Lots"), "Lots", lot, changements);
+    if (changements.etape === "Programmé") {
+      noterDernierEnvoi_(classeur, r.idOffre, r.lot);
+      journal_("Lot programmé", r.idOffre + " · lot " + r.lot + " · " + (changements.heure || lireTexte_(lot.heure)));
+    }
+    return { ok: true, enCours: enCours };
+  });
+}
+/** Campagne suspendue avant tout départ : le lot redevient un brouillon, que seule une reprise peut reprogrammer. Sans bail. */
+function noterSuspension(r) {
+  return sousVerrou_(function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    var lot = lignesDeLOffre_(classeur, "Lots", r.idOffre).filter(function (ligne) {
+      return lireEntier_(ligne.lot) === r.lot;
+    })[0];
+    if (!envoi || !lot || lireTexte_(envoi.statut) === "En cours") return { ok: false, erreur: "invalide" };
+    modifierLigne_(onglet_(classeur, "Lots"), "Lots", lot, { etape: "Brouillon prêt", heure: "", controle: "", detail: "Suspendu avant le départ" });
+    return { ok: true };
+  });
+}
+
+function noterDernierEnvoi_(classeur, idOffre, lot) {
+  var codes = {};
+  lignesDeLOffre_(classeur, "Destinataires", idOffre).forEach(function (ligne) {
+    if (lireEntier_(ligne.lot) === lot && !lireTexte_(ligne.etat)) codes[lireTexte_(ligne.code)] = true;
+  });
+  var maintenant = new Date();
+  var magasins = toutLire_(classeur, "Magasins");
+  magasins.forEach(function (ligne) {
+    if (codes[lireTexte_(ligne.code)]) ligne.dernierEnvoi = maintenant;
+  });
+  ecrireColonne_(classeur, "Magasins", "dernierEnvoi", magasins);
+}
+
+/** Magasins retirés d'un lot au dernier contrôle (désinscrits depuis, sortis de la base…). Ils ne reviennent pas. */
+function ecarterDestinataires(r) {
+  return sousBail_("envoi", r.jeton, function (classeur) {
+    var destinataires = lignesDeLOffre_(classeur, "Destinataires", r.idOffre);
+    destinataires.forEach(function (ligne) {
+      if (lireEntier_(ligne.lot) === r.lot && r.codes.indexOf(lireTexte_(ligne.code)) >= 0) ligne.etat = "Écarté";
+    });
+    ecrireColonne_(classeur, "Destinataires", "etat", destinataires);
+    return { ok: true };
+  });
+}
+
+var SUITES_ENVOI = { "En cours": ["Arrêté", "Terminé"], "Arrêté": ["En cours"] };
+/**
+ * Arrêt, reprise, fin. SANS bail : un arrêt passe toujours, même pendant la préparation d'un lot. r.mail : prévenir
+ * DESTINATAIRE_TEST, une seule fois, au moment où l'envoi passe à « Arrêté ».
+ */
+function changerEnvoi(r) {
+  return sousVerrou_(function (classeur) {
+    var envoi = chercherEnvoi_(classeur, r.idOffre);
+    if (!envoi) return { ok: false, erreur: "offre_inconnue" };
+    var statut = lireTexte_(envoi.statut);
+    if (statut !== r.de) return { ok: false, erreur: "statut_change", statut: statut };
+    if ((SUITES_ENVOI[statut] || []).indexOf(r.vers) < 0) return { ok: false, erreur: "invalide" };
+    if (r.vers === "En cours") {
+      var occupe = toutLire_(classeur, "Envois").some(function (autre) {
+        return lireTexte_(autre.idOffre) !== r.idOffre && lireTexte_(autre.statut) === "En cours" && lireTexte_(autre.mode) === "Réel";
+      });
+      if (occupe && lireTexte_(envoi.mode) === "Réel") return { ok: false, erreur: "envoi_en_cours" };
+      // La personne a vu les chiffres : les lots déjà partis ne provoquent plus d'arrêt.
+      lignesDeLOffre_(classeur, "Lots", r.idOffre).forEach(function (lot) {
+        // Encore en « Programmation » ici : le site a constaté que des mails sont partis. Il ne repartira pas.
+        if (["Programmé", "Programmation"].indexOf(lireTexte_(lot.etape)) >= 0 && (r.lotsVus || []).indexOf(lireEntier_(lot.lot)) >= 0) {
+          modifierLigne_(onglet_(classeur, "Lots"), "Lots", lot, { etape: "Programmé", controle: "Repris" });
+        }
+      });
+    }
+    modifierLigne_(onglet_(classeur, "Envois"), "Envois", envoi, {
+      statut: r.vers, raison: r.vers === "En cours" ? "" : r.raison || "", changeLe: new Date(),
+    });
+    journal_("Envoi : " + r.vers, r.idOffre + (r.raison ? " · " + r.raison : ""));
+    SpreadsheetApp.flush();
+    if (r.vers === "Arrêté" && r.mail) {
+      try {
+        envoyerMail_(proprietes_().getProperty("DESTINATAIRE_TEST"), r.mail, {});
+      } catch (erreur) {
+        console.error("Mail d'arrêt : " + erreur.message);
+        return { ok: true, mail: false };
+      }
+    }
+    return { ok: true, mail: true };
+  });
+}
+
+/** Résultats lus dans Brevo : r.lots = [{ lot, envoyes, arrives, … }]. Sans bail : ce ne sont que des chiffres. */
+function noterStats(r) {
+  return sousVerrou_(function (classeur) {
+    var lots = lignesDeLOffre_(classeur, "Lots", r.idOffre);
+    (r.lots || []).forEach(function (stats) {
+      lots.forEach(function (ligne) {
+        if (lireEntier_(ligne.lot) !== stats.lot) return;
+        var changements = { statsLe: new Date() };
+        STATS.forEach(function (cle) {
+          changements[cle] = stats[cle];
+        });
+        modifierLigne_(onglet_(classeur, "Lots"), "Lots", ligne, changements);
+      });
+    });
+    return { ok: true };
+  });
+}
+
+/* ==========================================================================
    Essais de connexion à /gestion, comptés pour tous les serveurs du site (CacheService)
    ========================================================================== */
 
@@ -1260,6 +2003,28 @@ var ACTIONS = {
   envoyerMailTest: function (r) { return envoyerMailTest(r.donnees); },
   compterEssai: function (r) { return compterEssai(r.cle); },
   effacerEssais: function (r) { return effacerEssais(r.cle); },
+  prendreBail: function (r) { return prendreBail(r.nom, r.jeton, r.secondes); },
+  rendreBail: function (r) { return rendreBail(r.nom, r.jeton); },
+  lireReglages: function () { return lireReglages(); },
+  ecrireReglage: function (r) { return ecrireReglage(r.cle, r.valeur); },
+  lireMagasins: function (r) { return lireMagasins(r.codes); },
+  fusionnerMagasins: function (r) { return fusionnerMagasins(r); },
+  codesAEcrire: function (r) { return codesAEcrire(r.max); },
+  noterCodes: function (r) { return noterCodes(r); },
+  terminerSynchro: function (r) { return terminerSynchro(r); },
+  noterTest: function (r) { return noterTest(r.idOffre, r.empreinte); },
+  lireTest: function (r) { return lireTest(r.idOffre); },
+  creerEnvoi: function (r) { return creerEnvoi(r); },
+  ajouterDestinataires: function (r) { return ajouterDestinataires(r); },
+  validerEnvoi: function (r) { return validerEnvoi(r); },
+  lireEnvois: function () { return lireEnvois(); },
+  lireDestinataires: function (r) { return lireDestinataires(r.idOffre, r.lot); },
+  creerLot: function (r) { return creerLot(r); },
+  noterLot: function (r) { return noterLot(r); },
+  ecarterDestinataires: function (r) { return ecarterDestinataires(r); },
+  changerEnvoi: function (r) { return changerEnvoi(r); },
+  noterStats: function (r) { return noterStats(r); },
+  noterSuspension: function (r) { return noterSuspension(r); },
 };
 
 /* ==========================================================================

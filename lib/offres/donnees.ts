@@ -94,9 +94,12 @@ export async function changerStatutOffre(idOffre: string, de: StatutOffre, vers:
   try {
     return await stockage.changerStatutOffre(idOffre, de, vers);
   } finally {
-    await Promise.all([oublier(NOM.brouillon), oublier(NOM.offre(idOffre)), oublier(NOM.offreGestion(idOffre))]);
+    await oublierCopiesOffre(idOffre);
   }
 }
+/** L'offre a changé de statut. */
+export const oublierCopiesOffre = (idOffre: string) =>
+  Promise.all([oublier(NOM.brouillon), oublier(NOM.offre(idOffre)), oublier(NOM.offreGestion(idOffre))]);
 
 /** Offre seule, sans aucune donnée de magasin. */
 export const lireOffre = (idOffre: string) => lireAvecCache<Offre>(NOM.offre(idOffre), async () => (await stockage.lireOffre(idOffre, "")).offre, JOUR);
@@ -147,6 +150,8 @@ export async function creerCommande(donnees: DonneesCommande): Promise<
   const complete = "coordonnees" in resultat.commande ? (resultat.commande as CommandeComplete) : null;
   if (complete) await noterCommande(complete);
   else await oublierCommande(resultat.commande.numero);
+  // Ses coordonnées viennent d'être enregistrées : elles préremplissent la commande suivante.
+  await oublier(NOM.magasin(donnees.codeMagasin));
   return { ...resultat, complete };
 }
 

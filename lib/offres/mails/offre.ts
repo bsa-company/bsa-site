@@ -4,19 +4,18 @@ import type { ProduitOffre } from "../types";
 import { bouton, echapper, echapperLignes, enObjet, gabarit, POLICE, rangee, signature, signatureTexte, type Mail } from "./commun";
 
 /**
- * Mail d'offre aux magasins (envoyé par Brevo au jour 3 ; aujourd'hui : aperçu et mail de test). Un mail personnel et
+ * Mail d'offre aux magasins : aperçu, mail de test et campagne Brevo (envoi/campagne.ts). Un mail personnel et
  * signé, pas une newsletter : ni bandeau, ni menu, ni violet dans le corps (sauf le logo de la signature).
  */
 export const objetPropose = (produits: ProduitOffre[]) =>
   enObjet(
     produits.length === 1
-      ? `${produits[0].nom} – ${euros(produits[0].prixPiece)} HT, livré franco en 7 à 10\u00a0jours`
-      : `${produits.length} produits en stock cette semaine, livrés franco en 7 à 10\u00a0jours`,
+      ? `${produits[0].nom} – ${euros(produits[0].prixPiece)} HT, livraison franco en 7 à 10\u00a0jours`
+      : `${produits.length} produits en stock cette semaine, livraison franco en 7 à 10\u00a0jours`,
   );
 export const introductionProposee = (produits: ProduitOffre[]) =>
   produits.length === 1 ? "Voici un produit que nous avons en stock cette semaine." : "Voici les produits que nous avons en stock cette semaine.";
 
-/** Balise Brevo du jour 3 (`{{ unsubscribe }}`) : tant qu'il n'y a pas de lien, le texte seul est affiché. */
 export type OptionsMailOffre = {
   produits: ProduitOffre[];
   objet: string;
@@ -26,6 +25,7 @@ export type OptionsMailOffre = {
   /** Adresse de la photo d'un produit (page du site, ou `cid:` dans un mail de test), ou null. */
   photo: (produit: ProduitOffre) => string | null;
   logo: string;
+  /** Absent (aperçu, mail de test) : le texte seul est affiché. */
   lienDesinscription?: string;
 };
 

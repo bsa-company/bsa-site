@@ -1,16 +1,21 @@
 // Faux Apps Script de la machine à offres (aucun compte Google) : exécute le vrai apps-script/offres/Code.gs en mémoire.
 //   npm run mock:offres        puis, dans un autre terminal :
 //   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npm run dev
+// Le faux Brevo (OFFRES_BREVO=memoire) répond sous /brevo/v3 ; GET /__brevo rend ce qu'il a reçu.
 // Pilotage : GET /__etat (liens, onglets, mails) · POST /__mode {"mode":"succes"|"panne"|"html"|"perdu"|"muet"} · POST
-// /__case {"onglet","ligne","colonne","valeur"} · POST /__mails {"panne":true} (Google refuse) ou {"coupe":true} (la demande n'arrive jamais) · POST /__cache (vide les essais de
+// /__case {"onglet","ligne","colonne","valeur"} · POST /__lignes {"onglet","lignes"} · POST /__mails {"panne":true} (Google refuse) ou {"coupe":true} (la demande n'arrive jamais) · POST /__cache (vide les essais de
 // connexion) · POST /__raz · GET /__appels (actions reçues) et POST /__appels (remise à zéro). « perdu » : la commande est enregistrée mais la réponse se perd.
 import http from "node:http";
+import "./sans-reseau.mjs";
+import { creerBrevo, LISTE_MAGASINS } from "./faux-brevo.mjs";
 import { creerMemoire } from "./faux-google.mjs";
 
 const PORT = Number(process.env.MOCK_PORT ?? 4020);
 const secret = "secret-de-test-assez-long-0123456789";
-const ONGLETS = ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal"];
+const ONGLETS = ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal", "Réglages", "Envois", "Lots", "Destinataires"];
 let google = creerMemoire({ secret });
+/** Faux Brevo, servi sous /brevo/v3 : 1 200 contacts fictifs. */
+let brevo = creerBrevo({ demonstration: true });
 /** Change à chaque remise à zéro : le site oublie alors son cache. */
 let generation = `${Date.now()}:`;
 let mode = "succes";
@@ -33,6 +38,15 @@ http
       const { idOffre, magasins } = google;
       return json(res, { idOffre, magasins, mails: google.etat.mails, ...Object.fromEntries(ONGLETS.map((nom) => [nom, google.classeur.lire(nom)])) });
     }
+    if (url.pathname === "/__brevo") {
+      const { violations, recus, appels, listes } = brevo.etat;
+      return json(res, { violations, recus, appels, campagnes: brevo.miennes(), magasins: listes.get(LISTE_MAGASINS).membres.size });
+    }
+    if (url.pathname.startsWith("/brevo/v3/")) {
+      const reponse = await brevo.appeler(req.method, url.pathname.slice("/brevo/v3".length) + url.search, corps ? JSON.parse(corps) : undefined);
+      if (reponse.statut === 204) return res.writeHead(204).end();
+      return json(res, reponse.corps, reponse.statut);
+    }
     if (url.pathname === "/__generation") return res.end(generation);
     if (url.pathname === "/__mode") return json(res, { mode: (mode = JSON.parse(corps).mode) });
     if (url.pathname === "/__mails") {
@@ -50,8 +64,14 @@ http
       google.classeur.getSheetByName(onglet).getRange(ligne, colonne).setValue(valeur);
       return json(res, { ok: true });
     }
+    if (url.pathname === "/__lignes") {
+      const { onglet, lignes } = JSON.parse(corps);
+      google.contexte.ajouterLignes_(google.classeur.getSheetByName(onglet), onglet, lignes);
+      return json(res, { ok: true });
+    }
     if (url.pathname === "/__raz") {
       google = creerMemoire({ secret });
+      brevo = creerBrevo({ demonstration: true });
       generation = `${Date.now()}:`;
       mode = "succes";
       mailsCoupes = false;

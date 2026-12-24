@@ -59,6 +59,8 @@ export class StockageIndisponible extends Error {}
 
 /** Délai maximum d'un appel au script. */
 const DELAI_SCRIPT_MS = 25_000;
+/** Actions qui lisent ou écrivent les 21 000 magasins. */
+const DELAI_LONG_MS = 90_000;
 
 const tva = z.union(TAUX_TVA.map((taux) => z.literal(taux)));
 const paiement = z.enum(MODES_PAIEMENT);
@@ -109,6 +111,7 @@ const refusSchema = z.object({
   ok: z.literal(false),
   erreur: z.enum([
     "invalide", "produit_inconnu", "offre_inconnue", "commande_inconnue", "statut_change", "vide", "photo", "mail",
+    "occupe", "offre_changee", "demo", "envoi_en_cours", "destinataires", "arrete",
   ]),
   statut: texte.optional(),
 });
@@ -144,6 +147,35 @@ const commandesSchema = z.object({
   completes: z.array(complete.nullable().catch(null)).default([]).transform((toutes) => toutes.filter((c) => c !== null)),
 });
 const commandeCompleteSchema = avec({ commande: complete });
+const etapeLot = z.enum(["Préparé", "Liste demandée", "Liste prête", "Campagne demandée", "Brouillon prêt", "Programmation", "Programmé"]);
+const chiffre = entier.nullable();
+const lotSchema = z.object({
+  lot: entier, jour: texte, etape: etapeLot, prevus: entier, liste: texte, campagne: texte, heure: texte, enseignes: z.record(texte, entier),
+  controle: texte, detail: texte, statsLe: texte.nullable(), envoyes: chiffre, arrives: chiffre, rejets: chiffre, plaintes: chiffre,
+  desinscrits: chiffre, clics: chiffre,
+});
+const envoiSchema = z.object({
+  idOffre: texte, mode: z.enum(["Réel", "Essai"]), statut: z.enum(["En préparation", "En cours", "Terminé", "Arrêté"]), creeLe: texte.nullable(),
+  premierJour: texte, parJour: entier, total: entier, objet: texte, raison: texte, offre: texte, lots: z.array(lotSchema),
+  /** [enseigne, commandes, montant HT, confirmées, montant HT confirmé] */
+  commandes: z.array(z.tuple([texte, entier, entier, entier, entier])),
+});
+export type Lot = z.infer<typeof lotSchema>;
+export type EtapeLot = z.infer<typeof etapeLot>;
+export type Envoi = z.infer<typeof envoiSchema>;
+const ligneMagasin = z
+  .tuple([texte, texte, texte, texte, texte, texte, texte, texte, texte, entier, z.number()])
+  .rest(texte)
+  .transform(([enseigne, magasin, societe, ville, codePostal, email, statut, jourEnvoi, etat, pret, dernierEnvoi, code]) => ({
+    enseigne, magasin, societe, ville, codePostal, email, statut, jourEnvoi, etat, pret: pret === 1, dernierEnvoi, code: code ?? "",
+  }));
+/** Contact Brevo à reporter dans l'onglet Magasins. */
+export type ContactAReporter = {
+  idBrevo: string; email: string; enseigne: string; magasin: string; ville: string; codePostal: string; societe: string; contact: string;
+  statut: string; jourEnvoi: string; bloque: boolean; code: string;
+};
+type Vue = { id: string; objet: string; introduction: string; produits: ProduitOffre[] };
+
 const commandeSchema = z.union([
   z.object({
     ok: z.literal(true),
@@ -162,7 +194,7 @@ const commandeSchema = z.union([
   z.object({ ok: z.literal(false), erreur: z.enum(["invalide", "offre_fermee", "offre_inconnue", "magasin_inconnu"]) }),
 ]);
 
-function mode(): "memoire" | "script" {
+export function mode(): "memoire" | "script" {
   const developpement = process.env.NODE_ENV !== "production";
   const voulu = process.env.OFFRES_STOCKAGE;
   if (voulu) {
@@ -182,25 +214,25 @@ export const cleDesLiens = () => (mode() === "memoire" ? "liens-de-test-en-memoi
  * Appel au script : POST, puis redirection 302 suivie en GET (fonctionnement normal d'Apps Script). Le secret voyage
  * dans le corps, Apps Script ne lisant pas les en-têtes. Toute réponse inattendue vaut « indisponible ».
  */
-async function appelerScript(corps: Record<string, unknown>): Promise<unknown> {
+async function appelerScript(corps: Record<string, unknown>, delai: number): Promise<unknown> {
   const reponse = await fetch(process.env.OFFRES_SCRIPT_URL!, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ ...corps, secret: process.env.OFFRES_SCRIPT_SECRET }),
     redirect: "follow",
     cache: "no-store",
-    signal: AbortSignal.timeout(DELAI_SCRIPT_MS),
+    signal: AbortSignal.timeout(delai),
   });
   return reponse.json();
 }
 
-async function appeler<T>(schema: z.ZodType<T>, action: string, parametres: Record<string, unknown> = {}): Promise<T> {
+async function appeler<T>(schema: z.ZodType<T>, action: string, parametres: Record<string, unknown> = {}, delai = DELAI_SCRIPT_MS): Promise<T> {
   const corps = { ...parametres, action };
   const choisi = mode();
   let recu: unknown;
   try {
-    if (choisi === "memoire") recu = await appelerMemoire(corps, DELAI_SCRIPT_MS);
-    else recu = await appelerScript(corps);
+    if (choisi === "memoire") recu = await appelerMemoire(corps, delai);
+    else recu = await appelerScript(corps, delai);
   } catch (erreur) {
     console.error(`[offres] ${action} : script injoignable (${(erreur as Error)?.name})`);
     throw new StockageIndisponible(action);
@@ -271,6 +303,63 @@ export const stockage = {
     pdf: PieceJointe;
     images: { cid: string; type: string; base64: string }[];
   }): Promise<Fait | Refus> => appeler(faitSchema, "envoyerMailTest", { donnees }),
+
+  /* ---------- Magasins et envois ---------- */
+
+  prendreBail: (nom: "envoi" | "synchro", jeton: string, secondes: number): Promise<Fait | Refus> =>
+    appeler(faitSchema, "prendreBail", { nom, jeton, secondes }),
+  rendreBail: (nom: "envoi" | "synchro", jeton: string): Promise<Fait | Refus> => appeler(faitSchema, "rendreBail", { nom, jeton }),
+  async lireReglages(): Promise<Record<string, string>> {
+    return (await appeler(z.object({ ok: z.literal(true), reglages: z.record(texte, texte) }), "lireReglages")).reglages;
+  },
+  ecrireReglage: (cle: string, valeur: string): Promise<Fait | Refus> => appeler(faitSchema, "ecrireReglage", { cle, valeur }),
+  /** `codes` : seulement pour préparer un envoi, jamais gardé en cache. */
+  async lireMagasins(codes = false) {
+    return (await appeler(z.object({ ok: z.literal(true), magasins: z.array(ligneMagasin) }), "lireMagasins", { codes }, DELAI_LONG_MS)).magasins;
+  },
+  fusionnerMagasins: (donnees: { jeton: string; contacts: ContactAReporter[]; synchro?: string; test?: boolean }) =>
+    appeler(avec({ nouveaux: entier, codes: z.array(z.tuple([texte, texte])) }), "fusionnerMagasins", donnees, DELAI_LONG_MS),
+  codesAEcrire: (max: number) =>
+    appeler(z.object({ ok: z.literal(true), restants: entier, codes: z.array(z.tuple([texte, texte])) }), "codesAEcrire", { max }, DELAI_LONG_MS),
+  noterCodes: (donnees: { jeton: string; ecrits: string[]; refuses: string[]; bail?: "envoi" }) =>
+    appeler(faitSchema, "noterCodes", donnees, DELAI_LONG_MS),
+  terminerSynchro: (donnees: { jeton: string; synchro: string; complet: boolean }) =>
+    appeler(avec({ absents: entier }), "terminerSynchro", donnees, DELAI_LONG_MS),
+
+  noterTest: (idOffre: string, empreinte: string): Promise<Fait | Refus> => appeler(faitSchema, "noterTest", { idOffre, empreinte }),
+  async lireTest(idOffre: string): Promise<string> {
+    const reponse = await appeler(avec({ empreinte: texte }), "lireTest", { idOffre });
+    return reponse.ok ? reponse.empreinte : "";
+  },
+  creerEnvoi: (donnees: {
+    jeton: string; idOffre: string; mode: Envoi["mode"]; vue: Vue; total: number; parJour: number; premierJour: string; objet: string; reglages: string;
+  }) => appeler(faitSchema, "creerEnvoi", donnees, DELAI_LONG_MS),
+  ajouterDestinataires: (donnees: { jeton: string; idOffre: string; debut: number; magasins: [code: string, groupes: string][] }) =>
+    appeler(faitSchema, "ajouterDestinataires", donnees, DELAI_LONG_MS),
+  validerEnvoi: (donnees: { jeton: string; idOffre: string; vue: Vue }) => appeler(faitSchema, "validerEnvoi", donnees, DELAI_LONG_MS),
+  async lireEnvois(): Promise<Envoi[]> {
+    return (await appeler(z.object({ ok: z.literal(true), envois: z.array(envoiSchema) }), "lireEnvois")).envois;
+  },
+  /** `lot` 0 : ceux qui attendent encore. */
+  async lireDestinataires(idOffre: string, lot: number) {
+    const reponse = await appeler(
+      z.object({ ok: z.literal(true), destinataires: z.array(z.tuple([entier, texte, texte, texte, texte])) }),
+      "lireDestinataires", { idOffre, lot }, DELAI_LONG_MS,
+    );
+    return reponse.destinataires.map(([ordre, code, idBrevo, enseigne, groupes]) => ({ ordre, code, idBrevo, enseigne, groupes }));
+  },
+  creerLot: (donnees: { jeton: string; idOffre: string; jour: string; ordres: number[] }) =>
+    appeler(avec({ lot: entier }), "creerLot", donnees, DELAI_LONG_MS),
+  noterLot: (donnees: { jeton: string; idOffre: string; lot: number; changements: Partial<Record<"etape" | "jour" | "liste" | "campagne" | "heure" | "enseignes" | "controle" | "detail", string>> & { prevus?: number } }) =>
+    appeler(avec({ enCours: z.boolean() }), "noterLot", donnees, DELAI_LONG_MS),
+  ecarterDestinataires: (donnees: { jeton: string; idOffre: string; lot: number; codes: string[] }) =>
+    appeler(faitSchema, "ecarterDestinataires", donnees, DELAI_LONG_MS),
+  noterSuspension: (idOffre: string, lot: number): Promise<Fait | Refus> => appeler(faitSchema, "noterSuspension", { idOffre, lot }),
+  changerEnvoi: (donnees: {
+    idOffre: string; de: Envoi["statut"]; vers: Envoi["statut"]; raison?: string; lotsVus?: number[]; mail?: { objet: string; html: string; texte: string };
+  }) => appeler(avec({ mail: z.boolean().optional() }), "changerEnvoi", donnees),
+  noterStats: (idOffre: string, lots: ({ lot: number } & Record<"envoyes" | "arrives" | "rejets" | "plaintes" | "desinscrits" | "clics", number>)[]) =>
+    appeler(faitSchema, "noterStats", { idOffre, lots }),
 
   async compterEssai(cle: string): Promise<boolean> {
     return (await appeler(z.object({ ok: z.literal(true), bloque: z.boolean() }), "compterEssai", { cle })).bloque;

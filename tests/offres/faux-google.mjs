@@ -157,6 +157,8 @@ export function creerGoogle({ secret = "secret-de-test-assez-long-0123456789", c
   const blob = (octets, type, nom) => ({ getBytes: () => octets, getContentType: () => type, getName: () => nom });
   const liste = (elements) => ({ hasNext: () => elements.length > 0, next: () => elements.shift() });
   const contexte = vm.createContext({
+    // La même horloge que le test : il peut avancer les jours.
+    Date: globalThis.Date,
     console: { log() {}, error: (...a) => etat.erreurs.push(a.join(" ")) },
     Logger: { log: (texte) => etat.journal.push(String(texte)) },
     PropertiesService: {

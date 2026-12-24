@@ -9,7 +9,7 @@
     "lint": "eslint",
     "test:apps-script": "node --test tests/apps-script.test.mjs",
     "mock:apps-script": "node tests/apps-script/mock-server.mjs",
-    "test:offres": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/offres/charger.mjs --test tests/offres/*.test.mjs",
+    "test:offres": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/offres/sans-reseau.mjs --import ./tests/offres/charger.mjs --test tests/offres/*.test.mjs",
     "offres:mot-de-passe": "node scripts/offres-mot-de-passe.mjs",
     "mock:offres": "node tests/offres/faux-serveur.mjs"
   },

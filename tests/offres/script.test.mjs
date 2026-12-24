@@ -46,7 +46,7 @@ describe("installation", () => {
   it("initialiser : onglets, en-têtes en gras et figés, sans rien effacer si on relance", () => {
     const g = creerGoogle();
     g.contexte.initialiser();
-    assert.deepEqual(g.classeur.getSheets().map((f) => f.nom), ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal"]);
+    assert.deepEqual(g.classeur.getSheets().map((f) => f.nom), ["Produits", "Offres", "Produits des offres", "Magasins", "Commandes", "Lignes", "Journal", "Réglages", "Envois", "Destinataires", "Lots"]);
     assert.ok(g.classeur.getSheets().every((f) => f.gras && f.figees === 1));
     g.contexte.creerDemo();
     const avant = JSON.stringify(g.classeur.getSheets().map((f) => f.cases));
