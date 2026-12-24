@@ -315,7 +315,10 @@ export function frein(lots: Resultats[]): string | null {
 
 /* ---------- Verrou d'envoi réel ---------- */
 
-const estDemo = (texte: string) => /^\s*demo/i.test(texte);
+/** Identifiant technique : préfixe DEMO posé par le script. */
+const idDemo = (id: string) => /^\s*demo/i.test(id);
+/** Nom affiché ou saisi : « DEMO », « Démo », « démo »… en premier mot. « Démonte-pneu » n'en est pas un. */
+export const nomDemo = (nom: string) => /^demo\b/.test(normaliser(nom));
 export type OffreAVerifier = { id: string; statut: string; produits: { id: string; nom: string }[] };
 /**
  * Un envoi à de vrais magasins n'est possible que si TOUT est vrai. Rend les raisons du blocage ; vide : verrou ouvert.
@@ -334,7 +337,7 @@ export function raisonsDuVerrou(
   if (offre) {
     const { offre: o, attendu } = offre;
     if (o.statut !== attendu || !o.produits.length) raisons.push("offre");
-    if (estDemo(o.id) || o.produits.some((p) => estDemo(p.id) || estDemo(p.nom))) raisons.push("demo");
+    if (idDemo(o.id) || o.produits.some((p) => idDemo(p.id) || nomDemo(p.nom))) raisons.push("demo");
   }
   return raisons;
 }

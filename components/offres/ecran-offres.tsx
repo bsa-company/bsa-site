@@ -30,8 +30,6 @@ export function EcranOffres({
   apercu?: boolean;
 }) {
   const [detail, setDetail] = useState<ProduitOffre | null>(null);
-  // Safari ne donne pas le focus au bouton touché : on le garde pour le lui rendre à la fermeture.
-  const origine = useRef<HTMLButtonElement>(null);
   return (
     <>
       <div className={cn(conteneur, "pb-12 pt-8 md:pt-12")}>
@@ -66,7 +64,9 @@ export function EcranOffres({
                     aria-label={`Voir le détail : ${produit.nom}`}
                     aria-haspopup="dialog"
                     onClick={(evenement) => {
-                      origine.current = evenement.currentTarget;
+                      // Safari ne donne pas le focus au bouton touché. Avec le focus, la fenêtre le lui rend elle-même en se
+                      // fermant. Ne pas le faire dans onClose : il arrive après, et volerait le focus déjà parti ailleurs.
+                      evenement.currentTarget.focus({ preventScroll: true });
                       setDetail(produit);
                     }}
                   >
@@ -103,13 +103,7 @@ export function EcranOffres({
         </div>
       </section>
 
-      <Detail
-        produit={detail}
-        onFermer={() => {
-          setDetail(null);
-          origine.current?.focus();
-        }}
-      />
+      <Detail produit={detail} onFermer={() => setDetail(null)} />
     </>
   );
 }

@@ -2,7 +2,7 @@
 //   npm run mock:offres
 //   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next start -p 3100   (après npx next build)
 //   PLAYWRIGHT=~/outils-doc/node_modules node tests/offres/parcours.mjs [http://localhost:3100] [dossier de captures]
-// Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|pannes|etats ;
+// Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|pannes|etats ; PARTIE=clavier : le clavier seul ;
 // Safari : NAVIGATEUR=webkit PARTIE=ecrans.
 // Vérifie : 375 / 768 / 1440 px (débordement, console, zones de 44 px, axe), clavier, retour, reprise après panne,
 // anti-doublon, prix trafiqué, commandes simultanées, confidentialité de l'adresse. Jamais contre le vrai Google Sheet.
@@ -299,6 +299,25 @@ async function clavier() {
   await aller(/^Ajouter un carton/);
   await page.keyboard.press("Space");
   await aller(/^Continuer/);
+  // Le navigateur annonce la fermeture du détail un peu après : le focus déplacé entre-temps ne doit pas revenir en arrière.
+  const [rendu, garde] = await page.evaluate(async () => {
+    const bouton = document.querySelector("[aria-haspopup=dialog]");
+    const fenetre = document.querySelector("dialog");
+    bouton.focus();
+    bouton.click();
+    while (!fenetre.open) await new Promise(requestAnimationFrame);
+    const ferme = new Promise((suite) => fenetre.addEventListener("close", suite, { once: true }));
+    fenetre.close();
+    const rendu = document.activeElement === bouton;
+    const champ = document.querySelector('input[aria-label^="Nombre de cartons"]');
+    champ.focus();
+    await ferme;
+    while (fenetre.querySelector("h2")) await new Promise(requestAnimationFrame);
+    return [rendu, document.activeElement === champ];
+  });
+  verifier(rendu, "clavier : détail fermé, focus rendu au bouton");
+  verifier(garde, "clavier : la fermeture du détail reprend le focus");
+  await aller(/^Continuer/);
   await page.keyboard.press("Enter");
   verifier((await page.evaluate(() => document.activeElement.textContent)) === "Vérifiez et commandez", "clavier : focus sur le titre de l'écran 2");
   await aller(/^Observations/);
@@ -346,6 +365,7 @@ async function etats() {
   await contexte.close();
 }
 if (partie("etats")) await Promise.all([clavier(), etats()]);
+else if (partie("clavier")) await clavier();
 
 /* 5. Offre fermée : le cache de 60 s au plus --------------------------------------------------------------------------- */
 async function fermeture() {
