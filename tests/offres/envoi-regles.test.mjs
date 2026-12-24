@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  aParis, bilan, choisir, choisirLot, compter, departDu, estOuvre, frein, groupesDe, joursDEnvoi, joursNecessaires, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
+  aParis, bilan, choisir, choisirLot, compter, contacteEnDecembre, departDu, estOuvre, frein, groupesDe, joursDEnvoi, joursNecessaires, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
 } from "../../lib/offres/envoi/regles.ts";
+import { JOURS_ENVOI } from "./faux-brevo.mjs";
 
 const paris = (jour, heure = "07:00") => new Date(`${jour}T${heure}:00+01:00`);
 
@@ -72,7 +73,7 @@ describe("choix des destinataires", () => {
     ...Array.from({ length: 200 }, (_, i) => magasin(1000 + i, { magasin: "Proxi" })),
     ...Array.from({ length: 50 }, (_, i) => magasin(2000 + i, { magasin: "Franprix" })),
     ...Array.from({ length: 30 }, (_, i) => magasin(3000 + i, { magasin: "Leclerc" })),
-    ...Array.from({ length: 40 }, (_, i) => magasin(4000 + i, { jourEnvoi: "12" })),
+    ...Array.from({ length: 40 }, (_, i) => magasin(4000 + i, { jourEnvoi: i % 2 ? "J01" : "J08" })),
     ...Array.from({ length: 20 }, (_, i) => magasin(5000 + i, { dernierEnvoi: paris("2027-01-02").getTime() })),
     magasin(6000, { etat: "Désinscrit ou rejeté" }), magasin(6001, { pret: false }), magasin(6002, { statut: "Désinscrit" }), magasin(6003, { statut: "Hard bounce" }),
     magasin(6004, { enseigne: "B" }), magasin(5), magasin(6005, { email: "" }),
@@ -87,6 +88,20 @@ describe("choix des destinataires", () => {
     assert.equal(new Set(retenus.map((r) => r.magasin.email)).size, 930);
     assert.ok(!retenus.some((r) => /60\d\d@/.test(r.magasin.email)));
     assert.equal(vu.jours, 3); // 200 Proxi à 80 par jour
+  });
+  it("« contacté en décembre » : J01 à J08 seulement", () => {
+    for (const jour of ["J01", "J02", "J03", "J04", "J05", "J06", "J07", "J08", " J01 ", "j08"]) assert.equal(contacteEnDecembre(jour), true, jour);
+    for (const jour of ["", " ", "ATTENTE", "J09", "J10", "J11", "J12", "J13", "J00", "J1", "J011", "XJ01", "12"]) assert.equal(contacteEnDecembre(jour), false, jour);
+  });
+  it("décembre coché : J01 et J08 écartés ; J09, J13, ATTENTE et vide gardés ; même nombre à l'écran et au choix", () => {
+    const base = JOURS_ENVOI.flatMap((jourEnvoi, j) => Array.from({ length: 10 }, (_, i) => magasin(j * 100 + i, { jourEnvoi })));
+    for (const [exclureDecembre, jours] of [[true, ["J09", "J13", "ATTENTE", ""]], [false, JOURS_ENVOI]]) {
+      const vu = bilan(compter(base), { ...choix, exclureDecembre }, actifs, "2027-01-04");
+      const retenus = choisir(base, { ...choix, exclureDecembre }, actifs, "2027-01-04", hasard);
+      assert.deepEqual([vu.total, vu.ecartes.decembre], [jours.length * 10, exclureDecembre ? 20 : 0]);
+      assert.equal(retenus.length, vu.total);
+      assert.deepEqual([...new Set(retenus.map((r) => r.magasin.jourEnvoi))].sort(), [...jours].sort());
+    }
   });
   it("délai 0 et décembre décoché : ces magasins reviennent ; maximum respecté", () => {
     assert.equal(bilan(compter(tous), { ...choix, delai: 0, exclureDecembre: false }, actifs, "2027-01-04").total, 991);

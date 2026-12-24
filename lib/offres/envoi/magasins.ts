@@ -11,7 +11,8 @@ import {
 
 /** Magasins : reprise des contacts Brevo, codes des liens, recherche et réglage des groupes sensibles. */
 
-const ATTRIBUTS = ["ENSEIGNE", "MAGASIN", "VILLE", "CODE_POSTAL", "SOCIETE", "PRENOM", "NOM", "STATUT", "LOT", "JOUR_ENVOI"];
+/** Attributs sans lesquels rien ne se fait. COMPANY (la société), VILLE et CODE_POSTAL sont lus s'ils existent. */
+const ATTRIBUTS = ["ENSEIGNE", "MAGASIN", "PRENOM", "NOM", "STATUT", "LOT", "JOUR_ENVOI"];
 
 export function listeDesMagasins(): number {
   const id = Number(process.env.BREVO_LISTE_MAGASINS);
@@ -49,11 +50,12 @@ const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>".]+$/;
 /** Une étape s'arrête d'elle-même : la page affiche la progression entre deux. */
 const DUREE_ETAPE_MS = 12_000;
 
+/** Société, ville et code postal vides : le script garde ceux du Sheet. */
 function versSheet({ id, email, bloque, attributs: a }: ContactBrevo): ContactAReporter {
   const texte = (nom: string, max = 160) => (a[nom] ?? "").slice(0, max);
   return {
     idBrevo: id, email, bloque, code: texte(ATTRIBUT_CODE), enseigne: texte("ENSEIGNE"), magasin: texte("MAGASIN"), ville: texte("VILLE", 120),
-    codePostal: texte("CODE_POSTAL", 10), societe: texte("SOCIETE"), contact: [texte("PRENOM", 60), texte("NOM", 60)].filter(Boolean).join(" "),
+    codePostal: texte("CODE_POSTAL", 10), societe: texte("COMPANY"), contact: [texte("PRENOM", 60), texte("NOM", 60)].filter(Boolean).join(" "),
     statut: texte("STATUT"), jourEnvoi: texte("JOUR_ENVOI", 40),
   };
 }

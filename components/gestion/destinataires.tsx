@@ -137,7 +137,7 @@ export function Destinataires({
         <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-[6px] border-2 border-noir bg-white text-white peer-checked:bg-noir peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-noir">
           <Check className="size-4" strokeWidth={3} />
         </span>
-        <span>Exclure les magasins déjà prévus ou contactés en décembre</span>
+        <span>Exclure les magasins déjà contactés en décembre</span>
       </label>
       <div className="mt-4 grid grid-cols-2 gap-4">
         <div>
