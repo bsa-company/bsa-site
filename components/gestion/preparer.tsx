@@ -412,7 +412,7 @@ function Apercus({ offre, textes }: { offre: OffreGestion; textes: { objet: stri
       {panneau(
         "pdf",
         <>
-          <p className="type-small text-gris-600">La pièce jointe, {pluriel(offre.produits.length, "page")}</p>
+          <p className="type-small text-gris-600">La pièce jointe&nbsp;: bon de commande et fiches produits</p>
           <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
             <a href={pdf} target="_blank" rel="noopener" className={boutonSecondaire}>
               Voir en grand

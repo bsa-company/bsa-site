@@ -311,6 +311,7 @@ async function parcours(largeur) {
   await capture(page, `${largeur}-09-envoi-ordinateur`);
   // Onglets de l'aperçu, à la souris puis au clavier.
   await page.getByRole("tab", { name: "PDF" }).click();
+  verifier(net(await page.getByRole("tabpanel").innerText()).includes("La pièce jointe : bon de commande et fiches produits"), `${largeur} : texte de l'onglet PDF`);
   verifier((await page.getByRole("link", { name: "Télécharger" }).count()) === 1 && (await page.getByRole("tabpanel").count()) === 1, `${largeur} : onglet PDF`);
   await capture(page, `${largeur}-09-envoi-pdf`);
   await page.keyboard.press("ArrowRight");
@@ -332,8 +333,11 @@ async function parcours(largeur) {
   const adressePdf = `${BASE}/api/offres/pdf/${idOffre}/BSA_Offres_de_la_semaine.pdf`;
   verifier((await fetch(adressePdf)).status === 404, `${largeur} : PDF d'un brouillon fermé au public`);
   const pages = await textePdf(await (await c.request.get(adressePdf)).body());
-  verifier(pages.length === 4 && ![3, 5].some((i) => pages.join().includes(`Produit parcours ${i}`)), `${largeur} : PDF de ${pages.length} pages`);
-  verifier(/3,49 € HT/.test(pages[0]) && /167,52 € HT/.test(pages[0]) && /670,08 € HT/.test(pages[0]) && /TVA 20 % en sus/.test(pages[0]) && /TVA 5,5 % en sus/.test(pages[1]), `${largeur} : montants du PDF ${pages[0]}`);
+  // Quatre produits : bon de commande vierge sur deux pages, puis une fiche par produit.
+  const [fiche1, fiche2] = pages.slice(2);
+  verifier(/BON DE COMMANDE/.test(pages[0]) && /BON POUR ACCORD/.test(pages[1]), `${largeur} : bon vierge en tête du PDF`);
+  verifier(pages.length === 6 && ![3, 5].some((i) => pages.join().includes(`Produit parcours ${i}`)), `${largeur} : PDF de ${pages.length} pages`);
+  verifier(/3,49 € HT/.test(fiche1) && /167,52 € HT/.test(fiche1) && /670,08 € HT/.test(fiche1) && /TVA 20 % en sus/.test(fiche1) && /TVA 5,5 % en sus/.test(fiche2), `${largeur} : montants du PDF ${fiche1}`);
 
   await page.goto(`${BASE}/gestion/apercu`, { waitUntil: "networkidle" });
   verifier((await page.locator("main:visible li").count()) === 4 && (await page.getByRole("button", { name: "Continuer" }).isDisabled()), `${largeur} : aperçu en lecture seule`);

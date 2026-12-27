@@ -49,3 +49,8 @@ export const enLignes = (texte: string) => texte.split("\n").map((ligne) => lign
 
 export const nomDuBon = (numero: string) => `BSA_Bon_de_commande_${numero}.pdf`;
 export const PDF_OFFRE = "BSA_Offres_de_la_semaine.pdf";
+/**
+ * Version de la mise en page du PDF de l'offre et de son mail. À changer quand ce que reçoit un magasin change : aucun ancien
+ * PDF gardé n'est servi, et une offre déjà testée doit l'être à nouveau.
+ */
+export const VERSION_PDF_OFFRE = "2-bon-vierge";

@@ -28,6 +28,15 @@ export const HOSTILE = produit({
   conditionnement: "\"><b>gras</b>", photo: "illisible",
 });
 
+/** Douze produits différents, 36 photos toutes différentes. */
+const NOMS = ["DEMO Boîte à goûter", "DEMO Gourde isotherme 500 ml", `${LONG} DEMO`.slice(0, 80), "DEMO Biscuits"];
+export const produitsDOffre = (nombre) =>
+  Array.from({ length: nombre }, (_, i) => ({
+    ...COMPLET, id: `p${i}`, nom: i < 4 ? NOMS[i] : `DEMO Produit numéro ${i + 1}`, prixPiece: 349 + i * 111, tva: [200, 55, 100][i % 3],
+    paiement: ["À 30 jours", "À la livraison", "À la commande", "À 45 jours", "À 60 jours"][i % 5], photo: `${["paysage", "portrait", "carre"][i % 3]}-${i}`,
+    supplements: [{ photo: `carre-s${i}`, legende: "Fermée" }, { photo: `portrait-s${i}`, legende: "Ouverte" }],
+  }));
+
 /** Fausses photos, tirées au bruit : le pire cas pour le poids d'un JPEG. */
 const TAILLES = { paysage: [2000, 1500], carre: [1500, 1500], portrait: [1200, 2000] };
 export async function lirePhoto(id, cote, qualite) {
@@ -72,7 +81,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`${nom}.pdf : ${Math.round(octets.length / 1024)} Ko`);
   };
   await ecrire("fiches", pdfFiches([COMPLET, produit({ nom: "DEMO Produit minimal" }), DEMESURE, HOSTILE, { ...COMPLET, photo: "portrait", tva: 55, supplements: [{ photo: "carre", legende: "" }], conditionnement: "" }], lirePhoto));
-  await ecrire("offre-12", pdfFiches(Array.from({ length: 12 }, (_, i) => ({ ...COMPLET, photo: `paysage-${i}`, supplements: [{ photo: `carre-${i}`, legende: "Fermée" }, { photo: `portrait-${i}`, legende: "Pressé" }] })), lirePhoto));
+  for (const nombre of [1, 3, 4, 12]) await ecrire(`offre-${nombre}`, pdfFiches(produitsDOffre(nombre), lirePhoto));
+  await ecrire("offre-extremes", pdfFiches([DEMESURE, HOSTILE, produit({ nom: "M".repeat(80), photo: null })], lirePhoto));
   await ecrire("bon-1", pdfBon(commande([{}])));
   await ecrire("bon-deux-tva", pdfBon(commande([{}, { nom: "DEMO Biscuits", prixPiece: 85, piecesParCarton: 24, tva: 55, paiement: "À la livraison" }], { type: "Bon à signer" })));
   const longues = { ...COORDONNEES, magasin: "Magasin au nom volontairement très long ".repeat(4), email: `${"adresse".repeat(12)}@magasin.example`, adresse: "Zone commerciale, bâtiment ".repeat(11).slice(0, 300), facturationAdresse: "1 rue de la Facture", facturationCodePostal: "69000", facturationVille: "Lyon", observations: "Livraison le matin uniquement. ".repeat(17).slice(0, 500), contact: "Nom ".repeat(30) };

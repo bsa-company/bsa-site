@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fichierGarde } from "./cache";
 import { noterMails } from "./donnees";
-import { nomDuBon, PDF_OFFRE } from "./format";
+import { nomDuBon, PDF_OFFRE, VERSION_PDF_OFFRE } from "./format";
 import { mailCommande, type NatureMail } from "./mails/commande";
 import { adresseDuSite } from "./mails/commun";
 import { mailOffre } from "./mails/offre";
@@ -23,12 +23,12 @@ const contenu = (p: ProduitOffre) => [
 ];
 
 /**
- * Fiches PDF, gardées sous une clé tirée de leur contenu exact : un prix changé donne un autre PDF. Chaque mise en ligne du
- * site les refait. Un PDF où une photo manque n'est pas gardé.
+ * PDF de l'offre (bon de commande vierge, puis fiches), gardé sous une clé tirée de son contenu exact : un prix changé donne
+ * un autre PDF. Chaque mise en ligne du site le refait, et chaque VERSION_PDF_OFFRE. Un PDF où une photo manque n'est pas gardé.
  */
 export function pdfOffre(offre: Pick<OffreGestion, "produits">): Promise<Buffer> {
   const version = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
-  const cle = createHash("sha256").update(JSON.stringify([version, offre.produits.map(contenu)])).digest("hex");
+  const cle = createHash("sha256").update(JSON.stringify([VERSION_PDF_OFFRE, version, offre.produits.map(contenu)])).digest("hex");
   return fichierGarde(`pdf:${cle}`, async () => {
     let entier = true;
     const octets = await pdfFiches(offre.produits, (id, cote, qualite) =>

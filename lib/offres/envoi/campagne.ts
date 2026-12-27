@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { siteUrl } from "@/lib/site";
 import { mailOffre, objetPropose, introductionProposee } from "../mails/offre";
 import { echapper, gabarit, rangee, type Mail } from "../mails/commun";
-import { PDF_OFFRE } from "../format";
+import { PDF_OFFRE, VERSION_PDF_OFFRE } from "../format";
 import type { OffreGestion, ProduitOffre } from "../types";
 import { ATTRIBUT_CODE } from "./brevo";
 
@@ -40,13 +40,16 @@ const contenu = (p: ProduitOffre) => [
   p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
   p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
 ];
-/** Version exacte de l'offre : le moindre changement de texte, de prix ou de photo en donne une autre. */
+/**
+ * Version exacte de l'offre : le moindre changement de texte, de prix, de photo ou de mise en page du PDF en donne une autre.
+ * Comparée avant la validation d'un envoi seulement, jamais pendant : un envoi en cours n'en dépend pas.
+ */
 export const empreinteOffre = (offre: Pick<OffreGestion, "id" | "produits" | "objet" | "introduction">) =>
   createHash("sha256")
     .update(
       JSON.stringify([
         offre.id, offre.objet.trim() || objetPropose(offre.produits), offre.introduction.trim() || introductionProposee(offre.produits),
-        offre.produits.map(contenu),
+        offre.produits.map(contenu), VERSION_PDF_OFFRE,
       ]),
     )
     .digest("hex");

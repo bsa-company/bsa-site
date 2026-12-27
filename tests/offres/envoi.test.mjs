@@ -1,8 +1,12 @@
 // Envoi aux magasins, bout en bout : lots, frein, arrêt, désinscriptions, verrou. Faux Brevo, faux Google, aucun réseau.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { contactsFictifs, JOURS_ENVOI } from "./faux-brevo.mjs";
-import { aller, CHOIX, creerMonde, envoi, fermerVerrou, figer, magasins, ouvrirVerrou, stockage } from "./monde.mjs";
+import { aller, CHOIX, creerMonde, empreinteOffre, envoi, fermerVerrou, figer, magasins, ouvrirVerrou, stockage } from "./monde.mjs";
+
+const { VERSION_PDF_OFFRE } = await import("../../lib/offres/format.ts");
+const { introductionProposee, objetPropose } = await import("../../lib/offres/mails/offre.ts");
 
 const ENSEIGNES = ["DEMO Marché", "DEMO Halles"];
 const JOURS = ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07"];
@@ -159,6 +163,28 @@ describe("validation", () => {
     const demo = await pret({ nombre: 60, produit: { nom: "DEMO Lessive" } });
     assert.equal((await demo.valider()).erreur, "verrou");
     assert.equal(demo.ligne("Destinataires").length, 0);
+  });
+  it("nouvelle version du PDF : l'offre déjà testée est à tester à nouveau, un envoi en cours continue", async () => {
+    // Empreinte d'avant le bon de commande vierge : la même, sans repère de version.
+    const { id, objet, introduction, produits } = (await pret({ nombre: 1 })).offre;
+    const contenu = (p) => [
+      p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement, p.prixConseille, p.photo,
+      p.supplements.map((s) => [s.photo, s.legende]),
+    ];
+    const ancienne = (...plus) =>
+      createHash("sha256").update(JSON.stringify([id, objet || objetPropose(produits), introduction || introductionProposee(produits), produits.map(contenu), ...plus])).digest("hex");
+    assert.equal(ancienne(VERSION_PDF_OFFRE), empreinteOffre({ id, objet, introduction, produits }));
+    assert.notEqual(ancienne(), empreinteOffre({ id, objet, introduction, produits }));
+
+    const monde = await pret({ nombre: 600 });
+    monde.google.appeler("noterTest", { idOffre: monde.offre.id, empreinte: ancienne() });
+    assert.equal((await monde.valider()).erreur, "sans_test");
+    monde.google.appeler("noterTest", { idOffre: monde.offre.id, empreinte: monde.empreinte });
+    assert.equal((await monde.valider()).ok, true);
+    // Le site change de version pendant l'envoi : l'empreinte notée devient ancienne, les lots partent quand même.
+    monde.google.appeler("noterTest", { idOffre: monde.offre.id, empreinte: ancienne() });
+    assert.equal(await journee(monde, JOURS[0]), "programme");
+    assert.equal(await journee(monde, JOURS[1]), "programme");
   });
   it("double clic et deux onglets : un seul envoi", async () => {
     const monde = await pret({ nombre: 60 });

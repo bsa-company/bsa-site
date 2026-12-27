@@ -1,9 +1,10 @@
 import { margeParPiece, prixCarton } from "../calcul";
 import { enLignes, euros, pluriel, pourcentage } from "../format";
 import type { ProduitOffre } from "../types";
+import { dessinerBonVierge } from "./bon-vierge";
 import {
-  C, CONTACT, creerDocument, entete, filet, hauteurDe, LARGEUR, ligne, PAGE, paragraphe, paragrapheBorne, propre, rectangle, TELEPHONE,
-  terminer, type Doc,
+  C, CONTACT, creerDocument, entete, filet, hauteurDe, LARGEUR, ligne, ouvrirImage, PAGE, paragraphe, paragrapheBorne, placerImage,
+  propre, rectangle, TELEPHONE, terminer, type Doc, type ImagePdf,
 } from "./commun";
 
 /** Photo (JPEG) d'un identifiant, ou null si elle est absente ou illisible. */
@@ -14,7 +15,10 @@ const PHOTO = { largeur: LARGEUR - BLOC.largeur - 18, hauteurMin: 206 };
 /** Bas de la zone libre, au-dessus de l'encadré « Pour commander ». */
 const BAS = 694;
 
-/** Une page par produit, dans l'ordre reçu. Une photo qui manque n'empêche jamais la fiche. */
+/**
+ * PDF de l'offre : bon de commande vierge, puis une page par produit, dans l'ordre reçu. Une photo qui manque n'empêche
+ * jamais la fiche. Chaque photo est ouverte une seule fois : le bon et la fiche partagent la même image dans le fichier.
+ */
 export async function pdfFiches(produits: ProduitOffre[], lirePhoto: LirePhoto, titre = "Les offres de la semaine"): Promise<Buffer> {
   // Moins de 4 Mo pour 12 produits : les photos sont plus légères quand il y en a beaucoup.
   const leger = produits.length > 6;
@@ -32,17 +36,20 @@ export async function pdfFiches(produits: ProduitOffre[], lirePhoto: LirePhoto, 
   );
 
   const doc = creerDocument(titre);
+  const images = new Map(Array.from(photos, ([cle, octets]) => [cle, octets && ouvrirImage(doc, octets)]));
+  const couverture = ({ photo }: ProduitOffre) => (photo ? (images.get(`${photo}:g`) ?? null) : null);
+  dessinerBonVierge(doc, produits, couverture);
   for (const produit of produits) {
     doc.addPage();
-    fiche(doc, produit, produit.photo ? (photos.get(`${produit.photo}:g`) ?? null) : null, produit.supplements.map((s) => ({
-      image: photos.get(`${s.photo}:p`) ?? null,
+    fiche(doc, produit, couverture(produit), produit.supplements.map((s) => ({
+      image: images.get(`${s.photo}:p`) ?? null,
       legende: propre(doc, s.legende),
     })));
   }
   return terminer(doc);
 }
 
-function fiche(doc: Doc, produit: ProduitOffre, photo: Buffer | null, supplements: { image: Buffer | null; legende: string }[]) {
+function fiche(doc: Doc, produit: ProduitOffre, photo: ImagePdf | null, supplements: { image: ImagePdf | null; legende: string }[]) {
   const { gauche } = PAGE;
   entete(doc, "OFFRE RÉSERVÉE AUX MAGASINS");
 
@@ -52,7 +59,8 @@ function fiche(doc: Doc, produit: ProduitOffre, photo: Buffer | null, supplement
   y += 16;
 
   const hauteur = blocPrix(doc, produit, PAGE.droite - BLOC.largeur, y);
-  if (!photo || !image(doc, photo, gauche, y, PHOTO.largeur, hauteur)) {
+  if (photo) placerImage(doc, photo, gauche, y, PHOTO.largeur, hauteur);
+  else {
     rectangle(doc, gauche, y, PHOTO.largeur, hauteur, C.lavande, 10);
     ligne(doc, "Visuel non disponible", gauche + 20, y + hauteur / 2 - 6, PHOTO.largeur - 40, { taille: 10, aligne: "center" });
   }
@@ -74,9 +82,9 @@ function fiche(doc: Doc, produit: ProduitOffre, photo: Buffer | null, supplement
     const bande = Math.min(150, Math.max(96, libre));
     rectangle(doc, gauche, y, LARGEUR, bande, C.lavande, 8);
     const part = LARGEUR / visibles.length;
-    visibles.forEach(({ image: octets, legende }, i) => {
+    visibles.forEach(({ image, legende }, i) => {
       const x = gauche + i * part + 14;
-      image(doc, octets!, x, y + 11, part - 28, bande - (legende ? 36 : 22));
+      placerImage(doc, image!, x, y + 11, part - 28, bande - (legende ? 36 : 22));
       if (legende) ligne(doc, legende, x, y + bande - 19, part - 28, { police: "demi", taille: 9.5, couleur: C.nuit, aligne: "center" }, 7);
     });
     y += bande + 22;
@@ -87,24 +95,18 @@ function fiche(doc: Doc, produit: ProduitOffre, photo: Buffer | null, supplement
   colonnes.forEach((colonne, i) => liste(doc, colonne, gauche + i * (largeurColonne + 26), y, largeurColonne, taille));
 
   doc.roundedRect(gauche, 706, LARGEUR, 58, 8).lineWidth(1.4).stroke(C.violet);
-  ligne(doc, "Pour commander", gauche + 17, 715, LARGEUR - 34, { police: "gras", taille: 11.5, couleur: C.nuit });
-  paragraphe(doc, `Cliquez sur "Voir les offres et commander" dans le mail, ou appelez le ${TELEPHONE}.`, gauche + 17, 735, LARGEUR - 34, { taille: 10 });
+  ligne(doc, "Pour commander", gauche + 17, 713, LARGEUR - 34, { police: "gras", taille: 11.5, couleur: C.nuit });
+  paragraphe(
+    doc,
+    `Cliquez sur "Voir les offres et commander" dans le mail, remplissez le bon de commande joint, ou appelez le ${TELEPHONE}.`,
+    gauche + 17, 731, LARGEUR - 34, { taille: 10 },
+  );
   ligne(
     doc,
     `Prix hors taxes, TVA ${pourcentage(produit.tva)} en sus. Visuels non contractuels. Offre valable dans la limite des stocks disponibles.`,
     gauche, 790, LARGEUR, { taille: 7.5 },
   );
   ligne(doc, CONTACT, gauche, 805, LARGEUR, { taille: 8 });
-}
-
-/** Photo entière dans son cadre, sans recadrage. Faux si le PDF ne sait pas la lire. */
-function image(doc: Doc, octets: Buffer, x: number, y: number, largeur: number, hauteur: number): boolean {
-  try {
-    doc.image(octets, x, y, { fit: [largeur, hauteur], align: "center", valign: "center" });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /** Bloc bleu nuit. Rend sa hauteur, qui est aussi celle de la photo. Chaque texte est mesuré : rien ne touche le bord. */

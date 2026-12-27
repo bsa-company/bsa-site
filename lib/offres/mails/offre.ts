@@ -30,6 +30,7 @@ export type OptionsMailOffre = {
 };
 
 const COMMANDER = "Voir les offres et commander";
+const PIECE_JOINTE = "Vous préférez le papier\u00a0? Le bon de commande à remplir et la présentation de chaque produit sont en pièce jointe.";
 
 function details(produit: ProduitOffre): string[] {
   const marge = margeParPiece(produit);
@@ -74,7 +75,7 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
       blocs.join("\n") +
       rangee("Livraison franco sous 7 à 10&nbsp;jours.", { haut: 36 }) +
       rangeeBouton(18) +
-      rangee("Vous trouverez la présentation complète de chaque produit en pièce jointe.", { haut: 22 }) +
+      rangee(PIECE_JOINTE, { haut: 22 }) +
       signature(logo) +
       rangee(desinscription, { haut: 28, taille: 12, interligne: 18, classe: "gris", plus: "color:#525252;" }),
   );
@@ -84,7 +85,7 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
     ...produits.map((produit) => [produit.nom, `${euros(produit.prixPiece)} HT la pièce`, ...details(produit)].join("\n")),
     "Livraison franco sous 7 à 10\u00a0jours.",
     `${COMMANDER} :\n${lien}`,
-    "Vous trouverez la présentation complète de chaque produit en pièce jointe.",
+    PIECE_JOINTE,
     signatureTexte,
     lienDesinscription ? `Se désinscrire : ${lienDesinscription}` : "",
   ]

@@ -13,6 +13,9 @@ export const C = {
 };
 export const PAGE = { largeur: 595.28, hauteur: 841.89, gauche: 45, droite: 550.28 };
 export const LARGEUR = PAGE.droite - PAGE.gauche;
+/** Deux colonnes des bons de commande. */
+export const DEMI = (LARGEUR - 26) / 2;
+export const DROITE = PAGE.gauche + DEMI + 26;
 export const EMAIL = "raphael@bsa-company.com";
 export const TELEPHONE = site.phone.display.replaceAll(" ", "\u00a0");
 export const CONTACT = `BSA Company • ${company.street}, ${company.postalCode} ${company.city} • ${EMAIL} • ${TELEPHONE}`;
@@ -132,9 +135,54 @@ function logo(doc: Doc, x: number, y: number, hauteur: number) {
   doc.restore();
 }
 
+const VALEUR: Style = { police: "demi", taille: 9.5, couleur: C.nuit };
+export const hauteurValeur = (doc: Doc, valeur: string, largeur: number) => Math.max(18, hauteurDe(doc, valeur || " ", largeur - 12, VALEUR) + 7);
+
+/** Intitulé, puis valeur sur fond lavande ; une valeur longue passe à la ligne et agrandit le champ. Vide : à remplir à la main. */
+export function champ(doc: Doc, intitule: string, valeur: string, x: number, y: number, largeur: number, hauteur = 18) {
+  ligne(doc, intitule, x, y, largeur, { taille: 8 });
+  rectangle(doc, x, y + 11, largeur, hauteur, C.champ);
+  filet(doc, x, y + 11 + hauteur, x + largeur, y + 11 + hauteur);
+  if (valeur) paragraphe(doc, valeur, x + 6, y + 14.5, largeur - 12, VALEUR);
+}
+
+/** Titre numéroté d'une partie d'un bon ; rend l'ordonnée du dessous. */
+export function titreDePartie(doc: Doc, rang: string, titre: string, y: number): number {
+  ligne(doc, rang, PAGE.gauche, y, 20, { police: "gras", taille: 10.5, couleur: C.violet });
+  ligne(doc, titre, PAGE.gauche + 23, y, LARGEUR - 23, { police: "gras", taille: 10.5, couleur: C.nuit });
+  return y + 19;
+}
+
+/** Cadre « BON POUR ACCORD » de la colonne de droite. À signer : cachet, lieu et date à remplir. */
+export function cadreAccord(doc: Doc, y: number, hauteur: number, aSigner: boolean) {
+  doc.rect(DROITE, y + 1, DEMI, hauteur - 1).lineWidth(0.8).stroke(C.clair);
+  const interieur = DEMI - 20;
+  ligne(doc, "BON POUR ACCORD", DROITE + 10, y + 9, interieur, { police: "demi", taille: 9, couleur: C.nuit });
+  if (!aSigner) return;
+  ligne(doc, "Cachet et signature", DROITE + 10, y + 23, interieur, { taille: 8 });
+  ligne(doc, "Fait à", DROITE + 10, y + hauteur - 17, 24, { taille: 8.5 });
+  filet(doc, DROITE + 35, y + hauteur - 8, DROITE + 142, y + hauteur - 8, C.gris, 0.5);
+  ligne(doc, "le", DROITE + 148, y + hauteur - 17, 10, { taille: 8.5 });
+  filet(doc, DROITE + 159, y + hauteur - 8, DROITE + DEMI - 10, y + hauteur - 8, C.gris, 0.5);
+}
+
 /** Logo à gauche, mention à droite, filet. */
 export function entete(doc: Doc, mention: string) {
   logo(doc, PAGE.gauche, 38, 62);
   ligne(doc, mention, 250, 56, PAGE.droite - 250, { police: "demi", taille: 9, couleur: C.violet, aligne: "right" });
   filet(doc, PAGE.gauche, 111, PAGE.droite, 111);
 }
+
+/** Photo ouverte une fois, puis placée autant de fois qu'il faut : le fichier ne la contient qu'une fois. */
+export type ImagePdf = { width: number; height: number };
+/** null si le PDF ne sait pas la lire. */
+export function ouvrirImage(doc: Doc, octets: Buffer): ImagePdf | null {
+  try {
+    return (doc as unknown as { openImage(source: Buffer): ImagePdf }).openImage(octets);
+  } catch {
+    return null;
+  }
+}
+/** Photo entière, centrée dans son cadre, sans recadrage. */
+export const placerImage = (doc: Doc, image: ImagePdf, x: number, y: number, largeur: number, hauteur: number) =>
+  doc.image(image as unknown as Buffer, x, y, { fit: [largeur, hauteur], align: "center", valign: "center" });

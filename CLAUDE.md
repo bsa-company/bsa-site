@@ -1178,6 +1178,17 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
 - **Tests** : `envoi*.test.mjs`, `synchro.test.mjs` (21 000 contacts), `envois-parcours.mjs` (PARTIE=essai et reel).
 - **Reste** : essais réels (`docs/offres-installation.md`, partie I), jamais faits : aucun appel à Brevo pendant la session.
 
+## 10 novodecies. Bon de commande vierge dans le PDF de l'offre (27 décembre 2026) — branche `bon-de-commande-pdf`, PAS fusionnée
+
+- **Un seul PDF** (Brevo n'accepte qu'une pièce jointe) : `pdfFiches()` dessine d'abord le bon vierge (`lib/offres/pdf/bon-vierge.ts`),
+  puis une fiche par produit. Une page jusqu'à 3 produits ; au-delà, la dernière page garde au moins un produit avec le total et la signature.
+- Éléments communs aux deux bons dans `pdf/commun.ts` (`champ`, `titreDePartie`, `cadreAccord`). `pdfBon` n'a pas changé d'aspect.
+- **Poids** : chaque photo est ouverte une seule fois (`ouvrirImage`), puis placée dans le bon et dans la fiche.
+- **`VERSION_PDF_OFFRE`** (`format.ts`) entre dans la clé du cache du PDF et dans `empreinteOffre`. À changer dès que la mise en page du PDF
+  ou le texte du mail change : une offre déjà testée doit alors l'être à nouveau. L'empreinte n'est comparée qu'à la validation,
+  jamais pendant un envoi. Ne pas mettre en ligne entre 5 h et 10 h un jour d'envoi : le contrôle du poids du PDF public
+  (`verifierPdf`) pourrait comparer l'ancienne et la nouvelle version, et arrêter l'envoi.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels

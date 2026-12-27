@@ -4,7 +4,8 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { COMPLET, DEMESURE, DOUZE, HOSTILE, commande, lirePhoto, produit } from "./exemples.mjs";
+import sharp from "sharp";
+import { COMPLET, DEMESURE, DOUZE, HOSTILE, commande, lirePhoto, produit, produitsDOffre } from "./exemples.mjs";
 
 const empreinte = (motDePasse) => {
   const sel = randomBytes(16);
@@ -20,6 +21,7 @@ const { pdfFiches } = await import("../../lib/offres/pdf/fiche.ts");
 const { pdfBon } = await import("../../lib/offres/pdf/bon.ts");
 const { mailOffre, objetPropose } = await import("../../lib/offres/mails/offre.ts");
 const { mailCommande } = await import("../../lib/offres/mails/commande.ts");
+const { euros } = await import("../../lib/offres/format.ts");
 const net = (texte) => texte.replace(/\s+/g, " ");
 
 describe("accès", () => {
@@ -76,19 +78,73 @@ describe("PDF", async () => {
     return Promise.all(Array.from({ length: doc.numPages }, async (_, i) => net((await (await doc.getPage(i + 1)).getTextContent()).items.map((t) => t.str).join(" "))));
   };
   const nombreDePages = (octets) => octets.toString("latin1").match(/\/Type \/Page\b/g).length;
-  it("fiche : montants exacts, une page par produit", async (t) => {
+  it("fiche : montants exacts, une page par produit, après le bon vierge", async (t) => {
     const octets = await pdfFiches([COMPLET, produit({ nom: "DEMO Minimal", tva: 55 })], lirePhoto);
-    assert.equal(nombreDePages(octets), 2);
+    assert.equal(nombreDePages(octets), 3);
     if (!pdfjs) return t.diagnostic("texte non lu : DOC_TOOLS absent");
-    const [complet, minimal] = await lire(octets);
+    const [bon, complet, minimal] = await lire(octets);
+    assert.ok(bon.includes("BON DE COMMANDE") && !complet.includes("BON DE COMMANDE"));
+    assert.ok(complet.includes('Cliquez sur "Voir les offres et commander" dans le mail, remplissez le bon de commande joint, ou appelez le'), complet);
     for (const attendu of ["3,49 € HT", "167,52 € HT", "670,08 € HT", "TVA 20 % en sus", "2,34 € HT"]) assert.ok(complet.includes(attendu), `${attendu} : ${complet}`);
     assert.ok(minimal.includes("TVA 5,5 % en sus") && !/undefined|null|NaN/.test(minimal));
   });
-  it("12 produits avec photos : moins de 4 Mo ; textes démesurés ou hostiles : une page, aucune erreur", async () => {
-    const douze = await pdfFiches(Array.from({ length: 12 }, (_, i) => ({ ...COMPLET, id: `p${i}` })), lirePhoto);
-    assert.equal(nombreDePages(douze), 12);
-    assert.ok(douze.length < 4 * 1024 * 1024, `${douze.length} octets`);
-    assert.equal(nombreDePages(await pdfFiches([DEMESURE, HOSTILE], lirePhoto)), 2);
+  it("12 produits, 36 photos différentes : moins de 3,7 Mo ; textes démesurés ou hostiles : une page, aucune erreur", async () => {
+    const douze = await pdfFiches(produitsDOffre(12), lirePhoto);
+    assert.equal(nombreDePages(douze), 2 + 12);
+    assert.ok(douze.length < 3.7 * 1024 * 1024, `${douze.length} octets`);
+    assert.equal(nombreDePages(await pdfFiches([DEMESURE, HOSTILE], lirePhoto)), 1 + 2);
+  });
+  /** Photo minuscule, différente pour chaque identifiant : ces tests regardent la mise en page, pas le poids. */
+  const photoLegere = (id) => sharp({ create: { width: 40 + (id.length % 7), height: 30, channels: 3, background: "#1769aa" } }).jpeg().toBuffer();
+  it("photo : une seule image dans le fichier pour le bon et la fiche", async () => {
+    const images = async (p) => (await pdfFiches([p], photoLegere)).toString("latin1").match(/\/Subtype \/Image\b/g)?.length ?? 0;
+    assert.equal(await images(COMPLET), 3);
+    assert.equal(await images({ ...COMPLET, supplements: [] }), 1);
+    assert.equal(await images(produit()), 0);
+  });
+  for (const [nombre, pagesDuBon] of [[1, 1], [3, 1], [4, 2], [12, 2]]) {
+    it(`bon vierge, ${nombre} produit(s) : ${pagesDuBon} page(s), puis les fiches`, async (t) => {
+      const produits = produitsDOffre(nombre);
+      const octets = await pdfFiches(produits, photoLegere);
+      assert.equal(nombreDePages(octets), pagesDuBon + nombre);
+      if (!pdfjs) return t.diagnostic("texte non lu : DOC_TOOLS absent");
+      const pages = await lire(octets);
+      const bon = pages.slice(0, pagesDuBon);
+      for (const attendu of [
+        "OFFRES DE LA SEMAINE • MAGASINS", "BON DE COMMANDE", "N° de commande (facultatif)", "COORDONNÉES DU MAGASIN", "Société (raison sociale)", "SIRET",
+        "Adresse de livraison (si différente)", "Code postal et ville (facturation)", "E-mail",
+      ]) assert.ok(bon[0].includes(attendu), attendu);
+      for (const page of bon) for (const titre of ["VISUEL", "PRODUIT", "MINIMUM", "PRIX HT CARTON", "NB CARTONS", "MONTANT HT"]) assert.ok(page.includes(titre), titre);
+      // La dernière page du bon : un produit au moins, le total et la signature, ensemble.
+      for (const attendu of [
+        "Carton de", "TOTAL COMMANDE HT", "Prix hors taxes, TVA en sus. Visuels non contractuels.", "CONDITIONS ET VALIDATION", "Livraison franco de port, sous 7 à 10 jours",
+        "Observations", "BON POUR ACCORD", "Cachet et signature", "À renvoyer rempli et signé à raphael@bsa-company.com",
+      ]) assert.ok(bon.at(-1).includes(attendu), attendu);
+      bon.forEach((page, i) => {
+        assert.equal(page.includes(`Page ${i + 1} / ${pagesDuBon}`), pagesDuBon > 1);
+        assert.equal(page.includes("Bon de commande (suite)"), i > 0);
+      });
+      const tout = bon.join(" ");
+      let place = -1;
+      for (const p of produits) {
+        const ici = tout.indexOf(p.nom, place + 1);
+        assert.ok(ici > place, `ordre : ${p.nom}`);
+        place = ici;
+        assert.ok(tout.includes(net(`${euros(p.prixPiece * p.piecesParCarton)} ${euros(p.prixPiece)} la pièce`)), p.nom);
+      }
+      assert.equal(tout.match(/4 cartons 192 pièces/g).length, nombre);
+      for (const attendu of ["TVA 20 %, paiement à 30 jours", ...(nombre >= 3 ? ["TVA 5,5 %, paiement à la livraison", "TVA 10 %, paiement à la commande"] : [])]) assert.ok(tout.includes(attendu), attendu);
+      assert.ok(!pages.slice(pagesDuBon).join(" ").includes("BON DE COMMANDE"));
+    });
+  }
+  it("bon vierge : aucun texte hors de la page ni collé au bord, même démesuré, sans photo ou illisible", async (t) => {
+    const octets = await pdfFiches([DEMESURE, HOSTILE, produit({ nom: "M".repeat(80) })], lirePhoto);
+    assert.equal(nombreDePages(octets), 1 + 3);
+    if (!pdfjs) return t.diagnostic("texte non lu : DOC_TOOLS absent");
+    const page = await (await pdfjs.getDocument({ data: new Uint8Array(octets), verbosity: 0 }).promise).getPage(1);
+    for (const { str, transform, width } of (await page.getTextContent()).items) {
+      if (str.trim()) assert.ok(transform[4] >= 44.9 && transform[4] + width <= 550.8 && transform[5] > 25, `${str} : ${transform[4]} + ${width}`);
+    }
   });
   it("bon : montants, mention selon le type, 12 lignes", async (t) => {
     const enLigne = await pdfBon(commande([{}]));
@@ -108,6 +164,10 @@ describe("mails", () => {
     const { html, texte, objet } = offre([COMPLET]);
     for (const corps of [html, texte]) for (const attendu of ["167,52", "670,08", "3,49"]) assert.ok(corps.includes(attendu), attendu);
     assert.equal(objet, objetPropose([COMPLET]));
+    for (const corps of [html, texte]) {
+      assert.ok(net(corps).includes("Vous préférez le papier ? Le bon de commande à remplir et la présentation de chaque produit sont en pièce jointe."));
+      assert.ok(!corps.includes("Vous trouverez la présentation"));
+    }
     assert.ok(html.includes("o=a&#38;m=b") && texte.includes("o=a&m=b"));
     assert.ok(Buffer.byteLength(offre(Array(12).fill(DEMESURE)).html) < 90 * 1024);
   });

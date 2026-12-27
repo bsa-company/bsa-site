@@ -2,14 +2,12 @@ import { calculerTotaux, montantLigne, prixCarton } from "../calcul";
 import { euros, heure, jour, libellePaiement, pluriel, pourcentage, siretLisible } from "../format";
 import type { CommandeComplete } from "../types";
 import {
-  C, CONTACT, creerDocument, EMAIL, entete, filet, hauteurDe, LARGEUR, ligne, PAGE, paragraphe, propre, rectangle, terminer, type Doc, type Style,
+  C, cadreAccord, champ, CONTACT, creerDocument, DEMI, DROITE, EMAIL, entete, filet, hauteurDe, hauteurValeur, LARGEUR, ligne, PAGE, paragraphe,
+  propre, rectangle, terminer, titreDePartie, type Style,
 } from "./commun";
 
 /** Bas de la zone libre, au-dessus du pied de page. */
 const BAS = 772;
-const DEMI = (LARGEUR - 26) / 2;
-const DROITE = PAGE.gauche + DEMI + 26;
-const VALEUR: Style = { police: "demi", taille: 9.5, couleur: C.nuit };
 
 const COLONNES = [
   { titre: "PRODUIT", largeur: 183 },
@@ -43,9 +41,7 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
     return true;
   };
   const section = (rang: string, titre: string) => {
-    ligne(doc, rang, PAGE.gauche, y, 20, { police: "gras", taille: 10.5, couleur: C.violet });
-    ligne(doc, titre, PAGE.gauche + 23, y, LARGEUR - 23, { police: "gras", taille: 10.5, couleur: C.nuit });
-    y += 19;
+    y = titreDePartie(doc, rang, titre, y);
   };
 
   nouvellePage();
@@ -141,15 +137,9 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
   section("03", "CONDITIONS ET VALIDATION");
   champ(doc, "Livraison", "Livraison franco de port, sous 7 à 10\u00a0jours", PAGE.gauche, y, DEMI);
   champ(doc, "Observations", observations, PAGE.gauche, y + 36, DEMI, hauteurCadre - 48);
-  doc.rect(DROITE, y + 1, DEMI, hauteurCadre - 1).lineWidth(0.8).stroke(C.clair);
+  cadreAccord(doc, y, hauteurCadre, aSigner);
   const interieur = DEMI - 20;
-  ligne(doc, "BON POUR ACCORD", DROITE + 10, y + 9, interieur, { police: "demi", taille: 9, couleur: C.nuit });
   if (aSigner) {
-    ligne(doc, "Cachet et signature", DROITE + 10, y + 23, interieur, { taille: 8 });
-    ligne(doc, "Fait à", DROITE + 10, y + hauteurCadre - 17, 24, { taille: 8.5 });
-    filet(doc, DROITE + 35, y + hauteurCadre - 8, DROITE + 142, y + hauteurCadre - 8, C.gris, 0.5);
-    ligne(doc, "le", DROITE + 148, y + hauteurCadre - 17, 10, { taille: 8.5 });
-    filet(doc, DROITE + 159, y + hauteurCadre - 8, DROITE + DEMI - 10, y + hauteurCadre - 8, C.gris, 0.5);
     ligne(doc, `À renvoyer signé à ${EMAIL}`, PAGE.gauche, y + hauteurCadre + 11, LARGEUR, { police: "demi", taille: 10.5, couleur: C.violet, aligne: "center" });
   } else {
     let texte = `Validé en ligne par ${lu.contact}, le ${jour(commande.date)} à ${heure(commande.date)}`;
@@ -167,14 +157,4 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
     ligne(doc, `Page ${i + 1} / ${count}`, PAGE.droite - 58, 805, 58, { taille: 8, aligne: "right" });
   }
   return terminer(doc);
-}
-
-const hauteurValeur = (doc: Doc, valeur: string, largeur: number) => Math.max(18, hauteurDe(doc, valeur || " ", largeur - 12, VALEUR) + 7);
-
-/** Intitulé, puis valeur sur fond lavande ; une valeur longue passe à la ligne et agrandit le champ. */
-function champ(doc: Doc, intitule: string, valeur: string, x: number, y: number, largeur: number, hauteur = 18) {
-  ligne(doc, intitule, x, y, largeur, { taille: 8 });
-  rectangle(doc, x, y + 11, largeur, hauteur, C.champ);
-  filet(doc, x, y + 11 + hauteur, x + largeur, y + 11 + hauteur);
-  paragraphe(doc, valeur, x + 6, y + 14.5, largeur - 12, VALEUR);
 }
