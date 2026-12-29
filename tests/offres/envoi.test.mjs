@@ -168,7 +168,8 @@ describe("validation", () => {
     // Empreinte d'avant le bon de commande vierge : la même, sans repère de version.
     const { id, objet, introduction, produits } = (await pret({ nombre: 1 })).offre;
     const contenu = (p) => [
-      p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement, p.prixConseille, p.photo,
+      p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement, p.livraisonMin, p.livraisonMax,
+      p.prixConseille, p.photo,
       p.supplements.map((s) => [s.photo, s.legende]),
     ];
     const ancienne = (...plus) =>

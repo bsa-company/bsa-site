@@ -47,7 +47,7 @@ export function creerMonde({ contacts, mx = {}, https = {}, ...options }) {
   globalThis.__offresCache?.etiquettes.clear();
   const produit = {
     id: "p".repeat(19) + "1", nouveau: true, nom: "Lessive {{ contact.EMAIL }}", description: "", caracteristiques: "", conditionnement: "", prixPiece: 349,
-    piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", prixConseille: null, photo: "photo_de_test", supplements: [],
+    piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", livraisonMin: 7, livraisonMax: 10, prixConseille: null, photo: "photo_de_test", supplements: [],
   };
   const monde = {
     google, brevo, mort, dns,

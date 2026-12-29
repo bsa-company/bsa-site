@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { couleurPrix, lien, titre } from "@/components/offres/cadre";
-import { euros, libellePaiement, pluriel } from "@/lib/offres/format";
+import { delai, euros, pluriel } from "@/lib/offres/format";
 import type { ProduitGestion } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { Attente, conteneur, Neuf } from "./cadre";
@@ -131,7 +131,7 @@ export function ListeOffres() {
                       <h2 className="font-sans text-base font-semibold leading-6 break-words">{produit.nom}</h2>
                       <p className={cn("mt-0.5 type-small", produit.selectionne && "text-gris-600")}>
                         <span className={cn("whitespace-nowrap", produit.selectionne && couleurPrix)}>{euros(produit.prixPiece)}&nbsp;HT</span> · carton
-                        de {produit.piecesParCarton} · {libellePaiement(produit.paiement).replace("P", "p")}
+                        de {produit.piecesParCarton} · livraison {delai(produit)}
                       </p>
                     </div>
                   </div>

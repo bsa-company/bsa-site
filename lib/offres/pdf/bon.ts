@@ -1,5 +1,5 @@
-import { calculerTotaux, montantLigne, prixCarton } from "../calcul";
-import { euros, heure, jour, libellePaiement, pluriel, pourcentage, siretLisible } from "../format";
+import { calculerTotaux, montantLigne, prixCarton, type ModePaiement } from "../calcul";
+import { delaiCommun, euros, heure, jour, livraisonFranco, modeEnPhrase, pluriel, pourcentage, siretLisible } from "../format";
 import type { CommandeComplete } from "../types";
 import {
   C, cadreAccord, champ, CONTACT, creerDocument, DEMI, DROITE, EMAIL, entete, filet, hauteurDe, hauteurValeur, LARGEUR, ligne, PAGE, paragraphe,
@@ -17,6 +17,8 @@ const COLONNES = [
   { titre: "PAIEMENT", largeur: 74 },
   { titre: "MONTANT HT", largeur: LARGEUR - 423 },
 ];
+
+const enTitre = (mode: ModePaiement) => modeEnPhrase(mode).replace("à", "À");
 
 /** Bon de commande rempli depuis la commande enregistrée. Tient sur autant de pages qu'il faut. */
 export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
@@ -84,10 +86,11 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
     const styleNom: Style = { police: "demi", taille: 9.5, couleur: C.nuit };
     const largeurNom = COLONNES[0].largeur - 14;
     const hauteurNom = hauteurDe(doc, nom, largeurNom, styleNom);
-    const hauteur = hauteurNom + 25;
+    const hauteur = hauteurNom + 35;
     if (reserver(hauteur)) enteteTableau();
     paragraphe(doc, nom, PAGE.gauche + 7, y + 6, largeurNom, styleNom);
     ligne(doc, `Carton de ${pluriel(article.piecesParCarton, "pièce")}, ${euros(article.prixPiece)} HT la pièce`, PAGE.gauche + 7, y + 7 + hauteurNom, largeurNom, { taille: 8 });
+    ligne(doc, livraisonFranco(article), PAGE.gauche + 7, y + 17 + hauteurNom, largeurNom, { taille: 8 });
     const valeurs = [euros(prixCarton(article)), String(article.cartons), pourcentage(article.tva), article.paiement, euros(montantLigne(article))];
     let x = PAGE.gauche + COLONNES[0].largeur;
     valeurs.forEach((valeur, i) => {
@@ -113,9 +116,12 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
   y += 12;
   const largeurTotaux = 232;
   const xTotaux = PAGE.droite - largeurTotaux;
-  ligne(doc, "Paiement", PAGE.gauche, y, 200, { police: "gras", taille: 9.5, couleur: C.nuit });
-  totaux.paiements.forEach((part, i) => {
-    ligne(doc, libellePaiement(part.mode).replace("Paiement à", "À"), PAGE.gauche, y + 16 + i * 16, 96, { taille: 9 });
+  // Un seul mode, choisi par le magasin. Plusieurs : commande d'avant le paiement au choix, avec un sous-total par mode.
+  const plusieurs = totaux.paiements.length > 1;
+  ligne(doc, plusieurs ? "Paiement" : "Paiement choisi", PAGE.gauche, y, 200, { police: "gras", taille: 9.5, couleur: C.nuit });
+  if (!plusieurs) ligne(doc, enTitre(totaux.paiements[0].mode), PAGE.gauche, y + 15, 240, { police: "gras", taille: 13, couleur: C.nuit });
+  else totaux.paiements.forEach((part, i) => {
+    ligne(doc, enTitre(part.mode), PAGE.gauche, y + 16 + i * 16, 96, { taille: 9 });
     ligne(doc, `${euros(part.ht)} HT, ${euros(part.ttc)} TTC`, PAGE.gauche + 98, y + 16 + i * 16, 156, { police: "demi", taille: 9, couleur: C.nuit });
   });
   rangeesTotaux.forEach(([intitule, montant], i) => {
@@ -135,7 +141,8 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
   const hauteurCadre = Math.max(aSigner ? 108 : 70, hauteurGauche);
   reserver(19 + hauteurCadre + (aSigner ? 26 : 0));
   section("03", "CONDITIONS ET VALIDATION");
-  champ(doc, "Livraison", "Livraison franco de port, sous 7 à 10\u00a0jours", PAGE.gauche, y, DEMI);
+  const commun = delaiCommun(lignes);
+  champ(doc, "Livraison", commun ? `Franco de port, sous ${commun}` : "Franco de port, délai indiqué par produit", PAGE.gauche, y, DEMI);
   champ(doc, "Observations", observations, PAGE.gauche, y + 36, DEMI, hauteurCadre - 48);
   cadreAccord(doc, y, hauteurCadre, aSigner);
   const interieur = DEMI - 20;

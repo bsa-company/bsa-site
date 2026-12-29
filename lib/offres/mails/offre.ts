@@ -1,5 +1,5 @@
 import { margeParPiece, prixCarton } from "../calcul";
-import { euros, libellePaiement, pluriel } from "../format";
+import { delaiCommun, euros, livraisonFranco, pluriel } from "../format";
 import type { ProduitOffre } from "../types";
 import { bouton, echapper, echapperLignes, enObjet, gabarit, POLICE, rangee, signature, signatureTexte, type Mail } from "./commun";
 
@@ -7,12 +7,15 @@ import { bouton, echapper, echapperLignes, enObjet, gabarit, POLICE, rangee, sig
  * Mail d'offre aux magasins : aperçu, mail de test et campagne Brevo (envoi/campagne.ts). Un mail personnel et
  * signé, pas une newsletter : ni bandeau, ni menu, ni violet dans le corps (sauf le logo de la signature).
  */
-export const objetPropose = (produits: ProduitOffre[]) =>
-  enObjet(
+export function objetPropose(produits: ProduitOffre[]): string {
+  const commun = delaiCommun(produits);
+  const livraison = `livraison franco${commun ? ` en ${commun}` : ""}`;
+  return enObjet(
     produits.length === 1
-      ? `${produits[0].nom} – ${euros(produits[0].prixPiece)} HT, livraison franco en 7 à 10\u00a0jours`
-      : `${produits.length} produits en stock cette semaine, livraison franco en 7 à 10\u00a0jours`,
+      ? `${produits[0].nom} – ${euros(produits[0].prixPiece)} HT, ${livraison}`
+      : `${produits.length} produits en stock cette semaine, ${livraison}`,
   );
+}
 export const introductionProposee = (produits: ProduitOffre[]) =>
   produits.length === 1 ? "Voici un produit que nous avons en stock cette semaine." : "Voici les produits que nous avons en stock cette semaine.";
 
@@ -30,6 +33,7 @@ export type OptionsMailOffre = {
 };
 
 const COMMANDER = "Voir les offres et commander";
+const PAIEMENT = "Paiement au choix\u00a0: à la commande, à la livraison, à 30, 45 ou 60\u00a0jours.";
 const PIECE_JOINTE = "Vous préférez le papier\u00a0? Le bon de commande à remplir et la présentation de chaque produit sont en pièce jointe.";
 
 function details(produit: ProduitOffre): string[] {
@@ -37,7 +41,7 @@ function details(produit: ProduitOffre): string[] {
   return [
     `Carton de ${pluriel(produit.piecesParCarton, "pièce")} : ${euros(prixCarton(produit))} HT`,
     `Minimum ${pluriel(produit.minimum, "carton")} : ${euros(prixCarton(produit) * produit.minimum)} HT`,
-    libellePaiement(produit.paiement),
+    livraisonFranco(produit),
     ...(marge ? [`Votre marge : ${euros(marge)} HT par pièce (prix de vente conseillé ${euros(produit.prixConseille!)} TTC)`] : []),
   ].map((texte) => texte.replace(" :", "\u00a0:"));
 }
@@ -73,7 +77,7 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
     rangee("Bonjour,") +
       rangee(echapperLignes(intro), { haut: 14 }) +
       blocs.join("\n") +
-      rangee("Livraison franco sous 7 à 10&nbsp;jours.", { haut: 36 }) +
+      rangee(PAIEMENT, { haut: 36 }) +
       rangeeBouton(18) +
       rangee(PIECE_JOINTE, { haut: 22 }) +
       signature(logo) +
@@ -83,7 +87,7 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
     "Bonjour,",
     intro,
     ...produits.map((produit) => [produit.nom, `${euros(produit.prixPiece)} HT la pièce`, ...details(produit)].join("\n")),
-    "Livraison franco sous 7 à 10\u00a0jours.",
+    PAIEMENT,
     `${COMMANDER} :\n${lien}`,
     PIECE_JOINTE,
     signatureTexte,

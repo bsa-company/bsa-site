@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from
 import { Button } from "@/components/ui/button";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
 import { lien, titre } from "@/components/offres/cadre";
-import { ecartConseille, MODES_PAIEMENT, TAUX_TVA, type ModePaiement, type TauxTva } from "@/lib/offres/calcul";
+import { ecartConseille, TAUX_TVA, type TauxTva } from "@/lib/offres/calcul";
 import { euros, pourcentage } from "@/lib/offres/format";
 import { erreursDeSaisie, LIMITES, nombresDe, produitDe, SAISIE_VIDE, saisieDe, type ErreursSaisie, type Saisie } from "@/lib/offres/schema-gestion";
 import { cn } from "@/lib/utils";
@@ -147,7 +147,7 @@ function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: stri
     }
     const produit = produitDe(id, saisie);
     if (produit) return produit;
-    const ordre = ["photo", "nom", "prixPiece", "piecesParCarton", "minimum", "prixConseille"] as const;
+    const ordre = ["photo", "nom", "prixPiece", "piecesParCarton", "minimum", "livraison", "prixConseille"] as const;
     const premier = ordre.find((champ) => trouvees[champ]);
     if (premier) formulaire.current?.querySelector<HTMLElement>(`[data-champ="${premier}"]`)?.focus();
     else setMessage("Un texte est trop long. Raccourcissez-le, puis réessayez.");
@@ -198,25 +198,21 @@ function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: stri
       </p>
     </div>
   );
-  const choix = <T extends string | number>(cle: "tva" | "paiement", libelle: string, valeurs: readonly T[], afficher: (valeur: T) => string) => (
-    <div>
-      <label htmlFor={`champ-${cle}`} className={labelClass}>
-        {libelle}
-      </label>
-      <select
-        id={`champ-${cle}`}
-        value={saisie[cle]}
-        onChange={(e) => changer(cle === "tva" ? { tva: Number(e.target.value) as TauxTva } : { paiement: e.target.value as ModePaiement })}
-        className={cn(controlClass, "h-12")}
-      >
-        {valeurs.map((valeur) => (
-          <option key={valeur} value={valeur}>
-            {afficher(valeur)}
-          </option>
-        ))}
-      </select>
-      <p className="min-h-6" />
-    </div>
+  const jours = (cle: "livraisonMin" | "livraisonMax", libelle: string) => (
+    <input
+      id={`champ-${cle}`}
+      data-champ={cle === "livraisonMin" ? "livraison" : undefined}
+      aria-label={libelle}
+      inputMode="numeric"
+      maxLength={3}
+      autoComplete="off"
+      value={saisie[cle]}
+      onChange={(evenement) => changer({ [cle]: evenement.target.value })}
+      aria-required="true"
+      aria-invalid={Boolean(visibles.livraison)}
+      aria-describedby="erreur-livraison"
+      className={cn(controlClass, "h-12 w-24")}
+    />
   );
   const zone = (cle: "description" | "caracteristiques" | "conditionnement", libelle: string, aide: string, max: number, lignes: number) => (
     <div>
@@ -288,9 +284,44 @@ function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: stri
             {texte("prixPiece", <>Prix HT la pièce&nbsp;(€)&nbsp;*</>, { inputMode: "decimal", maxLength: 12 })}
             {texte("piecesParCarton", <>Pièces par carton&nbsp;*</>, { inputMode: "numeric", maxLength: 7 })}
             {texte("minimum", <>Minimum (cartons)&nbsp;*</>, { inputMode: "numeric", maxLength: 5 })}
-            {choix("tva", "TVA\u00a0*", TAUX_TVA, pourcentage)}
+            <div>
+              <label htmlFor="champ-tva" className={labelClass}>
+                TVA&nbsp;*
+              </label>
+              <select
+                id="champ-tva"
+                value={saisie.tva}
+                onChange={(evenement) => changer({ tva: Number(evenement.target.value) as TauxTva })}
+                className={cn(controlClass, "h-12")}
+              >
+                {TAUX_TVA.map((taux) => (
+                  <option key={taux} value={taux}>
+                    {pourcentage(taux)}
+                  </option>
+                ))}
+              </select>
+              <p className="min-h-6" />
+            </div>
           </div>
-          {choix("paiement", "Paiement\u00a0*", MODES_PAIEMENT, (mode) => mode)}
+          <fieldset
+            className="mt-2 min-w-0"
+            onBlur={(evenement) => {
+              // En passant d'un champ à l'autre, la saisie n'est pas finie.
+              if (!evenement.currentTarget.contains(evenement.relatedTarget)) setErreurs((e) => ({ ...e, livraison: "" }));
+            }}
+          >
+            <legend className={labelClass}>Délai de livraison&nbsp;*</legend>
+            <div className="flex items-center gap-3">
+              <span>De</span>
+              {jours("livraisonMin", "Délai de livraison, de (jours)")}
+              <span>à</span>
+              {jours("livraisonMax", "Délai de livraison, à (jours)")}
+              <span>jours</span>
+            </div>
+            <p id="erreur-livraison" className="min-h-6 pt-1 type-small text-erreur">
+              {visibles.livraison}
+            </p>
+          </fieldset>
           <p aria-live="polite" className="rounded-field bg-gris-100 p-4">
             {carton ? (
               <>

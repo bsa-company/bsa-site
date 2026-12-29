@@ -1,5 +1,6 @@
 import "server-only";
 import { apres, corriger, dejaLu, lireAvecCache, oublier, poser, type Lecture } from "./cache";
+import { PAIEMENT_PAR_DEFAUT } from "./calcul";
 import type { DonneesCommande } from "./schema";
 import type { ProduitSaisi } from "./schema-gestion";
 import { stockage, type Fait, type Refus, type ResultatCommande } from "./stockage";
@@ -17,13 +18,14 @@ export type Gestion = { produits: ProduitGestion[]; illisibles: number; aTraiter
 export type Commandes = { commandes: ResumeCommande[]; aTraiter: number; completes: CommandeComplete[] };
 
 const JOUR = 24 * 3600;
+/** « 2 » : produits et commandes portent un délai de livraison. À changer avec leur forme, pour ne jamais relire une copie d'avant. */
 const NOM = {
-  gestion: "gestion",
-  brouillon: "brouillon",
-  commandes: "commandes",
-  commande: (numero: string) => `commande:${numero}`,
-  offre: (id: string) => `offre:${id}`,
-  offreGestion: (id: string) => `offre-gestion:${id}`,
+  gestion: "gestion:2",
+  brouillon: "brouillon:2",
+  commandes: "commandes:2",
+  commande: (numero: string) => `commande:2:${numero}`,
+  offre: (id: string) => `offre:2:${id}`,
+  offreGestion: (id: string) => `offre-gestion:2:${id}`,
   magasin: (code: string) => `magasin:${code}`,
 };
 
@@ -52,7 +54,7 @@ export const enregistrerProduit = ({ nouveau, ...produit }: ProduitSaisi & { nou
     (produits) =>
       produits.some((p) => p.id === produit.id)
         ? produits.map((p) => (p.id === produit.id ? { ...p, ...produit } : p))
-        : [...produits, { ...produit, selectionne: true, archive: false }],
+        : [...produits, { ...produit, paiement: PAIEMENT_PAR_DEFAUT, selectionne: true, archive: false }],
   );
 export const archiverProduit = (id: string, archive: boolean) =>
   ecrireProduits(

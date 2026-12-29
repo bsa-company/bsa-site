@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { MODES_PAIEMENT, TAUX_TVA } from "./calcul";
+import { DELAI_PAR_DEFAUT, MODES_PAIEMENT, TAUX_TVA } from "./calcul";
 import type { DonneesCommande } from "./schema";
 import { appelerMemoire, memoireLocale } from "./stockage-memoire";
 import type { ProduitSaisi } from "./schema-gestion";
@@ -65,6 +65,11 @@ const DELAI_LONG_MS = 90_000;
 const tva = z.union(TAUX_TVA.map((taux) => z.literal(taux)));
 const paiement = z.enum(MODES_PAIEMENT);
 const entier = z.number().int();
+// Absent tant que l'ancienne version du script est en ligne.
+const delai = {
+  livraisonMin: entier.positive().default(DELAI_PAR_DEFAUT.livraisonMin),
+  livraisonMax: entier.positive().default(DELAI_PAR_DEFAUT.livraisonMax),
+};
 const produitSchema = z.object({
   id: z.string(),
   nom: z.string(),
@@ -76,6 +81,7 @@ const produitSchema = z.object({
   minimum: entier.positive(),
   tva,
   paiement,
+  ...delai,
   prixConseille: entier.positive().nullable(),
   photo: z.string().nullable(),
   // Absent tant que l'ancienne version du script est en ligne.
@@ -97,7 +103,7 @@ const etatMail = z.enum(["", "Envoyé", "Échec"]).catch("");
 const lignesSchema = z
   .array(
     z.object({
-      id: texte, nom: texte, piecesParCarton: entier.positive(), prixPiece: entier.positive(), tva, paiement,
+      id: texte, nom: texte, piecesParCarton: entier.positive(), prixPiece: entier.positive(), tva, paiement, ...delai,
       cartons: entier.positive(),
     }),
   )
@@ -294,7 +300,8 @@ export const stockage = {
   ): Promise<(Fait & { commande?: CommandeComplete }) | Refus> =>
     appeler(avec({ commande: complete.optional() }), "changerStatutCommande", { numero, de, vers }),
 
-  envoyerMailsCommande: (donnees: { numero: string; mails: MailCommande[]; pdf?: PieceJointe; forcer?: boolean }) =>
+  /** `paiements` : ceux que citent les mails. Le script écarte des mails écrits avant un changement de paiement. */
+  envoyerMailsCommande: (donnees: { numero: string; paiements: string; mails: MailCommande[]; pdf?: PieceJointe; forcer?: boolean }) =>
     appeler(avec({ mailMagasin: etatMail, mailBsa: etatMail }), "envoyerMailsCommande", { donnees }),
   envoyerMailTest: (donnees: {
     objet: string;

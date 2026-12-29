@@ -13,6 +13,11 @@ export const MODES_PAIEMENT = ["À la commande", "À la livraison", "À 30 jours
 export type ModePaiement = (typeof MODES_PAIEMENT)[number];
 export const PAIEMENT_PAR_DEFAUT: ModePaiement = "À 30 jours";
 
+/** Délai de livraison d'un produit, en jours : de 1 à 120. Case vide du Google Sheet : 7 à 10. */
+export type Delai = { livraisonMin: number; livraisonMax: number };
+export const DELAI_PAR_DEFAUT: Delai = { livraisonMin: 7, livraisonMax: 10 };
+export const LIVRAISON_LIMITE = 120;
+
 /** Maximum technique de cartons par produit. */
 export const CARTONS_MAX = 999;
 

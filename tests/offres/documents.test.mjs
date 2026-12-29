@@ -85,7 +85,7 @@ describe("PDF", async () => {
     const [bon, complet, minimal] = await lire(octets);
     assert.ok(bon.includes("BON DE COMMANDE") && !complet.includes("BON DE COMMANDE"));
     assert.ok(complet.includes('Cliquez sur "Voir les offres et commander" dans le mail, remplissez le bon de commande joint, ou appelez le'), complet);
-    for (const attendu of ["3,49 € HT", "167,52 € HT", "670,08 € HT", "TVA 20 % en sus", "2,34 € HT"]) assert.ok(complet.includes(attendu), `${attendu} : ${complet}`);
+    for (const attendu of ["3,49 € HT", "167,52 € HT", "670,08 € HT", "TVA 20 % en sus", "2,34 € HT", "franco, 7 à 10 jours", "au choix"]) assert.ok(complet.includes(attendu), `${attendu} : ${complet}`);
     assert.ok(minimal.includes("TVA 5,5 % en sus") && !/undefined|null|NaN/.test(minimal));
   });
   it("12 produits, 36 photos différentes : moins de 3,7 Mo ; textes démesurés ou hostiles : une page, aucune erreur", async () => {
@@ -117,7 +117,8 @@ describe("PDF", async () => {
       for (const page of bon) for (const titre of ["VISUEL", "PRODUIT", "MINIMUM", "PRIX HT CARTON", "NB CARTONS", "MONTANT HT"]) assert.ok(page.includes(titre), titre);
       // La dernière page du bon : un produit au moins, le total et la signature, ensemble.
       for (const attendu of [
-        "Carton de", "TOTAL COMMANDE HT", "Prix hors taxes, TVA en sus. Visuels non contractuels.", "CONDITIONS ET VALIDATION", "Livraison franco de port, sous 7 à 10 jours",
+        "Carton de", "TOTAL COMMANDE HT", "Prix hors taxes, TVA en sus. Livraison franco de port. Visuels non contractuels.", "CONDITIONS ET VALIDATION",
+        "Mode de paiement (cochez une case)", "À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours",
         "Observations", "BON POUR ACCORD", "Cachet et signature", "À renvoyer rempli et signé à raphael@bsa-company.com",
       ]) assert.ok(bon.at(-1).includes(attendu), attendu);
       bon.forEach((page, i) => {
@@ -133,7 +134,7 @@ describe("PDF", async () => {
         assert.ok(tout.includes(net(`${euros(p.prixPiece * p.piecesParCarton)} ${euros(p.prixPiece)} la pièce`)), p.nom);
       }
       assert.equal(tout.match(/4 cartons 192 pièces/g).length, nombre);
-      for (const attendu of ["TVA 20 %, paiement à 30 jours", ...(nombre >= 3 ? ["TVA 5,5 %, paiement à la livraison", "TVA 10 %, paiement à la commande"] : [])]) assert.ok(tout.includes(attendu), attendu);
+      for (const attendu of ["TVA 20 %, livraison 7 à 10 jours", ...(nombre >= 3 ? ["TVA 5,5 %, livraison 2 jours", "TVA 10 %, livraison 1 jour"] : [])]) assert.ok(tout.includes(attendu), attendu);
       assert.ok(!pages.slice(pagesDuBon).join(" ").includes("BON DE COMMANDE"));
     });
   }
@@ -155,6 +156,11 @@ describe("PDF", async () => {
     assert.ok(a.includes("167,52 €") && a.includes("670,08 €") && a.includes("804,10 €") && /Validé en ligne/.test(a) && !/Cachet/.test(a), a);
     assert.ok(/Cachet et signature/.test(b) && !/Validé en ligne/.test(b));
     for (let i = 1; i <= 12; i++) assert.ok(b.includes(String(i)));
+    assert.ok(a.includes("Paiement choisi À 30 jours") && a.includes("Livraison franco sous 7 à 10 jours") && a.includes("Franco de port, sous 7 à 10 jours"), a);
+    // Ancienne commande : un sous-total par mode.
+    assert.ok(!b.includes("Paiement choisi") && b.includes("À la livraison") && b.includes("À 60 jours"));
+    const [delais] = await lire(await pdfBon(commande([{}, { livraisonMin: 1, livraisonMax: 1 }])));
+    assert.ok(delais.includes("Livraison franco sous 1 jour") && delais.includes("Franco de port, délai indiqué par produit"), delais);
   });
 });
 
@@ -180,6 +186,28 @@ describe("mails", () => {
       const mail = mailCommande(commande([{ nom: HOSTILE.nom }], { coordonnees, magasin: coordonnees.magasin }), nature);
       assert.ok(!/<script|<img src=x/.test(mail.html) && !/[\r\n]/.test(mail.objet), nature);
     }
+  });
+  it("offre : délai de chaque produit, paiement au choix, objet selon les délais", () => {
+    const deux = [produit(), produit({ livraisonMin: 1, livraisonMax: 1 })];
+    for (const corps of [offre(deux).html, offre(deux).texte].map(net)) {
+      for (const attendu of ["Livraison franco sous 7 à 10 jours", "Livraison franco sous 1 jour", "Paiement au choix : à la commande, à la livraison, à 30, 45 ou 60 jours."]) {
+        assert.ok(corps.includes(attendu), attendu);
+      }
+      assert.ok(!corps.includes("Paiement à"));
+    }
+    assert.equal(net(objetPropose([produit(), produit()])), "2 produits en stock cette semaine, livraison franco en 7 à 10 jours");
+    assert.equal(net(objetPropose(deux)), "2 produits en stock cette semaine, livraison franco");
+  });
+  it("commande : paiement choisi et délais, au magasin comme à BSA ; ancienne commande : un montant par mode", () => {
+    const choisie = commande([{ paiement: "À 45 jours" }, { paiement: "À 45 jours", livraisonMin: 2, livraisonMax: 2 }]);
+    for (const nature of ["reception", "alerte", "confirmation"]) {
+      const { html, texte } = mailCommande(choisie, nature);
+      for (const corps of [html, texte].map(net)) {
+        for (const attendu of ["Paiement choisi : à 45 jours", "Livraison franco sous 7 à 10 jours", "Livraison franco sous 2 jours"]) assert.ok(corps.includes(attendu), `${nature} : ${attendu}`);
+      }
+    }
+    const ancienne = net(mailCommande(commande([{}, { paiement: "À la livraison" }]), "alerte").texte);
+    assert.ok(!ancienne.includes("Paiement choisi") && /Paiement à la livraison : .* TTC/.test(ancienne) && /Paiement à 30 jours : .* TTC/.test(ancienne));
   });
   it("commande : mêmes montants que la page, jamais « ferme » pour un bon à signer", () => {
     const ferme = mailCommande(commande([{}]), "reception");

@@ -1,5 +1,5 @@
 import { calculerTotaux, montantLigne } from "../calcul";
-import { euros, jour, libellePaiement, pluriel, pourcentage, siretLisible } from "../format";
+import { euros, jour, libellePaiement, livraisonFranco, paiementChoisi, phraseLivraison, pluriel, pourcentage, siretLisible } from "../format";
 import type { CommandeComplete } from "../types";
 import { adresseDuSite, bouton, echapper, echapperLignes, EMAIL, enObjet, gabarit, rangee, signature, signatureTexte, TELEPHONE, type Mail } from "./commun";
 
@@ -13,8 +13,10 @@ function recapitulatif(commande: CommandeComplete): { html: string; texte: strin
     ...totaux.tva.map((part): [string, string] => [`TVA ${pourcentage(part.taux)}`, euros(part.montant)]),
     ["Total TTC", euros(totaux.ttc)],
   ];
+  // Un seul mode par commande ; les commandes d'avant le paiement au choix peuvent en mêler plusieurs.
+  const plusieurs = totaux.paiements.length > 1;
   const paiements = totaux.paiements.map((part) =>
-    totaux.paiements.length > 1 ? `${libellePaiement(part.mode)}\u00a0: ${euros(part.ttc)} TTC` : libellePaiement(part.mode),
+    plusieurs ? `${libellePaiement(part.mode)}\u00a0: ${euros(part.ttc)} TTC` : paiementChoisi(part.mode),
   );
   const ligneHtml = (gauche: string, droite: string, gras = false) =>
     `<tr><td class="texte filet" style="${cellule}color:#0a0a0a;${gras ? "font-weight:700;" : ""}">${gauche}</td><td class="texte filet" align="right" style="${cellule}padding-left:12px;white-space:nowrap;color:#0a0a0a;${gras ? "font-weight:700;" : ""}">${droite}</td></tr>`;
@@ -23,14 +25,14 @@ function recapitulatif(commande: CommandeComplete): { html: string; texte: strin
       rangee(
         `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:22px;">${[
           ...commande.lignes.map((ligne) =>
-            ligneHtml(`${echapper(ligne.nom)}<br><span class="gris" style="color:#525252;">${pluriel(ligne.cartons, "carton")} de ${pluriel(ligne.piecesParCarton, "pièce")}</span>`, `${euros(montantLigne(ligne))} HT`),
+            ligneHtml(`${echapper(ligne.nom)}<br><span class="gris" style="color:#525252;">${pluriel(ligne.cartons, "carton")} de ${pluriel(ligne.piecesParCarton, "pièce")}<br>${livraisonFranco(ligne)}</span>`, `${euros(montantLigne(ligne))} HT`),
           ),
           ...sommes.map(([intitule, montant]) => ligneHtml(intitule, montant, intitule === "Total TTC")),
         ].join("")}</table>`,
         { haut: 16 },
-      ) + rangee(paiements.join("<br>"), { haut: 12, taille: 15, interligne: 23 }),
+      ) + rangee(plusieurs ? paiements.join("<br>") : `<strong>${paiements[0]}</strong>`, { haut: 16, taille: plusieurs ? 15 : 18, interligne: plusieurs ? 23 : 26 }),
     texte: [
-      ...commande.lignes.map((ligne) => `- ${ligne.nom} : ${pluriel(ligne.cartons, "carton")}, ${euros(montantLigne(ligne))} HT`),
+      ...commande.lignes.map((ligne) => `- ${ligne.nom} : ${pluriel(ligne.cartons, "carton")}, ${euros(montantLigne(ligne))} HT. ${livraisonFranco(ligne)}`),
       ...sommes.map(([intitule, montant]) => `${intitule} : ${montant}`),
       ...paiements,
     ].join("\n"),
@@ -81,7 +83,7 @@ export function mailCommande(commande: CommandeComplete, nature: NatureMail): Ma
   if (nature === "confirmation") {
     return assembler(
       `Votre commande est confirmée : ${numero}`,
-      ["Bonjour,", `Votre commande est confirmée. Elle porte le numéro ${numero}.`, "Livraison franco sous 7 à 10\u00a0jours."],
+      ["Bonjour,", `Votre commande est confirmée. Elle porte le numéro ${numero}.`, phraseLivraison(commande.lignes)],
       [`Une question ? Répondez à ce mail ou appelez le ${TELEPHONE.affiche}.`.replace(" ?", "\u00a0?")],
     );
   }
@@ -89,7 +91,7 @@ export function mailCommande(commande: CommandeComplete, nature: NatureMail): Ma
     ? assembler(
         `Votre bon de commande ${numero} à signer`,
         ["Bonjour,", `Voici votre bon de commande ${numero}, en pièce jointe.`, `Signez-le et renvoyez-le à ${EMAIL}. La commande sera validée à sa réception.`],
-        ["Livraison franco sous 7 à 10\u00a0jours."],
+        [phraseLivraison(commande.lignes)],
       )
     : assembler(
         `Votre commande ${numero} est bien reçue`,

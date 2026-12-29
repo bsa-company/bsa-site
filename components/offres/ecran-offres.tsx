@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { margeParPiece, prixCarton, type Totaux } from "@/lib/offres/calcul";
-import { euros, libellePaiement, pluriel } from "@/lib/offres/format";
+import { euros, livraisonFranco, phraseLivraison, pluriel } from "@/lib/offres/format";
 import type { ProduitOffre } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { conteneur, couleurPrix, grille, lien, titre, TitreOffres } from "./cadre";
@@ -33,7 +33,7 @@ export function EcranOffres({
   return (
     <>
       <div className={cn(conteneur, "pb-12 pt-8 md:pt-12")}>
-        <TitreOffres>
+        <TitreOffres livraison={phraseLivraison(produits)}>
           <h1 tabIndex={-1} className={titre}>
             Les offres de la semaine
           </h1>
@@ -120,7 +120,7 @@ function Prix({ produit }: { produit: ProduitOffre }) {
         Carton de {pluriel(produit.piecesParCarton, "pièce")}&nbsp;: {euros(prixCarton(produit))}&nbsp;HT
       </p>
       <p className="mt-1 type-small">
-        Minimum {pluriel(produit.minimum, "carton")} · {libellePaiement(produit.paiement)}
+        Minimum {pluriel(produit.minimum, "carton")} · {livraisonFranco(produit)}
       </p>
       {produit.prixConseille && (
         <p className="mt-1 type-small">

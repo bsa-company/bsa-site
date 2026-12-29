@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { ResumeMagasins } from "@/lib/offres/envoi/magasins";
 import type { Case, ReglageGroupes } from "@/lib/offres/envoi/regles";
 import type { Envoi } from "@/lib/offres/stockage";
+import { PAIEMENT_PAR_DEFAUT } from "@/lib/offres/calcul";
 import type { ProduitSaisi } from "@/lib/offres/schema-gestion";
 import { estATraiter, type CommandeComplete, type OffreGestion, type ProduitGestion, type ProduitOffre, type ResumeCommande } from "@/lib/offres/types";
 import { aTraiterConnu, ecrire, lire, noterATraiter, useActualisation, type Reponse } from "./client";
@@ -70,7 +71,7 @@ function appliquer(produits: ProduitGestion[], action: Action): ProduitGestion[]
   if (action.type === "archiver") return produits.map((p) => (p.id === action.id ? { ...p, archive: action.archive } : p));
   const { produit } = action;
   if (produits.some((p) => p.id === produit.id)) return produits.map((p) => (p.id === produit.id ? { ...p, ...produit } : p));
-  return action.nouveau ? [...produits, { ...produit, selectionne: true, archive: false }] : produits;
+  return action.nouveau ? [...produits, { ...produit, paiement: PAIEMENT_PAR_DEFAUT, selectionne: true, archive: false }] : produits;
 }
 const montrer = (changements: Partial<Etat> = {}) => changer({ produits: confirmes && attente.reduce(appliquer, confirmes), ...changements });
 
@@ -264,7 +265,7 @@ const contenu = (produits: ProduitOffre[]) =>
   JSON.stringify(
     produits.map((p) => [
       p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
-      p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
+      p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
     ]),
   );
 export const cleDOffre = (offre: OffreGestion) => `${offre.id}:${contenu(offre.produits)}`;

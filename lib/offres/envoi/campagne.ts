@@ -38,7 +38,7 @@ export const contenuIntact = (html: string, idOffre: string) =>
 
 const contenu = (p: ProduitOffre) => [
   p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
-  p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
+  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
 ];
 /**
  * Version exacte de l'offre : le moindre changement de texte, de prix, de photo ou de mise en page du PDF en donne une autre.

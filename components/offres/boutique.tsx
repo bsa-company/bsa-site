@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { calculerTotaux, normaliserQuantite } from "@/lib/offres/calcul";
+import { calculerTotaux, normaliserQuantite, type ModePaiement } from "@/lib/offres/calcul";
 import { envoyerCommande } from "@/lib/offres/envoi";
 import { siretLisible } from "@/lib/offres/format";
 import type { Coordonnees } from "@/lib/offres/schema";
@@ -144,7 +144,7 @@ export function Boutique({
     setEcranVoulu("commande");
   };
 
-  const commander = async (valeurs: Coordonnees, piege: string, type: TypeCommande) => {
+  const commander = async (valeurs: Coordonnees, paiement: ModePaiement, piege: string, type: TypeCommande) => {
     if (enCours.current) return;
     enCours.current = true;
     setEtat("envoi");
@@ -158,6 +158,7 @@ export function Boutique({
         codeMagasin,
         cle,
         type,
+        paiement,
         quantites: Object.fromEntries(envoyees.map((ligne) => [ligne.id, ligne.cartons])),
         totalHt: totaux.ht,
         coordonnees: valeurs,
@@ -169,12 +170,15 @@ export function Boutique({
     setEtat("repos");
     if (reponse.ok) {
       const recues = reponse.commande.lignes;
-      // Un premier envoi coupé avait pu aboutir avec d'autres quantités, ou par l'autre bouton : on le dit.
+      // Un premier envoi coupé avait pu aboutir avec d'autres quantités, un autre paiement ou par l'autre bouton : on le dit.
       const differente =
-        reponse.commande.type !== type || recues.length !== envoyees.length || envoyees.some((l) => recues.find((r) => r.id === l.id)?.cartons !== l.cartons);
+        reponse.commande.type !== type ||
+        recues.length !== envoyees.length ||
+        recues.some((r) => r.paiement !== paiement) ||
+        envoyees.some((l) => recues.find((r) => r.id === l.id)?.cartons !== l.cartons);
       window.history.replaceState(etatHistorique("merci"), "");
       setEcranVoulu("offres");
-      modifier({ quantites: {}, cle: null, merci: { ...reponse.commande, differente } });
+      modifier({ quantites: {}, cle: null, paiement: null, merci: { ...reponse.commande, differente } });
     } else if (reponse.raison === "montants") {
       setProduits(reponse.produits);
       setAvis(AVIS_MONTANTS);
@@ -198,6 +202,8 @@ export function Boutique({
           totaux={totaux}
           coordonnees={coordonnees}
           onCoordonnees={setCoordonnees}
+          paiement={session.paiement}
+          onPaiement={(paiement) => modifier({ paiement })}
           etat={etat}
           avis={avis}
           onCommander={commander}

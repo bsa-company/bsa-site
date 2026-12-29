@@ -2,7 +2,7 @@
 //   npm run mock:offres
 //   OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next start -p 3100   (après npx next build)
 //   PLAYWRIGHT=~/outils-doc/node_modules node tests/offres/parcours.mjs [http://localhost:3100] [dossier de captures]
-// Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|pannes|etats ; PARTIE=clavier : le clavier seul ;
+// Une partie à la fois (à lancer en parallèle, chacune avec son faux script et son serveur) : PARTIE=ecrans|paiement|pannes|etats ; PARTIE=clavier : le clavier seul ;
 // Safari : NAVIGATEUR=webkit PARTIE=ecrans.
 // Vérifie : 375 / 768 / 1440 px (débordement, console, zones de 44 px, axe), clavier, retour, reprise après panne,
 // anti-doublon, prix trafiqué, commandes simultanées, confidentialité de l'adresse. Jamais contre le vrai Google Sheet.
@@ -52,6 +52,7 @@ async function ouvrir(largeur, url = lien(), options = {}) {
 const plus = (page, i) => page.getByRole("button", { name: /^Ajouter un carton/ }).nth(i);
 const champ = (page, i) => page.getByRole("textbox", { name: /^Nombre de cartons/ }).nth(i);
 const barre = (page) => page.locator("[data-barre]").innerText().then((t) => t.replace(/\s+/g, " "));
+const radio = (page, mode) => page.getByRole("radio", { name: mode });
 const h1 = (page) => page.locator("h1:visible").innerText();
 async function capture(page, nom, options = {}) {
   if (!CAPTURES) return;
@@ -60,6 +61,7 @@ async function capture(page, nom, options = {}) {
 }
 
 async function inspecter(page, nom) {
+  await page.waitForTimeout(300); // fin des transitions (bouton survolé)
   const mesure = await page.evaluate(() => {
     const visibles = [...document.querySelectorAll("a, button, input:not([tabindex='-1']), textarea")].filter((e) => e.checkVisibility());
     return {
@@ -130,23 +132,26 @@ async function parcours(largeur) {
   await inspecter(page, `commande ${largeur}`);
   await capture(page, `${largeur}-4-commande`, { fullPage: true });
 
+  verifier((await page.getByRole("radio").count()) === 5 && (await page.locator("[name=paiement]:checked").count()) === 0, `${largeur} : cinq paiements, aucun coché`);
   await page.getByLabel("SIRET *").fill("123");
   await page.getByLabel("E-mail *").fill("");
   await page.getByLabel("Adresse de facturation différente").check();
   await page.getByRole("button", { name: "Commander", exact: true }).click();
   verifier((await page.evaluate(() => document.activeElement.name)) === "siret", `${largeur} : focus sur la première erreur`);
-  verifier((await page.locator("[aria-invalid=true]").count()) === 5, `${largeur} : 5 erreurs attendues`);
+  verifier((await page.locator("[aria-invalid=true]").count()) === 6, `${largeur} : 6 erreurs attendues`);
   await inspecter(page, `erreurs ${largeur}`);
   await capture(page, `${largeur}-5-erreurs`, { fullPage: true });
 
   await page.getByLabel("SIRET *").fill("012 345 678 90123");
   await page.getByLabel("E-mail *").fill("achats@magasin.example");
   await page.getByLabel("Adresse de facturation différente").uncheck();
+  await radio(page, "À 45 jours").check();
   await page.getByLabel("Observations").fill("Livraison le matin");
   await page.goBack();
   verifier((await h1(page)) === "Les offres de la semaine" && (await champ(page, 1).inputValue()) === "8", `${largeur} : Retour garde les quantités`);
   await page.getByRole("button", { name: "Continuer" }).click();
   verifier((await page.getByLabel("Observations").inputValue()) === "Livraison le matin", `${largeur} : Retour garde la saisie`);
+  verifier(await radio(page, "À 45 jours").isChecked(), `${largeur} : Retour garde le paiement`);
 
   const depart = await compter();
   const bouton = page.getByRole("button", { name: "Commander", exact: true });
@@ -163,6 +168,8 @@ async function parcours(largeur) {
   verifier(arrivee.commandes === depart.commandes + 1 && arrivee.lignes === depart.lignes + 3, `${largeur} : double clic = une seule commande`);
   const enregistree = arrivee.etat.Commandes.at(-1);
   verifier(enregistree["N°"] === numero && enregistree.SIRET === "01234567890123" && enregistree.Observations === "Livraison le matin", `${largeur} : commande dans le Sheet`);
+  verifier(arrivee.etat.Lignes.slice(-3).every((l) => l.Paiement === "À 45 jours"), `${largeur} : paiement sur toutes les lignes`);
+  verifier(/Paiement\s: à 45\sjours/.test(await page.locator("main").innerText()), `${largeur} : paiement rappelé après la commande`);
   await inspecter(page, `merci ${largeur}`);
   await capture(page, `${largeur}-6-merci`, { fullPage: true });
   await page.reload({ waitUntil: "networkidle" });
@@ -174,6 +181,86 @@ async function parcours(largeur) {
   verifier((await barre(page)).startsWith("0 carton 0,00 €"), `${largeur} : panier vidé`);
   await page.context().close();
 }
+/* 1 bis. Paiement et délai ------------------------------------------------------------------------------------------ */
+async function paiement(largeur) {
+  await faux("/__raz", {});
+  const page = await ouvrir(largeur);
+  const texte = async (cible = "main") => (await page.locator(cible).first().innerText()).replace(/\s+/g, " ");
+  const recap = () => texte("section[aria-labelledby=titre-recapitulatif]");
+  verifier((await texte()).includes("Livraison franco sous 7 à 10 jours. Paiement au choix."), `${largeur} : en-tête, délais identiques`);
+  verifier((await texte()).includes("Minimum 4 cartons · Livraison franco sous 7 à 10 jours") && !/Paiement à/.test(await texte()), `${largeur} : délai dans la liste`);
+  await plus(page, 0).click();
+  await plus(page, 1).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  verifier((await recap()).includes("Paiement : à choisir") && (await recap()).split("Livraison franco sous 7 à 10 jours").length === 3, `${largeur} : récapitulatif « ${await recap()} »`);
+  await capture(page, `paiement-${largeur}-1-rien`, { fullPage: true });
+
+  const depart = await compter();
+  for (const bouton of ["Commander", "Je préfère un bon de commande à signer"]) {
+    await page.getByLabel("Observations").focus();
+    await page.getByRole("button", { name: bouton, exact: true }).click();
+    verifier((await page.getByText("Choisissez un mode de paiement.").count()) === 1, `${largeur} : ${bouton} sans paiement`);
+    verifier((await page.evaluate(() => document.activeElement.name)) === "paiement" && (await page.locator("[name=paiement]:checked").count()) === 0, `${largeur} : focus au groupe, sans rien cocher`);
+  }
+  verifier((await compter()).commandes === depart.commandes, `${largeur} : rien n'est parti`);
+  await inspecter(page, `paiement, erreur ${largeur}`);
+  await capture(page, `paiement-${largeur}-2-erreur`, { fullPage: true });
+
+  const mesurer = () =>
+    page.locator("label:has([name=paiement])").evaluateAll((l) =>
+      l.map((e) => {
+        const [r, t, s] = [e.getBoundingClientRect(), e.querySelector("input").getBoundingClientRect(), getComputedStyle(e)];
+        return { x: Math.round(r.x), y: r.y + scrollY, l: r.width, h: r.height, radio: [t.x, t.width, t.height], bord: s.borderTopColor, trait: s.boxShadow };
+      }),
+    );
+  const places = (m) => JSON.stringify(m.map(({ x, y, l, h, radio }) => [x, y, l, h, radio]));
+  const avant = await mesurer();
+  verifier(new Set(avant.map((c) => c.x)).size === (largeur < 640 ? 1 : 2) && avant.every((c) => c.h >= 48 && c.radio[1] === 20 && c.radio[2] === 20), `${largeur} : cartes ${places(avant)}`);
+  const ecart = avant[largeur < 640 ? 1 : 2].y - avant[0].y - avant[0].h;
+  verifier(Math.abs(ecart - 8) < 0.6, `${largeur} : ${ecart} px entre les cartes`);
+  verifier(avant.every((c) => c.bord === "rgb(163, 163, 163)"), `${largeur} : bordure ${avant[0].bord}`);
+  for (const [i, mode] of ["À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours"].entries()) {
+    // Au bord droit de la carte : elle est cliquable en entier.
+    await page.locator("label:has([name=paiement])").nth(i).click({ position: { x: avant[i].l - 6, y: 6 } });
+    verifier(await radio(page, mode).isChecked(), `${largeur} : ${mode}`);
+    verifier((await recap()).includes(`Paiement : ${mode.replace("À", "à")}`), `${largeur} : récapitulatif à jour, ${mode}`);
+    const apres = await mesurer();
+    verifier(places(apres) === places(avant), `${largeur} : choisir décale le contenu`);
+    verifier(apres[i].bord === "rgb(10, 10, 10)" && /rgb\(10, 10, 10\).* 1px inset/.test(apres[i].trait), `${largeur} : carte choisie ${apres[i].bord} ${apres[i].trait}`);
+  }
+  verifier((await page.getByText("Choisissez un mode de paiement.").count()) === 0, `${largeur} : l'erreur disparaît`);
+  await inspecter(page, `paiement choisi ${largeur}`);
+  await capture(page, `paiement-${largeur}-3-choisi`, { fullPage: true });
+
+  // Le premier envoi aboutit mais sa réponse se perd ; le magasin change de paiement, puis recommence.
+  await radio(page, "À la livraison").check();
+  await faux("/__mode", { mode: "perdu" });
+  await page.getByRole("button", { name: "Je préfère un bon de commande à signer" }).click();
+  await page.getByRole("button", { name: "Réessayer" }).waitFor();
+  await faux("/__mode", { mode: "succes" });
+  await radio(page, "À 60 jours").check();
+  await page.getByRole("button", { name: "Je préfère un bon de commande à signer" }).click();
+  await page.getByRole("heading", { name: "Votre bon de commande est prêt" }).waitFor();
+  verifier(/Paiement : à 60 jours/.test(await texte()), `${largeur} : bon à signer, paiement choisi en dernier`);
+  await capture(page, `paiement-${largeur}-4-confirmation`, { fullPage: true });
+  let { etat } = await compter();
+  verifier(etat.Commandes.length === 1 && etat.Lignes.length === 2 && etat.Lignes.every((l) => l.Paiement === "À 60 jours"), `${largeur} : une commande, à 60 jours`);
+
+  // Pas gardé pour la suivante ; délais différents, dont un d'un jour.
+  await faux("/__case", { onglet: "Produits des offres", ligne: 2, colonne: 19, valeur: 1 });
+  await faux("/__case", { onglet: "Produits des offres", ligne: 2, colonne: 20, valeur: 1 });
+  for (let i = 0; i < 20 && !/livraisonMin.{1,6}1,/.test(await (await fetch(`${BASE}/api/offres/offre?o=${idOffre}&m=${magasins[0]}`)).text()); i++) await new Promise((r) => setTimeout(r, 1500));
+  await page.goto(lien(), { waitUntil: "networkidle" });
+  if (await page.getByRole("button", { name: "Revenir aux offres" }).count()) await page.getByRole("button", { name: "Revenir aux offres" }).click();
+  verifier((await texte()).includes("Livraison franco, délai indiqué pour chaque produit. Paiement au choix.") && (await texte()).includes("Livraison franco sous 1 jour "), `${largeur} : délais différents`);
+  await inspecter(page, `délais différents ${largeur}`);
+  await capture(page, `paiement-${largeur}-5-delais`);
+  await plus(page, 0).click();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  verifier((await page.locator("[name=paiement]:checked").count()) === 0 && (await recap()).includes("Livraison franco sous 1 jour "), `${largeur} : aucun paiement gardé, délai d'un jour`);
+  await page.context().close();
+}
+if (partie("paiement")) for (const largeur of (process.env.LARGEURS ?? "390,1280").split(",").map(Number)) await paiement(largeur);
 if (partie("ecrans")) for (const largeur of [375, 768, 1440]) await parcours(largeur);
 
 /* 2. Pannes, doublons, prix ---------------------------------------------------------------------------------------- */
@@ -182,6 +269,7 @@ async function pannes() {
   await plus(page, 0).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   await page.getByLabel("Observations").fill("À garder");
+  await radio(page, "À 30 jours").check();
   const cles = [];
   page.on("request", (r) => r.url().endsWith("/api/offres/commande") && cles.push(r.postDataJSON().cle));
   const depart = await compter();
@@ -206,6 +294,7 @@ async function pannes() {
   await page.reload({ waitUntil: "networkidle" });
   await plus(page, 0).click();
   await page.getByRole("button", { name: "Continuer" }).click();
+  verifier(await radio(page, "À 30 jours").isChecked(), "paiement gardé après rechargement");
   await commander.click();
   await page.getByText("Votre premier envoi avait bien été reçu").waitFor();
   const fin = await compter();
@@ -217,6 +306,7 @@ async function pannes() {
   const autre = await ouvrir(1440);
   await plus(autre, 1).click();
   await autre.getByRole("button", { name: "Continuer" }).click();
+  await radio(autre, "À la commande").check();
   await faux("/__case", { onglet: "Produits des offres", ligne: 3, colonne: 8, valeur: 330 });
   await autre.getByRole("button", { name: "Commander", exact: true }).click();
   await autre.getByText("Les montants ont été mis à jour, vérifiez avant de commander").waitFor();
@@ -233,7 +323,7 @@ async function serveur() {
   const [biscuits, lessive] = depart.etat.Produits;
   await faux("/__case", { onglet: "Produits des offres", ligne: 3, colonne: 8, valeur: 330 });
   const corps = (plusieurs) => ({
-    idOffre, codeMagasin: magasins[1], cle: crypto.randomUUID(), quantites: { [biscuits.ID]: 5 }, totalHt: 85 * 24 * 5, type: "En ligne", elapsed: 5000, website: "",
+    idOffre, codeMagasin: magasins[1], cle: crypto.randomUUID(), quantites: { [biscuits.ID]: 5 }, totalHt: 85 * 24 * 5, type: "En ligne", paiement: "À 30 jours", elapsed: 5000, website: "",
     coordonnees: {
       magasin: "Test", societe: "Test", siret: "01234567890123", contact: "Test", telephone: "0199001234", email: "test@magasin.example",
       adresse: "1 rue", codePostal: "01000", ville: "Ville", facturationDifferente: false, facturationAdresse: "", facturationCodePostal: "", facturationVille: "", observations: "=1+1",
@@ -246,6 +336,8 @@ async function serveur() {
   };
   for (const [nom, c, raison] of [
     ["prix trafiqué", corps({ totalHt: 100 }), "montants"],
+    ["sans paiement", corps({ paiement: undefined }), "invalide"],
+    ["paiement inventé", corps({ paiement: "À 90 jours" }), "invalide"],
     ["champ piège", corps({ website: "x" }), "invalide"],
     ["envoi en moins de 3 s", corps({ elapsed: 100 }), "invalide"],
     ["quantité décimale", corps({ quantites: { [biscuits.ID]: 4.5 } }), "invalide"],
@@ -320,6 +412,9 @@ async function clavier() {
   await aller(/^Continuer/);
   await page.keyboard.press("Enter");
   verifier((await page.evaluate(() => document.activeElement.textContent)) === "Vérifiez et commandez", "clavier : focus sur le titre de l'écran 2");
+  await aller(/^À la commande/);
+  await page.keyboard.press("ArrowDown");
+  verifier(await radio(page, "À la livraison").isChecked(), "clavier : flèche dans les paiements");
   await aller(/^Observations/);
   await aller(/^Commander/);
   await page.keyboard.press("Enter");

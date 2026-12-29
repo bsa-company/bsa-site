@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { lien, titre } from "@/components/offres/cadre";
 import { calculerTotaux, montantLigne, prixCarton } from "@/lib/offres/calcul";
-import { euros, heure, jour, libellePaiement, nomDuBon, pluriel, pourcentage, siretLisible } from "@/lib/offres/format";
+import { euros, heure, jour, livraisonFranco, nomDuBon, paiementChoisi, pluriel, pourcentage, siretLisible } from "@/lib/offres/format";
 import { estATraiter, type CommandeComplete, type EtatMail, type ResumeCommande, type StatutCommande } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { Attente, conteneur, Neuf } from "./cadre";
@@ -202,8 +202,9 @@ function DetailCommande({ commande }: { commande: CommandeComplete }) {
                     <p className="font-semibold break-words">{ligne.nom}</p>
                     <p className="type-small text-gris-600">
                       {pluriel(ligne.cartons, "carton")} de {pluriel(ligne.piecesParCarton, "pièce")} à {euros(prixCarton(ligne))}&nbsp;HT · TVA{" "}
-                      {pourcentage(ligne.tva)} · {libellePaiement(ligne.paiement).replace("P", "p")}
+                      {pourcentage(ligne.tva)}
                     </p>
+                    <p className="type-small text-gris-600">{livraisonFranco(ligne)}</p>
                   </div>
                   <p className="shrink-0 whitespace-nowrap tabular-nums">{euros(montantLigne(ligne))}</p>
                 </li>
@@ -220,14 +221,21 @@ function DetailCommande({ commande }: { commande: CommandeComplete }) {
                 {euros(totaux.ttc)}
               </Rangee>
             </dl>
-            <h3 className="mt-5 font-sans font-semibold">Paiement</h3>
-            <dl className="mt-1 grid gap-1">
-              {totaux.paiements.map((part) => (
-                <Rangee key={part.mode} intitule={part.mode}>
-                  {euros(part.ttc)}&nbsp;TTC
-                </Rangee>
-              ))}
-            </dl>
+            {totaux.paiements.length === 1 ? (
+              <p className="mt-5 text-[1.125rem] font-semibold">{paiementChoisi(totaux.paiements[0].mode)}</p>
+            ) : (
+              // Commande d'avant le paiement au choix : un mode par produit.
+              <>
+                <h3 className="mt-5 font-sans font-semibold">Paiement</h3>
+                <dl className="mt-1 grid gap-1">
+                  {totaux.paiements.map((part) => (
+                    <Rangee key={part.mode} intitule={part.mode}>
+                      {euros(part.ttc)}&nbsp;TTC
+                    </Rangee>
+                  ))}
+                </dl>
+              </>
+            )}
           </section>
 
           <section aria-labelledby="titre-magasin" className="mt-10">

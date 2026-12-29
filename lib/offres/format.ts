@@ -1,4 +1,4 @@
-import type { ModePaiement, TauxTva } from "./calcul";
+import { DELAI_PAR_DEFAUT, type Delai, type ModePaiement, type TauxTva } from "./calcul";
 
 /** Mise en forme des textes de /offres. Espace insécable U+00A0 partout (l'espace fine n'existe pas dans les polices). */
 const NBSP = "\u00a0";
@@ -17,8 +17,27 @@ export const pluriel = (nombre: number, mot: string) => `${milliers(nombre)}${NB
 /** 55 → « 5,5 % ». */
 export const pourcentage = (taux: TauxTva) => `${String(taux / 10).replace(".", ",")}${NBSP}%`;
 
+/** « À 30 jours » → « à 30 jours ». */
+export const modeEnPhrase = (mode: ModePaiement) => mode.replace("À", "à").replace(/(\d+) /, `$1${NBSP}`);
 /** « À 30 jours » → « Paiement à 30 jours ». */
-export const libellePaiement = (mode: ModePaiement) => `Paiement ${mode.replace("À", "à").replace(/(\d+) /, `$1${NBSP}`)}`;
+export const libellePaiement = (mode: ModePaiement) => `Paiement ${modeEnPhrase(mode)}`;
+export const paiementChoisi = (mode: ModePaiement) => `Paiement choisi${NBSP}: ${modeEnPhrase(mode)}`;
+
+/** « 7 à 10 jours », « 2 jours », « 1 jour ». Un délai absent (commande gardée dans l'onglet avant cette version) vaut 7 à 10. */
+export function delai({ livraisonMin = DELAI_PAR_DEFAUT.livraisonMin, livraisonMax = DELAI_PAR_DEFAUT.livraisonMax }: Partial<Delai>): string {
+  return livraisonMin === livraisonMax ? pluriel(livraisonMax, "jour") : `${livraisonMin} à ${pluriel(livraisonMax, "jour")}`;
+}
+/** Le délai de tous les produits s'il est le même, sinon null. */
+export function delaiCommun(produits: Partial<Delai>[]): string | null {
+  const delais = new Set(produits.map(delai));
+  return delais.size === 1 ? [...delais][0] : null;
+}
+export const livraisonFranco = (produit: Partial<Delai>) => `Livraison franco sous ${delai(produit)}`;
+/** Livraison de toute une offre ou de toute une commande. */
+export function phraseLivraison(produits: Partial<Delai>[]): string {
+  const commun = delaiCommun(produits);
+  return commun ? `Livraison franco sous ${commun}.` : "Livraison franco, délai indiqué pour chaque produit.";
+}
 
 /** 12345678900012 → « 123 456 789 00012 » (toute autre saisie est rendue telle quelle). */
 export function siretLisible(siret: string): string {
@@ -53,4 +72,4 @@ export const PDF_OFFRE = "BSA_Offres_de_la_semaine.pdf";
  * Version de la mise en page du PDF de l'offre et de son mail. À changer quand ce que reçoit un magasin change : aucun ancien
  * PDF gardé n'est servi, et une offre déjà testée doit l'être à nouveau.
  */
-export const VERSION_PDF_OFFRE = "2-bon-vierge";
+export const VERSION_PDF_OFFRE = "3-paiement-au-choix";

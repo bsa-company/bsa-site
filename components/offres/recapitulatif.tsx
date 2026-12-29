@@ -1,13 +1,17 @@
-import { montantLigne, type LigneACalculer, type Totaux } from "@/lib/offres/calcul";
-import { euros, libellePaiement, pluriel, pourcentage } from "@/lib/offres/format";
+import { montantLigne, type Delai, type LigneACalculer, type ModePaiement, type Totaux } from "@/lib/offres/calcul";
+import { euros, livraisonFranco, modeEnPhrase, pluriel, pourcentage } from "@/lib/offres/format";
 
-type Ligne = LigneACalculer & { id: string; nom: string };
+type Ligne = LigneACalculer & Partial<Delai> & { id: string; nom: string };
 
 const rangee = "flex items-baseline justify-between gap-4";
 const montant = "shrink-0 whitespace-nowrap tabular-nums";
 
-/** Produits, total HT, TVA par taux, total TTC, paiement (sous-totaux TTC seulement s'il y a plusieurs modes). */
-export function Recapitulatif({ lignes, totaux }: { lignes: Ligne[]; totaux: Totaux }) {
+/**
+ * Produits et leur délai, total HT, TVA par taux, total TTC, paiement. `choix` : commande en cours, null tant que rien n'est
+ * choisi. Sans lui, le paiement enregistré, avec un sous-total TTC par mode s'il y en a plusieurs (commandes plus anciennes).
+ */
+export function Recapitulatif({ lignes, totaux, choix }: { lignes: Ligne[]; totaux: Totaux; choix?: ModePaiement | null }) {
+  const mode = choix === undefined ? totaux.paiements[0]?.mode : choix;
   return (
     <>
       <ul className="divide-y divide-gris-200">
@@ -16,6 +20,7 @@ export function Recapitulatif({ lignes, totaux }: { lignes: Ligne[]; totaux: Tot
             <div className="min-w-0">
               <p className="break-words leading-6">{ligne.nom}</p>
               <p className="type-small text-gris-600">{pluriel(ligne.cartons, "carton")}</p>
+              <p className="type-small text-gris-600">{livraisonFranco(ligne)}</p>
             </div>
             <p className={montant}>{euros(montantLigne(ligne))}</p>
           </li>
@@ -37,7 +42,7 @@ export function Recapitulatif({ lignes, totaux }: { lignes: Ligne[]; totaux: Tot
           <dd className={montant}>{euros(totaux.ttc)}</dd>
         </div>
       </dl>
-      {totaux.paiements.length > 1 ? (
+      {choix === undefined && totaux.paiements.length > 1 ? (
         <div className="mt-4 border-t border-gris-200 pt-3">
           <h3 className="font-sans font-semibold">Paiement</h3>
           <dl className="mt-1 grid gap-1">
@@ -50,11 +55,9 @@ export function Recapitulatif({ lignes, totaux }: { lignes: Ligne[]; totaux: Tot
           </dl>
         </div>
       ) : (
-        totaux.paiements.map((part) => (
-          <p key={part.mode} className="mt-4 border-t border-gris-200 pt-3">
-            {libellePaiement(part.mode)}
-          </p>
-        ))
+        <p aria-live="polite" className="mt-4 border-t border-gris-200 pt-3">
+          Paiement&nbsp;: <span className={mode ? "font-semibold" : "text-gris-600"}>{mode ? modeEnPhrase(mode) : "à choisir"}</span>
+        </p>
       )}
     </>
   );

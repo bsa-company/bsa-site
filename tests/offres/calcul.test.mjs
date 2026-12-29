@@ -13,7 +13,7 @@ import {
   retirerCarton,
   TAUX_TVA,
 } from "../../lib/offres/calcul.ts";
-import { euros, libellePaiement, pluriel, pourcentage, siretLisible } from "../../lib/offres/format.ts";
+import { delai, delaiCommun, euros, libellePaiement, phraseLivraison, pluriel, pourcentage, siretLisible } from "../../lib/offres/format.ts";
 
 const ligne = (prixPiece, piecesParCarton, cartons, tva = 200, paiement = "À 30 jours") => ({
   prixPiece,
@@ -103,6 +103,17 @@ describe("prix conseillé et textes", () => {
     assert.equal(margeParPiece({ prixPiece: 349, tva: 200, prixConseille: 699 }), 234);
     assert.equal(margeParPiece({ prixPiece: 349, tva: 200, prixConseille: null }), null);
     assert.equal(margeParPiece({ prixPiece: 349, tva: 200, prixConseille: 400 }), null);
+  });
+  it("délai de livraison : une seule écriture, commun ou non, absent = 7 à 10", () => {
+    const d = (livraisonMin, livraisonMax) => ({ livraisonMin, livraisonMax });
+    assert.equal(delai(d(7, 10)), "7 à 10\u00a0jours");
+    assert.equal(delai(d(2, 2)), "2\u00a0jours");
+    assert.equal(delai(d(1, 1)), "1\u00a0jour");
+    assert.equal(delai({}), "7 à 10\u00a0jours");
+    assert.equal(delaiCommun([d(7, 10), {}]), "7 à 10\u00a0jours");
+    assert.equal(delaiCommun([d(7, 10), d(2, 2)]), null);
+    assert.equal(phraseLivraison([d(1, 1)]), "Livraison franco sous 1\u00a0jour.");
+    assert.equal(phraseLivraison([d(1, 1), d(2, 2)]), "Livraison franco, délai indiqué pour chaque produit.");
   });
   it("formats français", () => {
     assert.equal(euros(109056), "1\u00a0090,56\u00a0€");

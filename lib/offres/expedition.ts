@@ -19,7 +19,7 @@ import type { CommandeComplete, EtatMail, OffreGestion, ProduitOffre } from "./t
 /** Champs imprimés, toujours dans le même ordre : deux offres au contenu identique ont la même clé. */
 const contenu = (p: ProduitOffre) => [
   p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
-  p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
+  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
 ];
 
 /**
@@ -67,7 +67,7 @@ export async function envoyerMails(
       console.error(`[offres] bon de commande de ${numero} : ${(erreur as Error)?.message}`);
     }
     const mails = natures.map((nature) => ({ cible: CIBLES[nature], nature, ...(fabriques && mailCommande(commande, nature)) }));
-    const reponse = await stockage.envoyerMailsCommande({ numero, mails, pdf, forcer });
+    const reponse = await stockage.envoyerMailsCommande({ numero, paiements: commande.lignes.map((l) => l.paiement).join("|"), mails, pdf, forcer });
     if (reponse.ok) etats = { mailMagasin: reponse.mailMagasin, mailBsa: reponse.mailBsa };
   } catch (erreur) {
     console.error(`[offres] mails de ${numero} : ${(erreur as Error)?.message}`);

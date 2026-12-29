@@ -1,5 +1,5 @@
-import { prixCarton } from "../calcul";
-import { euros, libellePaiement, pluriel, pourcentage } from "../format";
+import { MODES_PAIEMENT, prixCarton } from "../calcul";
+import { delai, euros, modeEnPhrase, pluriel, pourcentage } from "../format";
 import type { ProduitOffre } from "../types";
 import {
   C, cadreAccord, champ, CONTACT, DEMI, DROITE, EMAIL, entete, filet, hauteurDe, LARGEUR, ligne, PAGE, paragrapheBorne, placerImage, propre,
@@ -13,6 +13,8 @@ const CHAMP = 20;
 const RANGEE = 52;
 const VISUEL = 44;
 const CADRE = 108;
+/** Case à cocher à la main. */
+const CASE = 9;
 /** Total (12 + 27 + 14), titre de la partie 03 (19), cadre, puis « À renvoyer ». */
 const FIN = 53 + 19 + CADRE + 25;
 
@@ -80,12 +82,18 @@ export function dessinerBonVierge(doc: Doc, produits: ProduitOffre[], photoDe: (
 
   y += 12;
   const montant = COLONNES[5].largeur;
-  ligne(doc, "Prix hors taxes, TVA en sus. Visuels non contractuels.", PAGE.gauche, y + 9, 250, { taille: 7.5 });
+  ligne(doc, "Prix hors taxes, TVA en sus. Livraison franco de port. Visuels non contractuels.", PAGE.gauche, y + 9, 285, { taille: 7.5 });
   ligne(doc, "TOTAL COMMANDE HT", PAGE.droite - montant - 160, y + 7.5, 150, { police: "gras", taille: 10, couleur: C.nuit, aligne: "right" });
   doc.rect(PAGE.droite - montant, y, montant, 27).lineWidth(1.2).fillAndStroke(C.champ, C.nuit);
   y = titreDePartie(doc, "03", "CONDITIONS ET VALIDATION", y + 41);
-  champ(doc, "Livraison", "Livraison franco de port, sous 7 à 10\u00a0jours", PAGE.gauche, y, DEMI);
-  champ(doc, "Observations", "", PAGE.gauche, y + 36, DEMI, CADRE - 47);
+  ligne(doc, "Mode de paiement (cochez une case)", PAGE.gauche, y, DEMI, { police: "demi", taille: 8.5, couleur: C.nuit });
+  MODES_PAIEMENT.forEach((mode, i) => {
+    const x = PAGE.gauche + (i % 2) * (DEMI / 2);
+    const haut = y + 15 + Math.floor(i / 2) * 15;
+    doc.rect(x + 0.5, haut, CASE, CASE).lineWidth(0.9).fillAndStroke(C.blanc, C.nuit);
+    ligne(doc, modeEnPhrase(mode).replace("à", "À"), x + CASE + 6, haut - 0.5, DEMI / 2 - CASE - 8, { taille: 9 });
+  });
+  champ(doc, "Observations", "", PAGE.gauche, y + 62, DEMI, CADRE - 73);
   cadreAccord(doc, y, CADRE, true);
   ligne(doc, `À renvoyer rempli et signé à ${EMAIL}`, PAGE.gauche, y + CADRE + 10, LARGEUR, { police: "demi", taille: 10.5, couleur: C.violet, aligne: "center" });
 
@@ -110,7 +118,7 @@ function rangee(doc: Doc, produit: ProduitOffre, photo: ImagePdf | null, y: numb
   const haut = y + (RANGEE - hauteurNom - 21) / 2;
   const dessous = paragrapheBorne(doc, nom, x[1] + 6, haut, largeur, NOM, 24, 6.5) + 1;
   ligne(doc, `Carton de ${pluriel(produit.piecesParCarton, "pièce")}`, x[1] + 6, dessous, largeur, { taille: 8 });
-  ligne(doc, `TVA ${pourcentage(produit.tva)}, ${libellePaiement(produit.paiement).replace("P", "p")}`, x[1] + 6, dessous + 10, largeur, { taille: 8 });
+  ligne(doc, `TVA ${pourcentage(produit.tva)}, livraison ${delai(produit)}`, x[1] + 6, dessous + 10, largeur, { taille: 8 });
 
   const chiffres = [
     [pluriel(produit.minimum, "carton"), pluriel(produit.minimum * produit.piecesParCarton, "pièce")],

@@ -1,4 +1,5 @@
 import { refus } from "@/lib/offres/acces";
+import { PAIEMENT_PAR_DEFAUT } from "@/lib/offres/calcul";
 import { pdfOffre } from "@/lib/offres/expedition";
 import { produitSaisiSchema } from "@/lib/offres/schema-gestion";
 import { refusPdf, reponsePdf } from "@/lib/offres/reponse-pdf";
@@ -12,7 +13,7 @@ export async function POST(requete: Request) {
   try {
     const lu = produitSaisiSchema.safeParse(JSON.parse(String((await requete.formData()).get("produit"))));
     if (!lu.success) return refusPdf(400, "Remplissez d'abord les champs obligatoires du produit.");
-    return reponsePdf(await pdfOffre({ produits: [lu.data] }), "BSA_Fiche_produit.pdf");
+    return reponsePdf(await pdfOffre({ produits: [{ ...lu.data, paiement: PAIEMENT_PAR_DEFAUT }] }), "BSA_Fiche_produit.pdf");
   } catch {
     return refusPdf(502, "La fiche est momentanément indisponible. Réessayez dans un instant.");
   }

@@ -6,6 +6,7 @@ import { calculerTotaux } from "../../lib/offres/calcul.ts";
 import { creerDemonstration, creerGoogle } from "./faux-google.mjs";
 
 /** Colonnes de chaque onglet dans les versions déjà installées chez BSA. */
+const JOUR_3 = { Produits: 20, Offres: 8, "Produits des offres": 18, Magasins: 20, Commandes: 28, Lignes: 9, Journal: 3 };
 const JOUR_2 = { Produits: 20, Offres: 6, "Produits des offres": 18, Magasins: 11, Commandes: 27, Lignes: 9, Journal: 3 };
 const JOUR_1 = { Produits: 16, Offres: 4, "Produits des offres": 14, Magasins: 11, Commandes: 23, Lignes: 9, Journal: 3 };
 const id = (lettre, n = 1) => lettre.repeat(19) + n;
@@ -45,7 +46,7 @@ const mail = (cible, nature) => ({ cible, nature, objet: `Objet\n${cible}`, html
 const pdf = { nom: "bon.pdf", base64: Buffer.from("%PDF").toString("base64") };
 
 describe("mise à jour d'un Sheet déjà installé", () => {
-  for (const [version, ANCIEN] of [["jour 1", JOUR_1], ["jour 2", JOUR_2]]) it(`${version} : initialiser ajoute les colonnes à la fin, sans rien perdre ni déplacer, et les nouveaux onglets, et peut être relancé`, () => {
+  for (const [version, ANCIEN] of [["jour 1", JOUR_1], ["jour 2", JOUR_2], ["jour 3", JOUR_3]]) it(`${version} : initialiser ajoute les colonnes à la fin, sans rien perdre ni déplacer, et les nouveaux onglets, et peut être relancé`, () => {
     const g = creerGoogle();
     const entiers = Object.fromEntries(Object.entries(g.contexte.ONGLETS).map(([nom, colonnes]) => [nom, [...colonnes]]));
     for (const [nom, n] of Object.entries(ANCIEN)) g.contexte.ONGLETS[nom].splice(n);
@@ -82,6 +83,41 @@ describe("mise à jour d'un Sheet déjà installé", () => {
     assert.equal(g.appeler("lireGestion").produits.length, 6);
     assert.equal(g.appeler("creerCommande", { donnees }).doublon, true);
   });
+  it("jour 3 : le nouveau script marche avant et après initialiser, avec l'ancien site, sans rien perdre", () => {
+    const g = creerGoogle();
+    const RECENTS = ["Produits", "Produits des offres", "Lignes"];
+    const retires = Object.fromEntries(RECENTS.map((nom) => [nom, g.contexte.ONGLETS[nom].splice(-2)]));
+    assert.deepEqual(Object.values(retires).flat().map((c) => c[0]), Array(3).fill(["livraisonMin", "livraisonMax"]).flat());
+    g.contexte.initialiser();
+    g.contexte.creerDemo();
+    const cases = () => Object.fromEntries(RECENTS.map((nom) => [nom, g.classeur.getSheetByName(nom).cases.map((l) => [...l])]));
+    const avant = cases();
+    for (const nom of RECENTS) g.contexte.ONGLETS[nom].push(...retires[nom]);
+
+    const idOffre = g.classeur.lire("Offres")[0].ID;
+    const codeMagasin = g.classeur.lire("Magasins")[0].Code;
+    const commander = () => {
+      const { offre } = g.appeler("lireOffre", { idOffre, codeMagasin: "" });
+      assert.equal(offre.produits.length, 6);
+      assert.ok(offre.produits.every((p) => p.livraisonMin === 7 && p.livraisonMax === 10));
+      const lignes = offre.produits.map((p) => ({ ...p, cartons: p.minimum }));
+      const donnees = { idOffre, codeMagasin, cle: randomUUID(), quantites: Object.fromEntries(lignes.map((l) => [l.id, l.cartons])), totalHt: calculerTotaux(lignes).ht, coordonnees };
+      const reponse = g.appeler("creerCommande", { donnees });
+      assert.deepEqual(reponse.commande.lignes.map((l) => l.paiement), offre.produits.map((p) => p.paiement));
+      assert.ok(reponse.commande.lignes.every((l) => l.livraisonMin === 7 && l.livraisonMax === 10));
+    };
+    commander();
+    assert.equal(g.appeler("lireGestion").produits.length, 6);
+    const lignes = cases().Lignes;
+    for (let fois = 0; fois < 2; fois++) g.contexte.initialiser();
+    for (const nom of RECENTS) {
+      const apres = g.classeur.getSheetByName(nom).cases;
+      const n = JOUR_3[nom];
+      assert.deepEqual(apres.map((l) => l.slice(0, n)), (nom === "Lignes" ? lignes : avant[nom]).map((l) => l.slice(0, n)), nom);
+      assert.deepEqual(apres[0].slice(n), ["Livraison min (jours)", "Livraison max (jours)"], nom);
+    }
+    commander();
+  });
   it("colonne étrangère à la place d'une nouvelle : le script s'arrête sans rien écrire", () => {
     const g = creerGoogle();
     g.contexte.ONGLETS.Offres.splice(4);
@@ -112,6 +148,26 @@ describe("produits", () => {
     g.appeler("archiverProduit", { id: id("p"), archive: false });
     assert.deepEqual([g.produits()[0].archive, g.produits()[0].selectionne, g.produits().length], [false, true, 2]);
     assert.equal(g.etat.verrous, 0);
+  });
+  it("ancien site (sans délai) et nouveau site (sans paiement) : la valeur du Sheet est gardée", () => {
+    const g = preparer();
+    const sans = (donnees, ...cles) => Object.fromEntries(Object.entries(donnees).filter(([cle]) => !cles.includes(cle)));
+    const lu = () => g.produits().map((p) => [p.paiement, p.livraisonMin, p.livraisonMax]);
+    g.enregistrer(produit(1, { paiement: "À 60 jours" }), sans(produit(2, { livraisonMin: 2, livraisonMax: 3 }), "paiement"));
+    assert.deepEqual(lu(), [["À 60 jours", 7, 10], ["À 30 jours", 2, 3]]);
+    g.enregistrer(sans(produit(1, { nouveau: false, livraisonMin: 1, livraisonMax: 1 }), "paiement"), produit(2, { nouveau: false, paiement: "À la livraison" }));
+    assert.deepEqual(lu(), [["À 60 jours", 1, 1], ["À la livraison", 2, 3]]);
+    // Case vidée à la main : 7 à 10. Délai illisible ou impossible : produit écarté, jamais deviné.
+    const feuille = g.classeur.getSheetByName("Produits");
+    feuille.getRange(2, 21).setValue("");
+    feuille.getRange(2, 22).setValue("");
+    assert.deepEqual(lu()[0], ["À 60 jours", 7, 10]);
+    for (const [min, max] of [["bientôt", 10], [0, 10], [11, 10], [7, 121], [1.5, 10]]) {
+      feuille.getRange(2, 21).setValue(min);
+      feuille.getRange(2, 22).setValue(max);
+      assert.equal(g.produits().length, 1, `${min} / ${max}`);
+      assert.equal(g.appeler("enregistrerProduit", { donnees: produit(3, { livraisonMin: min, livraisonMax: max }) }).erreur, "invalide", `${min} / ${max}`);
+    }
   });
   it("cocher un produit ou tous, sans toucher aux autres colonnes", () => {
     const g = preparer();
@@ -156,6 +212,25 @@ describe("offres", () => {
     const { offre } = g.appeler("lireOffreGestion", { idOffre: brouillon });
     assert.deepEqual([offre.objet, offre.introduction, offre.produits.length], ["=Mon objet", "Bonjour", 3]);
     assert.deepEqual([g.classeur.lire("Offres").length, g.classeur.lire("Produits des offres").length], [1, 3]);
+  });
+  it("délai : figé dans l'offre et dans la commande ; changé, il refait le brouillon et arrête un envoi préparé avec l'ancien", () => {
+    const g = preparer();
+    g.enregistrer(produit(1, { livraisonMin: 2, livraisonMax: 2 }), produit(2));
+    const { id: brouillon, offre: preparee } = g.appeler("creerOffre");
+    const vue = ({ objet, introduction, produits }) => ({ id: brouillon, objet, introduction, produits });
+    const meme = (v) => g.contexte.memeOffre_(g.classeur, g.contexte.toutLire_(g.classeur, "Offres").find((o) => o.id === brouillon), v);
+    assert.equal(meme(vue(preparee)), true);
+    g.enregistrer(produit(2, { nouveau: false, livraisonMin: 5, livraisonMax: 9 }));
+    const refaite = g.appeler("creerOffre");
+    assert.equal(refaite.id, brouillon);
+    assert.equal(meme(vue(preparee)), false);
+    const idOffre = g.ouvrir();
+    g.enregistrer(produit(1, { nouveau: false, livraisonMin: 30, livraisonMax: 40 }));
+    const delais = (liste) => liste.map((l) => [l.livraisonMin, l.livraisonMax]);
+    assert.deepEqual(delais(g.appeler("lireOffre", { idOffre, codeMagasin: "" }).offre.produits), [[2, 2], [5, 9]]);
+    const { numero, lignes } = g.commander(idOffre).commande;
+    assert.deepEqual(delais(lignes), [[2, 2], [5, 9]]);
+    assert.deepEqual(delais(g.appeler("lireCommande", { numero }).commande.lignes), [[2, 2], [5, 9]]);
   });
   it("offre ouverte : copie figée, textes figés, nouveau brouillon à côté", () => {
     const g = preparer();
@@ -221,6 +296,28 @@ describe("mails", () => {
     assert.equal(g.appeler("envoyerMailsCommande", { donnees }).mailMagasin, "");
     for (let i = 0; i < 2; i++) g.appeler("envoyerMailsCommande", { donnees: { numero, mails: [mail("magasin", "confirmation")] } });
     assert.equal(g.etat.mails.length, 3);
+  });
+  it("paiement changé après un premier envoi : les mails repartent avec le nouveau, ceux de l'ancien, en retard, sont écartés", () => {
+    const g = preparer();
+    g.enregistrer(produit(1));
+    const idOffre = g.ouvrir();
+    const cle = randomUUID();
+    const { numero } = g.commander(idOffre, { cle, paiement: "À 30 jours" }).commande;
+    const mails = [mail("magasin", "reception"), mail("bsa", "alerte")];
+    const envoyer = (paiements) => g.appeler("envoyerMailsCommande", { donnees: { numero, paiements, mails, pdf } });
+    assert.equal(envoyer("À 30 jours").mailMagasin, "Envoyé");
+    const { commande } = g.commander(idOffre, { cle, paiement: "À 60 jours" });
+    assert.deepEqual([commande.numero, commande.lignes[0].paiement, commande.mailMagasin, commande.mailBsa], [numero, "À 60 jours", "", ""]);
+    assert.equal(envoyer("À 30 jours").mailMagasin, "");
+    assert.equal(g.etat.mails.length, 2);
+    assert.equal(envoyer("À 60 jours").mailMagasin, "Envoyé");
+    assert.equal(g.etat.mails.length, 4);
+    // Même choix rejoué : rien ne repart.
+    assert.equal(g.commander(idOffre, { cle, paiement: "À 60 jours" }).commande.mailMagasin, "Envoyé");
+    // Commande déjà traitée par BSA : plus rien ne change.
+    g.appeler("changerStatutCommande", { numero, de: "À confirmer", vers: "Confirmée" });
+    assert.equal(g.commander(idOffre, { cle, paiement: "À la livraison" }).commande.lignes[0].paiement, "À 60 jours");
+    assert.equal(g.classeur.lire("Commandes").length, 1);
   });
   it("échec : la commande reste, l'état passe à « Échec », seul « Renvoyer » réessaie", () => {
     const g = preparer();

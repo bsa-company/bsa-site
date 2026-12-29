@@ -1,5 +1,5 @@
 import { margeParPiece, prixCarton } from "../calcul";
-import { enLignes, euros, pluriel, pourcentage } from "../format";
+import { delai, enLignes, euros, pluriel, pourcentage } from "../format";
 import type { ProduitOffre } from "../types";
 import { dessinerBonVierge } from "./bon-vierge";
 import {
@@ -114,10 +114,10 @@ function blocPrix(doc: Doc, produit: ProduitOffre, x: number, y: number): number
   const carton = prixCarton(produit);
   const marge = margeParPiece(produit);
   const rangees: [string, string, string?][] = [
-    ["Livraison", "franco, 7 à 10\u00a0jours"],
+    ["Livraison", `franco, ${delai(produit)}`],
     ["Carton", pluriel(produit.piecesParCarton, "pièce"), `${euros(carton)} HT`],
     ["Minimum", pluriel(produit.minimum, "carton"), `${pluriel(produit.minimum * produit.piecesParCarton, "pièce")}, ${euros(carton * produit.minimum)} HT`],
-    ["Paiement", produit.paiement.replace("À", "à")],
+    ["Paiement", "au choix"],
     ...(produit.prixConseille ? ([["Conseillé", `${euros(produit.prixConseille)} TTC`]] as [string, string][]) : []),
     ...(marge ? ([["Votre marge", `${euros(marge)} HT`, "par pièce"]] as [string, string, string][]) : []),
   ];

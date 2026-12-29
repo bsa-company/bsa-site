@@ -208,3 +208,37 @@ Système U ; Adresses Google ; Adresses d'annuaire.
   qui suit cette mise à jour, ils ne sont pas encore reconnus : synchronisez avant tout envoi.**
 - Si trop de vérifications échouent (plus de 30 %), la page le dit et l'ancienne liste est gardée. Synchronisez plus tard.
 - Le script Google ne change pas. La liste est dans l'onglet Réglages, ligne `domainesgoogle` : ne la modifiez pas.
+
+## J. Paiement au choix et délai de livraison par produit
+
+**Le script d'abord, le site ensuite.** Le nouveau script marche avec l'ancien site ; l'inverse n'est pas vrai (le choix du
+magasin ne serait pas enregistré). Ne le faites pas entre 5 h et 10 h un jour d'envoi. L'adresse du script ne change pas.
+
+### J.1. Le script Google
+
+1. Terminal, copiez le code : `cd ~/bsa-site && git show paiement-au-choix:apps-script/offres/Code.gs | pbcopy`
+2. Ouvrez https://script.google.com avec **contact@bsa-company.com**, puis le projet **Offres magasins BSA**.
+3. Cliquez dans le code, Cmd + A, Cmd + V, puis **Enregistrer le projet** (disquette).
+4. **Déployer** → **Gérer les déploiements** → crayon **Modifier** → Version : **Nouvelle version** → **Déployer**.
+   Jamais « Nouveau déploiement » : l'adresse changerait.
+5. Dans la liste des fonctions au-dessus du code, choisissez **initialiser**, puis **Exécuter**. Le journal finit par « Classeur
+   prêt ». Aucune nouvelle autorisation n'est attendue ; si Google en demande une, lisez-la avant d'accepter.
+6. Vérifiez dans le Google Sheet : les onglets Produits, Produits des offres et Lignes finissent par « Livraison min (jours) » et
+   « Livraison max (jours) ». Rien d'autre n'a changé. Une case vide vaut 7 et 10.
+7. Ouvrez `/gestion` sur le site actuel : la liste des produits s'affiche comme avant.
+
+### J.2. Le site
+
+1. Mettez en ligne la branche `paiement-au-choix`. Aucune variable à ajouter sur Vercel.
+2. Dans `/gestion`, ouvrez chaque produit dont le délai n'est pas de 7 à 10 jours, corrigez-le, puis **Enregistrer**.
+3. **Préparer l'envoi** : une offre testée avant la mise en ligne doit l'être à nouveau, son mail et son PDF ont changé.
+4. Une commande d'essai avec une offre DEMO : le paiement choisi est dans le mail, sur le bon et dans `/gestion`.
+
+### J.3. Bon à savoir
+
+- La colonne « Paiement » de l'onglet Produits reste, mais ne sert plus : ne la supprimez pas. Dans l'onglet Lignes, elle porte le
+  mode choisi par le magasin.
+- Une offre déjà ouverte garde ses délais, comme ses prix.
+- Si la réponse se perd et que le magasin change de paiement avant de recommencer, il garde la même commande, avec le **dernier**
+  paiement choisi. Les deux mails repartent avec ce paiement : le magasin et BSA peuvent donc recevoir deux mails pour le même
+  numéro, le dernier est le bon. Si BSA a déjà traité la commande, rien n'est modifié et le magasin en est averti.

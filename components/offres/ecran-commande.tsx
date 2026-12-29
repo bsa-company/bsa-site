@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
-import type { Totaux } from "@/lib/offres/calcul";
-import { siretLisible } from "@/lib/offres/format";
+import { MODES_PAIEMENT, type ModePaiement, type Totaux } from "@/lib/offres/calcul";
+import { modeEnPhrase, siretLisible } from "@/lib/offres/format";
 import { coordonneesSchema, erreursDe, type Champ, type Coordonnees, type Erreurs } from "@/lib/offres/schema";
 import type { ProduitOffre, TypeCommande } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
@@ -41,6 +41,8 @@ export function EcranCommande({
   totaux,
   coordonnees,
   onCoordonnees,
+  paiement,
+  onPaiement,
   etat,
   avis,
   onCommander,
@@ -50,12 +52,17 @@ export function EcranCommande({
   totaux: Totaux;
   coordonnees: Coordonnees;
   onCoordonnees: (valeurs: Coordonnees) => void;
+  paiement: ModePaiement | null;
+  onPaiement: (mode: ModePaiement) => void;
   etat: EtatEnvoi;
   avis: string;
-  onCommander: (valeurs: Coordonnees, piege: string, type: TypeCommande) => void;
+  onCommander: (valeurs: Coordonnees, paiement: ModePaiement, piege: string, type: TypeCommande) => void;
   onModifier: () => void;
 }) {
   const [erreurs, setErreurs] = useState<Erreurs>({});
+  /** Vrai après un envoi sans paiement choisi. */
+  const [paiementManquant, setPaiementManquant] = useState(false);
+  const erreurPaiement = paiementManquant && !paiement;
   const [piege, setPiege] = useState("");
   const formulaire = useRef<HTMLFormElement>(null);
   const alerte = useRef<HTMLDivElement>(null);
@@ -84,8 +91,10 @@ export function EcranCommande({
     const trouvees = erreursDe(coordonnees);
     setErreurs(trouvees);
     const lues = coordonneesSchema.safeParse(coordonnees);
-    if (lues.success) return onCommander(lues.data, piege, type);
-    const premier = [...CHAMPS, ...FACTURATION].find(({ cle }) => trouvees[cle])?.cle ?? "observations";
+    setPaiementManquant(!paiement);
+    if (lues.success && paiement) return onCommander(lues.data, paiement, piege, type);
+    // Première erreur dans l'ordre de la page. Le groupe reçoit le focus par son premier choix, sans le cocher.
+    const premier = [...CHAMPS, ...FACTURATION].find(({ cle }) => trouvees[cle])?.cle ?? (paiement ? "observations" : "paiement");
     formulaire.current?.querySelector<HTMLElement>(`[name="${premier}"]`)?.focus();
   };
 
@@ -127,7 +136,7 @@ export function EcranCommande({
             <h2 id="titre-recapitulatif" className="font-sans text-[1.125rem] font-semibold">
               Votre commande
             </h2>
-            <Recapitulatif lignes={lignes} totaux={totaux} />
+            <Recapitulatif lignes={lignes} totaux={totaux} choix={paiement} />
           </section>
 
           <form
@@ -154,7 +163,38 @@ export function EcranCommande({
                 Adresse de facturation différente
               </label>
               {coordonnees.facturationDifferente && FACTURATION.map(champ)}
-              <div className="mt-2 min-[640px]:col-span-2">
+              <fieldset
+                role="radiogroup"
+                aria-required="true"
+                aria-invalid={erreurPaiement}
+                aria-describedby="erreur-paiement"
+                className="mt-2 min-w-0 min-[640px]:col-span-2"
+              >
+                <legend className={labelClass}>Mode de paiement&nbsp;*</legend>
+                <div className="grid gap-2 min-[640px]:grid-cols-2">
+                  {MODES_PAIEMENT.map((mode) => (
+                    // Le deuxième trait de la bordure est une ombre intérieure : choisir ne décale rien.
+                    <label
+                      key={mode}
+                      className="flex min-h-12 cursor-pointer items-center gap-3 rounded-field border border-gris-400 bg-white px-4 py-2 text-noir has-checked:border-noir has-checked:shadow-[inset_0_0_0_1px_var(--color-noir)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-noir"
+                    >
+                      <input
+                        type="radio"
+                        name="paiement"
+                        value={mode}
+                        checked={paiement === mode}
+                        onChange={() => onPaiement(mode)}
+                        className="size-5 shrink-0 accent-noir outline-none"
+                      />
+                      {modeEnPhrase(mode).replace("à", "À")}
+                    </label>
+                  ))}
+                </div>
+                <p id="erreur-paiement" className="min-h-6 pt-1 type-small text-erreur">
+                  {erreurPaiement && "Choisissez un mode de paiement."}
+                </p>
+              </fieldset>
+              <div className="min-[640px]:col-span-2">
                 <label htmlFor="champ-observations" className={labelClass}>
                   Observations
                 </label>

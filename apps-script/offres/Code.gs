@@ -30,6 +30,11 @@ var PHOTO_MAX_OCTETS = 4 * 1024 * 1024;
 var TYPES_PHOTO = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 var TAUX_TVA = [200, 100, 55]; // en millièmes
 var MODES_PAIEMENT = ["À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours"];
+var PAIEMENT_PAR_DEFAUT = "À 30 jours";
+/** Délai de livraison d'un produit, en jours. Case vide : 7 à 10. */
+var LIVRAISON_MIN = 7;
+var LIVRAISON_MAX = 10;
+var LIVRAISON_LIMITE = 120;
 /** Les vrais codes sont en minuscules : ce préfixe ne désigne que les données de démonstration. */
 var PREFIXE_DEMO = "DEMO";
 var STATUTS_OFFRE = ["Brouillon", "Ouverte", "Fermée"];
@@ -82,6 +87,8 @@ var ONGLETS = {
     ["legende2", "Légende 2", "t"],
     ["photo3", "Photo 3", "t"],
     ["legende3", "Légende 3", "t"],
+    ["livraisonMin", "Livraison min (jours)", "n"],
+    ["livraisonMax", "Livraison max (jours)", "n"],
   ],
   "Offres": [
     ["id", "ID", "t"],
@@ -112,6 +119,8 @@ var ONGLETS = {
     ["legende2", "Légende 2", "t"],
     ["photo3", "Photo 3", "t"],
     ["legende3", "Légende 3", "t"],
+    ["livraisonMin", "Livraison min (jours)", "n"],
+    ["livraisonMax", "Livraison max (jours)", "n"],
   ],
   "Magasins": [
     ["code", "Code", "t"],
@@ -175,6 +184,8 @@ var ONGLETS = {
     ["paiement", "Paiement", "t"],
     ["cartons", "Cartons", "n"],
     ["montantHt", "Montant HT (centimes)", "n"],
+    ["livraisonMin", "Livraison min (jours)", "n"],
+    ["livraisonMax", "Livraison max (jours)", "n"],
   ],
   "Journal": [
     ["date", "Date", "d"],
@@ -230,6 +241,8 @@ var ONGLETS = {
     ["clics", "Clics", "n"],
   ],
 };
+/** Dernières colonnes ajoutées : leur en-tête peut manquer le temps de lancer initialiser(), sans arrêter les commandes. */
+var COLONNES_RECENTES = ["livraisonMin", "livraisonMax"];
 var FORMATS = { t: "@", j: "@", n: "0", v: "0.0", d: "dd/mm/yyyy hh:mm" };
 /** Une cellule contient 50 000 caractères au plus. */
 var LONGUEUR_MAX_JSON = 45000;
@@ -276,6 +289,11 @@ function lireEntier_(valeur) {
   return isFinite(nombre) && Math.floor(nombre) === nombre ? nombre : null;
 }
 
+/** Jours lus dans une cellule : `defaut` pour une case vide, null si la case est illisible. */
+function lireJours_(valeur, defaut) {
+  return lireTexte_(valeur) === "" ? defaut : lireEntier_(valeur);
+}
+
 /** TVA en millièmes : accepte 5.5, « 5,5 », « 5,5 % » et une cellule au format pourcentage (0.055). null si inconnue. */
 function lireTva_(valeur) {
   var nombre = typeof valeur === "number" ? valeur : parseFloat(String(valeur).replace(",", "."));
@@ -316,7 +334,9 @@ function produitValide_(ligne) {
     piecesParCarton: lireEntier_(ligne.piecesParCarton),
     minimum: lireEntier_(ligne.minimum),
     tva: lireTva_(ligne.tva),
-    paiement: lireTexte_(ligne.paiement) || "À 30 jours",
+    paiement: lireTexte_(ligne.paiement) || PAIEMENT_PAR_DEFAUT,
+    livraisonMin: lireJours_(ligne.livraisonMin, LIVRAISON_MIN),
+    livraisonMax: lireJours_(ligne.livraisonMax, LIVRAISON_MAX),
     prixConseille: lireEntier_(ligne.prixConseille) || null,
     photo: lireTexte_(ligne.photo) || null,
     supplements: [
@@ -334,7 +354,10 @@ function produitValide_(ligne) {
     produit.minimum > 0 &&
     produit.minimum <= CARTONS_MAX &&
     produit.tva !== null &&
-    MODES_PAIEMENT.indexOf(produit.paiement) >= 0;
+    MODES_PAIEMENT.indexOf(produit.paiement) >= 0 &&
+    produit.livraisonMin >= 1 &&
+    produit.livraisonMin <= produit.livraisonMax &&
+    produit.livraisonMax <= LIVRAISON_LIMITE;
   return valide ? produit : null;
 }
 
@@ -348,6 +371,8 @@ function commandeValide_(donnees) {
   if (typeof donnees.cle !== "string" || !/^[0-9a-fA-F-]{36}$/.test(donnees.cle)) return false;
   if (lireEntier_(donnees.totalHt) === null) return false;
   if (donnees.type !== undefined && TYPES_COMMANDE.indexOf(donnees.type) < 0) return false;
+  // Absent : site d'avant le paiement au choix. Chaque ligne garde alors le paiement de son produit.
+  if (donnees.paiement !== undefined && MODES_PAIEMENT.indexOf(donnees.paiement) < 0) return false;
   var quantites = donnees.quantites;
   if (!quantites || typeof quantites !== "object" || !Object.keys(quantites).length) return false;
   var bonnes = Object.keys(quantites).every(function (id) {
@@ -393,7 +418,9 @@ function feuille_(classeur, nom) {
 /** Les en-têtes doivent être exactement ceux attendus ; sinon on s'arrête (colonne déplacée ou renommée). */
 function controlerEntetes_(nom, entetes) {
   ONGLETS[nom].forEach(function (colonne, i) {
-    if (String(entetes[i]).trim() !== colonne[1]) {
+    var entete = entetes[i] === undefined ? "" : String(entetes[i]).trim();
+    if (!entete && COLONNES_RECENTES.indexOf(colonne[0]) >= 0) return;
+    if (entete !== colonne[1]) {
       throw new Error("Onglet « " + nom + " » : la colonne " + (i + 1) + " devrait s'appeler « " + colonne[1] + " ».");
     }
   });
@@ -628,6 +655,8 @@ function ligneDeCommande_(ligne) {
     prixPiece: lireEntier_(ligne.prixPiece),
     tva: lireTva_(ligne.tva),
     paiement: lireTexte_(ligne.paiement),
+    livraisonMin: lireJours_(ligne.livraisonMin, LIVRAISON_MIN) || LIVRAISON_MIN,
+    livraisonMax: lireJours_(ligne.livraisonMax, LIVRAISON_MAX) || LIVRAISON_MAX,
     cartons: lireEntier_(ligne.cartons),
   };
 }
@@ -664,13 +693,14 @@ function creerCommande(donnees) {
   var commandes = onglet_(classeur, "Commandes");
   var feuilleLignes = onglet_(classeur, "Lignes");
   return sousVerrou_(function () {
-    // 1. Clé déjà connue : la même commande est renvoyée, rien n'est réécrit.
+    // 1. Clé déjà connue : la même commande est renvoyée, rien n'est réécrit, sauf un paiement changé entre-temps.
     var connue = trouverLignes_(commandes, "Commandes", "cle", donnees.cle)[0];
     if (connue) {
       var existante = lireLigne_(commandes, "Commandes", connue);
       if (lireTexte_(existante.idOffre) !== donnees.idOffre || lireTexte_(existante.codeMagasin) !== donnees.codeMagasin) {
         return { ok: false, erreur: "invalide" };
       }
+      corrigerPaiement_(commandes, feuilleLignes, existante, donnees.paiement);
       return { ok: true, doublon: true, commande: commandeComplete_(classeur, existante) };
     }
 
@@ -691,7 +721,9 @@ function creerCommande(donnees) {
         piecesParCarton: produit.piecesParCarton,
         prixPiece: produit.prixPiece,
         tva: produit.tva,
-        paiement: produit.paiement,
+        paiement: donnees.paiement || produit.paiement,
+        livraisonMin: produit.livraisonMin,
+        livraisonMax: produit.livraisonMax,
         cartons: donnees.quantites[produit.id],
       };
     });
@@ -722,6 +754,8 @@ function creerCommande(donnees) {
           paiement: ligne.paiement,
           cartons: ligne.cartons,
           montantHt: ligne.prixPiece * ligne.piecesParCarton * ligne.cartons,
+          livraisonMin: ligne.livraisonMin,
+          livraisonMax: ligne.livraisonMax,
         };
       }),
     );
@@ -749,6 +783,32 @@ function creerCommande(donnees) {
     journal_(commande.type === "Bon à signer" ? "Bon à signer créé" : "Commande enregistrée", numero + " · " + totaux.cartons + " carton(s)");
     return { ok: true, commande: completer_(commande, lignes) };
   });
+}
+
+/**
+ * Premier envoi enregistré, mais réponse perdue : le magasin a pu choisir un autre paiement avant de recommencer. Tant que BSA
+ * n'a pas traité la commande, elle prend ce dernier choix et ses mails repartent avec lui. Les mails sont remis à zéro AVANT
+ * les lignes : une coupure entre les deux se répare à la tentative suivante.
+ */
+function corrigerPaiement_(commandes, feuilleLignes, commande, paiement) {
+  if (!paiement || A_TRAITER.indexOf(lireTexte_(commande.statut)) < 0) return;
+  var numero = lireTexte_(commande.numero);
+  var colonne = numeroColonne_("Lignes", "paiement");
+  var cases = trouverLignes_(feuilleLignes, "Lignes", "numero", numero)
+    .map(function (ligne) {
+      return feuilleLignes.getRange(ligne, colonne);
+    })
+    .filter(function (cellule) {
+      return lireTexte_(cellule.getValue()) !== paiement;
+    });
+  if (!cases.length) return;
+  modifierLigne_(commandes, "Commandes", commande, { mailMagasin: "", mailBsa: "" });
+  commande.mailMagasin = "";
+  commande.mailBsa = "";
+  cases.forEach(function (cellule) {
+    cellule.setValue(paiement);
+  });
+  journal_("Paiement changé par le magasin", numero + " · " + paiement);
 }
 
 /** Coordonnées de la commande gardées dans la ligne du magasin. Un échec ici ne touche jamais à la commande enregistrée. */
@@ -857,8 +917,15 @@ function enregistrerProduit(donnees) {
   return sousVerrou_(function (classeur) {
     var supplements = (donnees && donnees.supplements) || [];
     var ligne = {};
-    ["id", "nom", "description", "caracteristiques", "conditionnement", "prixPiece", "piecesParCarton", "minimum", "paiement", "prixConseille", "photo"].forEach(function (cle) {
+    ["id", "nom", "description", "caracteristiques", "conditionnement", "prixPiece", "piecesParCarton", "minimum", "prixConseille", "photo"].forEach(function (cle) {
       ligne[cle] = donnees ? donnees[cle] : "";
+    });
+    var existant = chercherLigne_(classeur, "Produits", "id", ligne.id);
+    // Champs qu'une version du site peut ne pas envoyer : la valeur du Sheet reste, sinon celle par défaut.
+    var defauts = { paiement: PAIEMENT_PAR_DEFAUT, livraisonMin: LIVRAISON_MIN, livraisonMax: LIVRAISON_MAX };
+    Object.keys(defauts).forEach(function (cle) {
+      if (donnees && donnees[cle] !== undefined) ligne[cle] = donnees[cle];
+      else ligne[cle] = existant ? existant[cle] : defauts[cle];
     });
     ligne.tva = donnees && donnees.tva / 10;
     [0, 1].forEach(function (i) {
@@ -866,7 +933,6 @@ function enregistrerProduit(donnees) {
       ligne["legende" + (i + 2)] = supplements[i] ? supplements[i].legende : "";
     });
     if (!produitValide_(ligne)) return { ok: false, erreur: "invalide" };
-    var existant = chercherLigne_(classeur, "Produits", "id", ligne.id);
     var feuille = onglet_(classeur, "Produits");
     ligne.modifieLe = new Date();
     if (existant) {
@@ -991,6 +1057,9 @@ function creerOffre() {
       });
       copie.idOffre = id;
       copie.ordre = i + 1;
+      // Une case vide est figée avec sa valeur : l'offre ne dépend plus du délai par défaut.
+      copie.livraisonMin = produits[i].livraisonMin;
+      copie.livraisonMax = produits[i].livraisonMax;
       return copie;
     });
     var anciennes = lignesFigees_(classeur, id);
@@ -1219,9 +1288,18 @@ function natureAttendue_(cible, statut) {
   return A_TRAITER.indexOf(statut) >= 0 ? "reception" : "confirmation";
 }
 
+function paiementsDe_(lignes) {
+  return lignes
+    .map(function (ligne) {
+      return ligne.paiement;
+    })
+    .join("|");
+}
+
 /**
  * Envoie les mails d'une commande : { numero, mails: [{ cible: "magasin" | "bsa", nature, objet, html, texte }], pdf, forcer }.
  * Sous verrou, un mail déjà « Envoyé » ne repart jamais. Un mail en « Échec » ne repart que si `forcer` (bouton « Renvoyer »).
+ * `paiements` : ceux que citent les mails (absent : site d'avant).
  * L'état « Échec » est écrit AVANT l'envoi, « Envoyé » après : une coupure ne provoque jamais de second envoi automatique.
  * Un mail sans `html` (PDF ou texte non fabriqué) est seulement marqué en échec.
  */
@@ -1234,6 +1312,10 @@ function envoyerMailsCommande(donnees) {
     if (!ligne) return { ok: false, erreur: "commande_inconnue" };
     var commande = commandeComplete_(classeur, ligne);
     var etats = { magasin: commande.mailMagasin, bsa: commande.mailBsa };
+    // Mails écrits avant que le magasin ne change de paiement : ils ne partent pas, ceux du nouveau choix suivent.
+    if (donnees.paiements !== undefined && donnees.paiements !== paiementsDe_(commande.lignes)) {
+      return { ok: true, mailMagasin: etats.magasin, mailBsa: etats.bsa };
+    }
     donnees.mails.forEach(function (mail) {
       if (mail.cible !== "magasin" && mail.cible !== "bsa") return;
       if (mail.nature !== natureAttendue_(mail.cible, commande.statut)) return;
@@ -1540,6 +1622,8 @@ function memeOffre_(classeur, offre, vue) {
         return [
           p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva,
           p.paiement, p.prixConseille, p.photo,
+          // Sans délai : site d'avant, dont le mail annonce 7 à 10 jours.
+          p.livraisonMin === undefined ? LIVRAISON_MIN : p.livraisonMin, p.livraisonMax === undefined ? LIVRAISON_MAX : p.livraisonMax,
           p.supplements.map(function (s) {
             return [s.photo, s.legende];
           }),

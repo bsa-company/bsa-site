@@ -9,7 +9,7 @@ import { calculerTotaux } from "../../lib/offres/calcul.ts";
 const LONG = "Coffret découverte très grand format de biscuits assortis au beurre et au chocolat, boîte métal";
 export const produit = (plus = {}) => ({
   id: "DEMOproduit000000001", nom: "DEMO Boîte à goûter", description: "", caracteristiques: "", conditionnement: "", prixPiece: 349,
-  piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", prixConseille: null, photo: null, supplements: [], ...plus,
+  piecesParCarton: 48, minimum: 4, tva: 200, paiement: "À 30 jours", livraisonMin: 7, livraisonMax: 10, prixConseille: null, photo: null, supplements: [], ...plus,
 });
 export const COMPLET = produit({
   description: "Une boîte d'exemple avec un compartiment amovible et un couvercle à clips. Livrée en vrac.",
@@ -33,7 +33,7 @@ const NOMS = ["DEMO Boîte à goûter", "DEMO Gourde isotherme 500 ml", `${LONG}
 export const produitsDOffre = (nombre) =>
   Array.from({ length: nombre }, (_, i) => ({
     ...COMPLET, id: `p${i}`, nom: i < 4 ? NOMS[i] : `DEMO Produit numéro ${i + 1}`, prixPiece: 349 + i * 111, tva: [200, 55, 100][i % 3],
-    paiement: ["À 30 jours", "À la livraison", "À la commande", "À 45 jours", "À 60 jours"][i % 5], photo: `${["paysage", "portrait", "carre"][i % 3]}-${i}`,
+    paiement: ["À 30 jours", "À la livraison", "À la commande", "À 45 jours", "À 60 jours"][i % 5], livraisonMin: [7, 2, 1][i % 3], livraisonMax: [10, 2, 1][i % 3], photo: `${["paysage", "portrait", "carre"][i % 3]}-${i}`,
     supplements: [{ photo: `carre-s${i}`, legende: "Fermée" }, { photo: `portrait-s${i}`, legende: "Ouverte" }],
   }));
 
@@ -65,6 +65,7 @@ export function commande(lignes, plus = {}) {
   };
 }
 const MODES = ["À 30 jours", "À la livraison", "À la commande", "À 45 jours", "À 60 jours"];
+/** Commande d'avant le paiement au choix : un mode par produit. */
 export const DOUZE = Array.from({ length: 12 }, (_, i) => ({
   nom: i % 3 ? `DEMO Produit numéro ${i + 1}` : `DEMO ${LONG} ${i + 1}`, prixPiece: 349 + i * 111, piecesParCarton: 6 + i, cartons: 4 + i * 7,
   tva: [200, 55, 100][i % 3], paiement: MODES[i % 5],
@@ -84,6 +85,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const nombre of [1, 3, 4, 12]) await ecrire(`offre-${nombre}`, pdfFiches(produitsDOffre(nombre), lirePhoto));
   await ecrire("offre-extremes", pdfFiches([DEMESURE, HOSTILE, produit({ nom: "M".repeat(80), photo: null })], lirePhoto));
   await ecrire("bon-1", pdfBon(commande([{}])));
+  await ecrire("bon-3-delais", pdfBon(commande(produitsDOffre(3).map((p) => ({ ...p, cartons: 4, paiement: "À 45 jours" })), { type: "Bon à signer" })));
   await ecrire("bon-deux-tva", pdfBon(commande([{}, { nom: "DEMO Biscuits", prixPiece: 85, piecesParCarton: 24, tva: 55, paiement: "À la livraison" }], { type: "Bon à signer" })));
   const longues = { ...COORDONNEES, magasin: "Magasin au nom volontairement très long ".repeat(4), email: `${"adresse".repeat(12)}@magasin.example`, adresse: "Zone commerciale, bâtiment ".repeat(11).slice(0, 300), facturationAdresse: "1 rue de la Facture", facturationCodePostal: "69000", facturationVille: "Lyon", observations: "Livraison le matin uniquement. ".repeat(17).slice(0, 500), contact: "Nom ".repeat(30) };
   await ecrire("bon-12-signer", pdfBon(commande(DOUZE, { type: "Bon à signer", coordonnees: longues })));

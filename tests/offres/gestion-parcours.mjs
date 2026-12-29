@@ -60,6 +60,7 @@ async function contexte(largeur, options = {}) {
   });
   return c;
 }
+const payer = (page, mode = "À 30 jours") => page.getByRole("radio", { name: mode }).check();
 const titre1 = (page) => page.locator("h1:visible").first().innerText();
 async function connecter(c, chemin = "/gestion") {
   const page = await c.newPage();
@@ -235,7 +236,21 @@ async function parcours(largeur) {
     await page.getByLabel("Minimum (cartons)").fill("4");
     if (i === 2) {
       await page.getByLabel("TVA").selectOption("55");
-      await page.getByLabel("Paiement").selectOption("À la livraison");
+      const [de, a] = [page.getByLabel("Délai de livraison, de"), page.getByLabel("Délai de livraison, à")];
+      verifier((await de.inputValue()) === "7" && (await a.inputValue()) === "10" && (await page.getByText("Paiement").count()) === 0, `${largeur} : délai proposé, plus de paiement`);
+      const boite = await de.boundingBox();
+      verifier(boite.width === 96 && boite.height === 48 && (await de.getAttribute("inputmode")) === "numeric", `${largeur} : champ du délai ${JSON.stringify(boite)}`);
+      for (const [min, max, message] of [["0", "10", "Indiquez un délai entre 1 et 120 jours."], ["12", "10", "Le premier nombre doit être le plus petit."]]) {
+        await de.fill(min);
+        await a.fill(max);
+        await page.getByRole("button", { name: "Enregistrer" }).click();
+        await page.getByText(message).waitFor();
+        verifier((await page.evaluate(() => document.activeElement.id)) === "champ-livraisonMin", `${largeur} : focus sur le délai`);
+      }
+      await inspecter(page, `délai, erreur ${largeur}`);
+      await capture(page, `${largeur}-04b-delai-erreur`, { fullPage: true });
+      await de.fill("2");
+      await a.fill("2");
     }
     if (i === 1) {
       verifier(net(await page.getByText("Le carton :").innerText()) === "Le carton : 167,52 € HT. Commande minimum : 670,08 € HT.", `${largeur} : calcul en direct`);
@@ -283,6 +298,10 @@ async function parcours(largeur) {
   verifier(produits.length === 6, `${largeur} : double appui sur Enregistrer, ${produits.length} produits`);
   verifier(produits[0]["Photo 2"] && produits[0]["Légende 2"] === "Vu de côté", `${largeur} : photo supplémentaire enregistrée`);
 
+  verifier(produits.every((p) => p.Paiement === "À 30 jours") && produits[1]["Livraison min (jours)"] === 2 && produits[1]["Livraison max (jours)"] === 2, `${largeur} : délai et paiement dans le Sheet`);
+  const liste = net(await page.locator("main:visible").innerText());
+  verifier(liste.includes("carton de 48 · livraison 7 à 10 jours") && liste.includes("carton de 48 · livraison 2 jours") && !/paiement/i.test(liste), `${largeur} : délai dans la liste`);
+
   // 2 décochés.
   await page.waitForLoadState("networkidle");
   for (const i of [3, 5]) await page.locator("label").filter({ has: page.getByRole("checkbox", { name: `Dans l'offre : Produit parcours ${i}` }) }).click();
@@ -292,11 +311,12 @@ async function parcours(largeur) {
   await page.getByRole("button", { name: "Préparer l'envoi (4 produits)" }).click();
   await page.waitForURL(`${BASE}/gestion/envoi`);
   await page.waitForLoadState("networkidle");
-  verifier((await page.getByLabel("Objet").inputValue()).replace(/\s/g, " ") === "4 produits en stock cette semaine, livraison franco en 7 à 10 jours", `${largeur} : objet proposé`);
+  verifier((await page.getByLabel("Objet").inputValue()).replace(/\s/g, " ") === "4 produits en stock cette semaine, livraison franco", `${largeur} : objet proposé`);
   const cadre = page.frameLocator('iframe[title="Aperçu du mail"]');
   const mail = net(await cadre.locator("body").innerText());
   verifier([1, 2, 4, 6].every((i) => mail.includes(`Produit parcours ${i}`)) && ![3, 5].some((i) => mail.includes(`Produit parcours ${i}`)), `${largeur} : 4 produits dans le mail`);
   verifier(mail.includes("3,49 € HT la pièce") && mail.includes("Carton de 48 pièces : 167,52 € HT") && mail.includes("Minimum 4 cartons : 670,08 € HT"), `${largeur} : montants du mail`);
+  verifier(mail.includes("Livraison franco sous 7 à 10 jours") && mail.includes("Livraison franco sous 2 jours") && mail.includes("Paiement au choix : à la commande, à la livraison, à 30, 45 ou 60 jours."), `${largeur} : délais et paiement du mail`);
   await page.getByLabel("Introduction").fill("Bonjour <b>à tous</b>,\nvoici ma sélection.");
   await page.getByLabel("Objet").click();
   await page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
@@ -395,6 +415,7 @@ async function parcours(largeur) {
   await boutique.getByRole("button", { name: "Continuer" }).click();
   await boutique.getByLabel("E-mail *").fill("achats@magasin.example");
   await boutique.getByLabel("SIRET *").fill("01234567890123");
+  await payer(boutique, "À 45 jours");
   await inspecter(boutique, `deux boutons ${largeur}`);
   await capture(boutique, `${largeur}-12-commande`, { fullPage: true });
   await boutique.getByRole("button", { name: "Je préfère un bon de commande à signer" }).dblclick();
@@ -408,12 +429,14 @@ async function parcours(largeur) {
   const bonASigner = (await textePdf(readFileSync(await telechargement.path()))).join(" ");
   verifier(/Cachet et signature/.test(bonASigner) && /À renvoyer signé à raphael@bsa-company.com/.test(bonASigner) && !/Validé en ligne/.test(bonASigner), `${largeur} : bon à signer`);
   verifier(/167,52 €/.test(bonASigner) && /670,08 €/.test(bonASigner), `${largeur} : montants du bon`);
+  verifier(/Paiement choisi À 45 jours/.test(bonASigner), `${largeur} : paiement du bon`);
   await boutique.getByText("Vous allez recevoir votre bon de commande par mail.").waitFor();
 
   await boutique.getByRole("button", { name: "Revenir aux offres" }).click();
   await boutique.getByRole("textbox", { name: /^Nombre de cartons/ }).first().fill("4");
   await boutique.getByRole("textbox", { name: /^Nombre de cartons/ }).nth(1).fill("6");
   await boutique.getByRole("button", { name: "Continuer" }).click();
+  await payer(boutique, "À la livraison");
   await boutique.getByRole("button", { name: "Commander", exact: true }).click();
   await boutique.getByText("Merci, votre commande est enregistrée").waitFor();
   await inspecter(boutique, `merci ${largeur}`);
@@ -454,6 +477,8 @@ async function parcours(largeur) {
   await page.locator("main:visible li a").click();
   await page.waitForURL(/CMD-/);
   await page.waitForLoadState("networkidle");
+  const detail = net(await page.locator("main:visible").innerText());
+  verifier(detail.includes("Paiement choisi : à la livraison") && detail.includes("Livraison franco sous 7 à 10 jours"), `${largeur} : paiement et délai du détail`);
   await inspecter(page, `détail commande ${largeur}`);
   await capture(page, `${largeur}-16-commande`, { fullPage: true });
   const second = await c.newPage();
@@ -547,6 +572,7 @@ async function pannes() {
   await boutique.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[0]}`, { waitUntil: "networkidle" });
   await boutique.getByRole("button", { name: /^Ajouter un carton/ }).first().click();
   await boutique.getByRole("button", { name: "Continuer" }).click();
+  await payer(boutique);
   const [requeteCommande] = await Promise.all([boutique.waitForRequest("**/api/offres/commande"), boutique.getByRole("button", { name: "Commander", exact: true }).click()]);
   await boutique.getByText("Merci, votre commande est enregistrée").waitFor();
   await attendre(async () => (await etat()).Commandes[0]?.["Mail BSA"] === "Échec", "mail en échec");
@@ -662,6 +688,7 @@ async function deuxMagasins() {
     await page.getByRole("button", { name: /^Ajouter un carton/ }).nth(i).click();
     await page.getByRole("button", { name: "Continuer" }).click();
     for (const [champ, valeur] of [["Société *", "Test"], ["SIRET *", "01234567890123"], ["Nom du contact *", "Test"], ["Téléphone *", "0199001234"], ["E-mail *", `m${i}@magasin.example`], ["Adresse de livraison *", "1 rue"], ["Code postal *", "01000"], ["Ville *", "Ville"]]) await page.getByLabel(champ).fill(valeur);
+    await payer(page);
     return page;
   }));
   await Promise.all([a, b].map((p) => p.getByRole("button", { name: "Commander", exact: true }).click()));
@@ -682,6 +709,7 @@ async function mailCoupe() {
   await boutique.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[0]}`);
   await boutique.getByRole("button", { name: /^Ajouter un carton/ }).first().click();
   await boutique.getByRole("button", { name: "Continuer" }).click();
+  await payer(boutique);
   await boutique.getByRole("button", { name: "Commander", exact: true }).click();
   await boutique.getByRole("heading", { name: "Merci, votre commande est enregistrée" }).waitFor();
   const page = await connecter(c, "/gestion/commandes");
@@ -747,6 +775,7 @@ async function miseEnPage(largeur) {
   await nue.getByRole("heading", { name: /^Vérifiez/ }).waitFor();
   await centre(nue, `vérifiez ${largeur}`, 'div[class*="max-w-[1080px]"]', 1080);
   await capture(nue, `m-${largeur}-verifiez`, { fullPage: true });
+  await payer(nue);
   await nue.getByRole("button", { name: "Commander", exact: true }).click();
   await nue.getByRole("heading", { name: "Merci, votre commande est enregistrée" }).waitFor();
   await centre(nue, `merci ${largeur}`, 'div[class*="max-w-[640px]"]', 640);
@@ -841,6 +870,7 @@ async function hostiles() {
   await boutique.getByLabel("Code postal *").fill("01000");
   await boutique.getByLabel("Adresse de livraison *").fill("M".repeat(300));
   await boutique.getByLabel("Observations").fill(`${balise}\n${"W".repeat(400)}`);
+  await payer(boutique);
   await boutique.getByRole("button", { name: "Commander", exact: true }).click();
   await boutique.getByText("Merci, votre commande est enregistrée").waitFor();
   const lu = await attendre(async () => {

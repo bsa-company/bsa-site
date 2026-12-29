@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { describe, it } from "node:test";
-import { calculerTotaux } from "../../lib/offres/calcul.ts";
+import { calculerTotaux, MODES_PAIEMENT } from "../../lib/offres/calcul.ts";
 import { creerDemonstration, creerGoogle } from "./faux-google.mjs";
 
 const coordonnees = {
@@ -172,6 +172,45 @@ describe("commande", () => {
     assert.deepEqual(seconde.commande, premiere.commande);
     assert.deepEqual(g.compter(), [1, 1]);
     assert.equal(g.commander({ ...donnees, codeMagasin: g.magasins[1] }).erreur, "invalide");
+  });
+  it("paiement choisi : les cinq modes, écrits sur toutes les lignes, en ligne comme sur un bon à signer", () => {
+    const g = preparer();
+    for (const paiement of MODES_PAIEMENT) for (const type of ["En ligne", "Bon à signer"]) {
+      const { ok, commande } = g.commander(g.commande([4, 8, 3], { paiement, type }));
+      assert.ok(ok);
+      assert.deepEqual([commande.type, ...commande.lignes.map((l) => l.paiement)], [type, paiement, paiement, paiement]);
+      assert.deepEqual(g.classeur.lire("Lignes").slice(-3).map((l) => l.Paiement), [paiement, paiement, paiement]);
+    }
+  });
+  it("paiement inventé : refusé, rien d'écrit ; absent (ancien site) : celui de chaque produit", () => {
+    const g = preparer();
+    for (const paiement of ["À 90 jours", "", null, "à 30 jours", 30, ["À 30 jours"]]) assert.equal(g.commander(g.commande([4], { paiement })).erreur, "invalide", String(paiement));
+    assert.deepEqual(g.compter(), [0, 0]);
+    const cartons = [4, 8, 3, 6, 10, 1];
+    assert.deepEqual(g.commander(g.commande(cartons)).commande.lignes.map((l) => l.paiement), g.offre.produits.map((p) => p.paiement));
+    assert.ok(new Set(g.offre.produits.map((p) => p.paiement)).size > 1);
+  });
+  it("même clé, autre paiement : une seule commande, jamais l'ancien paiement, même après une coupure entre les deux", () => {
+    const g = preparer();
+    const donnees = g.commande([4, 8], { paiement: "À 30 jours" });
+    const { numero } = g.commander(donnees).commande;
+    g.classeur.avantEcriture = (nom) => {
+      if (nom === "Lignes") throw new Error("coupure");
+    };
+    assert.equal(g.commander({ ...donnees, paiement: "À la livraison" }).erreur, "serveur");
+    g.classeur.avantEcriture = null;
+    const { doublon, commande } = g.commander({ ...donnees, paiement: "À la livraison" });
+    assert.deepEqual([doublon, commande.numero, ...commande.lignes.map((l) => l.paiement)], [true, numero, "À la livraison", "À la livraison"]);
+    assert.deepEqual(g.compter(), [1, 2]);
+    assert.equal(g.etat.verrous, 0);
+  });
+  it("anciennes commandes, à plusieurs paiements et sans délai : lues comme avant, 7 à 10 jours", () => {
+    const g = preparer();
+    const { numero } = g.commander(g.commande([4, 8, 3, 6])).commande;
+    g.classeur.getSheetByName("Lignes").cases.forEach((ligne) => ligne.splice(9));
+    const { lignes } = g.appeler("lireCommande", { numero }).commande;
+    assert.ok(new Set(lignes.map((l) => l.paiement)).size > 1);
+    assert.ok(lignes.every((l) => l.livraisonMin === 7 && l.livraisonMax === 10));
   });
   it("numéros continus par année", () => {
     const g = preparer();

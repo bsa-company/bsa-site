@@ -1,4 +1,4 @@
-import type { ModePaiement, TauxTva } from "./calcul";
+import type { Delai, ModePaiement, TauxTva } from "./calcul";
 
 /** Identifiant d'offre, code magasin, identifiant de produit : 20 caractères aléatoires (apps-script/offres/Code.gs). */
 export const CODE_RE = /^[A-Za-z0-9]{20}$/;
@@ -6,7 +6,7 @@ export const CODE_RE = /^[A-Za-z0-9]{20}$/;
 export const PHOTO_RE = /^[A-Za-z0-9_-]{10,100}$/;
 
 /** Produit figé dans une offre. */
-export type ProduitOffre = {
+export type ProduitOffre = Delai & {
   id: string;
   nom: string;
   description: string;
@@ -16,6 +16,7 @@ export type ProduitOffre = {
   piecesParCarton: number;
   minimum: number;
   tva: TauxTva;
+  /** Colonne gardée dans le Google Sheet, ni affichée ni modifiable : le magasin choisit le paiement de sa commande. */
   paiement: ModePaiement;
   prixConseille: number | null;
   photo: string | null;
@@ -51,12 +52,13 @@ export type Magasin = {
   ville: string;
 };
 
-export type LigneCommande = {
+export type LigneCommande = Delai & {
   id: string;
   nom: string;
   piecesParCarton: number;
   prixPiece: number;
   tva: TauxTva;
+  /** Choisi par le magasin, le même sur toutes les lignes ; celui de chaque produit dans les commandes plus anciennes. */
   paiement: ModePaiement;
   cartons: number;
 };

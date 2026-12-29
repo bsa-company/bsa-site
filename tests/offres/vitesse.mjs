@@ -75,6 +75,7 @@ await mesurer("Magasin : ouvrir l'offre (déjà connue)", null, autre, () => aut
 await autre.close();
 await magasin.getByRole("button", { name: /^Ajouter un carton/ }).first().click();
 await magasin.getByRole("button", { name: "Continuer" }).click();
+await magasin.getByRole("radio", { name: "À 30 jours" }).check();
 await mesurer("Magasin : commander", 3500, magasin, () => magasin.getByRole("button", { name: "Commander", exact: true }).click(), h1, "Merci, votre commande est enregistrée");
 const [bon] = await Promise.all([magasin.waitForEvent("download"), (async () => {
   await faux("/__appels", {});

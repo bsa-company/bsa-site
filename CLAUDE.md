@@ -1189,6 +1189,21 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
   jamais pendant un envoi. Ne pas mettre en ligne entre 5 h et 10 h un jour d'envoi : le contrôle du poids du PDF public
   (`verifierPdf`) pourrait comparer l'ancienne et la nouvelle version, et arrêter l'envoi.
 
+## 10 vicies. Paiement au choix, délai par produit (29 décembre 2026) — branche `paiement-au-choix`, PAS fusionnée
+
+- **Paiement** : choisi par le magasin, un seul par commande, jamais coché d'avance ; écrit sur TOUTES les lignes de la commande. La
+  colonne « Paiement » des produits reste dans le Sheet, ni affichée ni modifiable (« À 30 jours » pour un nouveau produit).
+- **Délai** : `livraisonMin` / `livraisonMax` (1 à 120 jours, case vide = 7 et 10), colonnes à la fin de Produits, Produits des offres
+  et Lignes ; figé dans l'offre puis dans la commande. Textes : `delai()`, `delaiCommun()`, `phraseLivraison()` (`format.ts`) seulement.
+- **Script AVANT le site** : `Code.gs` accepte une commande sans « paiement » et un produit sans délai (ancien site).
+  `COLONNES_RECENTES` : colonnes dont l'en-tête peut manquer entre « Nouvelle version » et `initialiser()`.
+- **Paiement changé après une réponse perdue** : même clé, même commande ; `corrigerPaiement_` écrit le dernier choix si BSA ne l'a pas
+  encore traitée, puis les mails repartent. `envoyerMailsCommande` jette un mail composé avec l'ancien paiement.
+- **Anciennes commandes** à plusieurs paiements : toujours affichées, avec le montant TTC de chaque mode au lieu de « Paiement choisi ».
+- **Tests** : `saisies.test.mjs`, `parcours.mjs` (`PARTIE=paiement`). `envois-parcours.mjs`, partie essai : lancer le serveur avec
+  `OFFRES_ENVOI_DEPUIS=2027-01-04`. Captures : `docs/captures/paiement-au-choix/`.
+- **Reste** : mise en ligne et essais réels, `docs/offres-installation.md`, partie J.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels

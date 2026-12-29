@@ -93,11 +93,12 @@ export function Message({ children, action }: { children: ReactNode; action?: Re
 export const PageReservee = () => <Message>Cette page est réservée aux magasins qui ont reçu notre offre.</Message>;
 export const OffreTerminee = () => <Message>Cette offre est terminée.</Message>;
 
-export function TitreOffres({ children }: { children?: ReactNode }) {
+/** `livraison` : absent pendant le chargement, où les délais ne sont pas encore connus. */
+export function TitreOffres({ children, livraison }: { children?: ReactNode; livraison?: string }) {
   return (
     <>
       {children ?? <h1 className={titre}>Les offres de la semaine</h1>}
-      <p className="mt-2 text-gris-600">Livraison franco sous 7 à 10&nbsp;jours.</p>
+      <p className="mt-2 text-gris-600">{livraison ?? "Livraison franco."} Paiement au choix.</p>
     </>
   );
 }
