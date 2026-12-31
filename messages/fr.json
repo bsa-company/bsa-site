@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Sourcing grande distribution, goodies et équipement des entreprises",
-      "description": "Depuis plus de 20 ans, BSA trouve des produits compétitifs et développe les MDD des enseignes, en épicerie et en DPH. Et équipe les entreprises : goodies et objets publicitaires à votre logo, fournitures, Apple et Samsung."
+      "description": "Depuis plus de 20 ans, BSA trouve des produits et crée les MDD des enseignes : épicerie, DPH, jouets. Et équipe les entreprises : goodies, fournitures, tech."
     },
     "sourcing": {
       "title": "Sourcing et MDD pour la grande distribution",
-      "description": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot. Des centaines d'usines partenaires, en France et à l'international. Devis sans créer de compte."
+      "description": "Produits compétitifs et MDD en épicerie, en DPH et en jouets, opportunités One Shot. Des centaines d'usines partenaires, en France et à l'international."
     },
     "entreprises": {
       "title": "Goodies, fournitures et tech pour les entreprises",
@@ -75,7 +75,7 @@
     "menu": "Menu",
     "openMega": "Afficher le menu {name}",
     "megaSourcing": {
-      "sup": "8 rayons, MDD et One Shot",
+      "sup": "{count} rayons, MDD et One Shot",
       "all": "Tout le sourcing",
       "featuredEyebrow": "Marques de distributeur",
       "featuredTitle": "Développez vos MDD.",
@@ -138,6 +138,7 @@
     "hygiene": "Hygiène",
     "beaute": "Beauté",
     "entretien": "Entretien",
+    "jouets": "Jouets",
     "mdd": "MDD",
     "oneshot": "One Shot"
   },
@@ -167,7 +168,7 @@
       "eyebrow": "Pour les enseignes",
       "title": "Vos produits et vos MDD, trouvés pour vous.",
       "short": "Vos produits et vos MDD.",
-      "lead": "Produits compétitifs, marques de distributeur en épicerie et en DPH, opportunités One Shot.",
+      "lead": "Produits compétitifs, marques de distributeur en épicerie, en DPH et en jouets, opportunités One Shot.",
       "cta": "Découvrir le sourcing",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
@@ -189,7 +190,7 @@
   "rayonsSection": {
     "eyebrow": "Sourcing",
     "title": "Vos produits, rayon par rayon.",
-    "lead": "Épicerie, DPH, MDD et One Shot : dites-nous ce que vous cherchez, nous le trouvons dans notre réseau d'usines partenaires.",
+    "lead": "Épicerie, DPH, jouets, MDD et One Shot : dites-nous ce que vous cherchez, nous le trouvons dans notre réseau d'usines partenaires.",
     "all": "Tout le sourcing"
   },
   "entreprisesSection": {
@@ -313,6 +314,8 @@
       "hygiene": "Sélection de produits du rayon Hygiène",
       "beaute": "Sélection de produits du rayon Beauté",
       "entretien": "Sélection de produits du rayon Entretien",
+      "jouets": "Peluche, slimes, petites voitures et jouets d'été",
+      "jouetsMarques": "Jouets de grandes marques : LEGO, Playmobil, Barbie, Nerf, Pokémon, VTech",
       "mdd": "Gamme de produits à marque de distributeur, aux emballages blancs, et maquettes d'étiquettes",
       "oneshot": "Palette filmée de produits de grandes marques, prête à partir"
     },
@@ -442,7 +445,7 @@
     "hero": {
       "eyebrow": "Sourcing · Pour les enseignes",
       "title": "Des produits compétitifs pour tous vos rayons.",
-      "lead": "Épicerie, DPH, MDD et One Shot : nous trouvons vos produits dans notre réseau d'usines partenaires.",
+      "lead": "Épicerie, DPH, jouets, MDD et One Shot : nous trouvons vos produits dans notre réseau d'usines partenaires.",
       "cta": "Voir les rayons",
       "checks": [
         "Devis sous 48 h, sans créer de compte",
@@ -467,13 +470,13 @@
     "rayons": {
       "eyebrow": "Nos rayons",
       "title": "Vos produits, rayon par rayon.",
-      "lead": "Épicerie, boissons, DPH : choisissez un rayon, ou décrivez-nous directement ce que vous cherchez.",
+      "lead": "Épicerie, boissons, DPH, jouets : choisissez un rayon, ou décrivez-nous directement ce que vous cherchez.",
       "more": "Et aussi"
     },
     "mdd": {
       "eyebrow": "Marques de distributeur",
       "title": "Votre MDD, de l'idée au linéaire.",
-      "text": "Nous développons vos produits à marque de distributeur, en épicerie comme en DPH. Vous définissez le produit ; nous trouvons l'usine qui sait le fabriquer et nous suivons le projet jusqu'à la production.",
+      "text": "Nous développons vos produits à marque de distributeur, en épicerie, en DPH et en jouets. Vous définissez le produit ; nous trouvons l'usine qui sait le fabriquer et nous suivons le projet jusqu'à la production.",
       "cta": "Développer ma MDD",
       "stepsLabel": "Les étapes d'un projet MDD",
       "steps": [
@@ -749,9 +752,28 @@
       "metaTitle": "Sourcing entretien et MDD",
       "metaDescription": "Lessives, liquides vaisselle, nettoyants ménagers : BSA trouve des produits d'entretien compétitifs et développe vos MDD, avec des centaines d'usines partenaires."
     },
+    "jouets": {
+      "title": "Jouets",
+      "lead": "Les jouets du moment et les grandes marques, à prix compétitifs.",
+      "products": [
+        "Slimes",
+        "Squishies et anti-stress",
+        "Pop-it et fidgets",
+        "Pochettes surprises",
+        "Peluches",
+        "Petites voitures",
+        "Jeux d'été"
+      ],
+      "texts": {
+        "products": "Les jouets du moment",
+        "brands": "Les grandes marques de jouets"
+      },
+      "metaTitle": "Jouets pour la grande distribution",
+      "metaDescription": "Slimes, peluches, petites voitures et jeux d'été, grandes marques et MDD : BSA trouve vos jouets à prix compétitifs. Devis sous 48 h."
+    },
     "mdd": {
       "title": "MDD, marques de distributeur",
-      "lead": "Nous développons vos produits à marque de distributeur, en épicerie comme en DPH, avec les usines de notre réseau.",
+      "lead": "Nous développons vos produits à marque de distributeur, en épicerie, en DPH et en jouets, avec les usines de notre réseau.",
       "products": [
         "Épicerie salée",
         "Épicerie sucrée",
@@ -760,7 +782,8 @@
         "Café et thé",
         "Hygiène",
         "Beauté",
-        "Entretien"
+        "Entretien",
+        "Jouets"
       ],
       "texts": {
         "products": "Les rayons où nous développons vos MDD",

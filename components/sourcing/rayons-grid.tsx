@@ -6,12 +6,33 @@ import type { Locale } from "@/i18n/routing";
 import { SectionHead } from "@/components/ui/section-head";
 import { Media } from "@/components/visuals/media";
 import { getMedia } from "@/lib/media";
-import { RAYONS, RAYONS_CARTES, RAYONS_PASTILLES, rayonHref } from "@/lib/rayons";
+import { RAYONS, RAYONS_CARTES, RAYONS_PASTILLES, rayonHref, type RayonKey } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
+/** Cartes de la première ligne, dès 1024 px. */
+const FIRST_ROW = 5;
+
 /**
- * Grille des rayons (parties B2 et D3) : 8 cartes (4 colonnes desktop, 2 en tablette et en mobile),
- * ratio 1:1 (4:5 en mobile) ; toute la carte mène à la page du rayon. Dessous : pastilles MDD et One Shot.
+ * Cadrage dès 1024 px : première ligne plus haute que large (rogne les côtés), seconde plus large que haute dès
+ * 1280 px (rogne le bas, jamais le haut des produits).
+ */
+const OBJECT_POSITION: Partial<Record<RayonKey, string>> = {
+  salee: "lg:object-[85%_0]",
+  sucree: "lg:object-[70%_0]",
+  boissons: "lg:object-[85%_0]",
+  aperitif: "lg:object-[80%_0]",
+  cafe: "lg:object-[80%_0]",
+  hygiene: "lg:object-[90%_0]",
+  beaute: "lg:object-[75%_0]",
+  entretien: "lg:object-[60%_0]",
+  jouets: "lg:object-top",
+};
+
+/**
+ * Grille des rayons (parties B2 et D3, revue en session 15) : 9 cartes sans trou ; toute la carte mène à la page du
+ * rayon. Dessous : pastilles MDD et One Shot.
+ * - Dès 1024 px : 5 cartes puis 4, toutes de 288 px de haut (grille de 20 colonnes) ; de 768 à 1023 px : 3 × 3 cartes
+ *   carrées ; sous 768 px : 2 colonnes en 4:5, la dernière carte (seule sur sa ligne) en pleine largeur, 5:4.
  * - Avec photo : titre H3 BLANC en bas à gauche, sur un voile noir 0 % (à 45 % de la hauteur) → 60 % (bas) ;
  *   pas de bordure ; au survol, montée de 4 px et zoom de la photo à 1,04 (600 ms).
  * - Sans photo : emplacement clair avec l'icône du rayon, bordure gris 200, titre noir.
@@ -43,15 +64,20 @@ export async function RayonsGrid({
       <div className="container-bsa">
         <SectionHead id="rayons-titre" eyebrow={eyebrow} title={title} lead={lead} action={action} />
 
-        <ul data-reveal className="mt-(--head-gap) grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+        <ul data-reveal className="mt-(--head-gap) grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-20">
           {cartes.map((rayon, index) => {
             const source = sources[index];
+            const isWideMobile = index === cartes.length - 1 && cartes.length % 2 === 1;
             return (
-              <li key={rayon.key}>
+              <li
+                key={rayon.key}
+                className={cn(index < FIRST_ROW ? "lg:col-span-4" : "lg:col-span-5", isWideMobile && "max-md:col-span-2")}
+              >
                 <Link
                   href={rayonHref(rayon, locale)}
                   className={cn(
-                    "relative flex aspect-[4/5] items-end overflow-hidden rounded-card md:aspect-square",
+                    "relative flex items-end overflow-hidden rounded-card md:aspect-square lg:aspect-auto lg:h-72",
+                    isWideMobile ? "aspect-[5/4]" : "aspect-[4/5]",
                     source ? "card-photo" : "card-lift border border-gris-200",
                   )}
                 >
@@ -60,9 +86,10 @@ export async function RayonsGrid({
                     source={source}
                     icon={rayon.icon}
                     alt={ti(rayon.key)}
-                    sizes="(min-width: 80rem) 308px, (min-width: 64rem) 23vw, (min-width: 48rem) 46vw, 44vw"
+                    sizes={`(min-width: 64rem) 308px, (min-width: 48rem) 31vw, ${isWideMobile ? "calc(100vw - 40px)" : "44vw"}`}
                     veil="carte"
                     zoom
+                    imageClassName={cn(isWideMobile && "max-md:object-top", OBJECT_POSITION[rayon.key])}
                     iconClassName="size-12 md:size-16"
                   />
                   <div

@@ -68,7 +68,8 @@ Zones utiles et traitements :
 
 ## B. Rayons — une image carrée par rayon
 
-Utilisée à deux endroits : la carte de la grille des rayons (1:1, 4:5 en mobile, accueil et `/sourcing`) et le
+Utilisée à deux endroits : la carte de la grille des rayons (288 px de haut dès 1024 px, avec un cadrage par carte dans
+`rayons-grid.tsx` ; 1:1 en tablette ; 4:5 en mobile, Jouets en 5:4 ; accueil et `/sourcing`) et le
 premier écran de la page du rayon (photo carrée à droite en desktop, au-dessus du texte en mobile, arrondi 16 px).
 Sur les cartes : titre blanc en bas à gauche, sur un voile noir 0 % (à 45 % de la hauteur) → 60 % (bas) ; aucun
 élément important dans les 20 % du bas.
@@ -83,6 +84,8 @@ Sur les cartes : titre blanc en bas à gauche, sur un voile noir 0 % (à 45 % de
 | `rayon-hygiene` | `public/images/rayons/hygiene.webp` | `rayon-hygiene.png` | 1:1 · 1254 × 1254 | **intégrée** |
 | `rayon-beaute` | `public/images/rayons/beaute.webp` | `rayon-beaute.png` | 1:1 · 1254 × 1254 | **intégrée** |
 | `rayon-entretien` | `public/images/rayons/entretien.webp` | `rayon-entretien.png` | 1:1 · 1254 × 1254 | **intégrée** |
+| `rayon-jouets` | `public/images/rayons/jouets.webp` | `rayon-jouets.png` | 1:1 · 1254 × 1254 | **intégrée** (session 15, 151 Ko) |
+| `rayon-jouets-marques` | `public/images/rayons/jouets-marques.webp` | `rayon-jouets-marques.png` | 1:1 · 1254 × 1254 | **intégrée** (session 15, 265 Ko) : page Jouets seulement, partie « Les grandes marques de jouets » |
 | `rayon-mdd` | `public/images/rayons/mdd.webp` | `rayon-mdd.png` | 1:1 · 1254 × 1254 | **intégrée** |
 | `rayon-oneshot` | `public/images/rayons/one-shot.webp` | `rayon-one-shot.png` | 1:1 · 1254 × 1254 | **intégrée** |
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.1, 23 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.2, 31 décembre 2026.">
 <style>
 
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal;
@@ -60,7 +60,7 @@
     padding-bottom: 6mm;
   }
   @bottom-left {
-    content: "Version 2.1 · 23 décembre 2026";
+    content: "Version 2.2 · 31 décembre 2026";
     font: 400 7.5pt/1 var(--texte);
     color: var(--gris-400);
     vertical-align: top;
@@ -655,8 +655,8 @@ hr {
     comptes, formulaires, procédures et dépannage.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>2.1</dd></div>
-    <div><dt>Date</dt><dd>23 décembre 2026</dd></div>
+    <div><dt>Version</dt><dd>2.2</dd></div>
+    <div><dt>Date</dt><dd>31 décembre 2026</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
     <div><dt>Dépôt</dt><dd>https://github.com/bsa-company/bsa-site</dd></div>
@@ -759,8 +759,8 @@ hr {
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 23 décembre 2026 (version 2.1 : fenêtre « Vous êtes… », accueil
-    mobile en deux blocs, deux cartes du réseau ; version 2.0, 20 décembre 2026 : logo violet, partie goodies et
+    <p>Ce PDF est une photographie du projet au 31 décembre 2026 (version 2.2 : rayon Jouets, grille de 9 rayons ; version 2.1,
+    23 décembre 2026 : fenêtre « Vous êtes… », accueil mobile en deux blocs, deux cartes du réseau ; version 2.0, 20 décembre 2026 : logo violet, partie goodies et
     formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
     et 1.1 : 18 décembre 2026 ; version 1.0 : 9 décembre 2026). La référence vivante est le fichier
     <code>CLAUDE.md</code> à la racine du dépôt : il est mis à jour à chaque évolution et détaille toutes les règles
@@ -808,9 +808,9 @@ hr {
       <tr>
         <td><strong>Sourcing</strong><br><span class="petit">activité historique</span></td>
         <td>Sourcing BtoB pour la grande distribution : BSA trouve des produits compétitifs et développe des produits
-        à marque de distributeur (MDD) en épicerie et en DPH (droguerie, parfumerie, hygiène), grâce à un réseau
-        d'usines partenaires. Opportunités « One Shot ». 8 rayons, MDD et One Shot : Épicerie salée, Épicerie sucrée, Boissons,
-        Apéritif, Café et thé, Hygiène, Beauté, Entretien, MDD, One Shot.</td>
+        à marque de distributeur (MDD) en épicerie, en DPH (droguerie, parfumerie, hygiène) et en jouets, grâce à un réseau
+        d'usines partenaires. Opportunités « One Shot ». 9 rayons, MDD et One Shot : Épicerie salée, Épicerie sucrée, Boissons,
+        Apéritif, Café et thé, Hygiène, Beauté, Entretien, Jouets, MDD, One Shot.</td>
         <td>Acheteurs des enseignes de la grande distribution (GMS).</td>
       </tr>
       <tr>
@@ -857,9 +857,9 @@ hr {
   fichiers : <code>messages/fr.json</code> et <code>messages/en.json</code>.</p>
 
   <h3 id="plan-des-url">1.4 Plan complet des URL</h3>
-  <p>31 pages indexées, chacune en français et en anglais, soit les <strong>62 URL du sitemap</strong> en phase 1
+  <p>32 pages indexées, chacune en français et en anglais, soit les <strong>64 URL du sitemap</strong> en phase 1
   (https://www.bsa-company.com/sitemap.xml). Toutes les adresses commencent par https://www.bsa-company.com. Les
-  pages 20 à 31 ont été ajoutées en session 12 (partie goodies) ; la page 15 a changé d'adresse.</p>
+  pages 21 à 32 ont été ajoutées en session 12 (partie goodies), la page 11 (Jouets) en session 15 ; la page 16 a changé d'adresse.</p>
   <table class="urls compact">
     <thead><tr><th>#</th><th>Page</th><th>Français</th><th>Anglais</th></tr></thead>
     <tbody>
@@ -873,27 +873,28 @@ hr {
       <tr><td>8</td><td>Rayon Hygiène</td><td><code>/sourcing/hygiene</code></td><td><code>/en/sourcing/hygiene</code></td></tr>
       <tr><td>9</td><td>Rayon Beauté</td><td><code>/sourcing/beaute</code></td><td><code>/en/sourcing/beauty</code></td></tr>
       <tr><td>10</td><td>Rayon Entretien</td><td><code>/sourcing/entretien</code></td><td><code>/en/sourcing/household-cleaning</code></td></tr>
-      <tr><td>11</td><td>Rayon MDD</td><td><code>/sourcing/mdd</code></td><td><code>/en/sourcing/private-labels</code></td></tr>
-      <tr><td>12</td><td>Rayon One Shot</td><td><code>/sourcing/one-shot</code></td><td><code>/en/sourcing/one-shot</code></td></tr>
-      <tr><td>13</td><td>Entreprises (présentation, devis)</td><td><code>/entreprises</code></td><td><code>/en/business</code></td></tr>
-      <tr><td>14</td><td>Configurateur « Votre logo partout »</td><td><code>/entreprises/votre-logo</code></td><td><code>/en/business/your-logo</code></td></tr>
-      <tr><td>15</td><td>Pôle Goodies et objets publicitaires (ancienne page Personnalisation)</td><td><code>/entreprises/goodies</code></td><td><code>/en/business/promotional-products</code></td></tr>
-      <tr><td>16</td><td>Pôle Fournitures</td><td><code>/entreprises/fournitures</code></td><td><code>/en/business/office-supplies</code></td></tr>
-      <tr><td>17</td><td>Pôle Tech (Apple et Samsung)</td><td><code>/entreprises/tech</code></td><td><code>/en/business/tech</code></td></tr>
-      <tr><td>18</td><td>Mentions légales</td><td><code>/mentions-legales</code></td><td><code>/en/legal-notice</code></td></tr>
-      <tr><td>19</td><td>Confidentialité</td><td><code>/confidentialite</code></td><td><code>/en/privacy</code></td></tr>
-      <tr><td>20</td><td>Catalogue</td><td><code>/entreprises/catalogue</code></td><td><code>/en/business/catalogue</code></td></tr>
-      <tr><td>21</td><td>Sur mesure</td><td><code>/entreprises/sur-mesure</code></td><td><code>/en/business/custom-made</code></td></tr>
-      <tr><td>22</td><td>Kits d'accueil</td><td><code>/entreprises/kits-d-accueil</code></td><td><code>/en/business/welcome-kits</code></td></tr>
-      <tr><td>23</td><td>Séminaires et événements</td><td><code>/entreprises/seminaires-et-evenements</code></td><td><code>/en/business/seminars-and-events</code></td></tr>
-      <tr><td>24</td><td>Salons professionnels</td><td><code>/entreprises/salons-professionnels</code></td><td><code>/en/business/trade-shows</code></td></tr>
-      <tr><td>25</td><td>Cadeaux de fin d'année</td><td><code>/entreprises/cadeaux-de-fin-d-annee</code></td><td><code>/en/business/end-of-year-gifts</code></td></tr>
-      <tr><td>26</td><td>Cadeaux d'affaires</td><td><code>/entreprises/cadeaux-d-affaires</code></td><td><code>/en/business/corporate-gifts</code></td></tr>
-      <tr><td>27</td><td>Catalogue à vos couleurs</td><td><code>/entreprises/catalogue-a-vos-couleurs</code></td><td><code>/en/business/catalogue-in-your-colours</code></td></tr>
-      <tr><td>28</td><td>Guides pour les acheteurs</td><td><code>/guides</code></td><td><code>/en/guides</code></td></tr>
-      <tr><td>29</td><td>Guide : plafond URSSAF des cadeaux aux salariés</td><td><code>/guides/plafond-urssaf-cadeaux-salaries</code></td><td><code>/en/guides/urssaf-limit-employee-gifts</code></td></tr>
-      <tr><td>30</td><td>Guide : TVA sur les cadeaux d'affaires</td><td><code>/guides/tva-cadeaux-d-affaires</code></td><td><code>/en/guides/vat-on-corporate-gifts</code></td></tr>
-      <tr><td>31</td><td>Guide : le bon à tirer (BAT)</td><td><code>/guides/bon-a-tirer-bat</code></td><td><code>/en/guides/print-proof-bat</code></td></tr>
+      <tr><td>11</td><td>Rayon Jouets</td><td><code>/sourcing/jouets</code></td><td><code>/en/sourcing/toys</code></td></tr>
+      <tr><td>12</td><td>Rayon MDD</td><td><code>/sourcing/mdd</code></td><td><code>/en/sourcing/private-labels</code></td></tr>
+      <tr><td>13</td><td>Rayon One Shot</td><td><code>/sourcing/one-shot</code></td><td><code>/en/sourcing/one-shot</code></td></tr>
+      <tr><td>14</td><td>Entreprises (présentation, devis)</td><td><code>/entreprises</code></td><td><code>/en/business</code></td></tr>
+      <tr><td>15</td><td>Configurateur « Votre logo partout »</td><td><code>/entreprises/votre-logo</code></td><td><code>/en/business/your-logo</code></td></tr>
+      <tr><td>16</td><td>Pôle Goodies et objets publicitaires (ancienne page Personnalisation)</td><td><code>/entreprises/goodies</code></td><td><code>/en/business/promotional-products</code></td></tr>
+      <tr><td>17</td><td>Pôle Fournitures</td><td><code>/entreprises/fournitures</code></td><td><code>/en/business/office-supplies</code></td></tr>
+      <tr><td>18</td><td>Pôle Tech (Apple et Samsung)</td><td><code>/entreprises/tech</code></td><td><code>/en/business/tech</code></td></tr>
+      <tr><td>19</td><td>Mentions légales</td><td><code>/mentions-legales</code></td><td><code>/en/legal-notice</code></td></tr>
+      <tr><td>20</td><td>Confidentialité</td><td><code>/confidentialite</code></td><td><code>/en/privacy</code></td></tr>
+      <tr><td>21</td><td>Catalogue</td><td><code>/entreprises/catalogue</code></td><td><code>/en/business/catalogue</code></td></tr>
+      <tr><td>22</td><td>Sur mesure</td><td><code>/entreprises/sur-mesure</code></td><td><code>/en/business/custom-made</code></td></tr>
+      <tr><td>23</td><td>Kits d'accueil</td><td><code>/entreprises/kits-d-accueil</code></td><td><code>/en/business/welcome-kits</code></td></tr>
+      <tr><td>24</td><td>Séminaires et événements</td><td><code>/entreprises/seminaires-et-evenements</code></td><td><code>/en/business/seminars-and-events</code></td></tr>
+      <tr><td>25</td><td>Salons professionnels</td><td><code>/entreprises/salons-professionnels</code></td><td><code>/en/business/trade-shows</code></td></tr>
+      <tr><td>26</td><td>Cadeaux de fin d'année</td><td><code>/entreprises/cadeaux-de-fin-d-annee</code></td><td><code>/en/business/end-of-year-gifts</code></td></tr>
+      <tr><td>27</td><td>Cadeaux d'affaires</td><td><code>/entreprises/cadeaux-d-affaires</code></td><td><code>/en/business/corporate-gifts</code></td></tr>
+      <tr><td>28</td><td>Catalogue à vos couleurs</td><td><code>/entreprises/catalogue-a-vos-couleurs</code></td><td><code>/en/business/catalogue-in-your-colours</code></td></tr>
+      <tr><td>29</td><td>Guides pour les acheteurs</td><td><code>/guides</code></td><td><code>/en/guides</code></td></tr>
+      <tr><td>30</td><td>Guide : plafond URSSAF des cadeaux aux salariés</td><td><code>/guides/plafond-urssaf-cadeaux-salaries</code></td><td><code>/en/guides/urssaf-limit-employee-gifts</code></td></tr>
+      <tr><td>31</td><td>Guide : TVA sur les cadeaux d'affaires</td><td><code>/guides/tva-cadeaux-d-affaires</code></td><td><code>/en/guides/vat-on-corporate-gifts</code></td></tr>
+      <tr><td>32</td><td>Guide : le bon à tirer (BAT)</td><td><code>/guides/bon-a-tirer-bat</code></td><td><code>/en/guides/print-proof-bat</code></td></tr>
     </tbody>
   </table>
   <h4>Pages hors du sitemap</h4>
@@ -968,7 +969,7 @@ hr {
       <text x="14" y="128" class="titre-boite" font-size="12" fill="#FFFFFF">Vercel · équipe BSA · projet bsa-site · Next.js 16.5 · fonctions à Paris (cdg1)</text>
       <rect x="14.5" y="142.5" width="196" height="118" rx="7" fill="#161616" stroke="#525252"/>
       <text x="26" y="162" class="titre-boite" font-size="10.5" fill="#FFFFFF">Pages statiques</text>
-      <text x="26" y="180" font-size="9" fill="#D4D4D4">62 URL FR / EN construites</text>
+      <text x="26" y="180" font-size="9" fill="#D4D4D4">64 URL FR / EN construites</text>
       <text x="26" y="193" font-size="9" fill="#D4D4D4">au build, servies par le CDN</text>
       <text x="26" y="211" font-size="9" fill="#D4D4D4">photos, logos, carte, polices</text>
       <text x="26" y="229" font-size="9" fill="#D4D4D4">Web Analytics (sans cookie)</text>
@@ -1238,7 +1239,7 @@ hr {
 │   ├── [locale]/             Toutes les pages ; [locale] porte la langue (fr, en)
 │   │   ├── layout.tsx        Mise en page commune : polices, en-tête, pied de page
 │   │   ├── page.tsx          Accueil du groupe
-│   │   ├── sourcing/         /sourcing et les 10 pages rayons ([rayon]/)
+│   │   ├── sourcing/         /sourcing et les 11 pages rayons ([rayon]/)
 │   │   ├── entreprises/      /entreprises, pôles ([pole]/ : goodies, fournitures,
 │   │   │                     tech), configurateur, catalogue (+ [famille]/[objet]),
 │   │   │                     ma-selection, sur-mesure, 5 pages d'occasion,
@@ -1283,7 +1284,7 @@ hr {
 
   <h3 id="rendu-deploiement">3.3 Rendu et déploiement</h3>
   <ul>
-    <li><strong>Build</strong> (<code>npm run build</code>) : Next.js construit les pages à l'avance (62 URL au sitemap
+    <li><strong>Build</strong> (<code>npm run build</code>) : Next.js construit les pages à l'avance (64 URL au sitemap
     en phase 1 ; en phase 2, les familles et les fiches du catalogue en plus, lues sur la plateforme au build). Les photos
     présentes dans <code>public/images/</code> sont détectées à ce moment-là (<code>lib/media.ts</code>), avec leur
     miniature floue. Les variables d'environnement <code>NEXT_PUBLIC_*</code> et la présence des variables
@@ -1473,6 +1474,8 @@ hr {
     correction <code>weight</code> faite à l'œil.</li>
     <li>Défilement en boucle de 40 s, pause au survol ; avec <code>prefers-reduced-motion</code>, grille statique.
     Les pages rayons affichent les marques de leur rayon.</li>
+    <li>Les 12 marques de jouets sont à part, dans <code>lib/toy-brands.ts</code> : elles n'apparaissent que sur la page
+    du rayon Jouets, jamais dans le bandeau.</li>
   </ul>
 
   <h3 id="carte-reseau">3.9 Cartes « Un réseau international »</h3>
@@ -1504,7 +1507,7 @@ hr {
     utilisent toujours cette adresse, quel que soit l'hôte qui sert la page.</li>
     <li><strong>Métadonnées</strong> : <code>pageMetadata()</code> dans <code>lib/seo.ts</code> (titre, description,
     canonique, hreflang FR / EN / x-default, Open Graph, image de partage <code>public/og-image.png</code>).</li>
-    <li><strong>Sitemap</strong> : <code>app/sitemap.ts</code>, 62 URL en phase 1 avec leurs alternatives de langue
+    <li><strong>Sitemap</strong> : <code>app/sitemap.ts</code>, 64 URL en phase 1 avec leurs alternatives de langue
     (dates de mise à jour pour la partie goodies) ; en phase 2, les familles et les fiches en plus, régénérées avec le
     catalogue. Jamais Ma sélection ni l'espace client.</li>
     <li><strong>robots.txt</strong> : <code>app/robots.ts</code>. Build de production : tout est ouvert et le sitemap

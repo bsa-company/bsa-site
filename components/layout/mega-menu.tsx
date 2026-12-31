@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
 import { ENTREPRISES_MENU } from "@/lib/goodies/menu";
-import { RAYONS, rayonByKey, rayonHref } from "@/lib/rayons";
+import { RAYONS, RAYONS_CARTES, rayonByKey, rayonHref } from "@/lib/rayons";
 import { cn } from "@/lib/utils";
 
 const linkClass =
@@ -44,7 +44,7 @@ export function MegaPanel({
     >
       <div className="container-bsa grid grid-cols-12 gap-8 py-10">
         <div className="col-span-8">
-          <p className="eyebrow">{t(`${mega}.sup`)}</p>
+          <p className="eyebrow">{t(`${mega}.sup`, { count: RAYONS_CARTES.length })}</p>
           <ul className="mt-5 grid grid-cols-2 gap-x-8 border-t border-gris-200">
             <li>
               <Link href={isSourcing ? "/sourcing" : "/entreprises"} onClick={onNavigate} className={linkClass}>

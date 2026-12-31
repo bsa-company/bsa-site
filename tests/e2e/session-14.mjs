@@ -7,7 +7,7 @@
 // - bulle WhatsApp en mobile : masquée au premier écran et avec la barre, ne recouvre jamais un bouton ni un lien ;
 // - barre du bas de l'accueil, bas du pied de page dégagé ; textes des points 5 à 8 ; un seul « BSA Company » par titre.
 //
-// Usage : PLAYWRIGHT=~/outils-doc/node_modules node tests/e2e/session-14.mjs [URL de base] [dossier de captures]
+// Usage : PLAYWRIGHT=~/outils-doc/node_modules [PARTIE=souris-fr|souris-en|toucher-fr|toucher-en|mobile|bulle-0…3|textes] node tests/e2e/session-14.mjs [URL de base] [dossier de captures]
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -20,6 +20,8 @@ const BASE = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
 const SHOTS = process.argv[3];
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const failures = [];
+/** PARTIE (facultatif) : une seule partie du contrôle, pour les lancer en parallèle ; sans elle, tout est contrôlé. */
+const part = (name) => !process.env.PARTIE || process.env.PARTIE === name;
 let checks = 0;
 const check = (ok, message) => {
   checks += 1;
@@ -74,6 +76,7 @@ async function atForm(page, target, label) {
 /* ---------- Souris et clavier ---------- */
 const browser = await chromium.launch();
 for (const [lang, t] of Object.entries(T)) {
+  if (!part(`souris-${lang}`)) continue;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   for (const url of [t.home, t.legal, t.privacy]) {
     const triggers = url === t.home ? [["en-tête", headerQuote], ["contact", contactQuote]] : [["en-tête", headerQuote]];
@@ -168,6 +171,7 @@ for (const [lang, t] of Object.entries(T)) {
 /* ---------- Toucher (WebKit, iPhone 15) ---------- */
 const safari = await webkit.launch();
 for (const [lang, t] of Object.entries(T)) {
+  if (!part(`toucher-${lang}`)) continue;
   const context = await safari.newContext({ ...devices["iPhone 15"] });
   for (const [url, name, get] of [
     [t.home, "en-tête", headerQuote],
@@ -225,7 +229,7 @@ await safari.close();
 /* ---------- Accueil mobile, barre du bas, bulle WhatsApp ---------- */
 const luminance = (r, g, b) => [r, g, b].map((c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
 let worst = Infinity;
-for (const t of Object.values(T)) {
+for (const t of part("mobile") ? Object.values(T) : []) {
   for (const [width, height] of [[360, 640], [390, 844], [430, 932]]) {
     const label = `${t.home} (${width} × ${height})`;
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
@@ -264,7 +268,8 @@ const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m
 let bubbleSeen = 0;
 {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  for (const url of [...paths, "/page-introuvable"]) {
+  for (const [index, url] of [...paths, "/page-introuvable"].entries()) {
+    if (!part(`bulle-${index % 4}`)) continue;
     const page = await context.newPage();
     await page.goto(BASE + url, { waitUntil: "load" });
     await page.waitForTimeout(500);
@@ -308,8 +313,8 @@ let bubbleSeen = 0;
 /* ---------- Textes (points 5 à 8) ---------- */
 const decode = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<!--.*?-->/g, "").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\u00a0/g, " ");
 const expect = {
-  "/": ["8 rayons, MDD et One Shot", "Nos solutions", "dans 23 pays, de la France à la Chine", ">23 pays en Europe", ">pays dans notre réseau<"],
-  "/en": ["8 aisles, private labels and One Shot", "Our solutions", "in 23 countries, from France to China", ">23 countries across Europe", ">countries in our network<"],
+  "/": ["9 rayons, MDD et One Shot", "Nos solutions", "dans 23 pays, de la France à la Chine", ">23 pays en Europe", ">pays dans notre réseau<"],
+  "/en": ["9 aisles, private labels and One Shot", "Our solutions", "in 23 countries, from France to China", ">23 countries across Europe", ">countries in our network<"],
   "/sourcing/mdd": ["Les rayons où nous développons vos MDD", "Comment nous développons votre MDD", "Du cahier des charges à la production, avec les usines de notre réseau.", "Un projet de MDD ?", "Tous nos rayons"],
   "/en/sourcing/private-labels": ["Aisles where we develop your private labels", "How we develop your private label", "From specifications to production, with the factories in our network.", "A private-label project?", "All our aisles"],
   "/sourcing/one-shot": ["À quoi ressemble un One Shot", "Un lot à trouver pour vos magasins ?", "Tous nos rayons"],
@@ -317,12 +322,12 @@ const expect = {
   "/sourcing/boissons": ["Les produits de ce rayon", "Développer votre MDD dans ce rayon", "Un produit à trouver dans ce rayon ?", "Les autres rayons"],
   "/en/sourcing/drinks": ["Products in this aisle", "Develop your private label in this aisle", "Looking for a product in this aisle?", "Other aisles"],
 };
-for (const [url, texts] of Object.entries(expect)) {
+for (const [url, texts] of part("textes") ? Object.entries(expect) : []) {
   const html = decode(await (await fetch(BASE + url)).text());
   for (const text of texts) check(html.includes(text), `${url} : « ${text} » absent`);
   if (/mdd|private-labels|one-shot/.test(url)) check(!/de ce rayon|dans ce rayon|this aisle|autres rayons|Other aisles/.test(html), `${url} : ancienne phrase de rayon`);
 }
-for (const url of paths) {
+for (const url of part("textes") ? paths : []) {
   const html = decode(await (await fetch(BASE + url)).text());
   check(!/dizaines de pays|dozens of countries|\{countries\}/i.test(html), `${url} : « des dizaines de pays »`);
 }

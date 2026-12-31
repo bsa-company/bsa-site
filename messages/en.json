@@ -3,11 +3,11 @@
     "siteName": "BSA Company",
     "home": {
       "title": "BSA Company | Retail sourcing, promotional products and business equipment",
-      "description": "For more than 20 years, BSA has sourced competitive products and developed private labels for retailers, in grocery and household products. We also equip companies: promotional products with your logo, office supplies, Apple and Samsung."
+      "description": "For over 20 years, BSA has sourced products and private labels for retailers: grocery, household, toys. We also equip companies: branded items, supplies, tech."
     },
     "sourcing": {
       "title": "Sourcing and private labels for retail chains",
-      "description": "Competitive products, private labels in grocery and household & personal care, One Shot deals. Hundreds of partner factories, in France and internationally. Quotes with no account required."
+      "description": "Competitive products and private labels in grocery, household & personal care and toys, One Shot deals. Hundreds of partner factories, in France and abroad."
     },
     "entreprises": {
       "title": "Promotional products, supplies and tech for companies",
@@ -75,7 +75,7 @@
     "menu": "Menu",
     "openMega": "Show the {name} menu",
     "megaSourcing": {
-      "sup": "8 aisles, private labels and One Shot",
+      "sup": "{count} aisles, private labels and One Shot",
       "all": "Sourcing overview",
       "featuredEyebrow": "Private labels",
       "featuredTitle": "Develop your private labels.",
@@ -138,6 +138,7 @@
     "hygiene": "Hygiene",
     "beaute": "Beauty",
     "entretien": "Household cleaning",
+    "jouets": "Toys",
     "mdd": "Private labels",
     "oneshot": "One Shot"
   },
@@ -167,7 +168,7 @@
       "eyebrow": "For retailers",
       "title": "Your products and private labels, sourced for you.",
       "short": "Your products and private labels.",
-      "lead": "Competitive products, private labels in grocery and household & personal care, One Shot deals.",
+      "lead": "Competitive products, private labels in grocery, household & personal care and toys, One Shot deals.",
       "cta": "Explore sourcing",
       "checks": [
         "Quote within 48 hours, no account required",
@@ -189,7 +190,7 @@
   "rayonsSection": {
     "eyebrow": "Sourcing",
     "title": "Your products, aisle by aisle.",
-    "lead": "Grocery, household & personal care, private labels and One Shot: tell us what you need and we will find it in our network of partner factories.",
+    "lead": "Grocery, household & personal care, toys, private labels and One Shot: tell us what you need and we will find it in our network of partner factories.",
     "all": "Sourcing overview"
   },
   "entreprisesSection": {
@@ -313,6 +314,8 @@
       "hygiene": "Selection of products from the Hygiene aisle",
       "beaute": "Selection of products from the Beauty aisle",
       "entretien": "Selection of products from the Household cleaning aisle",
+      "jouets": "Soft toy, slime, toy cars and summer toys",
+      "jouetsMarques": "Toys from leading brands: LEGO, Playmobil, Barbie, Nerf, Pokémon, VTech",
       "mdd": "Range of private-label products in white packaging, with label mock-ups",
       "oneshot": "Shrink-wrapped pallet of big-brand products, ready to ship"
     },
@@ -442,7 +445,7 @@
     "hero": {
       "eyebrow": "Sourcing · For retailers",
       "title": "Competitive products for every aisle.",
-      "lead": "Grocery, household & personal care, private labels and One Shot deals: we find your products in our network of partner factories.",
+      "lead": "Grocery, household & personal care, toys, private labels and One Shot deals: we find your products in our network of partner factories.",
       "cta": "See the aisles",
       "checks": [
         "Quote within 48 hours, no account required",
@@ -467,13 +470,13 @@
     "rayons": {
       "eyebrow": "Our aisles",
       "title": "Your products, aisle by aisle.",
-      "lead": "Grocery, drinks, household & personal care: pick an aisle, or simply tell us what you are looking for.",
+      "lead": "Grocery, drinks, household & personal care, toys: pick an aisle, or simply tell us what you are looking for.",
       "more": "Also"
     },
     "mdd": {
       "eyebrow": "Private labels",
       "title": "Your private label, from idea to shelf.",
-      "text": "We develop your private-label products, in grocery as well as household & personal care. You define the product; we find the factory that knows how to make it and follow the project through to production.",
+      "text": "We develop your private-label products, in grocery, household & personal care and toys. You define the product; we find the factory that knows how to make it and follow the project through to production.",
       "cta": "Develop my private label",
       "stepsLabel": "The steps of a private-label project",
       "steps": [
@@ -749,9 +752,28 @@
       "metaTitle": "Household cleaning sourcing and private labels",
       "metaDescription": "Laundry detergents, washing-up liquids, household cleaners: BSA sources competitive cleaning products and develops your private labels, with hundreds of partner factories."
     },
+    "jouets": {
+      "title": "Toys",
+      "lead": "Trending toys and leading brands, at competitive prices.",
+      "products": [
+        "Slime",
+        "Squishies and stress toys",
+        "Pop-its and fidgets",
+        "Surprise bags",
+        "Soft toys",
+        "Toy cars",
+        "Summer toys"
+      ],
+      "texts": {
+        "products": "Trending toys",
+        "brands": "Leading toy brands"
+      },
+      "metaTitle": "Toys for retail chains",
+      "metaDescription": "Slime, soft toys, toy cars and summer toys, leading brands and private labels: BSA sources your toys at competitive prices. Quote within 48 h."
+    },
     "mdd": {
       "title": "Private labels",
-      "lead": "We develop your private-label products, in grocery as well as household & personal care, with the factories in our network.",
+      "lead": "We develop your private-label products, in grocery, household & personal care and toys, with the factories in our network.",
       "products": [
         "Savoury grocery",
         "Sweet grocery",
@@ -760,7 +782,8 @@
         "Coffee & tea",
         "Hygiene",
         "Beauty",
-        "Household cleaning"
+        "Household cleaning",
+        "Toys"
       ],
       "texts": {
         "products": "Aisles where we develop your private labels",

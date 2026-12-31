@@ -27,6 +27,8 @@ const MAP = {
   "rayon-hygiene.png": ["images/rayons/hygiene.webp", 1600],
   "rayon-beaute.png": ["images/rayons/beaute.webp", 1600],
   "rayon-entretien.png": ["images/rayons/entretien.webp", 1600],
+  "rayon-jouets.png": ["images/rayons/jouets.webp", 1600],
+  "rayon-jouets-marques.png": ["images/rayons/jouets-marques.webp", 1600],
   "rayon-mdd.png": ["images/rayons/mdd.webp", 1600],
   "rayon-one-shot.png": ["images/rayons/one-shot.webp", 1600],
   "pole-personnalisation.png": ["images/entreprises/pole-logo.webp", 1600],

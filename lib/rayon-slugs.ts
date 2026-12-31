@@ -11,6 +11,7 @@ export const RAYON_SLUGS = {
   hygiene: { fr: "hygiene", en: "hygiene" },
   beaute: { fr: "beaute", en: "beauty" },
   entretien: { fr: "entretien", en: "household-cleaning" },
+  jouets: { fr: "jouets", en: "toys" },
   mdd: { fr: "mdd", en: "private-labels" },
   oneshot: { fr: "one-shot", en: "one-shot" },
 } as const;

@@ -14,7 +14,7 @@ BSA Company a **deux activités**, sur un seul site et un seul domaine.
 compétitifs et développe des produits à marque de distributeur (MDD) en épicerie et en DPH (droguerie, parfumerie,
 hygiène), grâce à un réseau d'usines partenaires. Opportunités « One Shot ». Clients : acheteurs des enseignes.
 Rayons validés : Épicerie salée, Épicerie sucrée, Boissons, Apéritif, Café et thé, Hygiène, Beauté, Entretien,
-MDD, One Shot (`lib/rayons.ts`).
+Jouets (session 15), MDD, One Shot (`lib/rayons.ts`).
 
 **Entreprises** (nouvelle activité, pas encore de nom de marque) : équipement des entreprises.
 Trois pôles : goodies et objets publicitaires au logo de l'entreprise (« Personnalisation » jusqu'à la session 11) ;
@@ -90,7 +90,7 @@ Centralisées dans `lib/site.ts`
   |---|---|---|
   | Accueil groupe | `/` | `/en` |
   | Sourcing | `/sourcing` | `/en/sourcing` |
-  | Pages rayons (×10) | `/sourcing/epicerie-salee`… | `/en/sourcing/savoury-grocery`… |
+  | Pages rayons (×11) | `/sourcing/epicerie-salee`… | `/en/sourcing/savoury-grocery`… |
   | Entreprises | `/entreprises` | `/en/business` |
   | Configurateur « Votre logo partout » | `/entreprises/votre-logo` | `/en/business/your-logo` |
   | Pages pôles (×3) : goodies (session 12, 301 depuis `/entreprises/personnalisation`), fournitures, tech | `/entreprises/goodies`, `/fournitures`, `/tech` | `/en/business/promotional-products` (301 depuis `/custom-merchandise`), `/office-supplies`, `/tech` |
@@ -360,6 +360,11 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   le composant (et non plus émis par `preload()`) : un indice `preload()` arrivait aussi avec le préchargement (prefetch)
   d'une page liée et faisait télécharger la photo d'une autre page (vérifié : une seule image par largeur, LCP inchangé). En dessous : photo 4:5 entière avec le titre, le reste
   dessous (la consigne « 75 % sous 1024 px » laissait le logo BSA sous les boutons, voir § 10 bis).
+- **Grille des rayons** (accueil et /sourcing, session 15, `rayons-grid.tsx`) : 9 cartes sans trou. Dès 1024 px, 5 puis
+  4 cartes de 288 px de haut (grille de 20 colonnes, `col-span-4` / `col-span-5`), cadrage par carte (`OBJECT_POSITION`) ;
+  de 768 à 1023 px, 3 × 3 carrées ; sous 768 px, 2 colonnes en 4:5 et la dernière carte en pleine largeur, 5:4, cadrée en
+  haut. « Les autres rayons » : 2 colonnes, 5 dès 1024 px (10 cartes, aucune seule sur sa ligne). Un 10e rayon oblige à
+  revoir ces deux grilles.
 - **Cartes rayons et pôles** : titre BLANC en bas à gauche sur le voile `carte` (+ léger halo `.text-on-photo`), pas de
   bordure. Pôles (`components/entreprises/pole-cards.tsx`) : photo carrée (accueil) ou 4:5 (`/entreprises`), titre sur
   la photo, texte dessous ; chaque carte mène à la page de son pôle. Contraste mesuré en session 3 (pixels sous les
@@ -464,7 +469,7 @@ Formulation obligatoire : « Les marques que nous proposons ». JAMAIS « parten
 | `components/layout/logo.tsx` | Logo BSA Company, noir ou blanc, petite taille (§ 3, Logo) |
 | `components/layout/*` | En-tête fixe (`site-header`), méga-menus (`mega-menu`), menu mobile en accordéon (`mobile-menu`), barre d'annonce, sélecteurs d'univers et de langue, pied de page, bulle WhatsApp |
 | `components/home/*` | Accueil : `hero-split` (B1), `entreprises-poles`, `how-it-works` (accueil et Sourcing), `group-section`, `why-bsa`, `faq-section` (+ JSON-LD FAQPage), `final-cta` |
-| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `network-section` (« Un réseau international », accueil et Sourcing), `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E) |
+| `components/sourcing/*` | `sourcing-hero` (D1), `rayons-grid` (accueil et Sourcing), `mdd-section`, `oneshot-block`, `network-section` (« Un réseau international », accueil et Sourcing), `devis-section` (Sourcing et Entreprises) + `devis-form`, `mobile-quote-bar` (Sourcing, Entreprises, configurateur), `rayon-page` (partie E), `toy-brands` (« Les grandes marques de jouets », page Jouets seulement, session 15) |
 | `components/entreprises/*` | Session 3 : `entreprises-hero`, `categories-band` (bandeau défilant en texte, même CSS que les marques), `pole-cards` (accueil, /entreprises, « les autres pôles »), `configurator-teaser` + `teaser-demo` (NOVA sur 4 produits, 2,5 s), `use-cases`, `entreprises-stats`, `devis-entreprises-form`, `pole-page` |
 | `components/configurateur/*` | Configurateur : `logo-configurator` (état, mise en page, pack), `product-preview` (photo + logo sur son plan 3D, partagé avec la démo ; règles de netteté § 4), `use-crisp-logo` (logo déposé réduit à sa taille exacte), `parts` (bloc de réglages / accordéon, pastilles, interrupteur, zone de dépôt, champ quantité) |
 | `components/goodies/*` | Session 12 : `blocs.tsx` (fil d'Ariane + BreadcrumbList, gabarits « simple » et « photo », carte objet et carte de secours, « Prix, quantités et délais », « Comment se passe une commande » en 6 étapes, appel final, ligne « Objet absent »), `formulaire-demande.tsx` (formulaire unique), `section-formulaire.tsx`, `page-goodies.tsx`, `page-occasion.tsx`, `page-guide.tsx`, `ma-selection.tsx`, `selection-button.tsx`, `selection-counter.tsx`, `objet-actions.tsx`, `apercu-logo.tsx` (logo posé sur la photo de la fiche), `origine.tsx` (`bsa:origine:v1`) |
@@ -1222,6 +1227,21 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
 - **Tests** : `fiches.test.mjs`, `gestion-parcours.mjs` (`PARTIE=fiche`). Parcours en parallèle : un faux script et un serveur par partie ;
   `CRON_SECRET` de test assez long, sinon la tâche planifiée refuse. Captures : `docs/captures/retours-raphy/`.
 - **Reste** : mise en ligne et essais réels, `docs/offres-installation.md`, partie K.
+
+## 10 duovicies. Session 15 (31 décembre 2026) — rayon Jouets
+
+- **9e rayon** `jouets` (/sourcing/jouets, /en/sourcing/toys, icône `Blocks`), après Entretien, partout où les rayons sont listés.
+  Sur-titre du menu : nombre calculé (`RAYONS_CARTES.length`, repère `{count}`). Formulaire Sourcing : la route et `Code.gs`
+  prennent la valeur telle quelle (« Jouets » dans le Sheet), script Google inchangé.
+- **Marques de jouets** : `lib/toy-brands.ts`, hors de `BRANDS`, donc jamais dans le bandeau ni sur une autre page. Taille :
+  28 à 48 px de haut, 100 px de large au plus (la largeur l'emporte). Sources et réserves : `docs/marques.md`.
+- **Textes** : « jouets » / « toys » ajoutés aux phrases données par BSA ; metas de l'accueil et de /sourcing ramenées à
+  160 caractères. Inchangées, à valider : meta de la page MDD et réponse de FAQ « C'est notre métier historique… »
+  (« en épicerie et en DPH »).
+- **Contrôles** : `tests/e2e/session-15.mjs` (508 contrôles : grille, contraste, page Jouets, menus, formulaire ; environ
+  15 s ; `GAS=` pour l'envoi au faux script). `tests/e2e/formulaires.mjs` : les parties Entreprises et « logo pré-attaché »
+  sont périmées depuis le formulaire unique (session 12) ; Sourcing et One Shot restent valables. Captures :
+  `docs/captures/session-15/`. Documentation PDF **2.2**.
 
 ## 11. Plan des prochaines sessions
 

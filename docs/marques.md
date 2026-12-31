@@ -63,6 +63,29 @@ Le bandeau et les pages rayons affichent **toujours le logo officiel en couleurs
 | Gillette | `gillette.svg` | https://www.gillette.fr/fr-fr — logo SVG de l'en-tête du site (`#brandLogoIcon`) | Site officiel. |
 | Ariel | `ariel.webp` | https://www.ariel.co.uk/en-gb/static/images/logo.png (logo de l'en-tête de https://www.ariel.co.uk/en-gb) | Site officiel P&G (ariel.fr présente un certificat invalide). Original 350 × 350 recadré au plus près, 127 × 132 px (session 5), en WebP sans perte depuis la session 9. |
 
+## Marques de jouets (session 15, 31 décembre 2026)
+
+Liste et ordre donnés par BSA. Affichées **uniquement** sur la page Jouets (« Les grandes marques de jouets »), jamais dans
+le bandeau ni sur une autre page : données dans `lib/toy-brands.ts`, affichage dans `components/sourcing/toy-brands.tsx`.
+Taille : même équilibrage que le bandeau, de 28 à 48 px de haut et 100 px de large au maximum (VTech : 25 px de haut, la
+largeur l'emporte). Même nettoyage que les autres (SVGO, `viewBox` au plus près du dessin) : ni dessin ni couleurs modifiés.
+Récupérés le 31 décembre 2026.
+
+| Marque | Fichier | Source exacte | Notes |
+|---|---|---|---|
+| LEGO | `lego.svg` | https://commons.wikimedia.org/wiki/File:LEGO_logo.svg | Carré rouge à liseré noir du fichier. |
+| Playmobil | `playmobil.svg` | https://commons.wikimedia.org/wiki/File:Playmobil_logo.svg | Mot-symbole bleu et visage. |
+| Barbie | `barbie.svg` | https://commons.wikimedia.org/wiki/File:Barbie_Logo.svg | Écriture rose. |
+| Hot Wheels | `hot-wheels.svg` | https://en.wikipedia.org/wiki/File:Hot_Wheels_logo-en.svg | Wikipédia en anglais (absent de Commons). |
+| Nerf | `nerf.webp` | https://commons.wikimedia.org/wiki/File:Nerf_orange_logo.png | Version orange, celle de l'article Wikipédia ; `Nerf_logo.svg` (jaune et rouge) est une version plus ancienne, non retenue. Pas de SVG trouvé : PNG 317 × 158 en WebP sans perte. **À confirmer par BSA.** |
+| Play-Doh | `play-doh.webp` | https://commons.wikimedia.org/wiki/File:Play_doh_craftbrand_logo.svg | SVG de 499 Ko (ombre et reflets en tracés) : rendu en WebP 260 × 146, 29 Ko. |
+| Pokémon | `pokemon.webp` | https://commons.wikimedia.org/wiki/File:International_Pokémon_logo.svg | SVG de 227 Ko : rendu en WebP 300 × 110, 16 Ko. |
+| Hasbro | `hasbro.svg` | https://commons.wikimedia.org/wiki/File:Hasbro_logo.svg | Carré bleu au sourire. |
+| Mattel | `mattel.svg` | https://commons.wikimedia.org/wiki/File:Mattel_(2019).svg | Logo depuis 2019. |
+| VTech | `vtech.svg` | https://commons.wikimedia.org/wiki/File:Vtech_logo.svg | Mot-symbole bleu. Le site vtech-jouets.com n'a pas pu être lu (certificat incomplet). |
+| UNO | `uno.svg` | https://commons.wikimedia.org/wiki/File:UNO_Logo.svg | Logo sur ovale rouge. |
+| Pat' Patrouille (EN : PAW Patrol) | `paw-patrol.webp` | https://www.spinmaster.com/fr-FR/brands/paw-patrol — `PAW-25-Logo.png` | Site officiel de Spin Master, version française : le logo y est écrit « PAW Patrol ». PNG 600 × 482 en WebP 300 × 265, 30 Ko. Aucune version « Pat' Patrouille » de bonne qualité trouvée ; le même logo sert en FR et en EN. **À confirmer par BSA.** |
+
 ## Réserves
 
 - **Red Bull, Dove** : mot-symbole seul ; **Colgate** : version monochrome (noire). À remplacer si BSA obtient les
@@ -75,4 +98,4 @@ Le bandeau et les pages rayons affichent **toujours le logo officiel en couleurs
 Classement utilisé dans `lib/brands.ts` : Épicerie salée (Barilla, Heinz, Bonduelle) · Épicerie sucrée (Nutella, Ferrero,
 Milka, Lindt, Haribo, Kellogg's, LU) · Apéritif (Pringles, Lay's) · Boissons (Coca-Cola,
 Red Bull) · Café et thé (Nescafé, Lipton) · Hygiène (Nivea, Dove, Colgate, Gillette) · Beauté (Garnier, Nivea, Dove) ·
-Entretien (Ariel). MDD et One Shot : aucune marque affichée. **À faire valider par BSA.**
+Entretien (Ariel). Jouets : liste à part, ci-dessus. MDD et One Shot : aucune marque affichée. **À faire valider par BSA.**

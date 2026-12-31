@@ -1,4 +1,5 @@
 import {
+  Blocks,
   Coffee,
   Cookie,
   CupSoda,
@@ -48,6 +49,7 @@ export const RAYONS = [
     icon: SprayCan,
     image: "/images/rayons/entretien.webp",
   },
+  { key: "jouets", slug: RAYON_SLUGS.jouets, icon: Blocks, image: "/images/rayons/jouets.webp" },
   { key: "mdd", slug: RAYON_SLUGS.mdd, icon: Tag, image: "/images/rayons/mdd.webp" },
   { key: "oneshot", slug: RAYON_SLUGS.oneshot, icon: Zap, image: "/images/rayons/one-shot.webp" },
 ] as const satisfies readonly {
@@ -60,7 +62,7 @@ export const RAYONS = [
 export type Rayon = (typeof RAYONS)[number];
 export type RayonKey = Rayon["key"];
 
-/** Les 8 rayons affichés en grande carte ; MDD et One Shot en pastilles. */
+/** Les 9 rayons affichés en grande carte (nombre du menu Sourcing) ; MDD et One Shot en pastilles. */
 export const RAYONS_CARTES: RayonKey[] = [
   "salee",
   "sucree",
@@ -70,6 +72,7 @@ export const RAYONS_CARTES: RayonKey[] = [
   "hygiene",
   "beaute",
   "entretien",
+  "jouets",
 ];
 export const RAYONS_PASTILLES: RayonKey[] = ["mdd", "oneshot"];
 

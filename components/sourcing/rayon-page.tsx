@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import { BrandLogo } from "@/components/brands/brand-logo";
 import { MddSteps } from "@/components/sourcing/mdd-section";
 import { OneShotBlock } from "@/components/sourcing/oneshot-block";
+import { ToyBrands } from "@/components/sourcing/toy-brands";
 import { buttonVariants } from "@/components/ui/button";
 import { Media } from "@/components/visuals/media";
 import brandStyles from "@/components/brands/brands.module.css";
@@ -27,8 +28,8 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
   const others = RAYONS.filter((other) => other.key !== rayon.key);
   // Une seule image carrée par rayon (docs/images-a-generer.md) : carte de la grille et premier écran.
   const source = await getMedia(rayon.image);
-  // Textes propres aux pages MDD et One Shot (`rayonPages.*.texts`, session 14), sinon les textes communs des rayons.
-  const text = (key: "products" | "mddTitle" | "mddText" | "ctaTitle" | "others") =>
+  // Textes propres aux pages MDD, One Shot et Jouets (`rayonPages.*.texts`, sessions 14 et 15), sinon les textes communs des rayons.
+  const text = (key: "products" | "brands" | "mddTitle" | "mddText" | "ctaTitle" | "others") =>
     tp.has(`texts.${key}` as "title") ? tp(`texts.${key}` as "title") : t(key);
   const isMdd = rayon.key === "mdd";
   const isOneShot = rayon.key === "oneshot";
@@ -109,9 +110,11 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
             </ul>
           </div>
 
+          {rayon.key === "jouets" && <ToyBrands title={text("brands")} />}
+
           {brands.length > 0 && (
             <div data-reveal className="mt-16 border-t border-gris-200 pt-16">
-              <h2 className="type-h2">{t("brands")}</h2>
+              <h2 className="type-h2">{text("brands")}</h2>
               <ul className={cn(brandStyles.static, "mt-(--head-gap)")}>
                 {brands.map((brand) => (
                   <li key={brand.key} className={brandStyles.item}>
@@ -191,7 +194,7 @@ export async function RayonPage({ rayon }: { rayon: Rayon }) {
           <h2 id="autres-titre" className="type-h2">
             {text("others")}
           </h2>
-          <ul data-reveal className="mt-(--head-gap) grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          <ul data-reveal className="mt-(--head-gap) grid grid-cols-2 gap-3 lg:grid-cols-5">
             {others.map((other) => (
               <li key={other.key}>
                 <Link
