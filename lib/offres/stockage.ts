@@ -86,6 +86,7 @@ const produitSchema = z.object({
   photo: z.string().nullable(),
   // Absent tant que l'ancienne version du script est en ligne.
   supplements: z.array(z.object({ photo: z.string(), legende: z.string() })).max(2).default([]),
+  ficheTechnique: z.string().nullable().default(null),
 });
 const texte = z.string();
 const lectureSchema = z.object({
@@ -93,7 +94,7 @@ const lectureSchema = z.object({
   offre: z.object({ id: texte, titre: texte, statut: z.enum(["Ouverte", "Fermée"]), produits: z.array(produitSchema) }).nullable(),
   magasin: z
     .object({
-      enseigne: texte, magasin: texte, societe: texte, siret: texte, contact: texte, telephone: texte, email: texte,
+      enseigne: texte, magasin: texte, societe: texte, siret: texte, contact: texte, portable: texte.default(""), telephone: texte, email: texte,
       adresse: texte, codePostal: texte, ville: texte,
     })
     .nullable(),
@@ -112,11 +113,15 @@ const photoSchema = z.union([
   z.object({ ok: z.literal(true), type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]), base64: texte }),
   z.object({ ok: z.literal(false), erreur: z.literal("photo") }),
 ]);
+const ficheSchema = z.union([
+  z.object({ ok: z.literal(true), type: z.literal("application/pdf"), base64: texte }),
+  z.object({ ok: z.literal(false), erreur: z.literal("fiche") }),
+]);
 
 const refusSchema = z.object({
   ok: z.literal(false),
   erreur: z.enum([
-    "invalide", "produit_inconnu", "offre_inconnue", "commande_inconnue", "statut_change", "vide", "photo", "mail",
+    "invalide", "produit_inconnu", "offre_inconnue", "commande_inconnue", "statut_change", "vide", "photo", "fiche", "mail",
     "occupe", "offre_changee", "demo", "envoi_en_cours", "destinataires", "arrete",
   ]),
   statut: texte.optional(),
@@ -141,7 +146,7 @@ const resume = {
 const complete = z.object({
   ...resume, confirmeeLe: texte.nullable(), demo: z.boolean(), mailMagasin: etatMail, mailBsa: etatMail, lignes: lignesSchema,
   coordonnees: z.object({
-    magasin: texte, societe: texte, siret: texte, contact: texte, telephone: texte, email: texte, adresse: texte, codePostal: texte,
+    magasin: texte, societe: texte, siret: texte, contact: texte, portable: texte.default(""), telephone: texte, email: texte, adresse: texte, codePostal: texte,
     ville: texte, facturationAdresse: texte, facturationCodePostal: texte, facturationVille: texte, observations: texte,
   }),
 });
@@ -266,6 +271,11 @@ export const stockage = {
     const reponse = await appeler(photoSchema, "lirePhoto", { idPhoto, gestion });
     return reponse.ok ? { type: reponse.type, octets: Uint8Array.from(Buffer.from(reponse.base64, "base64")) } : null;
   },
+  /** PDF de la fiche technique. Mêmes règles que lirePhoto. */
+  async lireFicheTechnique(idFiche: string, gestion = false): Promise<Buffer | null> {
+    const reponse = await appeler(ficheSchema, "lireFicheTechnique", { idFiche, gestion });
+    return reponse.ok ? Buffer.from(reponse.base64, "base64") : null;
+  },
 
   lireGestion: (): Promise<{ produits: ProduitGestion[]; illisibles: number; aTraiter: number }> => appeler(gestionSchema, "lireGestion"),
   enregistrerProduit: (donnees: ProduitSaisi & { nouveau: boolean }): Promise<Fait | Refus> =>
@@ -275,6 +285,8 @@ export const stockage = {
     appeler(faitSchema, "cocherProduits", { ids, selectionne }),
   enregistrerPhoto: (jpeg: Buffer): Promise<(Fait & { id: string }) | Refus> =>
     appeler(avec({ id: texte }), "enregistrerPhoto", { type: "image/jpeg", base64: jpeg.toString("base64") }),
+  enregistrerFicheTechnique: (pdf: Buffer): Promise<(Fait & { id: string }) | Refus> =>
+    appeler(avec({ id: texte }), "enregistrerFicheTechnique", { base64: pdf.toString("base64") }),
 
   async lireOffreGestion(idOffre: string): Promise<OffreGestion | null> {
     const reponse = await appeler(offreGestionSchema, "lireOffreGestion", { idOffre });

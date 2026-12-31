@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
-import { MODES_PAIEMENT, type ModePaiement, type Totaux } from "@/lib/offres/calcul";
+import { MODES_PROPOSES, type ModePropose, type Totaux } from "@/lib/offres/calcul";
 import { modeEnPhrase, siretLisible } from "@/lib/offres/format";
 import { coordonneesSchema, erreursDe, type Champ, type Coordonnees, type Erreurs } from "@/lib/offres/schema";
 import type { ProduitOffre, TypeCommande } from "@/lib/offres/types";
@@ -13,7 +13,7 @@ import { Recapitulatif } from "./recapitulatif";
 
 export type EtatEnvoi = "repos" | "envoi" | "echec";
 type ChampTexte = Exclude<Champ, "facturationDifferente">;
-type Definition = { cle: ChampTexte; libelle: string; moitie?: boolean } & Pick<
+type Definition = { cle: ChampTexte; libelle: string; moitie?: boolean; facultatif?: boolean } & Pick<
   ComponentProps<"input">,
   "type" | "inputMode" | "autoComplete" | "maxLength"
 >;
@@ -23,8 +23,9 @@ const CHAMPS: Definition[] = [
   { cle: "societe", libelle: "Société", autoComplete: "organization", maxLength: 160, moitie: true },
   { cle: "siret", libelle: "SIRET", inputMode: "numeric", autoComplete: "off", maxLength: 20, moitie: true },
   { cle: "contact", libelle: "Nom du contact", autoComplete: "name", maxLength: 120 },
-  { cle: "telephone", libelle: "Téléphone", type: "tel", autoComplete: "tel", maxLength: 40, moitie: true },
-  { cle: "email", libelle: "E-mail", type: "email", inputMode: "email", autoComplete: "email", maxLength: 254, moitie: true },
+  { cle: "portable", libelle: "Téléphone portable", type: "tel", autoComplete: "tel", maxLength: 40, moitie: true },
+  { cle: "telephone", libelle: "Téléphone du magasin", type: "tel", autoComplete: "off", maxLength: 40, moitie: true, facultatif: true },
+  { cle: "email", libelle: "E-mail", type: "email", inputMode: "email", autoComplete: "email", maxLength: 254 },
   { cle: "adresse", libelle: "Adresse de livraison", autoComplete: "shipping street-address", maxLength: 300 },
   { cle: "codePostal", libelle: "Code postal", inputMode: "numeric", autoComplete: "shipping postal-code", maxLength: 10, moitie: true },
   { cle: "ville", libelle: "Ville", autoComplete: "shipping address-level2", maxLength: 120, moitie: true },
@@ -52,11 +53,11 @@ export function EcranCommande({
   totaux: Totaux;
   coordonnees: Coordonnees;
   onCoordonnees: (valeurs: Coordonnees) => void;
-  paiement: ModePaiement | null;
-  onPaiement: (mode: ModePaiement) => void;
+  paiement: ModePropose | null;
+  onPaiement: (mode: ModePropose) => void;
   etat: EtatEnvoi;
   avis: string;
-  onCommander: (valeurs: Coordonnees, paiement: ModePaiement, piege: string, type: TypeCommande) => void;
+  onCommander: (valeurs: Coordonnees, paiement: ModePropose, piege: string, type: TypeCommande) => void;
   onModifier: () => void;
 }) {
   const [erreurs, setErreurs] = useState<Erreurs>({});
@@ -98,10 +99,11 @@ export function EcranCommande({
     formulaire.current?.querySelector<HTMLElement>(`[name="${premier}"]`)?.focus();
   };
 
-  const champ = ({ cle, libelle, moitie, ...attributs }: Definition) => (
+  const champ = ({ cle, libelle, moitie, facultatif, ...attributs }: Definition) => (
     <div key={cle} className={cn("min-[640px]:col-span-2", moitie && "min-[640px]:col-span-1")}>
       <label htmlFor={`champ-${cle}`} className={labelClass}>
-        {libelle}&nbsp;*
+        {libelle}
+        {!facultatif && <>&nbsp;*</>}
       </label>
       <input
         id={`champ-${cle}`}
@@ -109,7 +111,7 @@ export function EcranCommande({
         value={coordonnees[cle]}
         onChange={(evenement) => changer(cle, evenement.target.value)}
         onBlur={() => quitter(cle)}
-        aria-required="true"
+        aria-required={!facultatif}
         aria-invalid={Boolean(erreurs[cle])}
         aria-describedby={`erreur-${cle}`}
         className={cn(controlClass, "h-12")}
@@ -171,8 +173,8 @@ export function EcranCommande({
                 className="mt-2 min-w-0 min-[640px]:col-span-2"
               >
                 <legend className={labelClass}>Mode de paiement&nbsp;*</legend>
-                <div className="grid gap-2 min-[640px]:grid-cols-2">
-                  {MODES_PAIEMENT.map((mode) => (
+                <div className="grid gap-2 min-[640px]:grid-cols-3">
+                  {MODES_PROPOSES.map((mode) => (
                     // Le deuxième trait de la bordure est une ombre intérieure : choisir ne décale rien.
                     <label
                       key={mode}

@@ -182,7 +182,7 @@ describe("synchronisation, cas particuliers", () => {
     const { offre } = await stockage.lireOffre(idOffre, "");
     const [p] = offre.produits;
     const coordonnees = {
-      magasin: "Nom saisi", societe: "Société saisie", siret: "01234567890123", contact: "Contact saisi", telephone: "0199001234", email: "commande@magasin.example",
+      magasin: "Nom saisi", societe: "Société saisie", siret: "01234567890123", contact: "Contact saisi", portable: "+33 6 99 00 12 34", telephone: "0199001234", email: "commande@magasin.example",
       adresse: "1 rue saisie", codePostal: "01000", ville: "Ville saisie", facturationAdresse: "", facturationCodePostal: "", facturationVille: "", observations: "",
     };
     const donnees = { idOffre, codeMagasin: code, cle: crypto.randomUUID(), quantites: { [p.id]: p.minimum }, totalHt: p.prixPiece * p.piecesParCarton * p.minimum, coordonnees };
@@ -191,7 +191,7 @@ describe("synchronisation, cas particuliers", () => {
     const ligne = monde.ligne("Magasins").find((l) => l.code === code);
     assert.deepEqual([ligne.email, ligne.code], [email, code], "l'adresse qui reçoit les offres ne change pas");
     const { magasin } = await stockage.lireOffre(idOffre, code);
-    for (const cle of ["magasin", "societe", "siret", "contact", "telephone", "email", "adresse", "codePostal", "ville"]) assert.equal(magasin[cle], coordonnees[cle], cle);
+    for (const cle of ["magasin", "societe", "siret", "contact", "portable", "telephone", "email", "adresse", "codePostal", "ville"]) assert.equal(magasin[cle], coordonnees[cle], cle);
   });
   it("deux onglets en même temps : une seule synchronisation travaille", async () => {
     const monde = petite();

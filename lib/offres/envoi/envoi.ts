@@ -4,6 +4,7 @@ import { dejaLu, lireAvecCache, oublier, poser } from "../cache";
 import { changerStatutOffre, oublierCopiesOffre } from "../donnees";
 import { milliers } from "../format";
 import { pdfOffre } from "../expedition";
+import { PDF_MAX } from "../pdf/assemblage";
 import { stockage, StockageIndisponible, type Envoi, type Lot } from "../stockage";
 import type { OffreGestion } from "../types";
 import {
@@ -159,7 +160,6 @@ async function volumeDesAutres(jour: string, maintenant: Date, propre: string): 
 }
 
 /** Le PDF joint répond-il, avec le bon type et le bon poids ? Brevo limite un mail et sa pièce jointe à 4 Mo. */
-const PDF_MAX = 3.7 * 1024 * 1024;
 async function verifierPdf({ envoi, offre }: Contexte) {
   const attendu = (await pdfOffre(offre)).length;
   if (attendu > PDF_MAX) throw new Arret("La présentation PDF dépasse 3,7 Mo : Brevo refuserait le mail. Allégez les photos.");

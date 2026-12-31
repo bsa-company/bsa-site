@@ -23,6 +23,15 @@ export const modeEnPhrase = (mode: ModePaiement) => mode.replace("À", "à").rep
 export const libellePaiement = (mode: ModePaiement) => `Paiement ${modeEnPhrase(mode)}`;
 export const paiementChoisi = (mode: ModePaiement) => `Paiement choisi${NBSP}: ${modeEnPhrase(mode)}`;
 
+/** « 06 12 34 56 78 » → « tel:0612345678 ». */
+export const lienTel = (numero: string) => `tel:${numero.replace(/[^\d+]/g, "")}`;
+/** Numéros d'une commande, dans l'ordre d'affichage. Un numéro vide n'est jamais montré. */
+export const numerosDe = ({ portable, telephone }: { portable: string; telephone: string }) =>
+  [
+    { intitule: "Téléphone portable", court: "Téléphone portable", numero: portable },
+    { intitule: "Téléphone du magasin", court: "Tél. du magasin", numero: telephone },
+  ].filter(({ numero }) => numero);
+
 /** « 7 à 10 jours », « 2 jours », « 1 jour ». Un délai absent (commande gardée dans l'onglet avant cette version) vaut 7 à 10. */
 export function delai({ livraisonMin = DELAI_PAR_DEFAUT.livraisonMin, livraisonMax = DELAI_PAR_DEFAUT.livraisonMax }: Partial<Delai>): string {
   return livraisonMin === livraisonMax ? pluriel(livraisonMax, "jour") : `${livraisonMin} à ${pluriel(livraisonMax, "jour")}`;
@@ -72,4 +81,4 @@ export const PDF_OFFRE = "BSA_Offres_de_la_semaine.pdf";
  * Version de la mise en page du PDF de l'offre et de son mail. À changer quand ce que reçoit un magasin change : aucun ancien
  * PDF gardé n'est servi, et une offre déjà testée doit l'être à nouveau.
  */
-export const VERSION_PDF_OFFRE = "3-paiement-au-choix";
+export const VERSION_PDF_OFFRE = "4-fiche-technique";

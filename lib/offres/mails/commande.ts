@@ -1,11 +1,11 @@
 import { calculerTotaux, montantLigne } from "../calcul";
-import { euros, jour, libellePaiement, livraisonFranco, paiementChoisi, phraseLivraison, pluriel, pourcentage, siretLisible } from "../format";
+import { euros, jour, libellePaiement, lienTel, livraisonFranco, numerosDe, paiementChoisi, phraseLivraison, pluriel, pourcentage, siretLisible } from "../format";
 import type { CommandeComplete } from "../types";
-import { adresseDuSite, bouton, echapper, echapperLignes, EMAIL, enObjet, gabarit, rangee, signature, signatureTexte, TELEPHONE, type Mail } from "./commun";
+import { adresseDuSite, bouton, echapper, echapperLignes, EMAIL, enObjet, gabarit, LOGO_MAIL, POLICE, rangee, signature, signatureTexte, TELEPHONE, type Mail } from "./commun";
 
 export type NatureMail = "reception" | "alerte" | "confirmation";
 
-const cellule = "padding:10px 0;border-bottom:1px solid #e5e5e5;vertical-align:top;";
+const cellule = `${POLICE}padding:10px 0;border-bottom:1px solid #e5e5e5;vertical-align:top;`;
 function recapitulatif(commande: CommandeComplete): { html: string; texte: string } {
   const totaux = calculerTotaux(commande.lignes);
   const sommes: [string, string][] = [
@@ -51,7 +51,7 @@ export function mailCommande(commande: CommandeComplete, nature: NatureMail): Ma
       avant.map((texte, i) => rangee(echapperLignes(texte), { haut: i ? 14 : 0 })).join("") +
         extra.html + recap.html +
         apres.map((texte) => rangee(echapperLignes(texte), { haut: 18 })).join("") +
-        (nature === "alerte" ? "" : signature(null)),
+        (nature === "alerte" ? "" : signature(LOGO_MAIL)),
     ),
     texte: [...avant, extra.texte, recap.texte, ...apres, nature === "alerte" ? "" : signatureTexte].filter(Boolean).join("\n\n"),
   });
@@ -62,12 +62,15 @@ export function mailCommande(commande: CommandeComplete, nature: NatureMail): Ma
     const facturation = coordonnees.facturationAdresse
       ? `${coordonnees.facturationAdresse}, ${coordonnees.facturationCodePostal} ${coordonnees.facturationVille}`
       : "";
+    const numeros = numerosDe(coordonnees);
     const fiche: [string, string][] = [
       ["Magasin", coordonnees.magasin], ["Société", coordonnees.societe], ["SIRET", siretLisible(coordonnees.siret)], ["Contact", coordonnees.contact],
-      ["Téléphone", coordonnees.telephone], ["E-mail", coordonnees.email], ["Livraison", `${coordonnees.adresse}, ${coordonnees.codePostal} ${coordonnees.ville}`],
+      ...numeros.map(({ intitule, numero }): [string, string] => [intitule, numero]), ["E-mail", coordonnees.email], ["Livraison", `${coordonnees.adresse}, ${coordonnees.codePostal} ${coordonnees.ville}`],
       ["Facturation", facturation], ["Observations", coordonnees.observations],
     ];
     const remplies = fiche.filter(([, valeur]) => valeur);
+    const enHtml = (intitule: string, valeur: string) =>
+      numeros.some((n) => n.intitule === intitule) ? `<a href="${lienTel(valeur)}" style="color:#0a0a0a;">${echapper(valeur)}</a>` : echapperLignes(valeur);
     return assembler(
       aSigner ? `Bon à signer téléchargé : ${coordonnees.magasin}, ${total} HT` : `Nouvelle commande : ${coordonnees.magasin}, ${total} HT`,
       [aSigner ? `Bon à signer ${numero}, demandé le ${jour(commande.date)}. La commande sera validée à la réception du bon signé.` : `Commande ferme ${numero}, passée en ligne le ${jour(commande.date)}.`],
@@ -75,7 +78,7 @@ export function mailCommande(commande: CommandeComplete, nature: NatureMail): Ma
       {
         html:
           `<tr><td align="left" style="padding-top:18px;">${bouton("Ouvrir la commande", lien, 260)}</td></tr>` +
-          rangee(remplies.map(([intitule, valeur]) => `<strong>${intitule}</strong>&nbsp;: ${echapperLignes(valeur)}`).join("<br>"), { haut: 20, taille: 15, interligne: 24 }),
+          rangee(remplies.map(([intitule, valeur]) => `<strong>${intitule}</strong>&nbsp;: ${enHtml(intitule, valeur)}`).join("<br>"), { haut: 20, taille: 15, interligne: 24 }),
         texte: `Ouvrir la commande : ${lien}\n\n${remplies.map(([intitule, valeur]) => `${intitule} : ${valeur}`).join("\n")}`,
       },
     );

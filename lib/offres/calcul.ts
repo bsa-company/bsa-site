@@ -9,8 +9,12 @@
 export const TAUX_TVA = [200, 100, 55] as const;
 export type TauxTva = (typeof TAUX_TVA)[number];
 
+/** Modes CONNUS : tout ce qu'on sait relire (commandes et produits enregistrés avant). */
 export const MODES_PAIEMENT = ["À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours"] as const;
 export type ModePaiement = (typeof MODES_PAIEMENT)[number];
+/** Modes PROPOSÉS : les seuls qu'un magasin peut choisir, et que l'offre annonce. */
+export const MODES_PROPOSES = ["À la commande", "À la livraison", "À 30 jours"] as const satisfies readonly ModePaiement[];
+export type ModePropose = (typeof MODES_PROPOSES)[number];
 export const PAIEMENT_PAR_DEFAUT: ModePaiement = "À 30 jours";
 
 /** Délai de livraison d'un produit, en jours : de 1 à 120. Case vide du Google Sheet : 7 à 10. */

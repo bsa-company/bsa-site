@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { company, site } from "@/lib/site";
+import { NUIT } from "../couleurs";
 
 /**
  * Éléments communs des PDF (fiche produit, bon de commande) : A4 portrait, Fira Sans, couleurs du modèle de BSA. C'est le
  * seul endroit de l'outil, avec le logo, où le violet est utilisé. Unités en points (1 pt = 1/72 de pouce).
  */
 export const C = {
-  nuit: "#241A5E", violet: "#5B3FAE", clair: "#C9B4F0", lavande: "#F2EEFA", champ: "#F6F3FC", gris: "#3A3752",
+  nuit: NUIT, violet: "#5B3FAE", clair: "#C9B4F0", lavande: "#F2EEFA", champ: "#F6F3FC", gris: "#3A3752",
   filet: "#D8D0EC", blanc: "#FFFFFF", logo: "#4324A0",
 };
 export const PAGE = { largeur: 595.28, hauteur: 841.89, gauche: 45, droite: 550.28 };
@@ -16,6 +17,9 @@ export const LARGEUR = PAGE.droite - PAGE.gauche;
 /** Deux colonnes des bons de commande. */
 export const DEMI = (LARGEUR - 26) / 2;
 export const DROITE = PAGE.gauche + DEMI + 26;
+/** Deux champs dans une colonne. */
+export const ECART = 10;
+export const QUART = (DEMI - ECART) / 2;
 export const EMAIL = "raphael@bsa-company.com";
 export const TELEPHONE = site.phone.display.replaceAll(" ", "\u00a0");
 export const CONTACT = `BSA Company • ${company.street}, ${company.postalCode} ${company.city} • ${EMAIL} • ${TELEPHONE}`;

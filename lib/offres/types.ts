@@ -2,7 +2,7 @@ import type { Delai, ModePaiement, TauxTva } from "./calcul";
 
 /** Identifiant d'offre, code magasin, identifiant de produit : 20 caractères aléatoires (apps-script/offres/Code.gs). */
 export const CODE_RE = /^[A-Za-z0-9]{20}$/;
-/** Identifiant de fichier Google Drive (photo). */
+/** Identifiant de fichier Google Drive (photo, fiche technique). */
 export const PHOTO_RE = /^[A-Za-z0-9_-]{10,100}$/;
 
 /** Produit figé dans une offre. */
@@ -22,6 +22,8 @@ export type ProduitOffre = Delai & {
   photo: string | null;
   /** Photos supplémentaires, 2 au plus, avec une légende facultative (fiche PDF). */
   supplements: { photo: string; legende: string }[];
+  /** Fiche technique (PDF déposé par BSA), facultative. */
+  ficheTechnique: string | null;
 };
 
 /** Produit de la liste de /gestion. */
@@ -45,6 +47,8 @@ export type Magasin = {
   societe: string;
   siret: string;
   contact: string;
+  portable: string;
+  /** Téléphone du magasin. */
   telephone: string;
   email: string;
   adresse: string;
@@ -98,7 +102,7 @@ export type CommandeComplete = ResumeCommande & {
   mailMagasin: EtatMail;
   mailBsa: EtatMail;
   coordonnees: Record<
-    | "magasin" | "societe" | "siret" | "contact" | "telephone" | "email" | "adresse" | "codePostal" | "ville"
+    | "magasin" | "societe" | "siret" | "contact" | "portable" | "telephone" | "email" | "adresse" | "codePostal" | "ville"
     | "facturationAdresse" | "facturationCodePostal" | "facturationVille" | "observations",
     string
   >;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { calculerTotaux, normaliserQuantite, type ModePaiement } from "@/lib/offres/calcul";
+import { calculerTotaux, normaliserQuantite, type ModePropose } from "@/lib/offres/calcul";
 import { envoyerCommande } from "@/lib/offres/envoi";
 import { siretLisible } from "@/lib/offres/format";
 import type { Coordonnees } from "@/lib/offres/schema";
@@ -19,8 +19,8 @@ const etatHistorique = (ecran: Ecran | "merci") => ({ ...window.history.state, b
 const AVIS_MONTANTS = "Les montants ont été mis à jour, vérifiez avant de commander.";
 
 /** Coordonnées déjà connues, telles qu'affichées dans le formulaire. */
-const connues = ({ siret, magasin, societe, contact, telephone, email, adresse, codePostal, ville }: Magasin) => ({
-  magasin, societe, siret: siretLisible(siret), contact, telephone, email, adresse, codePostal, ville,
+const connues = ({ siret, magasin, societe, contact, portable, telephone, email, adresse, codePostal, ville }: Magasin) => ({
+  magasin, societe, siret: siretLisible(siret), contact, portable, telephone, email, adresse, codePostal, ville,
 });
 const DEMANDE_MS = 40_000;
 
@@ -144,7 +144,7 @@ export function Boutique({
     setEcranVoulu("commande");
   };
 
-  const commander = async (valeurs: Coordonnees, paiement: ModePaiement, piege: string, type: TypeCommande) => {
+  const commander = async (valeurs: Coordonnees, paiement: ModePropose, piege: string, type: TypeCommande) => {
     if (enCours.current) return;
     enCours.current = true;
     setEtat("envoi");

@@ -242,3 +242,42 @@ magasin ne serait pas enregistré). Ne le faites pas entre 5 h et 10 h un jour d
 - Si la réponse se perd et que le magasin change de paiement avant de recommencer, il garde la même commande, avec le **dernier**
   paiement choisi. Les deux mails repartent avec ce paiement : le magasin et BSA peuvent donc recevoir deux mails pour le même
   numéro, le dernier est le bon. Si BSA a déjà traité la commande, rien n'est modifié et le magasin en est averti.
+
+## K. Trois paiements, téléphone portable, fiche technique, signature
+
+**L'ordre compte : coller le code, exécuter initialiser, PUIS déployer.** Dans le vrai Sheet, l'onglet Commandes a exactement 28
+colonnes. Déployé avant `initialiser`, le nouveau script chercherait une 29e colonne qui n'existe pas, et les commandes des magasins
+échoueraient. Ne le faites pas entre 5 h et 10 h un jour d'envoi. L'adresse du script ne change pas.
+
+### K.1. Le script Google
+
+1. Terminal, copiez le code : `cd ~/bsa-site && git show retours-raphy:apps-script/offres/Code.gs | pbcopy`
+2. Ouvrez https://script.google.com avec **contact@bsa-company.com**, puis le projet **Offres magasins BSA**.
+3. Cliquez dans le code, Cmd + A, Cmd + V, puis **Enregistrer le projet** (disquette). Les magasins utilisent encore l'ancienne version.
+4. Dans la liste des fonctions au-dessus du code, choisissez **initialiser**, puis **Exécuter**. Le journal finit par « Classeur
+   prêt ». Aucune nouvelle autorisation n'est attendue ; si Google en demande une, lisez-la avant d'accepter.
+5. Vérifiez dans le Google Sheet, avant de continuer : Commandes et Magasins finissent par « Téléphone portable » ; Produits et
+   Produits des offres finissent par « ID fiche technique ». Rien d'autre n'a changé. S'il manque une de ces colonnes, **arrêtez-vous** :
+   ne déployez pas.
+6. **Déployer** → **Gérer les déploiements** → crayon **Modifier** → Version : **Nouvelle version** → **Déployer**.
+   Jamais « Nouveau déploiement » : l'adresse changerait.
+7. Ouvrez `/gestion` sur le site actuel : la liste des produits et les commandes s'affichent comme avant.
+
+### K.2. Le site
+
+1. Mettez en ligne la branche `retours-raphy`, une fois K.1 terminée. Aucune variable à ajouter sur Vercel.
+2. Dans `/gestion`, ouvrez un produit : **Fiche technique (PDF)** est sous les photos. Ajoutez un PDF, **Enregistrer**, puis **Voir**.
+3. **Préparer l'envoi** : une offre testée avant la mise en ligne doit l'être à nouveau, son mail et son PDF ont changé.
+   **Recevoir un mail de test**, et regardez la signature et le lien de la fiche sur un téléphone.
+4. Une commande d'essai avec une offre DEMO : trois paiements, le portable obligatoire ; les deux numéros sont dans le mail à BSA, sur le
+   bon et dans `/gestion`.
+
+### K.3. Bon à savoir
+
+- Les commandes à 45 ou 60 jours restent affichées. Un magasin qui avait choisi 45 ou 60 jours sans avoir envoyé sa commande doit
+  choisir à nouveau.
+- Le portable est retenu pour la commande suivante. La synchronisation avec Brevo n'y touche pas.
+- Les fiches techniques sont dans le même dossier Drive privé que les photos. Une fiche n'est visible par un magasin que si un produit ou
+  une offre la cite. Une offre déjà ouverte garde sa fiche, même si vous la remplacez ensuite dans le produit.
+- La pièce jointe reste sous 3,7 Mo : les fiches les plus lourdes en sortent, l'onglet PDF le dit, et leur lien reste dans le mail.
+- **Revenir en arrière** : l'ancien script marche avec les nouvelles colonnes. Ne les supprimez pas.

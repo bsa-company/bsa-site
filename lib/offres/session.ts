@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { MODES_PAIEMENT, type ModePaiement } from "./calcul";
+import { MODES_PROPOSES, type ModePropose } from "./calcul";
 import type { CommandeEnregistree } from "./types";
 
 /**
@@ -11,7 +11,7 @@ export type Session = {
   quantites: Record<string, number>;
   cle: string | null;
   /** Mode de paiement choisi pour la commande en cours ; null tant que le magasin n'a rien choisi. */
-  paiement: ModePaiement | null;
+  paiement: ModePropose | null;
   /** Dernière commande confirmée, tant que l'écran « Merci » est affiché. */
   merci: (CommandeEnregistree & { differente: boolean }) | null;
 };
@@ -33,7 +33,7 @@ function lire(nom: string): Session {
       session = {
         quantites: Object.fromEntries(quantites),
         cle: typeof brut.cle === "string" ? brut.cle : null,
-        paiement: MODES_PAIEMENT.find((mode) => mode === brut.paiement) ?? null,
+        paiement: MODES_PROPOSES.find((mode) => mode === brut.paiement) ?? null,
         merci: brut.merci?.numero && brut.merci.jeton && Array.isArray(brut.merci.lignes) ? brut.merci : null,
       };
     }

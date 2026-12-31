@@ -11,6 +11,7 @@ import { erreursDeSaisie, LIMITES, nombresDe, produitDe, SAISIE_VIDE, saisieDe, 
 import { cn } from "@/lib/utils";
 import { garderBrouillon, lireBrouillon } from "./brouillons";
 import { Attente, conteneur, Neuf } from "./cadre";
+import { ChampFiche } from "./champ-fiche";
 import { ChampPhoto } from "./champ-photo";
 import { useNavigateur } from "./client";
 import { enAttenteDe, enregistrerProduit, oublierEchec, useDonnees, useListes } from "./donnees";
@@ -142,7 +143,7 @@ function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: stri
     const trouvees = erreursDeSaisie(saisie);
     setErreurs(trouvees);
     if (Object.values(occupees).some(Boolean)) {
-      setMessage("Attendez la fin de l'envoi de la photo.");
+      setMessage(occupees.fiche ? "Attendez la fin de l'envoi de la fiche technique." : "Attendez la fin de l'envoi de la photo.");
       return null;
     }
     const produit = produitDe(id, saisie);
@@ -402,6 +403,15 @@ function Formulaire({ id: idConnu, connu, ajout = idConnu === null }: { id: stri
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-6">
+            <ChampFiche
+              key={retrouve ? "retrouve" : "propre"}
+              fiche={saisie.ficheTechnique}
+              onFiche={(ficheTechnique) => changer({ ficheTechnique })}
+              onOccupe={occuper("fiche")}
+            />
           </div>
 
           <p role="alert" className={cn(message && "mt-6 rounded-field border border-erreur p-4 font-semibold text-erreur")}>

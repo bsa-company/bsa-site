@@ -2,7 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { siteUrl } from "@/lib/site";
 import { mailOffre, objetPropose, introductionProposee } from "../mails/offre";
-import { echapper, gabarit, rangee, type Mail } from "../mails/commun";
+import { echapper, gabarit, LOGO_MAIL, rangee, type Mail } from "../mails/commun";
 import { PDF_OFFRE, VERSION_PDF_OFFRE } from "../format";
 import type { OffreGestion, ProduitOffre } from "../types";
 import { ATTRIBUT_CODE } from "./brevo";
@@ -25,7 +25,8 @@ export function mailCampagne(offre: Pick<OffreGestion, "id" | "produits" | "obje
     lien: REPERES.lien,
     lienDesinscription: REPERES.desinscription,
     photo: ({ photo }) => (photo ? `${siteUrl}/api/offres/photo/${photo}?l=1200` : null),
-    logo: `${siteUrl}/brand/bsa-company-mail.png`,
+    fiche: (id) => `${siteUrl}/api/offres/fiche-technique/${id}`,
+    logo: LOGO_MAIL,
   });
   const html = inerte(mail.html, "&#123;")
     .replaceAll(echapper(REPERES.lien), lienMagasin(offre.id).replace("&", "&amp;"))
@@ -38,7 +39,7 @@ export const contenuIntact = (html: string, idOffre: string) =>
 
 const contenu = (p: ProduitOffre) => [
   p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
-  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
+  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]), p.ficheTechnique,
 ];
 /**
  * Version exacte de l'offre : le moindre changement de texte, de prix, de photo ou de mise en page du PDF en donne une autre.

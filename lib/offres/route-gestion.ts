@@ -4,7 +4,7 @@ import { refus, repondre } from "./acces";
 import type { Refus } from "./stockage";
 
 const STATUTS: Record<string, number> = {
-  invalide: 400, photo: 400, vide: 409, statut_change: 409, produit_inconnu: 404, offre_inconnue: 404, commande_inconnue: 404, mail: 502,
+  invalide: 400, photo: 400, fiche: 400, vide: 409, statut_change: 409, produit_inconnu: 404, offre_inconnue: 404, commande_inconnue: 404, mail: 502,
   occupe: 409, offre_changee: 409, demo: 409, envoi_en_cours: 409, destinataires: 409, arrete: 409, sans_test: 409, verrou: 409, total_change: 409,
   aucun_magasin: 409,
 };

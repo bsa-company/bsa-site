@@ -1204,6 +1204,25 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
   `OFFRES_ENVOI_DEPUIS=2027-01-04`. Captures : `docs/captures/paiement-au-choix/`.
 - **Reste** : mise en ligne et essais réels, `docs/offres-installation.md`, partie J.
 
+## 10 unvicies. Retours de Raphy (31 décembre 2026) — branche `retours-raphy`, PAS fusionnée
+
+- **Paiement** : `MODES_PROPOSES` (à la commande, à la livraison, à 30 jours : choisis et annoncés, seuls acceptés par le site) est séparé
+  de `MODES_PAIEMENT` (avec 45 et 60 jours : anciennes données lisibles). Le script accepte toujours les cinq.
+- **Téléphones** : `portable` obligatoire sur le site, `telephone` (du magasin) facultatif. Le script exige l'un des deux, garde un portable
+  connu si la commande n'en a pas, et la synchronisation Brevo n'y touche pas. Affichage : `numerosDe()` et `lienTel()` (`format.ts`).
+- **Fiche technique** : `ficheTechnique` (identifiant Drive), déposée par `/api/gestion/fiche-technique`, contrôlée sur le serveur par
+  `defautDeLaFiche()`, publique par `/api/offres/fiche-technique/[id]` seulement si un produit ou une offre la cite. Elle entre dans le
+  contenu comparé partout (empreinte, clé du PDF, `memeOffre_`, `cleDOffre`) : tout nouveau champ d'un produit doit y entrer aussi.
+- **PDF joint** (`lib/offres/pdf/assemblage.ts`) : pages de la fiche copiées telles quelles après leur produit ; 3,7 Mo au plus, la fiche la
+  plus lourde sort d'abord. Dépendance `@cantoo/pdf-lib` (MIT) : version maintenue de `pdf-lib`, qui ne l'est plus. pdfkit ne sait pas
+  lire un PDF.
+- **Signature** des mails : `signature()` et `signatureTexte` (`mails/commun.ts`), tableaux et styles en ligne, couleur `NUIT` (`couleurs.ts`).
+- **Script** : ici `initialiser` AVANT « Nouvelle version » (l'onglet Commandes est plein, 28 colonnes). `gestion.test.mjs` le vérifie avec
+  l'ancien script lu dans git (`28d09c7`).
+- **Tests** : `fiches.test.mjs`, `gestion-parcours.mjs` (`PARTIE=fiche`). Parcours en parallèle : un faux script et un serveur par partie ;
+  `CRON_SECRET` de test assez long, sinon la tâche planifiée refuse. Captures : `docs/captures/retours-raphy/`.
+- **Reste** : mise en ligne et essais réels, `docs/offres-installation.md`, partie K.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels

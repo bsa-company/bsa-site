@@ -212,6 +212,24 @@ describe("commande", () => {
     assert.ok(new Set(lignes.map((l) => l.paiement)).size > 1);
     assert.ok(lignes.every((l) => l.livraisonMin === 7 && l.livraisonMax === 10));
   });
+  it("portable : dans la dernière colonne, retenu pour la suite ; sans aucun numéro, refusé", () => {
+    const g = preparer();
+    const connu = () => {
+      const { portable, telephone } = g.appeler("lireOffre", { idOffre: "", codeMagasin: g.magasins[0] }).magasin;
+      return [portable, telephone];
+    };
+    const avec = (plus) => g.commander(g.commande([4], { coordonnees: { ...coordonnees, ...plus } }));
+    assert.equal(avec({ portable: "+33 6 99 00 12 34" }).commande.coordonnees.portable, "+33 6 99 00 12 34");
+    assert.equal(g.classeur.lire("Commandes")[0]["Téléphone portable"], "'+33 6 99 00 12 34");
+    for (const nom of ["Commandes", "Magasins"]) assert.equal(g.classeur.getSheetByName(nom).cases[0].at(-1), "Téléphone portable");
+    assert.deepEqual(connu(), ["+33 6 99 00 12 34", "+33 1 99 00 12 34"]);
+    // Le magasin vide son second numéro : il ne revient pas. L'ancien site, sans portable, n'efface pas le portable connu.
+    assert.ok(avec({ portable: "0699001235", telephone: "" }).ok);
+    assert.deepEqual(connu(), ["0699001235", ""]);
+    assert.equal(avec({}).commande.coordonnees.portable, "");
+    assert.deepEqual(connu(), ["0699001235", "+33 1 99 00 12 34"]);
+    assert.equal(avec({ portable: "", telephone: "" }).erreur, "invalide");
+  });
   it("numéros continus par année", () => {
     const g = preparer();
     const numeros = [1, 2, 3].map(() => g.commander(g.commande([4])).commande.numero);

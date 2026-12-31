@@ -53,9 +53,12 @@ const plus = (page, i) => page.getByRole("button", { name: /^Ajouter un carton/ 
 const champ = (page, i) => page.getByRole("textbox", { name: /^Nombre de cartons/ }).nth(i);
 const barre = (page) => page.locator("[data-barre]").innerText().then((t) => t.replace(/\s+/g, " "));
 const radio = (page, mode) => page.getByRole("radio", { name: mode });
+/** Les magasins de démonstration n'ont pas encore de portable, comme les vrais avant leur première commande. */
+const joindre = (page) => page.getByLabel("Téléphone portable *").fill("06 99 00 12 34");
 const h1 = (page) => page.locator("h1:visible").innerText();
 async function capture(page, nom, options = {}) {
   if (!CAPTURES) return;
+  if (options.fullPage) await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(250); // fin des transitions
   await page.screenshot({ path: path.join(CAPTURES, `${nom}.png`), ...options });
 }
@@ -132,26 +135,43 @@ async function parcours(largeur) {
   await inspecter(page, `commande ${largeur}`);
   await capture(page, `${largeur}-4-commande`, { fullPage: true });
 
-  verifier((await page.getByRole("radio").count()) === 5 && (await page.locator("[name=paiement]:checked").count()) === 0, `${largeur} : cinq paiements, aucun coché`);
+  verifier((await page.getByRole("radio").count()) === 3 && (await page.locator("[name=paiement]:checked").count()) === 0, `${largeur} : trois paiements, aucun coché`);
   await page.getByLabel("SIRET *").fill("123");
   await page.getByLabel("E-mail *").fill("");
+  await page.getByLabel("Téléphone portable *").fill("");
+  await page.getByLabel("Téléphone du magasin").fill("");
+  // Contact, puis les deux téléphones côte à côte dès 640 px, puis l'e-mail sur toute la largeur.
+  const [contact, portable, telephone, email] = await Promise.all(["contact", "portable", "telephone", "email"].map((nom) => page.locator(`[name=${nom}]`).boundingBox()));
+  verifier(contact.y < portable.y && telephone.y < email.y && (largeur < 640 ? telephone.y > portable.y : telephone.y === portable.y && telephone.x > portable.x), `${largeur} : place des téléphones`);
+  verifier(email.width === contact.width && (largeur < 640 || portable.width < email.width / 1.9), `${largeur} : largeur de l'e-mail`);
   await page.getByLabel("Adresse de facturation différente").check();
   await page.getByRole("button", { name: "Commander", exact: true }).click();
   verifier((await page.evaluate(() => document.activeElement.name)) === "siret", `${largeur} : focus sur la première erreur`);
-  verifier((await page.locator("[aria-invalid=true]").count()) === 6, `${largeur} : 6 erreurs attendues`);
+  verifier((await page.locator("[aria-invalid=true]").count()) === 7, `${largeur} : 7 erreurs attendues, dont aucune pour le téléphone du magasin`);
   await inspecter(page, `erreurs ${largeur}`);
   await capture(page, `${largeur}-5-erreurs`, { fullPage: true });
 
+  for (const [libelle, valeur, message] of [
+    ["Téléphone portable *", "01 99 00 12 34", "Saisissez un numéro de portable valide, par exemple 06 12 34 56 78."],
+    ["Téléphone du magasin", "12", "Saisissez un numéro de téléphone valide."],
+  ]) {
+    await page.getByLabel(libelle).fill(valeur);
+    await page.getByLabel(libelle).blur();
+    verifier((await page.getByText(message).count()) === 1, `${largeur} : ${message}`);
+    if (CAPTURES && libelle.includes("portable")) await capture(page, `${largeur}-5b-portable-invalide`, { fullPage: true });
+  }
+  await joindre(page);
+  await page.getByLabel("Téléphone du magasin").fill("");
   await page.getByLabel("SIRET *").fill("012 345 678 90123");
   await page.getByLabel("E-mail *").fill("achats@magasin.example");
   await page.getByLabel("Adresse de facturation différente").uncheck();
-  await radio(page, "À 45 jours").check();
+  await radio(page, "À la livraison").check();
   await page.getByLabel("Observations").fill("Livraison le matin");
   await page.goBack();
   verifier((await h1(page)) === "Les offres de la semaine" && (await champ(page, 1).inputValue()) === "8", `${largeur} : Retour garde les quantités`);
   await page.getByRole("button", { name: "Continuer" }).click();
   verifier((await page.getByLabel("Observations").inputValue()) === "Livraison le matin", `${largeur} : Retour garde la saisie`);
-  verifier(await radio(page, "À 45 jours").isChecked(), `${largeur} : Retour garde le paiement`);
+  verifier(await radio(page, "À la livraison").isChecked(), `${largeur} : Retour garde le paiement`);
 
   const depart = await compter();
   const bouton = page.getByRole("button", { name: "Commander", exact: true });
@@ -167,9 +187,9 @@ async function parcours(largeur) {
   let arrivee = await compter();
   verifier(arrivee.commandes === depart.commandes + 1 && arrivee.lignes === depart.lignes + 3, `${largeur} : double clic = une seule commande`);
   const enregistree = arrivee.etat.Commandes.at(-1);
-  verifier(enregistree["N°"] === numero && enregistree.SIRET === "01234567890123" && enregistree.Observations === "Livraison le matin", `${largeur} : commande dans le Sheet`);
-  verifier(arrivee.etat.Lignes.slice(-3).every((l) => l.Paiement === "À 45 jours"), `${largeur} : paiement sur toutes les lignes`);
-  verifier(/Paiement\s: à 45\sjours/.test(await page.locator("main").innerText()), `${largeur} : paiement rappelé après la commande`);
+  verifier(enregistree["N°"] === numero && enregistree.SIRET === "01234567890123" && enregistree.Observations === "Livraison le matin" && enregistree["Téléphone portable"] === "06 99 00 12 34" && enregistree["Téléphone"] === "", `${largeur} : commande dans le Sheet`);
+  verifier(arrivee.etat.Lignes.slice(-3).every((l) => l.Paiement === "À la livraison"), `${largeur} : paiement sur toutes les lignes`);
+  verifier(/Paiement\s: à la livraison/.test(await page.locator("main").innerText()), `${largeur} : paiement rappelé après la commande`);
   await inspecter(page, `merci ${largeur}`);
   await capture(page, `${largeur}-6-merci`, { fullPage: true });
   await page.reload({ waitUntil: "networkidle" });
@@ -192,6 +212,7 @@ async function paiement(largeur) {
   await plus(page, 0).click();
   await plus(page, 1).click();
   await page.getByRole("button", { name: "Continuer" }).click();
+  await joindre(page);
   verifier((await recap()).includes("Paiement : à choisir") && (await recap()).split("Livraison franco sous 7 à 10 jours").length === 3, `${largeur} : récapitulatif « ${await recap()} »`);
   await capture(page, `paiement-${largeur}-1-rien`, { fullPage: true });
 
@@ -215,11 +236,11 @@ async function paiement(largeur) {
     );
   const places = (m) => JSON.stringify(m.map(({ x, y, l, h, radio }) => [x, y, l, h, radio]));
   const avant = await mesurer();
-  verifier(new Set(avant.map((c) => c.x)).size === (largeur < 640 ? 1 : 2) && avant.every((c) => c.h >= 48 && c.radio[1] === 20 && c.radio[2] === 20), `${largeur} : cartes ${places(avant)}`);
-  const ecart = avant[largeur < 640 ? 1 : 2].y - avant[0].y - avant[0].h;
-  verifier(Math.abs(ecart - 8) < 0.6, `${largeur} : ${ecart} px entre les cartes`);
+  verifier(new Set(avant.map((c) => c.x)).size === (largeur < 640 ? 1 : 3) && new Set(avant.map((c) => c.y)).size === (largeur < 640 ? 3 : 1) && avant.every((c) => c.h >= 48 && c.radio[1] === 20 && c.radio[2] === 20), `${largeur} : cartes ${places(avant)}`);
+  const ecart = largeur < 640 ? avant[1].y - avant[0].y - avant[0].h : avant[1].x - avant[0].x - avant[0].l;
+  verifier(Math.abs(ecart - 8) < 1.1, `${largeur} : ${ecart} px entre les cartes`);
   verifier(avant.every((c) => c.bord === "rgb(163, 163, 163)"), `${largeur} : bordure ${avant[0].bord}`);
-  for (const [i, mode] of ["À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours"].entries()) {
+  for (const [i, mode] of ["À la commande", "À la livraison", "À 30 jours"].entries()) {
     // Au bord droit de la carte : elle est cliquable en entier.
     await page.locator("label:has([name=paiement])").nth(i).click({ position: { x: avant[i].l - 6, y: 6 } });
     verifier(await radio(page, mode).isChecked(), `${largeur} : ${mode}`);
@@ -238,13 +259,13 @@ async function paiement(largeur) {
   await page.getByRole("button", { name: "Je préfère un bon de commande à signer" }).click();
   await page.getByRole("button", { name: "Réessayer" }).waitFor();
   await faux("/__mode", { mode: "succes" });
-  await radio(page, "À 60 jours").check();
+  await radio(page, "À la commande").check();
   await page.getByRole("button", { name: "Je préfère un bon de commande à signer" }).click();
   await page.getByRole("heading", { name: "Votre bon de commande est prêt" }).waitFor();
-  verifier(/Paiement : à 60 jours/.test(await texte()), `${largeur} : bon à signer, paiement choisi en dernier`);
+  verifier(/Paiement : à la commande/.test(await texte()), `${largeur} : bon à signer, paiement choisi en dernier`);
   await capture(page, `paiement-${largeur}-4-confirmation`, { fullPage: true });
   let { etat } = await compter();
-  verifier(etat.Commandes.length === 1 && etat.Lignes.length === 2 && etat.Lignes.every((l) => l.Paiement === "À 60 jours"), `${largeur} : une commande, à 60 jours`);
+  verifier(etat.Commandes.length === 1 && etat.Lignes.length === 2 && etat.Lignes.every((l) => l.Paiement === "À la commande"), `${largeur} : une commande, au dernier choix`);
 
   // Pas gardé pour la suivante ; délais différents, dont un d'un jour.
   await faux("/__case", { onglet: "Produits des offres", ligne: 2, colonne: 19, valeur: 1 });
@@ -258,6 +279,14 @@ async function paiement(largeur) {
   await plus(page, 0).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   verifier((await page.locator("[name=paiement]:checked").count()) === 0 && (await recap()).includes("Livraison franco sous 1 jour "), `${largeur} : aucun paiement gardé, délai d'un jour`);
+  // Onglet ouvert avant la mise à jour, avec 45 jours en mémoire : plus rien n'est coché, il faut choisir à nouveau.
+  await page.evaluate(() => {
+    const cle = Object.keys(sessionStorage).find((k) => k.startsWith("bsa:offres:"));
+    sessionStorage.setItem(cle, JSON.stringify({ ...JSON.parse(sessionStorage.getItem(cle)), paiement: "À 45 jours" }));
+  });
+  await page.goto(lien(), { waitUntil: "networkidle" });
+  if (await page.getByRole("button", { name: "Continuer" }).count()) await page.getByRole("button", { name: "Continuer" }).click();
+  verifier((await page.locator("[name=paiement]").count()) === 3 && (await page.locator("[name=paiement]:checked").count()) === 0, `${largeur} : 45 jours gardé par un vieil onglet`);
   await page.context().close();
 }
 if (partie("paiement")) for (const largeur of (process.env.LARGEURS ?? "390,1280").split(",").map(Number)) await paiement(largeur);
@@ -268,6 +297,7 @@ async function pannes() {
   const page = await ouvrir(1440);
   await plus(page, 0).click();
   await page.getByRole("button", { name: "Continuer" }).click();
+  await joindre(page);
   await page.getByLabel("Observations").fill("À garder");
   await radio(page, "À 30 jours").check();
   const cles = [];
@@ -295,6 +325,7 @@ async function pannes() {
   await plus(page, 0).click();
   await page.getByRole("button", { name: "Continuer" }).click();
   verifier(await radio(page, "À 30 jours").isChecked(), "paiement gardé après rechargement");
+  await joindre(page);
   await commander.click();
   await page.getByText("Votre premier envoi avait bien été reçu").waitFor();
   const fin = await compter();
@@ -306,6 +337,7 @@ async function pannes() {
   const autre = await ouvrir(1440);
   await plus(autre, 1).click();
   await autre.getByRole("button", { name: "Continuer" }).click();
+  await joindre(autre);
   await radio(autre, "À la commande").check();
   await faux("/__case", { onglet: "Produits des offres", ligne: 3, colonne: 8, valeur: 330 });
   await autre.getByRole("button", { name: "Commander", exact: true }).click();
@@ -325,7 +357,7 @@ async function serveur() {
   const corps = (plusieurs) => ({
     idOffre, codeMagasin: magasins[1], cle: crypto.randomUUID(), quantites: { [biscuits.ID]: 5 }, totalHt: 85 * 24 * 5, type: "En ligne", paiement: "À 30 jours", elapsed: 5000, website: "",
     coordonnees: {
-      magasin: "Test", societe: "Test", siret: "01234567890123", contact: "Test", telephone: "0199001234", email: "test@magasin.example",
+      magasin: "Test", societe: "Test", siret: "01234567890123", contact: "Test", portable: "+33 6 99 00 12 34", telephone: "", email: "test@magasin.example",
       adresse: "1 rue", codePostal: "01000", ville: "Ville", facturationDifferente: false, facturationAdresse: "", facturationCodePostal: "", facturationVille: "", observations: "=1+1",
     },
     ...plusieurs,
@@ -337,6 +369,10 @@ async function serveur() {
   for (const [nom, c, raison] of [
     ["prix trafiqué", corps({ totalHt: 100 }), "montants"],
     ["sans paiement", corps({ paiement: undefined }), "invalide"],
+    ["45 jours", corps({ paiement: "À 45 jours" }), "invalide"],
+    ["60 jours", corps({ paiement: "À 60 jours" }), "invalide"],
+    ["sans portable", corps({ coordonnees: { ...corps().coordonnees, portable: undefined } }), "invalide"],
+    ["portable fixe", corps({ coordonnees: { ...corps().coordonnees, portable: "0199001234" } }), "invalide"],
     ["paiement inventé", corps({ paiement: "À 90 jours" }), "invalide"],
     ["champ piège", corps({ website: "x" }), "invalide"],
     ["envoi en moins de 3 s", corps({ elapsed: 100 }), "invalide"],
@@ -412,6 +448,7 @@ async function clavier() {
   await aller(/^Continuer/);
   await page.keyboard.press("Enter");
   verifier((await page.evaluate(() => document.activeElement.textContent)) === "Vérifiez et commandez", "clavier : focus sur le titre de l'écran 2");
+  await joindre(page);
   await aller(/^À la commande/);
   await page.keyboard.press("ArrowDown");
   verifier(await radio(page, "À la livraison").isChecked(), "clavier : flèche dans les paiements");

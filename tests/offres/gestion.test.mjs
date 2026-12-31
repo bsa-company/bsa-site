@@ -1,7 +1,10 @@
 // Espace /gestion et mails : apps-script/offres/Code.gs exécuté dans Node sur de faux services Google.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { execFileSync } from "node:child_process";
+import vm from "node:vm";
 import { calculerTotaux } from "../../lib/offres/calcul.ts";
 import { creerDemonstration, creerGoogle } from "./faux-google.mjs";
 
@@ -85,10 +88,13 @@ describe("mise à jour d'un Sheet déjà installé", () => {
   });
   it("jour 3 : le nouveau script marche avant et après initialiser, avec l'ancien site, sans rien perdre", () => {
     const g = creerGoogle();
-    const RECENTS = ["Produits", "Produits des offres", "Lignes"];
-    const retires = Object.fromEntries(RECENTS.map((nom) => [nom, g.contexte.ONGLETS[nom].splice(-2)]));
-    assert.deepEqual(Object.values(retires).flat().map((c) => c[0]), Array(3).fill(["livraisonMin", "livraisonMax"]).flat());
+    const RECENTS = ["Produits", "Produits des offres", "Magasins", "Commandes", "Lignes"];
+    const retires = Object.fromEntries(RECENTS.map((nom) => [nom, g.contexte.ONGLETS[nom].splice(JOUR_3[nom])]));
+    const DELAIS = ["livraisonMin", "livraisonMax"];
+    assert.deepEqual(Object.values(retires).map((colonnes) => Array.from(colonnes, (c) => c[0])), [[...DELAIS, "ficheTechnique"], [...DELAIS, "ficheTechnique"], ["portable"], ["portable"], DELAIS]);
     g.contexte.initialiser();
+    // Assez de colonnes libres pour lire celles qui n'ont pas encore d'en-tête (un onglet plein : test suivant).
+    g.classeur.getSheets().forEach((feuille) => (feuille.maxColonnes = 40));
     g.contexte.creerDemo();
     const cases = () => Object.fromEntries(RECENTS.map((nom) => [nom, g.classeur.getSheetByName(nom).cases.map((l) => [...l])]));
     const avant = cases();
@@ -108,15 +114,70 @@ describe("mise à jour d'un Sheet déjà installé", () => {
     };
     commander();
     assert.equal(g.appeler("lireGestion").produits.length, 6);
-    const lignes = cases().Lignes;
+    const pendant = cases();
     for (let fois = 0; fois < 2; fois++) g.contexte.initialiser();
     for (const nom of RECENTS) {
       const apres = g.classeur.getSheetByName(nom).cases;
       const n = JOUR_3[nom];
-      assert.deepEqual(apres.map((l) => l.slice(0, n)), (nom === "Lignes" ? lignes : avant[nom]).map((l) => l.slice(0, n)), nom);
-      assert.deepEqual(apres[0].slice(n), ["Livraison min (jours)", "Livraison max (jours)"], nom);
+      assert.deepEqual(apres.map((l) => l.slice(0, n)), pendant[nom].map((l) => l.slice(0, n)), nom);
+      if (nom.startsWith("Produits")) assert.deepEqual(apres.map((l) => l.slice(0, n)), avant[nom].map((l) => l.slice(0, n)), nom);
+      assert.deepEqual(apres[0].slice(n), Array.from(retires[nom], (c) => c[1]), nom);
     }
     commander();
+  });
+  it("onglet Commandes plein (28 colonnes) : initialiser d'abord ; l'ANCIEN script marche avec les nouvelles colonnes, le NOUVEAU avec l'ancien site", (t) => {
+    let ancien;
+    try {
+      ancien = execFileSync("git", ["show", "28d09c7:apps-script/offres/Code.gs"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    } catch {
+      return t.skip("version précédente du script absente de l'historique git");
+    }
+    const nouveau = readFileSync(new URL("../../apps-script/offres/Code.gs", import.meta.url), "utf8");
+    const g = creerDemonstration({ code: ancien });
+    const deployer = (code) => vm.runInContext(code, g.contexte);
+    const pleins = ["Produits", "Produits des offres", "Magasins", "Commandes"].map((nom) => g.classeur.getSheetByName(nom));
+    pleins.forEach((feuille) => (feuille.maxColonnes = feuille.cases[0].length));
+    assert.equal(pleins[3].maxColonnes, 28);
+    /** Commande de l'ancien site : ni portable, ni fiche technique. */
+    const commander = () => {
+      const { offre } = g.appeler("lireOffre", { idOffre: g.idOffre, codeMagasin: "" });
+      const lignes = (offre?.produits ?? []).map((p) => ({ ...p, cartons: p.minimum }));
+      return g.appeler("creerCommande", { donnees: {
+        idOffre: g.idOffre, codeMagasin: g.magasins[0], cle: randomUUID(), quantites: Object.fromEntries(lignes.map((l) => [l.id, l.cartons])),
+        totalHt: calculerTotaux(lignes).ht, coordonnees, paiement: "À 45 jours",
+      } });
+    };
+    assert.ok(commander().ok);
+    const avant = pleins.map((feuille) => feuille.cases.map((l) => [...l]));
+
+    // Mauvais ordre : déployé avant initialiser, les commandes échouent.
+    deployer(nouveau);
+    assert.equal(commander().ok, false);
+    assert.deepEqual(pleins.map((feuille) => feuille.cases), avant);
+
+    // Bon ordre. initialiser, lancé depuis l'éditeur, ajoute la colonne à un onglet plein.
+    g.contexte.initialiser();
+    assert.deepEqual(pleins.map((feuille) => feuille.cases[0].at(-1)), ["ID fiche technique", "ID fiche technique", "Téléphone portable", "Téléphone portable"]);
+    pleins.forEach((feuille, i) => {
+      assert.equal(feuille.maxColonnes, avant[i][0].length + 1);
+      assert.deepEqual(feuille.cases.map((l) => l.slice(0, avant[i][0].length)), avant[i]);
+    });
+
+    // Tant que la nouvelle version n'est pas déployée, l'ancien script répond.
+    deployer(ancien);
+    assert.ok(commander().ok);
+    assert.equal(g.appeler("lireCommandes").commandes.length, 2);
+    const [p] = g.appeler("lireGestion").produits;
+    const { selectionne, archive, ...connu } = p;
+    assert.deepEqual([selectionne, archive], [true, false]);
+    assert.ok(g.appeler("enregistrerProduit", { donnees: connu }).ok && g.appeler("creerOffre").ok);
+
+    // Nouvelle version, ancien site.
+    deployer(nouveau);
+    const { ok, commande } = commander();
+    assert.deepEqual([ok, commande.coordonnees.portable, commande.coordonnees.telephone, commande.lignes[0].paiement], [true, "", coordonnees.telephone, "À 45 jours"]);
+    assert.ok(g.appeler("enregistrerProduit", { donnees: connu }).ok);
+    assert.equal(g.appeler("lireGestion").produits[0].ficheTechnique, null);
   });
   it("colonne étrangère à la place d'une nouvelle : le script s'arrête sans rien écrire", () => {
     const g = creerGoogle();
@@ -178,6 +239,37 @@ describe("produits", () => {
     assert.deepEqual(g.produits().map((p) => p.selectionne), [false, false, false]);
     assert.equal(g.appeler("cocherProduits", { ids: ["inconnu"], selectionne: true }).erreur, "invalide");
     assert.equal(g.appeler("cocherProduits", { ids: [id("z")], selectionne: true }).erreur, "produit_inconnu");
+  });
+  it("fiche technique : lisible depuis /gestion avant l'enregistrement, par tous si un produit ou une offre la cite", () => {
+    const g = preparer();
+    const lire = (idFiche, plus) => g.appeler("lireFicheTechnique", { idFiche, ...plus });
+    const base64 = Buffer.from("%PDF-1.7").toString("base64");
+    const { id: fiche } = g.appeler("enregistrerFicheTechnique", { base64 });
+    assert.deepEqual(lire(fiche), { ok: false, erreur: "fiche" });
+    assert.deepEqual(lire(fiche, { gestion: true }), { ok: true, type: "application/pdf", base64 });
+    g.enregistrer(produit(1, { ficheTechnique: fiche }));
+    assert.equal(lire(fiche).ok, true);
+    // Ancien site : champ absent, la fiche reste. Nouveau site : null la retire.
+    g.enregistrer(produit(1, { nouveau: false }));
+    assert.equal(g.produits()[0].ficheTechnique, fiche);
+    const { offre } = g.appeler("creerOffre");
+    assert.equal(offre.produits[0].ficheTechnique, fiche);
+    g.enregistrer(produit(1, { nouveau: false, ficheTechnique: null }));
+    assert.equal(g.produits()[0].ficheTechnique, null);
+    assert.equal(lire(fiche).ok, true, "citée par l'offre");
+    assert.equal(g.appeler("lireOffreGestion", { idOffre: offre.id }).offre.produits[0].ficheTechnique, fiche);
+    assert.equal(g.appeler("creerOffre").offre.produits[0].ficheTechnique, null, "fiche retirée : la copie du brouillon change");
+    assert.equal(lire(fiche).ok, false, "plus citée nulle part");
+    // Ni une photo par l'adresse des fiches, ni une fiche par celle des photos, ni un autre fichier du Drive.
+    const { id: photo } = g.appeler("enregistrerPhoto", { type: "image/jpeg", base64: "/9j/" });
+    for (const gestion of [true, false]) {
+      assert.equal(lire(photo, { gestion }).erreur, "fiche");
+      assert.equal(g.appeler("lirePhoto", { idPhoto: fiche, gestion }).erreur, "photo");
+    }
+    g.ajouterPhoto("fichier_prive_du_drive", Buffer.from("%PDF-"), "application/pdf");
+    assert.equal(lire("fichier_prive_du_drive", { gestion: true }).erreur, "fiche");
+    assert.equal(g.appeler("enregistrerFicheTechnique", { base64: Buffer.alloc(4 * 1024 * 1024 + 1).toString("base64") }).erreur, "fiche");
+    assert.equal(g.appeler("enregistrerFicheTechnique", {}).erreur, "fiche");
   });
   it("photo : JPEG seulement, lisible depuis /gestion avant l'enregistrement du produit, par tous après", () => {
     const g = preparer();

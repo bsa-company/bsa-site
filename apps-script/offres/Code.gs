@@ -4,8 +4,9 @@
  * Projet Apps Script DISTINCT de celui des formulaires (apps-script/Code.gs). Publié en « application web »
  * (Exécuter en tant que : moi / Accès : tout le monde). Seul le serveur du site l'appelle, en POST JSON :
  *   { secret, action, … } → { ok: true, … } ou { ok: false, erreur: "…" }
- * Actions des magasins : lireOffre, creerCommande, lirePhoto. Actions de l'espace /gestion et mails : voir ACTIONS, en bas
- * de doPost. À lancer à la main : initialiser (sans risque, à relancer après chaque mise à jour), creerDemo, supprimerDemo.
+ * Actions des magasins : lireOffre, creerCommande, lirePhoto, lireFicheTechnique. Actions de l'espace /gestion et mails : voir ACTIONS, en bas
+ * de doPost. À lancer à la main : initialiser (sans risque), creerDemo, supprimerDemo.
+ * Mise à jour : coller et enregistrer, lancer initialiser (qui crée les nouvelles colonnes), PUIS déployer une « Nouvelle version ».
  *
  * AUCUN SECRET, AUCUN VRAI PRIX, AUCUN MAGASIN DANS CE FICHIER : il est versionné dans un dépôt PUBLIC.
  * Propriétés du script : SECRET (obligatoire, même valeur que OFFRES_SCRIPT_SECRET sur le site) ;
@@ -25,7 +26,7 @@ var ADRESSES_TEST = ["http://localhost:3000", "https://www.bsa-company.com"];
 var FUSEAU = "Europe/Paris";
 var CARTONS_MAX = 999;
 var LONGUEUR_MAX_CELLULE = 5000;
-/** La réponse du site est limitée à 4,5 Mo. */
+/** Photo ou fiche technique : la réponse du site est limitée à 4,5 Mo. */
 var PHOTO_MAX_OCTETS = 4 * 1024 * 1024;
 var TYPES_PHOTO = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 var TAUX_TVA = [200, 100, 55]; // en millièmes
@@ -89,6 +90,7 @@ var ONGLETS = {
     ["legende3", "Légende 3", "t"],
     ["livraisonMin", "Livraison min (jours)", "n"],
     ["livraisonMax", "Livraison max (jours)", "n"],
+    ["ficheTechnique", "ID fiche technique", "t"],
   ],
   "Offres": [
     ["id", "ID", "t"],
@@ -121,6 +123,7 @@ var ONGLETS = {
     ["legende3", "Légende 3", "t"],
     ["livraisonMin", "Livraison min (jours)", "n"],
     ["livraisonMax", "Livraison max (jours)", "n"],
+    ["ficheTechnique", "ID fiche technique", "t"],
   ],
   "Magasins": [
     ["code", "Code", "t"],
@@ -143,6 +146,7 @@ var ONGLETS = {
     ["dernierEnvoi", "Dernier mail", "d"],
     ["emailCommande", "E-mail de commande", "t"],
     ["coordonneesLe", "Coordonnées saisies le", "d"],
+    ["portable", "Téléphone portable", "t"],
   ],
   "Commandes": [
     ["numero", "N°", "t"],
@@ -173,6 +177,7 @@ var ONGLETS = {
     ["mailBsa", "Mail BSA", "t"],
     ["confirmeeLe", "Confirmée le", "d"],
     ["enseigne", "Enseigne", "t"],
+    ["portable", "Téléphone portable", "t"],
   ],
   "Lignes": [
     ["numero", "N° commande", "t"],
@@ -241,22 +246,26 @@ var ONGLETS = {
     ["clics", "Clics", "n"],
   ],
 };
-/** Dernières colonnes ajoutées : leur en-tête peut manquer le temps de lancer initialiser(), sans arrêter les commandes. */
-var COLONNES_RECENTES = ["livraisonMin", "livraisonMax"];
+/**
+ * Dernières colonnes ajoutées : leur en-tête peut manquer, à condition que la colonne existe. Dans un onglet sans colonne
+ * libre, la lire échoue : initialiser() se lance donc AVANT le déploiement.
+ */
+var COLONNES_RECENTES = ["livraisonMin", "livraisonMax", "ficheTechnique", "portable"];
 var FORMATS = { t: "@", j: "@", n: "0", v: "0.0", d: "dd/mm/yyyy hh:mm" };
 /** Une cellule contient 50 000 caractères au plus. */
 var LONGUEUR_MAX_JSON = 45000;
 
 /** Coordonnées saisies par le magasin → longueur maximale. */
 var COORDONNEES = {
-  magasin: 160, societe: 160, siret: 20, contact: 120, telephone: 40, email: 254, adresse: 300, codePostal: 10,
+  magasin: 160, societe: 160, siret: 20, contact: 120, portable: 40, telephone: 40, email: 254, adresse: 300, codePostal: 10,
   ville: 120, facturationAdresse: 300, facturationCodePostal: 10, facturationVille: 120, observations: 500,
 };
 /** Ce que voit un magasin dans son formulaire. */
-var CHAMPS_MAGASIN = ["enseigne", "magasin", "societe", "siret", "contact", "telephone", "email", "adresse", "codePostal", "ville"];
+var CHAMPS_MAGASIN = ["enseigne", "magasin", "societe", "siret", "contact", "portable", "telephone", "email", "adresse", "codePostal", "ville"];
 /** Repris d'une commande dans la ligne du magasin (l'e-mail va dans « E-mail de commande »). */
-var CHAMPS_RETENUS = ["magasin", "societe", "siret", "contact", "telephone", "adresse", "codePostal", "ville"];
-var COORDONNEES_FACULTATIVES = ["facturationAdresse", "facturationCodePostal", "facturationVille", "observations"];
+var CHAMPS_RETENUS = ["magasin", "societe", "siret", "contact", "portable", "telephone", "adresse", "codePostal", "ville"];
+/** Le portable ou le téléphone du magasin, au moins : le site d'avant n'envoie que le second. */
+var COORDONNEES_FACULTATIVES = ["portable", "telephone", "facturationAdresse", "facturationCodePostal", "facturationVille", "observations"];
 
 /* ==========================================================================
    Fonctions pures
@@ -345,6 +354,7 @@ function produitValide_(ligne) {
     ].filter(function (supplement) {
       return supplement.photo;
     }),
+    ficheTechnique: lireTexte_(ligne.ficheTechnique) || null,
   };
   var valide =
     codeValide_(produit.id) &&
@@ -380,6 +390,7 @@ function commandeValide_(donnees) {
     return codeValide_(id) && typeof n === "number" && Math.floor(n) === n && n >= 1 && n <= CARTONS_MAX;
   });
   if (!bonnes || !donnees.coordonnees || typeof donnees.coordonnees !== "object") return false;
+  if (!lireTexte_(donnees.coordonnees.portable) && !lireTexte_(donnees.coordonnees.telephone)) return false;
   return Object.keys(COORDONNEES).every(function (cle) {
     var valeur = donnees.coordonnees[cle];
     if (COORDONNEES_FACULTATIVES.indexOf(cle) >= 0 && !valeur) return true;
@@ -819,6 +830,8 @@ function retenirCoordonnees_(classeur, commande) {
     if (!ligne) return;
     var changements = { emailCommande: commande.email, coordonneesLe: commande.date };
     CHAMPS_RETENUS.forEach(function (cle) {
+      // Commande du site d'avant : un portable déjà connu reste.
+      if (cle === "portable" && !commande.portable) return;
       changements[cle] = commande[cle];
     });
     modifierLigne_(feuille, "Magasins", lireLigne_(feuille, "Magasins", ligne), changements);
@@ -827,21 +840,21 @@ function retenirCoordonnees_(classeur, commande) {
   }
 }
 
-/** Vrai si une colonne photo de Produits ou de Produits des offres contient cet ID. */
-function photoCitee_(classeur, idPhoto) {
+/** Vrai si une de ces colonnes de Produits ou de Produits des offres contient cet ID de fichier. */
+function fichierCite_(classeur, idFichier, colonnes) {
   return ["Produits", "Produits des offres"].some(function (nom) {
     return toutLire_(classeur, nom).some(function (ligne) {
-      return ["photo", "photo2", "photo3"].some(function (cle) {
-        return lireTexte_(ligne[cle]) === idPhoto;
+      return colonnes.some(function (cle) {
+        return lireTexte_(ligne[cle]) === idFichier;
       });
     });
   });
 }
 
-/** Vrai si le fichier est dans le dossier des photos (photo envoyée, produit pas encore enregistré). */
-function photoDuDossier_(idPhoto) {
+/** Vrai si le fichier est dans le dossier des photos (fichier envoyé, produit pas encore enregistré). */
+function fichierDuDossier_(idFichier) {
   try {
-    var parents = DriveApp.getFileById(idPhoto).getParents();
+    var parents = DriveApp.getFileById(idFichier).getParents();
     var dossier = proprietes_().getProperty("FOLDER_ID");
     while (parents.hasNext()) if (parents.next().getId() === dossier) return true;
   } catch (erreur) {
@@ -851,20 +864,27 @@ function photoDuDossier_(idPhoto) {
 }
 
 /**
- * Photo en base64, UNIQUEMENT si son ID figure dans Produits ou Produits des offres. Depuis /gestion, aussi une photo du
- * dossier des photos qui vient d'être envoyée.
+ * Fichier en base64, UNIQUEMENT si son ID figure dans une de ces colonnes de Produits ou Produits des offres. Depuis
+ * /gestion, aussi un fichier du dossier des photos qui vient d'être envoyé. `erreur` : code rendu en cas de refus.
  */
-function lirePhoto(idPhoto, gestion) {
-  if (typeof idPhoto !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(idPhoto)) return { ok: false, erreur: "photo" };
-  if (!photoCitee_(classeur_(), idPhoto) && !(gestion === true && photoDuDossier_(idPhoto))) return { ok: false, erreur: "photo" };
-  var blob = DriveApp.getFileById(idPhoto).getBlob();
+function lireFichier_(idFichier, gestion, colonnes, types, erreur) {
+  var refus = { ok: false, erreur: erreur };
+  if (typeof idFichier !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(idFichier)) return refus;
+  if (!fichierCite_(classeur_(), idFichier, colonnes) && !(gestion === true && fichierDuDossier_(idFichier))) return refus;
+  var blob = DriveApp.getFileById(idFichier).getBlob();
   var type = blob.getContentType();
   var octets = blob.getBytes();
-  if (TYPES_PHOTO.indexOf(type) < 0 || octets.length > PHOTO_MAX_OCTETS) {
-    console.error("Photo refusée (format ou plus de 4 Mo) : " + idPhoto);
-    return { ok: false, erreur: "photo" };
+  if (types.indexOf(type) < 0 || octets.length > PHOTO_MAX_OCTETS) {
+    console.error("Fichier refusé (format ou plus de 4 Mo) : " + idFichier);
+    return refus;
   }
   return { ok: true, type: type, base64: Utilities.base64Encode(octets) };
+}
+function lirePhoto(idPhoto, gestion) {
+  return lireFichier_(idPhoto, gestion, ["photo", "photo2", "photo3"], TYPES_PHOTO, "photo");
+}
+function lireFicheTechnique(idFiche, gestion) {
+  return lireFichier_(idFiche, gestion, ["ficheTechnique"], ["application/pdf"], "fiche");
 }
 
 /* ==========================================================================
@@ -922,7 +942,7 @@ function enregistrerProduit(donnees) {
     });
     var existant = chercherLigne_(classeur, "Produits", "id", ligne.id);
     // Champs qu'une version du site peut ne pas envoyer : la valeur du Sheet reste, sinon celle par défaut.
-    var defauts = { paiement: PAIEMENT_PAR_DEFAUT, livraisonMin: LIVRAISON_MIN, livraisonMax: LIVRAISON_MAX };
+    var defauts = { paiement: PAIEMENT_PAR_DEFAUT, livraisonMin: LIVRAISON_MIN, livraisonMax: LIVRAISON_MAX, ficheTechnique: "" };
     Object.keys(defauts).forEach(function (cle) {
       if (donnees && donnees[cle] !== undefined) ligne[cle] = donnees[cle];
       else ligne[cle] = existant ? existant[cle] : defauts[cle];
@@ -982,15 +1002,22 @@ function cocherProduits(ids, selectionne) {
   });
 }
 
-/** Range une photo dans le dossier privé. Le site a vérifié le vrai type et la taille ; la taille est revue ici. */
-function enregistrerPhoto(type, base64) {
-  if (type !== "image/jpeg" || typeof base64 !== "string" || !base64) return { ok: false, erreur: "photo" };
+/** Range un fichier dans le dossier privé. Le site a vérifié son vrai contenu et sa taille ; la taille est revue ici. */
+function rangerFichier_(type, base64, prefixe, extension, erreur) {
+  if (typeof base64 !== "string" || !base64) return { ok: false, erreur: erreur };
   var octets = Utilities.base64Decode(base64);
-  if (octets.length > PHOTO_MAX_OCTETS) return { ok: false, erreur: "photo" };
+  if (octets.length > PHOTO_MAX_OCTETS) return { ok: false, erreur: erreur };
   // Le verrou ne sert qu'à créer le dossier, la première fois : une photo rangée ne gêne aucune commande.
   var dossier = proprietes_().getProperty("FOLDER_ID") ? dossierPhotos_() : sousVerrou_(dossierPhotos_, true);
-  var nom = "Photo " + Utilities.formatDate(new Date(), FUSEAU, "yyyy-MM-dd HH-mm-ss") + ".jpg";
+  var nom = prefixe + " " + Utilities.formatDate(new Date(), FUSEAU, "yyyy-MM-dd HH-mm-ss") + extension;
   return { ok: true, id: dossier.createFile(Utilities.newBlob(octets, type, nom)).getId() };
+}
+function enregistrerPhoto(type, base64) {
+  if (type !== "image/jpeg") return { ok: false, erreur: "photo" };
+  return rangerFichier_(type, base64, "Photo", ".jpg", "photo");
+}
+function enregistrerFicheTechnique(base64) {
+  return rangerFichier_("application/pdf", base64, "Fiche technique", ".pdf", "fiche");
 }
 
 function offreGestion_(offre, produits) {
@@ -1627,6 +1654,8 @@ function memeOffre_(classeur, offre, vue) {
           p.supplements.map(function (s) {
             return [s.photo, s.legende];
           }),
+          // Absente : site d'avant, qui ne la montre pas.
+          p.ficheTechnique || null,
         ];
       }),
     ]);
@@ -2071,11 +2100,13 @@ var ACTIONS = {
   lireOffre: function (r) { return lireOffre(r.idOffre, r.codeMagasin); },
   creerCommande: function (r) { return creerCommande(r.donnees); },
   lirePhoto: function (r) { return lirePhoto(r.idPhoto, r.gestion); },
+  lireFicheTechnique: function (r) { return lireFicheTechnique(r.idFiche, r.gestion); },
   lireGestion: function () { return lireGestion(); },
   enregistrerProduit: function (r) { return enregistrerProduit(r.donnees); },
   archiverProduit: function (r) { return archiverProduit(r.id, r.archive); },
   cocherProduits: function (r) { return cocherProduits(r.ids, r.selectionne); },
   enregistrerPhoto: function (r) { return enregistrerPhoto(r.type, r.base64); },
+  enregistrerFicheTechnique: function (r) { return enregistrerFicheTechnique(r.base64); },
   lireOffreGestion: function (r) { return lireOffreGestion(r.idOffre); },
   creerOffre: function () { return creerOffre(); },
   enregistrerTextes: function (r) { return enregistrerTextes(r.idOffre, r.objet, r.introduction); },

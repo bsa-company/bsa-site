@@ -4,13 +4,13 @@
 //   (variables de /tmp/gestion.env) OFFRES_STOCKAGE=memoire OFFRES_MEMOIRE_URL=http://localhost:4020/exec npx next start -p 3100   (après npx next build)
 //   PLAYWRIGHT=~/outils-doc/node_modules OFFRES_SESSION_SECRET=… OFFRES_GESTION_HASH=… node --experimental-strip-types \
 //     --import ./tests/offres/charger.mjs tests/offres/gestion-parcours.mjs [http://localhost:3100] [dossier de captures]
-// PARTIE=clavier,acces,parcours,pannes,hostiles,fond,coupe,mise, LARGEURS=375,768,1440, NAVIGATEUR=webkit : à lancer en parallèle, chacune avec son faux
+// PARTIE=clavier,acces,parcours,pannes,hostiles,fond,coupe,mise,fiche, LARGEURS=375,768,1440, NAVIGATEUR=webkit : à lancer en parallèle, chacune avec son faux
 // script et son serveur.
 import { createHmac } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { lirePhoto } from "./exemples.mjs";
+import { ficheExemple, lirePhoto } from "./exemples.mjs";
 
 const require = createRequire(path.join(process.env.PLAYWRIGHT ?? path.resolve("node_modules"), "noop.js"));
 const moteurs = require("playwright");
@@ -60,7 +60,12 @@ async function contexte(largeur, options = {}) {
   });
   return c;
 }
-const payer = (page, mode = "À 30 jours") => page.getByRole("radio", { name: mode }).check();
+/** Portable, que les magasins de démonstration n'ont pas encore, puis paiement. */
+const payer = async (page, mode = "À 30 jours") => {
+  const portable = page.getByLabel("Téléphone portable *");
+  if (!(await portable.inputValue())) await portable.fill("06 99 00 12 34");
+  await page.getByRole("radio", { name: mode }).check();
+};
 const titre1 = (page) => page.locator("h1:visible").first().innerText();
 async function connecter(c, chemin = "/gestion") {
   const page = await c.newPage();
@@ -82,6 +87,7 @@ async function connecter(c, chemin = "/gestion") {
 const enregistreDansLeSheet = (page) => page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
 async function capture(page, nom, options = {}) {
   if (!CAPTURES) return;
+  if (options.fullPage) await page.evaluate(() => scrollTo(0, 0)); // l'en-tête fixe reste en haut de l'image
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(CAPTURES, `${nom}.png`), ...options });
 }
@@ -316,7 +322,7 @@ async function parcours(largeur) {
   const mail = net(await cadre.locator("body").innerText());
   verifier([1, 2, 4, 6].every((i) => mail.includes(`Produit parcours ${i}`)) && ![3, 5].some((i) => mail.includes(`Produit parcours ${i}`)), `${largeur} : 4 produits dans le mail`);
   verifier(mail.includes("3,49 € HT la pièce") && mail.includes("Carton de 48 pièces : 167,52 € HT") && mail.includes("Minimum 4 cartons : 670,08 € HT"), `${largeur} : montants du mail`);
-  verifier(mail.includes("Livraison franco sous 7 à 10 jours") && mail.includes("Livraison franco sous 2 jours") && mail.includes("Paiement au choix : à la commande, à la livraison, à 30, 45 ou 60 jours."), `${largeur} : délais et paiement du mail`);
+  verifier(mail.includes("Livraison franco sous 7 à 10 jours") && mail.includes("Livraison franco sous 2 jours") && mail.includes("Paiement au choix : à la commande, à la livraison ou à 30 jours."), `${largeur} : délais et paiement du mail`);
   await page.getByLabel("Introduction").fill("Bonjour <b>à tous</b>,\nvoici ma sélection.");
   await page.getByLabel("Objet").click();
   await page.getByText("Enregistré", { exact: true }).filter({ visible: true }).waitFor();
@@ -415,7 +421,7 @@ async function parcours(largeur) {
   await boutique.getByRole("button", { name: "Continuer" }).click();
   await boutique.getByLabel("E-mail *").fill("achats@magasin.example");
   await boutique.getByLabel("SIRET *").fill("01234567890123");
-  await payer(boutique, "À 45 jours");
+  await payer(boutique, "À la commande");
   await inspecter(boutique, `deux boutons ${largeur}`);
   await capture(boutique, `${largeur}-12-commande`, { fullPage: true });
   await boutique.getByRole("button", { name: "Je préfère un bon de commande à signer" }).dblclick();
@@ -429,7 +435,7 @@ async function parcours(largeur) {
   const bonASigner = (await textePdf(readFileSync(await telechargement.path()))).join(" ");
   verifier(/Cachet et signature/.test(bonASigner) && /À renvoyer signé à raphael@bsa-company.com/.test(bonASigner) && !/Validé en ligne/.test(bonASigner), `${largeur} : bon à signer`);
   verifier(/167,52 €/.test(bonASigner) && /670,08 €/.test(bonASigner), `${largeur} : montants du bon`);
-  verifier(/Paiement choisi À 45 jours/.test(bonASigner), `${largeur} : paiement du bon`);
+  verifier(/Paiement choisi À la commande/.test(bonASigner), `${largeur} : paiement du bon`);
   await boutique.getByText("Vous allez recevoir votre bon de commande par mail.").waitFor();
 
   await boutique.getByRole("button", { name: "Revenir aux offres" }).click();
@@ -478,6 +484,8 @@ async function parcours(largeur) {
   await page.waitForURL(/CMD-/);
   await page.waitForLoadState("networkidle");
   const detail = net(await page.locator("main:visible").innerText());
+  verifier(detail.includes("Téléphone portable 06 99 00 12 34") && detail.includes("Téléphone du magasin 01 99 00 12 34"), `${largeur} : deux numéros`);
+  verifier((await page.locator('main:visible a[href="tel:0699001234"], main:visible a[href="tel:0199001234"]').count()) === 2, `${largeur} : numéros cliquables`);
   verifier(detail.includes("Paiement choisi : à la livraison") && detail.includes("Livraison franco sous 7 à 10 jours"), `${largeur} : paiement et délai du détail`);
   await inspecter(page, `détail commande ${largeur}`);
   await capture(page, `${largeur}-16-commande`, { fullPage: true });
@@ -687,7 +695,7 @@ async function deuxMagasins() {
     await page.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[i]}`);
     await page.getByRole("button", { name: /^Ajouter un carton/ }).nth(i).click();
     await page.getByRole("button", { name: "Continuer" }).click();
-    for (const [champ, valeur] of [["Société *", "Test"], ["SIRET *", "01234567890123"], ["Nom du contact *", "Test"], ["Téléphone *", "0199001234"], ["E-mail *", `m${i}@magasin.example`], ["Adresse de livraison *", "1 rue"], ["Code postal *", "01000"], ["Ville *", "Ville"]]) await page.getByLabel(champ).fill(valeur);
+    for (const [champ, valeur] of [["Société *", "Test"], ["SIRET *", "01234567890123"], ["Nom du contact *", "Test"], ["Téléphone portable *", "0699001234"], ["E-mail *", `m${i}@magasin.example`], ["Adresse de livraison *", "1 rue"], ["Code postal *", "01000"], ["Ville *", "Ville"]]) await page.getByLabel(champ).fill(valeur);
     await payer(page);
     return page;
   }));
@@ -865,7 +873,7 @@ async function hostiles() {
   await boutique.getByRole("button", { name: "Continuer" }).click();
   for (const champ of ["Magasin *", "Société *", "Nom du contact *", "Ville *"]) await boutique.getByLabel(champ).fill(`=1+1${balise}`);
   await boutique.getByLabel("SIRET *").fill("01234567890123");
-  await boutique.getByLabel("Téléphone *").fill("0199001234");
+  await boutique.getByLabel("Téléphone portable *").fill("0699001234");
   await boutique.getByLabel("E-mail *").fill("achats@magasin.example");
   await boutique.getByLabel("Code postal *").fill("01000");
   await boutique.getByLabel("Adresse de livraison *").fill("M".repeat(300));
@@ -943,6 +951,125 @@ async function clavier() {
   await c.close();
 }
 
+/* Fiche technique d'un produit : dépôt, erreurs, aperçus, adresse publique, poids de la pièce jointe. ------------------------ */
+async function fiche(largeur) {
+  await faux("/__raz", {});
+  const c = await contexte(largeur);
+  const page = await connecter(c);
+  const { Produits, idOffre, magasins } = await etat();
+  const depot = () => page.locator("#fiche-technique");
+  const pdf = (nom, buffer) => ({ name: nom, mimeType: "application/pdf", buffer });
+  const ouvrirProduit = (i) => page.goto(`${BASE}/gestion/produit/${Produits[i].ID}`, { waitUntil: "networkidle" });
+  const colonne = async (i) => (await etat()).Produits.find((p) => p.ID === Produits[i].ID)["ID fiche technique"];
+
+  await ouvrirProduit(0);
+  const bouton = page.getByRole("button", { name: "Ajouter un PDF" });
+  verifier((await bouton.boundingBox()).height === 48 && (await page.getByText("Facultatif. 4 Mo maximum.").count()) === 1, `${largeur} : bouton de dépôt`);
+  verifier((await bouton.boundingBox()).y > (await page.getByText("Photos supplémentaires").boundingBox()).y, `${largeur} : juste après les photos`);
+  await bouton.scrollIntoViewIfNeeded();
+  await inspecter(page, `sans fiche ${largeur}`);
+  await capture(page, `${largeur}-fiche-1-sans`, { fullPage: true });
+  const [choix] = await Promise.all([page.waitForEvent("filechooser"), bouton.click()]);
+  await choix.setFiles(pdf("fiche.pdf", Buffer.from("<html>pas un PDF</html>")));
+  for (const [message, fichier] of [
+    ["Ce fichier n'est pas un PDF.", null],
+    ["Ce PDF dépasse 4 Mo.", await ficheExemple({ poids: 4.2 * 1024 * 1024 })],
+    ["Ce PDF est protégé ou illisible. Enregistrez-le à nouveau, puis réessayez.", await ficheExemple({ proteger: true })],
+  ]) {
+    if (fichier) await depot().setInputFiles(pdf("fiche.pdf", fichier));
+    await page.getByText(message, { exact: true }).waitFor();
+    verifier(await bouton.isVisible(), `${largeur} : ${message}`);
+  }
+  await inspecter(page, `fiche, erreur ${largeur}`);
+  await capture(page, `${largeur}-fiche-2-erreur`, { fullPage: true });
+  // Le serveur juge seul, quoi que dise le navigateur ; sans session, rien.
+  const poster = (octets, client = c.request) => client.post(`${BASE}/api/gestion/fiche-technique`, { data: octets, headers: { "Content-Type": "application/pdf", Origin: BASE } });
+  const faussee = await poster(Buffer.from("faux"));
+  verifier(faussee.status() === 400 && (await faussee.json()).erreur === "pas_pdf", `${largeur} : faux PDF refusé par le serveur`);
+  verifier((await poster(await ficheExemple({ poids: 4.2 * 1024 * 1024 }))).status() === 413, `${largeur} : trop lourd refusé par le serveur`);
+  const inconnu = await navigateur.newContext();
+  verifier((await poster(await ficheExemple(), inconnu.request)).status() === 401, `${largeur} : dépôt sans session`);
+
+  // Pendant l'envoi : rien ne s'enregistre.
+  let lacher;
+  await page.route("**/api/gestion/fiche-technique", async (route) => (await new Promise((r) => (lacher = r)), route.continue()));
+  await depot().setInputFiles(pdf("fiche.pdf", await ficheExemple()));
+  await page.getByText("Envoi en cours…", { exact: true }).waitFor();
+  await capture(page, `${largeur}-fiche-3-envoi`, { fullPage: true });
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByText("Attendez la fin de l'envoi de la fiche technique.").waitFor();
+  verifier(page.url().includes("/gestion/produit/"), `${largeur} : enregistré pendant l'envoi`);
+  lacher();
+  await page.getByText("Fiche technique ajoutée").waitFor();
+  await page.unroute("**/api/gestion/fiche-technique");
+  await inspecter(page, `avec fiche ${largeur}`);
+  await capture(page, `${largeur}-fiche-4-avec`, { fullPage: true });
+  const adresse = await page.getByRole("link", { name: "Voir la fiche technique" }).getAttribute("href");
+  const id = adresse.split("/").at(-1);
+  const publique = `${BASE}/api/offres/fiche-technique/${id}`;
+  verifier((await fetch(publique)).status === 404 && (await fetch(BASE + adresse)).status === 401 && (await c.request.get(BASE + adresse)).status() === 200, `${largeur} : fiche pas encore citée`);
+  verifier((await textePdf(await (await c.request.get(BASE + adresse)).body())).length === 2, `${largeur} : fiche relue`);
+
+  // Retirer, puis remettre ; enregistrer.
+  await page.getByRole("button", { name: "Retirer la fiche technique" }).click();
+  await bouton.waitFor();
+  await depot().setInputFiles(pdf("fiche.pdf", await ficheExemple()));
+  await page.getByRole("button", { name: "Remplacer la fiche technique" }).waitFor();
+  const gardee = (await page.getByRole("link", { name: "Voir la fiche technique" }).getAttribute("href")).split("/").at(-1);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.waitForURL(`${BASE}/gestion`);
+  await enregistreDansLeSheet(page);
+  verifier((await colonne(0)) === gardee, `${largeur} : fiche dans le Sheet`);
+  const reponse = await fetch(`${BASE}/api/offres/fiche-technique/${gardee}`);
+  verifier(reponse.status === 200 && reponse.headers.get("content-type") === "application/pdf" && reponse.headers.get("content-disposition").startsWith("inline") && reponse.headers.get("x-content-type-options") === "nosniff", `${largeur} : adresse publique`);
+
+  // Deux autres fiches, lourdes : la plus lourde sort de la pièce jointe.
+  for (const [i, poids] of [[1, 2.6], [2, 1.6]]) {
+    await ouvrirProduit(i);
+    await depot().setInputFiles(pdf("fiche.pdf", await ficheExemple({ pages: 1, poids: poids * 1024 * 1024 })));
+    await page.getByText("Fiche technique ajoutée").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await page.waitForURL(`${BASE}/gestion`);
+    await enregistreDansLeSheet(page);
+  }
+  await page.goto(`${BASE}/gestion/envoi`, { waitUntil: "networkidle" });
+  const mail = page.frameLocator('iframe[title="Aperçu du mail"]');
+  const lienDuMail = mail.getByRole("link", { name: "Voir la fiche technique (PDF)" });
+  verifier((await lienDuMail.count()) === 3 && (await lienDuMail.first().getAttribute("href")).endsWith(gardee), `${largeur} : liens dans le mail`);
+  await page.getByRole("tab", { name: "PDF" }).click();
+  await page.getByText(/^Fiche technique trop lourde/).waitFor({ timeout: 60_000 });
+  const averti = net((await page.getByText(/^Fiche technique trop lourde/).allInnerTexts()).join(" | "));
+  verifier(averti === `Fiche technique trop lourde pour la pièce jointe : ${net(Produits[1].Nom)}. Le lien reste dans le mail.`, `${largeur} : ${averti}`);
+  await inspecter(page, `fiche trop lourde ${largeur}`);
+  await page.getByText(/^Fiche technique trop lourde/).first().evaluate((e) => e.scrollIntoView({ block: "center" }));
+  await capture(page, `${largeur}-fiche-5-trop-lourde`);
+  const brouillon = (await etat()).Offres.find((o) => o.Statut === "Brouillon").ID;
+  const joint = await (await c.request.get(`${BASE}/api/offres/pdf/${brouillon}/BSA_Offres_de_la_semaine.pdf`)).body();
+  const pages = await textePdf(joint);
+  const fiches = pages.flatMap((texte, i) => (texte.includes("DEMO Fiche technique") ? [i] : []));
+  verifier(joint.length <= 3.7 * 1024 * 1024 && fiches.length === 3 && pages[fiches[0] - 1].includes(net(Produits[0].Nom)) && pages[fiches[2] - 1].includes(net(Produits[2].Nom)), `${largeur} : pièce jointe de ${joint.length} octets, fiches en ${fiches}`);
+  if (CAPTURES) writeFileSync(path.join(CAPTURES, `${largeur}-piece-jointe.pdf`), joint);
+
+  await page.goto(`${BASE}/gestion/apercu`, { waitUntil: "networkidle" });
+  const liensApercu = page.getByRole("link", { name: /^Voir la fiche technique/ });
+  verifier((await liensApercu.count()) === 3 && (await liensApercu.first().getAttribute("href")) === `/api/gestion/fiche-technique/${gardee}`, `${largeur} : liens de l'aperçu`);
+
+  // Page de commande d'un magasin : l'offre ouverte cite la fiche.
+  const place = (await faux("/__etat"))["Produits des offres"].findIndex((p) => p["ID offre"] === idOffre) + 2;
+  await faux("/__case", { onglet: "Produits des offres", ligne: place, colonne: 21, valeur: gardee });
+  await attendre(async () => (await (await fetch(`${BASE}/api/offres/offre?o=${idOffre}&m=${magasins[0]}`)).text()).includes(gardee), "fiche dans l'offre du magasin", 30_000);
+  const boutique = await c.newPage();
+  await boutique.goto(`${BASE}/offres?o=${idOffre}&m=${magasins[0]}`, { waitUntil: "networkidle" });
+  const lien = boutique.getByRole("link", { name: /^Voir la fiche technique/ });
+  verifier((await lien.count()) === 1 && (await lien.getAttribute("href")) === `/api/offres/fiche-technique/${gardee}` && (await lien.getAttribute("target")) === "_blank", `${largeur} : lien du magasin`);
+  const [detail, technique] = [await boutique.getByRole("button", { name: /^Voir le détail/ }).first().boundingBox(), await lien.boundingBox()];
+  verifier(detail.y === technique.y && technique.x > detail.x + detail.width, `${largeur} : à côté de « Voir le détail » ${JSON.stringify([detail, technique])}`);
+  await inspecter(boutique, `offre avec fiche ${largeur}`);
+  await capture(boutique, `${largeur}-fiche-6-offre`);
+  await inconnu.close();
+  await c.close();
+}
+
 if (partie("clavier")) await clavier().catch((e) => echecs.push(`clavier : ${e.message.slice(0, 400)}`));
 if (partie("acces")) await acces();
 if (partie("parcours")) for (const largeur of (process.env.LARGEURS ?? "375,768,1440").split(",").map(Number)) await parcours(largeur).catch((e) => echecs.push(`parcours ${largeur} : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
@@ -952,6 +1079,7 @@ await lancer("fond", fond);
 await lancer("fond", deuxMagasins);
 await lancer("coupe", mailCoupe);
 for (const largeur of (process.env.LARGEURS ?? "375,768,1024,1440,1920").split(",").map(Number)) await lancer("mise", miseEnPage, largeur);
+if (partie("fiche")) for (const largeur of (process.env.LARGEURS ?? "390,1280").split(",").map(Number)) await lancer("fiche", fiche, largeur);
 if (partie("hostiles")) await hostiles().catch((e) => echecs.push(`hostiles : ${e.message.slice(0, 600)}\n${e.stack.split("\n").find((l) => l.includes("gestion-parcours")) ?? ""}`));
 
 await navigateur.close();

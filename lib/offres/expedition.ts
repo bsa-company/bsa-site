@@ -8,6 +8,8 @@ import { nomDuBon, PDF_OFFRE, VERSION_PDF_OFFRE } from "./format";
 import { mailCommande, type NatureMail } from "./mails/commande";
 import { adresseDuSite } from "./mails/commun";
 import { mailOffre } from "./mails/offre";
+import { lireFiche } from "./fiches-techniques";
+import { ajouterFiches } from "./pdf/assemblage";
 import { pdfBon } from "./pdf/bon";
 import { pdfFiches } from "./pdf/fiche";
 import { photoReduite } from "./photos";
@@ -19,27 +21,36 @@ import type { CommandeComplete, EtatMail, OffreGestion, ProduitOffre } from "./t
 /** Champs imprimés, toujours dans le même ordre : deux offres au contenu identique ont la même clé. */
 const contenu = (p: ProduitOffre) => [
   p.id, p.nom, p.description, p.caracteristiques, p.conditionnement, p.prixPiece, p.piecesParCarton, p.minimum, p.tva, p.paiement,
-  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]),
+  p.livraisonMin, p.livraisonMax, p.prixConseille, p.photo, p.supplements.map((s) => [s.photo, s.legende]), p.ficheTechnique,
 ];
 
 /**
- * PDF de l'offre (bon de commande vierge, puis fiches), gardé sous une clé tirée de son contenu exact : un prix changé donne
- * un autre PDF. Chaque mise en ligne du site le refait, et chaque VERSION_PDF_OFFRE. Un PDF où une photo manque n'est pas gardé.
+ * PDF de l'offre (bon de commande vierge, puis chaque produit suivi de sa fiche technique), gardé sous une clé tirée de son contenu exact : un prix changé donne
+ * un autre PDF. Chaque mise en ligne du site le refait, et chaque VERSION_PDF_OFFRE. Un PDF où une photo ou une fiche technique
+ * manque n'est pas gardé. `retirees` : rangs des produits dont la fiche technique ferait dépasser le poids d'une pièce jointe.
  */
-export function pdfOffre(offre: Pick<OffreGestion, "produits">): Promise<Buffer> {
+export async function pieceJointe(offre: Pick<OffreGestion, "produits">): Promise<{ octets: Buffer; retirees: number[] }> {
   const version = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
   const cle = createHash("sha256").update(JSON.stringify([VERSION_PDF_OFFRE, version, offre.produits.map(contenu)])).digest("hex");
-  return fichierGarde(`pdf:${cle}`, async () => {
+  const garde = await fichierGarde(`pdf:${cle}`, async () => {
     let entier = true;
-    const octets = await pdfFiches(offre.produits, (id, cote, qualite) =>
-      photoReduite(id, cote, qualite, true).catch(() => {
-        entier = false;
-        return null;
-      }),
-    );
-    return { octets, garder: entier };
+    const manque = () => {
+      entier = false;
+      return null;
+    };
+    const [base, fiches] = await Promise.all([
+      pdfFiches(offre.produits, (id, cote, qualite) => photoReduite(id, cote, qualite, true).catch(manque)),
+      Promise.all(offre.produits.map(({ ficheTechnique }) => (ficheTechnique ? lireFiche(ficheTechnique, true).catch(manque) : null))),
+    ]);
+    const { octets, retirees, illisibles } = await ajouterFiches(base, fiches);
+    if (illisibles.length) manque();
+    // Un seul fichier gardé : la liste des fiches retirées sur la première ligne, puis le PDF.
+    return { octets: Buffer.concat([Buffer.from(`${JSON.stringify(retirees)}\n`), octets]), garder: entier };
   });
+  const fin = garde.indexOf("\n");
+  return { octets: garde.subarray(fin + 1), retirees: JSON.parse(garde.subarray(0, fin).toString()) as number[] };
 }
+export const pdfOffre = async (offre: Pick<OffreGestion, "produits">) => (await pieceJointe(offre)).octets;
 
 const CIBLES: Record<NatureMail, MailCommande["cible"]> = { reception: "magasin", confirmation: "magasin", alerte: "bsa" };
 
@@ -99,6 +110,7 @@ export async function envoyerTest(offre: OffreGestion): Promise<Fait | Refus> {
     ...offre,
     lien: `${adresseDuSite()}/gestion/apercu`,
     photo: (produit) => (cids.has(produit.id) ? `cid:${cids.get(produit.id)}` : null),
+    fiche: (id) => `${adresseDuSite()}/api/offres/fiche-technique/${id}`,
     logo: "cid:logo",
   });
   const pdf = { nom: PDF_OFFRE, base64: (await pdfOffre(offre)).toString("base64") };

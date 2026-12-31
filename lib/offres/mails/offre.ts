@@ -27,13 +27,16 @@ export type OptionsMailOffre = {
   lien: string;
   /** Adresse de la photo d'un produit (page du site, ou `cid:` dans un mail de test), ou null. */
   photo: (produit: ProduitOffre) => string | null;
+  /** Adresse d'une fiche technique, d'après son identifiant. */
+  fiche: (id: string) => string;
   logo: string;
   /** Absent (aperçu, mail de test) : le texte seul est affiché. */
   lienDesinscription?: string;
 };
 
 const COMMANDER = "Voir les offres et commander";
-const PAIEMENT = "Paiement au choix\u00a0: à la commande, à la livraison, à 30, 45 ou 60\u00a0jours.";
+const FICHE = "Voir la fiche technique (PDF)";
+const PAIEMENT = "Paiement au choix\u00a0: à la commande, à la livraison ou à 30\u00a0jours.";
 const PIECE_JOINTE = "Vous préférez le papier\u00a0? Le bon de commande à remplir et la présentation de chaque produit sont en pièce jointe.";
 
 function details(produit: ProduitOffre): string[] {
@@ -46,7 +49,7 @@ function details(produit: ProduitOffre): string[] {
   ].map((texte) => texte.replace(" :", "\u00a0:"));
 }
 
-export function mailOffre({ produits, objet, introduction, lien, photo, logo, lienDesinscription }: OptionsMailOffre): Mail {
+export function mailOffre({ produits, objet, introduction, lien, photo, fiche, logo, lienDesinscription }: OptionsMailOffre): Mail {
   const objetFinal = enObjet(objet) || objetPropose(produits);
   const intro = introduction.trim() || introductionProposee(produits);
   const rangeeBouton = (haut: number) => `<tr><td align="left" style="padding-top:${haut}px;">${bouton(COMMANDER, lien, 320)}</td></tr>`;
@@ -65,6 +68,9 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
         { haut: 4, interligne: 36 },
       ) +
       rangee(details(produit).join("<br>"), { haut: 6, taille: 15, interligne: 24 }) +
+      (produit.ficheTechnique
+        ? rangee(`<a href="${echapper(fiche(produit.ficheTechnique))}" target="_blank" style="color:#0a0a0a;text-decoration:underline;">${FICHE}</a>`, { haut: 6, taille: 15, interligne: 24 })
+        : "") +
       (produits.length >= 4 && i === 1 ? rangeeBouton(24) : "")
     );
   });
@@ -86,7 +92,7 @@ export function mailOffre({ produits, objet, introduction, lien, photo, logo, li
   const texte = [
     "Bonjour,",
     intro,
-    ...produits.map((produit) => [produit.nom, `${euros(produit.prixPiece)} HT la pièce`, ...details(produit)].join("\n")),
+    ...produits.map((produit) => [produit.nom, `${euros(produit.prixPiece)} HT la pièce`, ...details(produit), ...(produit.ficheTechnique ? [`${FICHE} : ${fiche(produit.ficheTechnique)}`] : [])].join("\n")),
     PAIEMENT,
     `${COMMANDER} :\n${lien}`,
     PIECE_JOINTE,

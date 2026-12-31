@@ -1,8 +1,8 @@
-import { MODES_PAIEMENT, prixCarton } from "../calcul";
+import { MODES_PROPOSES, prixCarton } from "../calcul";
 import { delai, euros, modeEnPhrase, pluriel, pourcentage } from "../format";
 import type { ProduitOffre } from "../types";
 import {
-  C, cadreAccord, champ, CONTACT, DEMI, DROITE, EMAIL, entete, filet, hauteurDe, LARGEUR, ligne, PAGE, paragrapheBorne, placerImage, propre,
+  C, cadreAccord, champ, CONTACT, DEMI, DROITE, ECART, EMAIL, entete, filet, hauteurDe, LARGEUR, ligne, PAGE, paragrapheBorne, placerImage, propre, QUART,
   rectangle, titreDePartie, type Doc, type ImagePdf, type Style,
 } from "./commun";
 
@@ -60,10 +60,10 @@ export function dessinerBonVierge(doc: Doc, produits: ProduitOffre[], photoDe: (
     ["Nom du contact", "SIRET"],
     ["Adresse de facturation", "Adresse de livraison (si différente)"],
     ["Code postal et ville (facturation)", "Code postal et ville (livraison)"],
-    ["Téléphone", "E-mail"],
+    [["Téléphone portable", "Tél. magasin (facultatif)"], "E-mail"],
   ]) {
-    champ(doc, a, "", PAGE.gauche, y, DEMI, CHAMP);
-    champ(doc, b, "", DROITE, y, DEMI, CHAMP);
+    [a].flat().forEach((intitule, i, { length }) => champ(doc, intitule, "", PAGE.gauche + i * (QUART + ECART), y, length > 1 ? QUART : DEMI, CHAMP));
+    champ(doc, b as string, "", DROITE, y, DEMI, CHAMP);
     y += CHAMP + 17;
   }
 
@@ -87,13 +87,13 @@ export function dessinerBonVierge(doc: Doc, produits: ProduitOffre[], photoDe: (
   doc.rect(PAGE.droite - montant, y, montant, 27).lineWidth(1.2).fillAndStroke(C.champ, C.nuit);
   y = titreDePartie(doc, "03", "CONDITIONS ET VALIDATION", y + 41);
   ligne(doc, "Mode de paiement (cochez une case)", PAGE.gauche, y, DEMI, { police: "demi", taille: 8.5, couleur: C.nuit });
-  MODES_PAIEMENT.forEach((mode, i) => {
+  MODES_PROPOSES.forEach((mode, i) => {
     const x = PAGE.gauche + (i % 2) * (DEMI / 2);
     const haut = y + 15 + Math.floor(i / 2) * 15;
     doc.rect(x + 0.5, haut, CASE, CASE).lineWidth(0.9).fillAndStroke(C.blanc, C.nuit);
     ligne(doc, modeEnPhrase(mode).replace("à", "À"), x + CASE + 6, haut - 0.5, DEMI / 2 - CASE - 8, { taille: 9 });
   });
-  champ(doc, "Observations", "", PAGE.gauche, y + 62, DEMI, CADRE - 73);
+  champ(doc, "Observations", "", PAGE.gauche, y + 48, DEMI, CADRE - 59);
   cadreAccord(doc, y, CADRE, true);
   ligne(doc, `À renvoyer rempli et signé à ${EMAIL}`, PAGE.gauche, y + CADRE + 10, LARGEUR, { police: "demi", taille: 10.5, couleur: C.violet, aligne: "center" });
 

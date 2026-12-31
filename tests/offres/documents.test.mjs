@@ -112,15 +112,16 @@ describe("PDF", async () => {
       const bon = pages.slice(0, pagesDuBon);
       for (const attendu of [
         "OFFRES DE LA SEMAINE • MAGASINS", "BON DE COMMANDE", "N° de commande (facultatif)", "COORDONNÉES DU MAGASIN", "Société (raison sociale)", "SIRET",
-        "Adresse de livraison (si différente)", "Code postal et ville (facturation)", "E-mail",
+        "Adresse de livraison (si différente)", "Code postal et ville (facturation)", "Téléphone portable", "Tél. magasin (facultatif)", "E-mail",
       ]) assert.ok(bon[0].includes(attendu), attendu);
       for (const page of bon) for (const titre of ["VISUEL", "PRODUIT", "MINIMUM", "PRIX HT CARTON", "NB CARTONS", "MONTANT HT"]) assert.ok(page.includes(titre), titre);
       // La dernière page du bon : un produit au moins, le total et la signature, ensemble.
       for (const attendu of [
         "Carton de", "TOTAL COMMANDE HT", "Prix hors taxes, TVA en sus. Livraison franco de port. Visuels non contractuels.", "CONDITIONS ET VALIDATION",
-        "Mode de paiement (cochez une case)", "À la commande", "À la livraison", "À 30 jours", "À 45 jours", "À 60 jours",
+        "Mode de paiement (cochez une case)", "À la commande", "À la livraison", "À 30 jours",
         "Observations", "BON POUR ACCORD", "Cachet et signature", "À renvoyer rempli et signé à raphael@bsa-company.com",
       ]) assert.ok(bon.at(-1).includes(attendu), attendu);
+      assert.ok(!/45 jours|60 jours/.test(pages.join(" ")));
       bon.forEach((page, i) => {
         assert.equal(page.includes(`Page ${i + 1} / ${pagesDuBon}`), pagesDuBon > 1);
         assert.equal(page.includes("Bon de commande (suite)"), i > 0);
@@ -159,13 +160,18 @@ describe("PDF", async () => {
     assert.ok(a.includes("Paiement choisi À 30 jours") && a.includes("Livraison franco sous 7 à 10 jours") && a.includes("Franco de port, sous 7 à 10 jours"), a);
     // Ancienne commande : un sous-total par mode.
     assert.ok(!b.includes("Paiement choisi") && b.includes("À la livraison") && b.includes("À 60 jours"));
+    // Numéros dans la même rangée ; un numéro vide n'est pas montré.
+    assert.ok(a.includes("Téléphone portable 06 99 00 12 34 Tél. du magasin 01 99 00 12 34"), a);
+    const base = commande([{}]);
+    const avec = async (plus) => (await lire(await pdfBon({ ...base, coordonnees: { ...base.coordonnees, ...plus } }))).join(" ");
+    assert.ok(!(await avec({ telephone: "" })).includes("Tél. du magasin") && !(await avec({ portable: "" })).includes("Téléphone portable"));
     const [delais] = await lire(await pdfBon(commande([{}, { livraisonMin: 1, livraisonMax: 1 }])));
     assert.ok(delais.includes("Livraison franco sous 1 jour") && delais.includes("Franco de port, délai indiqué par produit"), delais);
   });
 });
 
 describe("mails", () => {
-  const offre = (produits, plus = {}) => mailOffre({ produits, objet: "", introduction: "", lien: "https://x.example/offres?o=a&m=b", photo: () => "cid:photo", logo: "cid:logo", ...plus });
+  const offre = (produits, plus = {}) => mailOffre({ produits, objet: "", introduction: "", lien: "https://x.example/offres?o=a&m=b", photo: () => "cid:photo", fiche: (id) => `https://x.example/fiche/${id}`, logo: "cid:logo", ...plus });
   it("offre : montants, texte brut, moins de 90 Ko pour 12 produits", () => {
     const { html, texte, objet } = offre([COMPLET]);
     for (const corps of [html, texte]) for (const attendu of ["167,52", "670,08", "3,49"]) assert.ok(corps.includes(attendu), attendu);
@@ -190,10 +196,10 @@ describe("mails", () => {
   it("offre : délai de chaque produit, paiement au choix, objet selon les délais", () => {
     const deux = [produit(), produit({ livraisonMin: 1, livraisonMax: 1 })];
     for (const corps of [offre(deux).html, offre(deux).texte].map(net)) {
-      for (const attendu of ["Livraison franco sous 7 à 10 jours", "Livraison franco sous 1 jour", "Paiement au choix : à la commande, à la livraison, à 30, 45 ou 60 jours."]) {
+      for (const attendu of ["Livraison franco sous 7 à 10 jours", "Livraison franco sous 1 jour", "Paiement au choix : à la commande, à la livraison ou à 30 jours."]) {
         assert.ok(corps.includes(attendu), attendu);
       }
-      assert.ok(!corps.includes("Paiement à"));
+      assert.ok(!corps.includes("Paiement à") && !/45|60.jours/.test(corps.replace(/<[^>]*>/g, "")));
     }
     assert.equal(net(objetPropose([produit(), produit()])), "2 produits en stock cette semaine, livraison franco en 7 à 10 jours");
     assert.equal(net(objetPropose(deux)), "2 produits en stock cette semaine, livraison franco");
@@ -208,6 +214,35 @@ describe("mails", () => {
     }
     const ancienne = net(mailCommande(commande([{}, { paiement: "À la livraison" }]), "alerte").texte);
     assert.ok(!ancienne.includes("Paiement choisi") && /Paiement à la livraison : .* TTC/.test(ancienne) && /Paiement à 30 jours : .* TTC/.test(ancienne));
+  });
+  it("fiche technique : lien sous les détails de son produit seulement, en HTML et en texte", () => {
+    const sans = offre([produit()]);
+    for (const corps of [sans.html, sans.texte]) assert.ok(!/fiche technique/i.test(corps));
+    const { html, texte } = offre([produit({ nom: "DEMO Un" }), produit({ nom: "DEMO Deux", ficheTechnique: "fiche_de_test_1" })]);
+    assert.equal(html.match(/Voir la fiche technique \(PDF\)/g).length, 1);
+    assert.ok(html.indexOf("DEMO Deux") < html.indexOf('href="https://x.example/fiche/fiche_de_test_1"'));
+    assert.ok(texte.includes("Voir la fiche technique (PDF) : https://x.example/fiche/fiche_de_test_1"));
+  });
+  it("signature : la même partout, deux colonnes, liens cliquables, site en gras et souligné, rien d'autre qu'une police du système", () => {
+    const mails = [offre([produit()]), mailCommande(commande([{}]), "reception"), mailCommande(commande([{}]), "confirmation")];
+    for (const { html, texte } of mails) {
+      for (const attendu of ["Raphael Ayache", "BSA Company", "07 44 79 32 41", "raphael@bsa-company.com", "94000 Créteil", "www.bsa-company.com"]) {
+        assert.ok(net(html).includes(attendu) && net(texte).includes(attendu), attendu);
+      }
+      assert.match(html, /<a href="https:\/\/www\.bsa-company\.com" style="color:#241A5E;font-weight:700;text-decoration:underline;">/);
+      assert.match(html, /href="tel:\+33744793241"/);
+      assert.match(html, /width="96" height="56" alt="BSA Company"/);
+      assert.ok(!/IBM Plex|@font-face|fonts\.g|linkedin|<svg|slogan/i.test(html));
+    }
+  });
+  it("alerte à BSA : les deux numéros cliquables ; un numéro vide n'est pas montré", () => {
+    const deux = mailCommande(commande([{}]), "alerte");
+    assert.ok(deux.html.includes('href="tel:0699001234"') && deux.html.includes('href="tel:0199001234"') && deux.texte.includes("Téléphone du magasin : 01 99 00 12 34"));
+    const base = commande([{}]);
+    const seul = mailCommande({ ...base, coordonnees: { ...base.coordonnees, telephone: "" } }, "alerte");
+    for (const corps of [seul.html, seul.texte]) assert.ok(corps.includes("Téléphone portable") && !corps.includes("Téléphone du magasin"));
+    const ancien = mailCommande({ ...base, coordonnees: { ...base.coordonnees, portable: "" } }, "alerte");
+    for (const corps of [ancien.html, ancien.texte]) assert.ok(!corps.includes("Téléphone portable") && corps.includes("Téléphone du magasin"));
   });
   it("commande : mêmes montants que la page, jamais « ferme » pour un bon à signer", () => {
     const ferme = mailCommande(commande([{}]), "reception");

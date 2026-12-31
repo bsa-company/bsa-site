@@ -58,6 +58,7 @@ export function EcranOffres({
                   />
                   <h2 className="mt-4 line-clamp-2 font-sans text-[1.125rem] font-semibold leading-6">{produit.nom}</h2>
                   <Prix produit={produit} />
+                  <div className="flex flex-wrap gap-x-5">
                   <button
                     type="button"
                     className={cn("min-h-11 type-small font-semibold", lien)}
@@ -72,6 +73,18 @@ export function EcranOffres({
                   >
                     Voir le détail
                   </button>
+                  {produit.ficheTechnique && (
+                    <a
+                      href={`/api/${apercu ? "gestion" : "offres"}/fiche-technique/${produit.ficheTechnique}`}
+                      target="_blank"
+                      rel="noopener"
+                      aria-label={`Voir la fiche technique (PDF) : ${produit.nom}, nouvel onglet`}
+                      className={cn("inline-flex min-h-11 items-center type-small font-semibold", lien)}
+                    >
+                      Voir la fiche technique (PDF)
+                    </a>
+                  )}
+                  </div>
                 </article>
                 <div inert={apercu} className={cn(apercu && "opacity-50")}>
                   <Selecteur

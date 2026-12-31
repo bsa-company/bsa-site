@@ -29,6 +29,7 @@ export const produitSaisiSchema = z.object({
   prixConseille: z.number().int().min(1).max(99_999_999).nullable(),
   photo,
   supplements: z.array(z.object({ photo, legende: uneLigne(LIMITES.legende) })).max(2),
+  ficheTechnique: z.string().regex(PHOTO_RE).nullable(),
 }).refine((produit) => produit.livraisonMin <= produit.livraisonMax);
 export type ProduitSaisi = z.output<typeof produitSaisiSchema>;
 
@@ -47,13 +48,15 @@ export type Saisie = {
   caracteristiques: string;
   conditionnement: string;
   supplements: { photo: string; legende: string }[];
+  /** Vide : pas de fiche technique. */
+  ficheTechnique: string;
 };
 export type ErreursSaisie = Partial<Record<Exclude<keyof Saisie, "livraisonMin" | "livraisonMax"> | "livraison", string>>;
 
 export const SAISIE_VIDE: Saisie = {
   photo: "", nom: "", prixPiece: "", piecesParCarton: "", minimum: "", tva: 200, livraisonMin: String(DELAI_PAR_DEFAUT.livraisonMin),
   livraisonMax: String(DELAI_PAR_DEFAUT.livraisonMax), prixConseille: "",
-  description: "", caracteristiques: "", conditionnement: "", supplements: [],
+  description: "", caracteristiques: "", conditionnement: "", supplements: [], ficheTechnique: "",
 };
 
 export const saisieDe = (produit: ProduitOffre): Saisie => ({
@@ -70,6 +73,7 @@ export const saisieDe = (produit: ProduitOffre): Saisie => ({
   caracteristiques: produit.caracteristiques,
   conditionnement: produit.conditionnement,
   supplements: produit.supplements,
+  ficheTechnique: produit.ficheTechnique ?? "",
 });
 
 const lireEntier = (saisie: string) => {
@@ -108,6 +112,6 @@ export function erreursDeSaisie(saisie: Saisie): ErreursSaisie {
 
 /** Produit prêt à envoyer, ou null s'il reste une erreur. */
 export function produitDe(id: string, saisie: Saisie): ProduitSaisi | null {
-  const lu = produitSaisiSchema.safeParse({ ...saisie, ...nombresDe(saisie), id });
+  const lu = produitSaisiSchema.safeParse({ ...saisie, ...nombresDe(saisie), ficheTechnique: saisie.ficheTechnique || null, id });
   return lu.success && !Object.keys(erreursDeSaisie(saisie)).length ? lu.data : null;
 }

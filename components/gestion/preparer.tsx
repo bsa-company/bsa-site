@@ -321,10 +321,12 @@ function Envoyer({
   );
 }
 
+const FICHE = (id: string) => `/api/gestion/fiche-technique/${id}`;
+
 function Miniature({ offre, textes }: { offre: OffreGestion; textes: { objet: string; introduction: string } }) {
   const { html } = mailOffre({
     ...offre, ...textes, lien: "/gestion/apercu", logo: "/brand/bsa-company-mail.png",
-    photo: ({ photo }) => (photo ? `/api/gestion/photo/${photo}` : null),
+    photo: ({ photo }) => (photo ? `/api/gestion/photo/${photo}` : null), fiche: FICHE,
   });
   return (
     <div aria-hidden="true" className="h-[230px] w-[170px] overflow-hidden rounded-[8px] border border-gris-300 bg-gris-100 max-[479px]:hidden">
@@ -422,8 +424,11 @@ function Apercus({ offre, textes }: { offre: OffreGestion; textes: { objet: stri
             </a>
           </div>
         </>,
-        // Sur téléphone, un PDF ne se lit pas dans une page : il s'ouvre dans un onglet.
-        <iframe src={`${pdf}#toolbar=0`} title="Aperçu du PDF" className={cadre} />,
+        <>
+          <FichesRetirees offre={offre} />
+          {/* Sur téléphone, un PDF ne se lit pas dans une page : il s'ouvre dans un onglet. */}
+          <iframe src={`${pdf}#toolbar=0`} title="Aperçu du PDF" className={cadre} />
+        </>,
       )}
       {panneau(
         "page",
@@ -436,6 +441,29 @@ function Apercus({ offre, textes }: { offre: OffreGestion; textes: { objet: stri
         <iframe src="/gestion/apercu" title="Aperçu de la page de commande" className={cadre} />,
       )}
     </section>
+  );
+}
+
+/** Produits dont la fiche technique ferait dépasser le poids d'une pièce jointe. */
+function FichesRetirees({ offre }: { offre: OffreGestion }) {
+  const [retirees, setRetirees] = useState<string[]>([]);
+  const concernee = offre.produits.some((produit) => produit.ficheTechnique);
+  useEffect(() => {
+    if (!concernee) return;
+    let parti = false;
+    void ecrire<{ retirees: string[] }>("/api/gestion/offre", { action: "fiches", idOffre: offre.id }).then((recu) => {
+      if (!parti && recu.ok) setRetirees(recu.retirees);
+    });
+    return () => void (parti = true);
+  }, [concernee, offre.id]);
+  return (
+    <div role="status" className="grid gap-2 empty:hidden">
+      {retirees.map((nom, i) => (
+        <p key={i} className="rounded-field border border-noir p-4 type-small font-semibold">
+          Fiche technique trop lourde pour la pièce jointe&nbsp;: {nom}. Le lien reste dans le mail.
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -463,6 +491,7 @@ function ApercuMail({
         ...montres,
         lien: "/gestion/apercu",
         photo: (produit) => (produit.photo ? `/api/gestion/photo/${produit.photo}` : null),
+        fiche: FICHE,
         logo: "/brand/bsa-company-mail.png",
       }),
     [offre, montres],

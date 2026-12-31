@@ -1,4 +1,5 @@
 import { company, site, siteUrl } from "@/lib/site";
+import { NUIT } from "../couleurs";
 
 /** Texte saisi (produit, magasin) → HTML inerte, y compris dans un attribut. */
 export const echapper = (texte: string) =>
@@ -18,7 +19,7 @@ export const SIGNATAIRE = company.director;
 export const EMAIL = "raphael@bsa-company.com";
 export const ADRESSE = `${company.street}, ${company.postalCode} ${company.city}`;
 export const TELEPHONE = { affiche: site.phone.display.replaceAll(" ", "\u00a0"), href: site.phone.href };
-export const POLICE = "font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;";
+export const POLICE = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;";
 
 export type Mail = { objet: string; html: string; texte: string };
 
@@ -48,6 +49,8 @@ img{border:0;outline:none}
 .fond{background-color:#161616!important}
 .texte,.texte a{color:#ffffff!important}
 .gris,.gris a{color:#d4d4d4!important}
+.nuit,.nuit a{color:#ffffff!important}
+.trait{background-color:#ffffff!important}
 .prix{color:#ff7a7d!important}
 .filet{border-color:#525252!important}
 .bouton{background-color:#ffffff!important;color:#0a0a0a!important}
@@ -72,13 +75,31 @@ const texteStyle = (taille: number, interligne: number, plus = "") =>
 export const rangee = (html: string, { haut = 0, classe = "texte", taille = 16, interligne = 25, plus = "" } = {}) =>
   `<tr><td class="${classe}" style="padding-top:${haut}px;${texteStyle(taille, interligne, plus)}">${html}</td></tr>`;
 
-export function signature(logo: string | null): string {
-  const image = logo
-    ? `<img src="${echapper(logo)}" width="96" height="56" alt="BSA Company" style="display:block;width:96px;height:56px;">`
-    : "";
-  return (
-    rangee(`<strong>${SIGNATAIRE}</strong><br>BSA Company<br>${ADRESSE}<br><a href="mailto:${EMAIL}" style="color:#0a0a0a;">${EMAIL}</a><br><a href="${TELEPHONE.href}" style="color:#0a0a0a;">${TELEPHONE.affiche}</a>`, { haut: 32, taille: 15, interligne: 23 }) +
-    (image ? `<tr><td style="padding-top:16px;">${image}</td></tr>` : "")
-  );
+/** Logo des mails, à l'adresse officielle : fond blanc opaque, lisible aussi en mode sombre. */
+export const LOGO_MAIL = `${siteUrl}/brand/bsa-company-mail.png`;
+const SITE = { affiche: "www.bsa-company.com", href: "https://www.bsa-company.com" };
+
+/** Signature : logo, trait vertical, coordonnées. Tableaux et styles en ligne (Outlook) ; deux colonnes aussi sur téléphone. */
+export function signature(logo: string): string {
+  const vide = "padding:0;font-size:0;line-height:0;";
+  const ligne = (html: string, classe: string, taille: number, interligne: number, plus: string, haut = 0) =>
+    `<tr><td class="${classe}" style="${POLICE}padding:${haut}px 0 0;font-size:${taille}px;line-height:${interligne}px;${plus}">${html}</td></tr>`;
+  const lien = (texte: string, href: string, style: string) => `<a href="${href}" style="${style}">${texte}</a>`;
+  const noir = "color:#0a0a0a;text-decoration:none;";
+  const bleu = `color:${NUIT};font-weight:700;`;
+  const table = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
+  return `<tr><td style="padding-top:32px;"><table ${table} width="100%"><tr><td class="filet" height="1" style="${vide}border-top:1px solid #e5e5e5;">&nbsp;</td></tr></table></td></tr>
+<tr><td style="padding-top:24px;"><table ${table}><tr>
+<td width="96" valign="top" style="padding:0;width:96px;"><img src="${echapper(logo)}" width="96" height="56" alt="BSA Company" style="display:block;width:96px;height:56px;"></td>
+<td width="16" style="${vide}width:16px;">&nbsp;</td><td class="trait" width="2" bgcolor="${NUIT}" style="${vide}width:2px;background-color:${NUIT};">&nbsp;</td><td width="16" style="${vide}width:16px;">&nbsp;</td>
+<td valign="top" style="padding:0;"><table ${table}>${[
+    ligne(SIGNATAIRE, "nuit", 18, 24, bleu),
+    ligne("BSA Company", "texte", 14, 20, "color:#0a0a0a;font-weight:600;"),
+    ligne(lien(TELEPHONE.affiche, TELEPHONE.href, noir), "texte", 14, 22, noir, 8),
+    ligne(lien(EMAIL, `mailto:${EMAIL}`, noir), "texte", 14, 22, noir),
+    ligne(ADRESSE, "gris", 13, 20, "color:#525252;"),
+    ligne(lien(SITE.affiche, SITE.href, `${bleu}text-decoration:underline;`), "nuit", 15, 22, bleu, 8),
+  ].join("")}</table></td>
+</tr></table></td></tr>`;
 }
-export const signatureTexte = `${SIGNATAIRE}\nBSA Company\n${ADRESSE}\n${EMAIL}\n${TELEPHONE.affiche}`;
+export const signatureTexte = `${SIGNATAIRE}\nBSA Company\n${TELEPHONE.affiche}\n${EMAIL}\n${ADRESSE}\n${SITE.affiche}`;

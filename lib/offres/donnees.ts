@@ -18,15 +18,15 @@ export type Gestion = { produits: ProduitGestion[]; illisibles: number; aTraiter
 export type Commandes = { commandes: ResumeCommande[]; aTraiter: number; completes: CommandeComplete[] };
 
 const JOUR = 24 * 3600;
-/** « 2 » : produits et commandes portent un délai de livraison. À changer avec leur forme, pour ne jamais relire une copie d'avant. */
+/** « 3 » : produits avec fiche technique, magasins et commandes avec portable. À changer avec leur forme, pour ne jamais relire une copie d'avant. */
 const NOM = {
-  gestion: "gestion:2",
-  brouillon: "brouillon:2",
-  commandes: "commandes:2",
-  commande: (numero: string) => `commande:2:${numero}`,
-  offre: (id: string) => `offre:2:${id}`,
-  offreGestion: (id: string) => `offre-gestion:2:${id}`,
-  magasin: (code: string) => `magasin:${code}`,
+  gestion: "gestion:3",
+  brouillon: "brouillon:3",
+  commandes: "commandes:3",
+  commande: (numero: string) => `commande:3:${numero}`,
+  offre: (id: string) => `offre:3:${id}`,
+  offreGestion: (id: string) => `offre-gestion:3:${id}`,
+  magasin: (code: string) => `magasin:3:${code}`,
 };
 
 /* ---------- Produits et offres ---------- */

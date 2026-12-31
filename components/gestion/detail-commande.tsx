@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { lien, titre } from "@/components/offres/cadre";
 import { calculerTotaux, montantLigne, prixCarton } from "@/lib/offres/calcul";
-import { euros, heure, jour, livraisonFranco, nomDuBon, paiementChoisi, pluriel, pourcentage, siretLisible } from "@/lib/offres/format";
+import { euros, heure, jour, lienTel, livraisonFranco, nomDuBon, numerosDe, paiementChoisi, pluriel, pourcentage, siretLisible } from "@/lib/offres/format";
 import { estATraiter, type CommandeComplete, type EtatMail, type ResumeCommande, type StatutCommande } from "@/lib/offres/types";
 import { cn } from "@/lib/utils";
 import { Attente, conteneur, Neuf } from "./cadre";
@@ -247,11 +247,13 @@ function DetailCommande({ commande }: { commande: CommandeComplete }) {
               <Info intitule="Société">{c.societe}</Info>
               <Info intitule="Contact">{c.contact}</Info>
               <Info intitule="SIRET">{siretLisible(c.siret)}</Info>
-              <Info intitule="Téléphone">
-                <a href={`tel:${c.telephone.replace(/[^\d+]/g, "")}`} className={cn("inline-flex min-h-11 items-center", lien)}>
-                  {c.telephone}
-                </a>
-              </Info>
+              {numerosDe(c).map(({ intitule, numero }) => (
+                <Info key={intitule} intitule={intitule}>
+                  <a href={lienTel(numero)} className={cn("inline-flex min-h-11 items-center", lien)}>
+                    {numero}
+                  </a>
+                </Info>
+              ))}
               <Info intitule="E-mail">
                 <a href={`mailto:${encodeURIComponent(c.email).replace("%40", "@")}`} className={cn("inline-flex min-h-11 items-center [overflow-wrap:anywhere]", lien)}>
                   {c.email}

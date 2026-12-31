@@ -1,8 +1,8 @@
 import { calculerTotaux, montantLigne, prixCarton, type ModePaiement } from "../calcul";
-import { delaiCommun, euros, heure, jour, livraisonFranco, modeEnPhrase, pluriel, pourcentage, siretLisible } from "../format";
+import { delaiCommun, euros, heure, jour, livraisonFranco, modeEnPhrase, pluriel, pourcentage, siretLisible, lienTel, numerosDe } from "../format";
 import type { CommandeComplete } from "../types";
 import {
-  C, cadreAccord, champ, CONTACT, creerDocument, DEMI, DROITE, EMAIL, entete, filet, hauteurDe, hauteurValeur, LARGEUR, ligne, PAGE, paragraphe,
+  C, cadreAccord, champ, CONTACT, creerDocument, DEMI, DROITE, ECART, EMAIL, entete, filet, hauteurDe, hauteurValeur, LARGEUR, ligne, PAGE, paragraphe,
   propre, rectangle, terminer, titreDePartie, type Style,
 } from "./commun";
 
@@ -61,13 +61,24 @@ export async function pdfBon(commande: CommandeComplete): Promise<Buffer> {
     [["Nom du contact", lu.contact], ["SIRET", siretLisible(lu.siret)]],
     [["Adresse de facturation", facturation[0]], ["Adresse de livraison", lu.adresse]],
     [["Code postal et ville (facturation)", facturation[1]], ["Code postal et ville (livraison)", `${lu.codePostal} ${lu.ville}`]],
-    [["Téléphone", lu.telephone], ["E-mail", lu.email]],
   ]) {
     const hauteur = Math.max(hauteurValeur(doc, a[1], DEMI), hauteurValeur(doc, b[1], DEMI));
     champ(doc, a[0], a[1], PAGE.gauche, y, DEMI, hauteur);
     champ(doc, b[0], b[1], DROITE, y, DEMI, hauteur);
     y += hauteur + 18;
   }
+
+  // Même rangée que l'e-mail : un ou deux numéros, cliquables, à gauche.
+  const numeros = numerosDe(lu);
+  const largeurNumero = (DEMI - ECART * (numeros.length - 1)) / numeros.length;
+  const hauteurContacts = Math.max(hauteurValeur(doc, lu.email, DEMI), ...numeros.map(({ numero }) => hauteurValeur(doc, numero, largeurNumero)));
+  numeros.forEach(({ court, numero }, i) => {
+    const x = PAGE.gauche + i * (largeurNumero + ECART);
+    champ(doc, court, numero, x, y, largeurNumero, hauteurContacts);
+    doc.link(x, y + 11, largeurNumero, hauteurContacts, lienTel(numero));
+  });
+  champ(doc, "E-mail", lu.email, DROITE, y, DEMI, hauteurContacts);
+  y += hauteurContacts + 18;
 
   y += 6;
   const enteteTableau = () => {
