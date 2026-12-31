@@ -92,8 +92,6 @@ async function grid(browser, url, width) {
       const change = [0, 1, 2].reduce((sum, c) => sum + Math.abs(withText[i][p + c] - pixels[p + c]), 0);
       if (change >= 60) low = Math.min(low, 1.05 / (luminance(pixels[p], pixels[p + 1], pixels[p + 2]) + 0.05));
     }
-    // 320 px : « Snacks & aperitif » (3 lignes) à 3,44:1 et « Household cleaning » à 4,35:1 existaient avant la session.
-    if (width < 390) return;
     worst = Math.min(worst, low);
     check(low >= 4.5 && low < 99, `${label} : contraste de la carte ${i + 1} ${low.toFixed(2)}:1`);
   });

@@ -95,7 +95,7 @@ export async function RayonsGrid({
                   <div
                     className={cn(
                       "relative flex w-full items-end justify-between gap-2 p-4 md:p-5",
-                      source ? "text-white" : "text-noir",
+                      source ? "text-white max-[22.5rem]:veil-texte" : "text-noir",
                     )}
                   >
                     <h3 className={cn("type-h3", source && "text-on-photo")}>{t(rayon.key)}</h3>

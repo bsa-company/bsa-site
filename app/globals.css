@@ -438,6 +438,11 @@
   /* 65 % (session 3, +5 %) : « Snacks & aperitif » sur 2 lignes passait à 4,49:1 à 1024 px */
   background: linear-gradient(to bottom, rgb(10 10 10 / 0) 45%, rgb(10 10 10 / 0.65) 100%);
 }
+@utility veil-texte {
+  /* Session 15 bis : second voile calé sur le bloc de texte d'une carte (16 px de marge en fondu), grille des rayons
+     sous 360 px, où les titres passent sur 2 ou 3 lignes */
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0) 0, rgb(10 10 10 / 0.35) 16px, rgb(10 10 10 / 0.35) 100%);
+}
 @utility veil-haut {
   background: linear-gradient(to bottom, rgb(10 10 10 / 0.55) 0%, rgb(10 10 10 / 0) 50%);
 }

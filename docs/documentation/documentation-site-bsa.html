@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Site bsa-company.com : documentation technique et passation</title>
 <meta name="author" content="Acher Derhy">
-<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.2, 31 décembre 2026.">
+<meta name="description" content="Documentation technique et passation du site www.bsa-company.com, version 2.3, 31 décembre 2026.">
 <style>
 
 @font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-style: normal;
@@ -60,7 +60,7 @@
     padding-bottom: 6mm;
   }
   @bottom-left {
-    content: "Version 2.2 · 31 décembre 2026";
+    content: "Version 2.3 · 31 décembre 2026";
     font: 400 7.5pt/1 var(--texte);
     color: var(--gris-400);
     vertical-align: top;
@@ -655,7 +655,7 @@ hr {
     comptes, formulaires, procédures et dépannage.</p>
   </div>
   <dl class="couverture-meta">
-    <div><dt>Version</dt><dd>2.2</dd></div>
+    <div><dt>Version</dt><dd>2.3</dd></div>
     <div><dt>Date</dt><dd>31 décembre 2026</dd></div>
     <div><dt>Auteur</dt><dd>Acher Derhy</dd></div>
     <div><dt>Site</dt><dd>https://www.bsa-company.com</dd></div>
@@ -759,7 +759,8 @@ hr {
   </ul>
   <div class="encadre">
     <span class="encadre-titre">Source de vérité</span>
-    <p>Ce PDF est une photographie du projet au 31 décembre 2026 (version 2.2 : rayon Jouets, grille de 9 rayons ; version 2.1,
+    <p>Ce PDF est une photographie du projet au 31 décembre 2026 (version 2.3 : contraste du texte
+    sur les photos en mobile ; version 2.2, même jour : rayon Jouets, grille de 9 rayons ; version 2.1,
     23 décembre 2026 : fenêtre « Vous êtes… », accueil mobile en deux blocs, deux cartes du réseau ; version 2.0, 20 décembre 2026 : logo violet, partie goodies et
     formulaire unique, branchement à la plateforme BSA prêt mais éteint, plus de code en annexe ; versions 1.2
     et 1.1 : 18 décembre 2026 ; version 1.0 : 9 décembre 2026). La référence vivante est le fichier
@@ -1627,6 +1628,8 @@ npx next typegen                  <span class="c"># après l'ajout d'une route :
       FAQ affichée = JSON-LD, mots interdits, sitemap, noindex (800 contrôles en phase 1, 812 avec
       <code>MOCK=1</code>).</td></tr>
       <tr><td><code>carte-reseau.mjs</code></td><td>Carte des 23 pays, 4 pages × 13 largeurs (63 contrôles).</td></tr>
+      <tr><td><code>contraste-mobile.mjs</code></td><td>Contraste du texte sur les photos de l'accueil sous 768 px : au moins 4,5:1
+        en 320, 360, 390 et 430 px, FR et EN.</td></tr>
       <tr><td><code>session-14.mjs</code></td><td>Fenêtre « Vous êtes… » (souris, clavier, toucher WebKit « iPhone 15 »),
       accueil mobile en deux blocs, bulle WhatsApp et barre du bas, titres des pages, textes MDD, One Shot et « 23 pays »
       (1 383 contrôles, aucun envoi).</td></tr>

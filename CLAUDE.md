@@ -351,7 +351,8 @@ interlocuteur, sans compte. Aucun chiffre inventé : uniquement ceux du § 1.
   panneau Entreprises est masqué en desktop (il couvrirait le téléphone et le tapis de souris) ; celui du panneau
   Sourcing reste en bas, sur le sol (fond noir 55 % flouté). **Sous 768 px (session 14)** : deux blocs photo l'un
   sous l'autre, hauteur totale 100svh moins l'en-tête, 8 px d'écart, chacun un seul lien (titre court `hero.*.short`,
-  voile noir dégradé 10 % → 25 % (45 %) → 53 % (début du texte) → 85 %, session 14 bis). **De 768 à 1023 px** : panneaux empilés ; la photo 4:5
+  voile noir dégradé 10 % → 25 % (45 %) → 53 % (début du texte) → 85 %, session 14 bis ; + 12 % derrière le texte,
+  et, sous 360 px, second voile de 42 % calé sur le texte, session 15 bis). **De 768 à 1023 px** : panneaux empilés ; la photo 4:5
   entière porte le sur-titre et le titre, le reste suit sur le fond uni.
 - **Premiers écrans /sourcing et /entreprises** (`ArtDirectedMedia`, `<picture>`) : photo 16:9 à partir de 1024 px
   (/entreprises : **1280 px** — de 1024 à 1279 px, le chapeau chevauche la pochette et le titre touche la doudoune,
@@ -1236,12 +1237,19 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
 - **Marques de jouets** : `lib/toy-brands.ts`, hors de `BRANDS`, donc jamais dans le bandeau ni sur une autre page. Taille :
   28 à 48 px de haut, 100 px de large au plus (la largeur l'emporte). Sources et réserves : `docs/marques.md`.
 - **Textes** : « jouets » / « toys » ajoutés aux phrases données par BSA ; metas de l'accueil et de /sourcing ramenées à
-  160 caractères. Inchangées, à valider : meta de la page MDD et réponse de FAQ « C'est notre métier historique… »
+  160 caractères. Inchangée, à valider : réponse de FAQ « C'est notre métier historique… »
   (« en épicerie et en DPH »).
 - **Contrôles** : `tests/e2e/session-15.mjs` (508 contrôles : grille, contraste, page Jouets, menus, formulaire ; environ
   15 s ; `GAS=` pour l'envoi au faux script). `tests/e2e/formulaires.mjs` : les parties Entreprises et « logo pré-attaché »
   sont périmées depuis le formulaire unique (session 12) ; Sourcing et One Shot restent valables. Captures :
   `docs/captures/session-15/`. Documentation PDF **2.2**.
+
+- **Session 15 bis (même jour)** : contraste ≥ 4,5:1 du texte sur les photos sous 768 px. Blocs du haut de l'accueil :
+  voile renforcé en bas (`hero-split.module.css`). Grille des rayons sous 360 px : utilitaire `veil-texte`, calé sur le texte
+  de chaque carte. À 320 px, certains textes commencent au-dessus de la moitié de la photo : le voile les suit, avec 16 px de
+  fondu. `tests/e2e/contraste-mobile.mjs` (320, 360, 390, 430 px, FR et EN) : 4,67:1 au pire. Rien ne change dès 768 px
+  (pixels identiques). « jouets » / « toys » dans la meta de la page MDD. Captures : `docs/captures/session-15-bis/`.
+  Documentation PDF **2.3**.
 
 ## 11. Plan des prochaines sessions
 
