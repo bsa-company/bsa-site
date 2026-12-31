@@ -16,7 +16,7 @@ const CAPTURES = process.argv[3];
 const FAUX = process.env.MOCK_URL ?? "http://localhost:4020";
 const PARTIE = process.env.PARTIE ?? "essai";
 // Une ouverture lointaine (OFFRES_ENVOI_DEPUIS=2027-01-04, partie essai) : les dates annoncées commencent ce jour-là.
-const LARGEURS = [375, 768, 1024, 1440];
+const LARGEURS = [375, 390, 768, 1024, 1440];
 if (CAPTURES) mkdirSync(CAPTURES, { recursive: true });
 let controles = 0;
 const echecs = [];
@@ -129,11 +129,22 @@ const lignes = await page.locator("section[aria-labelledby=titre-groupes] li").e
     dehors: [...li.querySelectorAll("p, label > span")].some((e) => e.getBoundingClientRect().right > innerWidth - 16),
   })),
 );
-verifier(lignes.map((l) => l.nom).join(" ; ") === "Carrefour franchisés ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc ; Système U (Super U, Hyper U, U Express, Utile) ; Adresses Google (Gmail, Système U, Leclerc) ; Adresses d'annuaire", `ordre des groupes : ${lignes.map((l) => l.nom)}`);
+verifier(lignes.map((l) => l.nom).join(" ; ") === "Carrefour franchisés ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc, accueils des magasins ; Leclerc, noms de personnes et autres ; Système U (Super U, Hyper U, U Express, Utile) ; Adresses Gmail et messageries Google ; Adresses d'annuaire", `ordre des groupes : ${lignes.map((l) => l.nom)}`);
 verifier(lignes.every((l) => !l.coupe && !l.dehors), `375 : libellés coupés ${JSON.stringify(lignes)}`);
 verifier(await page.getByText("En pause : aucun mail. Petite dose : 16 % des mails du jour, 80 au plus, tous groupes confondus. Un magasin présent dans deux groupes suit le plus strict.").isVisible(), "texte d'explication");
 await page.locator("fieldset").filter({ hasText: "Proxi" }).getByText("Petite dose").click();
 await page.getByText("Enregistré", { exact: true }).waitFor();
+const groupe = (nom) => page.locator("section[aria-labelledby=titre-groupes] li").filter({ hasText: nom });
+const nombreDe = async (nom) => Number((await groupe(nom).innerText()).match(/(\d+)\smagasins?/)?.[1]);
+const [accueils, noms] = [await nombreDe("Leclerc, accueils"), await nombreDe("Leclerc, noms")];
+verifier(accueils > 0 && noms > 0 && accueils + noms <= 120, `deux groupes Leclerc : ${accueils} et ${noms}`);
+await groupe("Leclerc, accueils").getByText("Petite dose").click();
+await page.waitForFunction(() => document.querySelectorAll("section[aria-labelledby=titre-groupes] fieldset:disabled").length === 0);
+await page.reload();
+await groupe("Leclerc, accueils").getByText(/\d+\smagasins/).waitFor();
+const choisis = await page.locator("section[aria-labelledby=titre-groupes] input:checked").evaluateAll((l) => l.map((i) => i.parentElement.textContent));
+verifier(choisis.join() === "Pause,Pause,Petite dose,Pause,Petite dose,Pause,Pause,Pause,Pause", `réglages gardés : ${choisis}`);
+await regarder("magasins-regles");
 
 /* ---------- Offre ---------- */
 await page.setViewportSize({ width: 1440, height: 900 });
@@ -144,6 +155,20 @@ const reel = PARTIE === "reel";
 await page.getByText(reel ? "Envoi réel possible : les magasins recevront les mails." : "Mode essai : aucun magasin ne peut recevoir de mail.").waitFor();
 await page.getByText("Cochez au moins une enseigne.").waitFor();
 await page.getByLabel("Chercher une enseigne").fill("demo");
+const enseigne = (nom) => page.getByRole("list", { name: "Enseignes" }).locator("li").filter({ hasText: nom });
+const compteDe = (nom) => enseigne(nom).locator("span").last();
+for (const nom of ["DEMO Franprix", "DEMO Super U"]) verifier((await compteDe(nom).textContent()) === "En pause", `${nom} : « ${await compteDe(nom).textContent()} »`);
+const joignables = await compteDe("DEMO Leclerc").textContent();
+verifier(Number(joignables) > 0 && Number(joignables) <= accueils, `Leclerc : ${joignables} joignables`);
+const style = (nom) => compteDe(nom).evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).fontSize].join());
+verifier((await style("DEMO Franprix")) === "rgb(82, 82, 82),14px" && (await style("DEMO Leclerc")) === (await style("DEMO Franprix")), "« En pause » : gris-600, même taille");
+// Toujours cochable ; l'encadré garde sa phrase et son lien.
+await enseigne("DEMO Franprix").locator("label").click();
+await page.getByText("Aucun magasin à contacter avec ces réglages.").waitFor();
+verifier(await page.locator("li").filter({ hasText: /écartés : groupe sensible en pause/ }).getByRole("link", { name: "Régler" }).isVisible(), "enseigne en pause : phrase et lien « Régler »");
+await regarder("enseignes");
+await page.setViewportSize({ width: 1440, height: 900 });
+await enseigne("DEMO Franprix").locator("label").click();
 await page.getByRole("button", { name: "Tout cocher" }).click();
 await page.getByText(/magasins, \d jours d'envoi, du/).waitFor();
 if (!reel) verifier(await page.getByText(/du lundi 4.*janvier/).isVisible(), "les dates annoncées respectent la date d'ouverture");

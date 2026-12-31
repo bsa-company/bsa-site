@@ -195,16 +195,20 @@ Une variable changée n'agit qu'après un nouveau déploiement.
 
 ### I.7. Groupes sensibles
 
-Huit groupes : Carrefour franchisés (`@franchise.carrefour.com`) ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc ;
-Système U ; Adresses Google ; Adresses d'annuaire.
+Neuf groupes : Carrefour franchisés (`@franchise.carrefour.com`) ; Carrefour, autres adresses ; Proxi ; Franprix ; Leclerc, accueils
+des magasins ; Leclerc, noms de personnes et autres ; Système U ; Adresses Gmail et messageries Google ; Adresses d'annuaire.
 
 - **En pause** : aucun mail. **Petite dose** : 16 % des mails du jour, 80 au plus, tous groupes confondus (50 mails par jour : 8 ;
   100 : 16 ; 500 et plus : 80). **Actif** : aucun frein.
 - Un magasin présent dans deux groupes suit le plus strict : un seul groupe en pause, et il ne reçoit rien.
 - Le réglage s'applique aussi aux envois en cours, dès le lot suivant.
 - Un nouveau groupe est en pause tant que vous ne l'avez pas réglé. Les autres réglages ne changent pas.
-- **Adresses Google** : `gmail.com`, `googlemail.com`, `systeme-u.fr` et les domaines en `.leclerc`, toujours. Les autres
-  domaines sont vérifiés par la synchronisation (leur serveur de réception, le « MX »). **Avant la première synchronisation
+- **Leclerc, accueils des magasins** : l'enseigne est Leclerc, le domaine finit par `.leclerc`, ET l'adresse commence par accueil,
+  standard, contact, magasin, direction, info ou secretariat, suivi ou non de chiffres (`accueil2@…`). Toutes les autres adresses
+  Leclerc, et toutes celles des centrales régionales, sont dans **Leclerc, noms de personnes et autres**. Jamais dans les deux.
+- **Adresses Gmail et messageries Google** : ne concerne ni Leclerc ni Système U, qui ont leur propre réglage. Un Franprix en
+  `@gmail.com` est dans Franprix ET dans ce groupe.
+- `gmail.com`, `googlemail.com` et `systeme-u.fr` sont toujours reconnus comme Google. Les autres domaines sont vérifiés par la synchronisation (leur serveur de réception, le « MX »). **Avant la première synchronisation
   qui suit cette mise à jour, ils ne sont pas encore reconnus : synchronisez avant tout envoi.**
 - Si trop de vérifications échouent (plus de 30 %), la page le dit et l'ancienne liste est gardée. Synchronisez plus tard.
 - Le script Google ne change pas. La liste est dans l'onglet Réglages, ligne `domainesgoogle` : ne la modifiez pas.
@@ -281,3 +285,20 @@ colonnes. Déployé avant `initialiser`, le nouveau script chercherait une 29e c
   une offre la cite. Une offre déjà ouverte garde sa fiche, même si vous la remplacez ensuite dans le produit.
 - La pièce jointe reste sous 3,7 Mo : les fiches les plus lourdes en sortent, l'onglet PDF le dit, et leur lien reste dans le mail.
 - **Revenir en arrière** : l'ancien script marche avec les nouvelles colonnes. Ne les supprimez pas.
+
+## L. Deux groupes Leclerc
+
+**Le script Google ne change pas**, et il n'y a aucune variable à ajouter sur Vercel. Ne mettez pas en ligne entre 5 h et 10 h un jour
+d'envoi.
+
+1. Mettez en ligne la branche `groupe-leclerc`.
+2. Ouvrez **Magasins**. « Leclerc, accueils des magasins », « Leclerc, noms de personnes et autres », « Système U » et « Adresses Gmail et
+   messageries Google » sont tous **en pause**, même si vous les aviez réglés autrement avant : leur contenu a changé. Les autres
+   groupes gardent leur réglage.
+3. Comparez les nombres de magasins des deux groupes Leclerc, et cherchez quelques adresses dans **Chercher un magasin** : le groupe est
+   écrit sous chacune.
+4. Pour ouvrir les accueils : « Leclerc, accueils des magasins » sur **Petite dose**. Laissez les trois autres en pause.
+5. **Préparer l'envoi** : une enseigne dont tous les magasins sont en pause affiche « En pause » au lieu de « 0 ».
+
+Un envoi déjà en cours suit ces réglages dès le lot suivant : ses magasins Leclerc, Système U et Google attendent. S'il ne reste qu'eux,
+l'envoi se termine sans les contacter. Faites donc l'étape 4 avant le prochain lot si vous voulez qu'il continue vers les accueils.

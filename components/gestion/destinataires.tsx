@@ -4,7 +4,7 @@ import { Check, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { controlClass, labelClass } from "@/components/ui/form-styles";
 import { lien } from "@/components/offres/cadre";
-import { bilan, DELAIS, ecart, joursDEnvoi, normaliser, PAR_JOUR, type Bilan, type Case, type Choix, type ReglageGroupes } from "@/lib/offres/envoi/regles";
+import { bilan, DELAIS, joursDEnvoi, normaliser, PAR_JOUR, parEnseigne, type Bilan, type Case, type Choix, type ReglageGroupes } from "@/lib/offres/envoi/regles";
 import { milliers, periode, pluriel } from "@/lib/offres/format";
 import { cn } from "@/lib/utils";
 import { Attente } from "./cadre";
@@ -41,14 +41,13 @@ export function Destinataires({
   const changer = (changements: Partial<Choix>) => onChoix({ ...choix, ...changements });
 
   // Disponibles : ce que l'enseigne apporterait avec les réglages du moment.
-  const enseignes = useMemo(() => {
-    const nombres = new Map<string, number>();
-    const aujourdhui = aujourdhuiAParis();
-    for (const une of donnees?.cases ?? []) {
-      nombres.set(une.enseigne, (nombres.get(une.enseigne) ?? 0) + (ecart(une, choix, donnees!.reglage, aujourdhui) ? 0 : une.nombre));
-    }
-    return [...nombres].map(([nom, nombre]) => ({ nom, nombre, cle: normaliser(nom) })).sort((a, b) => b.nombre - a.nombre || a.nom.localeCompare(b.nom, "fr"));
-  }, [donnees, choix]);
+  const enseignes = useMemo(
+    () =>
+      (donnees ? parEnseigne(donnees.cases, choix, donnees.reglage, aujourdhuiAParis()) : [])
+        .map((une) => ({ ...une, cle: normaliser(une.nom) }))
+        .sort((a, b) => b.nombre - a.nombre || a.nom.localeCompare(b.nom, "fr")),
+    [donnees, choix],
+  );
   const mots = normaliser(recherche).split(" ").filter(Boolean);
   const trouvees = enseignes.filter(({ cle }) => mots.every((mot) => cle.includes(mot)));
   const montrees = toutes ? trouvees : trouvees.slice(0, VISIBLES);
@@ -99,7 +98,7 @@ export function Destinataires({
                 <Attente className="h-4 w-3/5" />
               </li>
             ))}
-          {montrees.map(({ nom, nombre: disponibles }) => (
+          {montrees.map(({ nom, nombre: disponibles, enPause }) => (
             <li key={nom}>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-gris-100">
                 <input type="checkbox" checked={cochees.has(nom)} onChange={(e) => cocher([nom], e.target.checked)} className="peer sr-only" />
@@ -107,7 +106,7 @@ export function Destinataires({
                   <Check className="size-4" strokeWidth={3} />
                 </span>
                 <span className="min-w-0 flex-1 break-words leading-5">{nom}</span>
-                <span className="type-small text-gris-600 tabular-nums">{milliers(disponibles)}</span>
+                <span className="shrink-0 type-small text-gris-600 tabular-nums">{enPause ? "En pause" : milliers(disponibles)}</span>
               </label>
             </li>
           ))}

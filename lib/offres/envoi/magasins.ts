@@ -178,15 +178,24 @@ export async function preparerAdresseDeTest(jeton: string): Promise<{ code: stri
 
 /* ---------- Lecture ---------- */
 
-const NOM = { index: "magasins", reglages: "reglages" };
+/** « 2 » : réglages avec deux groupes Leclerc. À changer avec les groupes. L'index ne contient ni groupes ni cases : ils sont recalculés. */
+const NOM = { index: "magasins", reglages: "reglages:2" };
 /** 21 000 lignes à relire coûtent plusieurs secondes au script : la copie sert 5 minutes sans relecture. */
 const lireIndex = () => lireAvecCache(NOM.index, () => stockage.lireMagasins(), undefined, 5 * 60_000);
 export const oublierIndex = () => oublier(NOM.index);
 
+/** Groupes dont le sens a changé avec « leclercnoms ». */
+const REDEFINIS: Groupe[] = ["leclerc", "leclercnoms", "systemeu", "google"];
+/**
+ * Un groupe absent est en pause. Réglage d'avant « leclercnoms » : ceux de REDEFINIS repartent en pause, quel que soit leur
+ * ancien choix. Sinon, « leclerc » ou « systemeu » actifs laisseraient partir des magasins que « google » retenait.
+ */
 export function lireGroupes(texte: string | undefined): ReglageGroupes {
   try {
     const lu = JSON.parse(texte ?? "{}") as Partial<ReglageGroupes>;
-    return Object.fromEntries(NOMS_GROUPES.map((g) => [g, lu[g] === "Actif" || lu[g] === "Petite dose" ? lu[g] : "Pause"])) as ReglageGroupes;
+    const ancien = lu.leclercnoms === undefined;
+    const mode = (g: Groupe) => ((lu[g] === "Actif" || lu[g] === "Petite dose") && !(ancien && REDEFINIS.includes(g)) ? lu[g] : "Pause");
+    return Object.fromEntries(NOMS_GROUPES.map((g) => [g, mode(g)])) as ReglageGroupes;
   } catch {
     return TOUS_EN_PAUSE;
   }

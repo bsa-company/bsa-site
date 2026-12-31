@@ -16,8 +16,8 @@ import { adressePdf, contenuIntact, empreinteOffre, mailArret, mailCampagne } fr
 import { lireDomainesGoogle } from "./messageries";
 import { lireGroupes, listeDesMagasins, oublierIndex, oublierReglages, preparerAdresseDeTest } from "./magasins";
 import {
-  aParis, choisir, choisirLot, departDu, enseigneDe, estOuvre, frein, groupesDe, jourOuvreSuivant, premierJour, PREPARATION, raisonsDuVerrou, statutInterdit,
-  type Choix, type Groupe, type Resultats,
+  aParis, choisir, choisirLot, departDu, enseigneDe, estOuvre, frein, groupesDe, groupesEnregistres, jourOuvreSuivant, premierJour, PREPARATION, raisonsDuVerrou, statutInterdit,
+  type Choix, type Resultats,
 } from "./regles";
 
 /**
@@ -420,7 +420,7 @@ async function avancerSousBail(jeton: string, envoi: Envoi, horloge: () => Date)
       // Groupes DU JOUR : une synchronisation a pu trouver d'autres adresses Google depuis la validation.
       const google = lireDomainesGoogle(reglages.domainesgoogle);
       const duJour = new Map((await stockage.lireMagasins(true)).map((m) => [m.code, groupesDe(m, google)]));
-      const enFile = attente.map((d) => ({ ordre: d.ordre, groupes: duJour.get(d.code) ?? (d.groupes.split(",").filter(Boolean) as Groupe[]) }));
+      const enFile = attente.map((d) => ({ ordre: d.ordre, groupes: duJour.get(d.code) ?? groupesEnregistres(d.groupes) }));
       choisis = choisirLot(enFile, places, lireGroupes(reglages.groupes));
     }
     if (!choisis.length) return terminer(envoi, `${milliers(attente.length)} magasins n'ont pas été contactés : leur groupe est en pause.`);

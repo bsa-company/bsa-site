@@ -79,9 +79,10 @@ export const GROUPES = {
   carrefour: "Carrefour, autres adresses",
   proxi: "Proxi",
   franprix: "Franprix",
-  leclerc: "Leclerc",
+  leclerc: "Leclerc, accueils des magasins",
+  leclercnoms: "Leclerc, noms de personnes et autres",
   systemeu: "Système U (Super U, Hyper U, U Express, Utile)",
-  google: "Adresses Google (Gmail, Système U, Leclerc)",
+  google: "Adresses Gmail et messageries Google",
   annuaire: "Adresses d'annuaire",
 } as const;
 export type Groupe = keyof typeof GROUPES;
@@ -98,12 +99,25 @@ export const normaliser = (texte: string) =>
   texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export const domaineDe = (email: string) => email.slice(email.lastIndexOf("@") + 1).trim().toLowerCase();
-/** Toujours chez Google, sans vérification. */
+/** Toujours chez Google, sans vérification : la synchronisation ne les redemande pas. */
 export const estDomaineGoogleFixe = (domaine: string) => ["gmail.com", "googlemail.com", "systeme-u.fr"].includes(domaine) || domaine.endsWith(".leclerc");
+
+const LECLERC = /\be? ?leclerc\b/;
+/** Adresse d'un accueil, pas d'une personne : le mot seul, suivi ou non de chiffres. */
+const ACCUEIL = /^(accueil|standard|contact|magasin|direction|info|secretariat)\d*$/;
+/** L'un des deux groupes Leclerc, jamais les deux. Au moindre doute : « noms de personnes et autres ». */
+function groupeLeclerc(email: string, enseigne: string, noms: string): "leclerc" | "leclercnoms" | null {
+  const domaine = domaineDe(email);
+  const chezLeclerc = domaine.endsWith(".leclerc");
+  if (!chezLeclerc && !LECLERC.test(noms)) return null;
+  const avant = email.slice(0, email.lastIndexOf("@")).trim().toLowerCase();
+  return chezLeclerc && LECLERC.test(normaliser(enseigne)) && ACCUEIL.test(avant) ? "leclerc" : "leclercnoms";
+}
 
 /**
  * Un magasin peut relever de plusieurs groupes. Au moindre doute, il est sensible. `google` : autres domaines dont la
- * messagerie est chez Google, trouvés par la synchronisation.
+ * messagerie est chez Google, trouvés par la synchronisation. Leclerc et Système U ont leur propre réglage : le groupe
+ * « google » ne s'y ajoute pas.
  */
 export function groupesDe(
   { email, enseigne, magasin, statut }: { email: string; enseigne: string; magasin: string; statut: string },
@@ -116,12 +130,20 @@ export function groupesDe(
   else if (domaine === "carrefour.com" || domaine.endsWith(".carrefour.com")) groupes.push("carrefour");
   if (/\bproxi\b/.test(noms)) groupes.push("proxi");
   if (/\bfranprix\b/.test(noms)) groupes.push("franprix");
-  if (/\be? ?leclerc\b/.test(noms)) groupes.push("leclerc");
+  const leclerc = groupeLeclerc(email, enseigne, noms);
+  if (leclerc) groupes.push(leclerc);
   if (/\b(super|hyper|marche|systeme) ?u\b|\bu ?express\b/.test(noms) || /\butile\b/.test(normaliser(enseigne))) groupes.push("systemeu");
-  if (estDomaineGoogleFixe(domaine) || google.has(domaine)) groupes.push("google");
+  const reglageAPart = leclerc !== null || groupes.includes("systemeu");
+  if (!reglageAPart && (estDomaineGoogleFixe(domaine) || google.has(domaine))) groupes.push("google");
   if (/\bannuaires?\b/.test(normaliser(statut))) groupes.push("annuaire");
   return groupes;
 }
+/**
+ * Groupes écrits dans le Sheet à la validation, pour un magasin sorti de la base depuis. « leclerc » y désignait tous les
+ * Leclerc avant la séparation en deux groupes : dans le doute, « noms de personnes et autres ».
+ */
+export const groupesEnregistres = (texte: string) =>
+  texte.split(",").filter(Boolean).map((g) => (g === "leclerc" ? "leclercnoms" : g)) as Groupe[];
 /** Groupe qui décide : en pause, sinon en petite dose. "" : aucun frein. */
 export function groupeQuiDecide(groupes: Groupe[], reglage: ReglageGroupes): { groupe: Groupe | ""; mode: ModeGroupe } {
   for (const mode of ["Pause", "Petite dose"] as const) {
@@ -193,6 +215,17 @@ export function ecart(m: Pick<Case, "groupes" | "decembre" | "dernier">, choix: 
   if (choix.exclureDecembre && m.decembre) return "decembre";
   if (choix.delai > 0 && m.dernier && m.dernier > decaler(aujourdhui, -choix.delai)) return "delai";
   return "";
+}
+
+/** Ce que chaque enseigne apporterait avec ces réglages. `enPause` : elle a des magasins, et tous sont en pause. */
+export function parEnseigne(cases: Case[], choix: Choix, groupes: ReglageGroupes, aujourdhui: string): { nom: string; nombre: number; enPause: boolean }[] {
+  const enseignes = new Map<string, { nombre: number; enPause: boolean }>();
+  for (const une of cases) {
+    const raison = ecart(une, choix, groupes, aujourdhui);
+    const avant = enseignes.get(une.enseigne) ?? { nombre: 0, enPause: true };
+    enseignes.set(une.enseigne, { nombre: avant.nombre + (raison ? 0 : une.nombre), enPause: avant.enPause && raison === "pause" });
+  }
+  return [...enseignes].map(([nom, compte]) => ({ nom, ...compte }));
 }
 
 export type Bilan = {

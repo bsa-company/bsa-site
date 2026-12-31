@@ -43,7 +43,9 @@ export function creerBrevo({ contacts = [], demonstration = false, test = "essai
     return contact;
   };
   contacts.forEach(ajouterContact);
-  if (demonstration) contactsFictifs(1200, { plus: (i) => ({ bloque: i % 40 === 0, attributs: i % 9 === 0 ? { JOUR_ENVOI: JOURS_ENVOI[(i / 9) % JOURS_ENVOI.length] } : i % 50 === 1 ? { STATUT: "Annuaire" } : {} }) }).forEach(ajouterContact);
+  // Leclerc : une moitié d'accueils, une moitié de noms, sur des domaines inventés.
+  const leclerc = (i) => (i % 10 === 4 ? { email: `${i % 20 === 4 ? "accueil" : "prenom.nom"}@demo-ville${i + 1}.leclerc` } : {});
+  if (demonstration) contactsFictifs(1200, { plus: (i) => ({ ...leclerc(i), bloque: i % 40 === 0, attributs: i % 9 === 0 ? { JOUR_ENVOI: JOURS_ENVOI[(i / 9) % JOURS_ENVOI.length] } : i % 50 === 1 ? { STATUT: "Annuaire" } : {} }) }).forEach(ajouterContact);
   if (demonstration || test) ajouterContact({ email: test, attributs: { ENSEIGNE: "DEMO Essai", MAGASIN: "DEMO Essai" }, magasins: false });
   /** Campagne du client, que l'outil ne doit jamais toucher. */
   const autreCampagne = ({ name = "Balle toupie", status = "queued", scheduledAt = null, lists = [LISTE_MAGASINS], stats = null, sentDate = null, segments = [] }) => {

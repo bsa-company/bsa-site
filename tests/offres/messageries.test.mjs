@@ -5,6 +5,8 @@ import { after, describe, it, mock } from "node:test";
 import { contactsFictifs } from "./faux-brevo.mjs";
 import { creerMonde, magasins } from "./monde.mjs";
 
+const { domaineDe, estDomaineGoogleFixe, groupeQuiDecide, groupesDe, MODES_GROUPE, normaliser, TOUS_EN_PAUSE } = await import("../../lib/offres/envoi/regles.ts");
+
 after(() => assert.deepEqual(globalThis.__reseauInterdit, [], "aucune connexion vers l'extérieur"));
 
 /** Un contact par domaine. */
@@ -38,7 +40,9 @@ describe("messageries", () => {
     assert.equal(reglage(monde, "domainesgoogle"), '["g1.example","g2.example","g3.example"]');
     assert.deepEqual(await groupeDe("bis@g1.example"), ["google"]);
     assert.deepEqual(await groupeDe("m7@panne.example"), []);
-    assert.equal((await magasins.resumeMagasins()).resume.groupes.google, 8);
+    // Le domaine en .leclerc a son propre groupe.
+    assert.deepEqual(await groupeDe("m22@demo.leclerc"), ["leclercnoms"]);
+    assert.equal((await magasins.resumeMagasins()).resume.groupes.google, 7);
   });
   it("liste changée : comptage, recherche et cases suivent ; un domaine en erreur garde son état", async () => {
     const monde = creerMonde({ mx: { "a.example": GOOGLE, "b.example": GOOGLE }, contacts: contactsDe(["a.example", "b.example", "c.example", ...domaines(5)]) });
@@ -179,10 +183,52 @@ describe("messageries", () => {
     assert.equal((await monde.synchroniser()).avis, "");
     assert.equal(liste(monde).length, 10);
   });
-  it("ancien réglage, sans les nouveaux groupes : les choix sont gardés, les nouveaux sont en pause", async () => {
+  it("réglage d'avant « leclercnoms » : Leclerc, Système U et Google repartent en pause, les autres choix sont gardés", async () => {
     const monde = creerMonde({ contacts: contactsFictifs(3) });
-    monde.regler({ carrefour: "Actif", proxi: "Petite dose", franprix: "Pause", leclerc: "Actif", systemeu: "Actif", annuaire: "Petite dose" });
-    const attendu = { carrefourfranchise: "Pause", carrefour: "Actif", proxi: "Petite dose", franprix: "Pause", leclerc: "Actif", systemeu: "Actif", google: "Pause", annuaire: "Petite dose" };
+    monde.regler({ carrefour: "Actif", proxi: "Petite dose", franprix: "Pause", leclerc: "Actif", systemeu: "Actif", google: "Petite dose", annuaire: "Petite dose" });
+    const attendu = { ...TOUS_EN_PAUSE, carrefour: "Actif", proxi: "Petite dose", annuaire: "Petite dose" };
     assert.deepEqual((await magasins.resumeMagasins()).resume.reglage, attendu);
+    // Réglé depuis la page : tout est gardé tel quel.
+    const choisi = { ...attendu, leclerc: "Petite dose", systemeu: "Actif", google: "Actif" };
+    assert.deepEqual(await magasins.reglerGroupes(choisi), { ok: true });
+    assert.deepEqual((await magasins.resumeMagasins()).resume.reglage, choisi);
+    // Un autre groupe absent vaut toujours « Pause ».
+    assert.equal(magasins.lireGroupes('{"leclercnoms":"Pause","leclerc":"Actif"}').google, "Pause");
+    for (const texte of [undefined, "", "null", "{", "[]"]) assert.deepEqual(magasins.lireGroupes(texte), TOUS_EN_PAUSE, String(texte));
+  });
+  it("mise en ligne sans rien toucher : aucun magasin écarté ne devient joignable, quel que soit l'ancien réglage", () => {
+    /** Règles de la version précédente (commit fb3280a). */
+    const avant = ({ email, enseigne, magasin, statut }, google) => {
+      const noms = `${normaliser(enseigne)} | ${normaliser(magasin)}`;
+      const domaine = domaineDe(email);
+      return [
+        domaine === "franchise.carrefour.com" ? "carrefourfranchise" : (domaine === "carrefour.com" || domaine.endsWith(".carrefour.com")) && "carrefour",
+        /\bproxi\b/.test(noms) && "proxi", /\bfranprix\b/.test(noms) && "franprix", /\be? ?leclerc\b/.test(noms) && "leclerc",
+        (/\b(super|hyper|marche|systeme) ?u\b|\bu ?express\b/.test(noms) || /\butile\b/.test(normaliser(enseigne))) && "systemeu",
+        (estDomaineGoogleFixe(domaine) || google.has(domaine)) && "google", /\bannuaires?\b/.test(normaliser(statut)) && "annuaire",
+      ].filter(Boolean);
+    };
+    const google = new Set(["trouve.example"]);
+    const noms = ["", "Autre", "E.Leclerc", "Super U", "Utile", "Franprix", "Proxi"];
+    const tous = ["accueil", "accueil2", "prenom.nom", "contact"].flatMap((debut) =>
+      ["ville.leclerc", "gmail.com", "systeme-u.fr", "trouve.example", "centrale-regionale.example", "carrefour.com", "franchise.carrefour.com"].flatMap((domaine) =>
+        noms.flatMap((enseigne) => noms.flatMap((magasin) => ["", "Annuaire"].map((statut) => ({ email: `${debut}@${domaine}`, enseigne, magasin, statut })))),
+      ),
+    );
+    // Magasins identiques pour les deux versions : une seule vérification par réglage.
+    const paires = [...new Map(tous.map((m) => [avant(m, google), groupesDe(m, google)]).map((p) => [JSON.stringify(p), p])).values()];
+    const cles = ["carrefourfranchise", "carrefour", "proxi", "franprix", "leclerc", "systemeu", "google", "annuaire"];
+    let ecartes = 0;
+    for (let n = 0; n < 3 ** cles.length; n++) {
+      const ancien = Object.fromEntries(cles.map((g, i) => [g, MODES_GROUPE[Math.floor(n / 3 ** i) % 3]]));
+      const nouveau = magasins.lireGroupes(JSON.stringify(ancien));
+      for (const g of ["leclerc", "leclercnoms", "systemeu", "google"]) if (nouveau[g] !== "Pause") assert.fail(`${g} : ${nouveau[g]}`);
+      for (const [a, b] of paires) {
+        if (groupeQuiDecide(a, ancien).mode !== "Pause") continue;
+        ecartes++;
+        if (groupeQuiDecide(b, nouveau).mode !== "Pause") assert.fail(`${a} -> ${b} avec ${JSON.stringify(ancien)}`);
+      }
+    }
+    assert.ok(ecartes > 100_000, `${ecartes} cas écartés vérifiés`);
   });
 });

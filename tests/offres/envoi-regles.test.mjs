@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  aParis, bilan, choisir, choisirLot, compter, contacteEnDecembre, departDu, doseDuJour, estOuvre, frein, GROUPES, groupeQuiDecide, groupesDe, joursDEnvoi, joursNecessaires, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
+  aParis, bilan, choisir, choisirLot, compter, contacteEnDecembre, departDu, doseDuJour, estOuvre, frein, GROUPES, groupeQuiDecide, groupesDe, groupesEnregistres, joursDEnvoi, joursNecessaires, parEnseigne, premierJour, raisonsDuVerrou, TOUS_EN_PAUSE,
 } from "../../lib/offres/envoi/regles.ts";
 import { JOURS_ENVOI } from "./faux-brevo.mjs";
 
@@ -62,7 +62,7 @@ describe("groupes sensibles", () => {
     assert.deepEqual(groupes({ email: "carrefour.com@demo.example" }), []);
     assert.deepEqual(groupes({ email: "x@notcarrefour.com" }), []);
     for (const enseigne of ["Super U", "SUPER-U", "U Express", "Hyper U", "Utile", "Système U", "SYSTEME U"]) assert.deepEqual(groupes({ enseigne }), ["systemeu"], enseigne);
-    for (const enseigne of ["E.Leclerc", "E. LECLERC", "Leclerc Drive"]) assert.deepEqual(groupes({ enseigne }), ["leclerc"], enseigne);
+    for (const enseigne of ["E.Leclerc", "E. LECLERC", "Leclerc Drive"]) assert.deepEqual(groupes({ enseigne }), ["leclercnoms"], enseigne);
     assert.deepEqual(groupes({ enseigne: "Autre", magasin: "Franprix Centre" }), ["franprix"]);
     assert.deepEqual(groupes({ enseigne: "PROXI SUPER", statut: "Annuaire" }), ["proxi", "annuaire"]);
     for (const enseigne of ["Super Utopie", "Proximarché", "Superette"]) assert.deepEqual(groupes({ enseigne }), [], enseigne);
@@ -72,15 +72,48 @@ describe("groupes sensibles", () => {
     for (const email of ["x@carrefour.com", "x@fr.carrefour.com", "x@a.franchise.carrefour.com", "franchise.carrefour.com@carrefour.com"]) assert.deepEqual(groupes({ email }), ["carrefour"], email);
     for (const email of ["x@franchisecarrefour.com", "x@carrefour.com.example", "x@franchise.carrefour.fr"]) assert.deepEqual(groupes({ email }), [], email);
   });
+  it("Leclerc, accueils : enseigne, domaine et mot d'accueil réunis", () => {
+    const l = (email, enseigne = "E.Leclerc", google = AUCUN) => groupes({ email, enseigne }, google);
+    for (const mot of ["accueil", "standard", "contact", "magasin", "direction", "info", "secretariat"]) {
+      for (const chiffres of ["", "2", "017"]) assert.deepEqual(l(`${mot}${chiffres}@ville.leclerc`), ["leclerc"], mot + chiffres);
+    }
+    for (const email of [" Accueil2@Ville.LECLERC ", "accueil@a.ville.leclerc"]) assert.deepEqual(l(email), ["leclerc"], email);
+    // Domaine trouvé chez Google par la synchronisation : rien de plus.
+    assert.deepEqual(l("accueil@ville.leclerc", "Leclerc", new Set(["ville.leclerc"])), ["leclerc"]);
+  });
+  it("Leclerc, noms et autres : tout le reste, au moindre doute, et jamais les deux", () => {
+    const l = (email, enseigne = "E.Leclerc") => groupes({ email, enseigne }, new Set(["centrale-regionale.example"]));
+    for (const email of [
+      "prenom.nom@ville.leclerc", "accueil.nom@ville.leclerc", "accueil-2@ville.leclerc", "accueil2b@ville.leclerc", "2accueil@ville.leclerc", "infos@ville.leclerc", "accueil+x@ville.leclerc",
+      "secrétariat@ville.leclerc", "@ville.leclerc", "contact@centrale-regionale.example", "accueil@gmail.com", "accueil@ville-leclerc.example", "accueil@ville.leclerc.example", "accueil@leclerc",
+    ]) assert.deepEqual(l(email), ["leclercnoms"], email);
+    // L'enseigne ne dit pas Leclerc, ou seul le nom du magasin le dit : doute.
+    for (const enseigne of ["", "Autre"]) assert.deepEqual(l("accueil@ville.leclerc", enseigne), ["leclercnoms"], enseigne);
+    assert.deepEqual(groupes({ email: "accueil@ville.leclerc", magasin: "E.Leclerc Ville" }), ["leclercnoms"]);
+  });
+  it("Google ne s'ajoute ni à Leclerc ni à Système U, mais aux autres", () => {
+    const trouve = new Set(["trouve.example"]);
+    for (const email of ["x@gmail.com", "x@systeme-u.fr", "x@trouve.example"]) {
+      assert.deepEqual(groupes({ email, enseigne: "Super U" }, trouve), ["systemeu"], email);
+      assert.deepEqual(groupes({ email, enseigne: "E.Leclerc" }, trouve), ["leclercnoms"], email);
+      assert.deepEqual(groupes({ email, enseigne: "Franprix" }, trouve), ["franprix", "google"], email);
+      assert.deepEqual(groupes({ email, enseigne: "Autre" }, trouve), ["google"], email);
+    }
+  });
+  it("destinataires déjà enregistrés : lisibles, et un ancien « leclerc » suit le groupe le plus prudent", () => {
+    assert.deepEqual(groupesEnregistres(""), []);
+    assert.deepEqual(groupesEnregistres("leclerc,google"), ["leclercnoms", "google"]);
+    assert.deepEqual(groupesEnregistres("proxi,annuaire"), ["proxi", "annuaire"]);
+  });
   it("Google : domaines fixes, puis la liste trouvée par la synchronisation", () => {
-    for (const email of ["x@gmail.com", "X@GMAIL.COM", "x@googlemail.com", "x@systeme-u.fr", "x@demo.leclerc", "x@a.b.leclerc"]) assert.deepEqual(groupes({ email }), ["google"], email);
+    for (const email of ["x@gmail.com", "X@GMAIL.COM", "x@googlemail.com", "x@systeme-u.fr"]) assert.deepEqual(groupes({ email }), ["google"], email);
     for (const email of ["x@notgmail.com", "x@gmail.com.example", "x@leclerc.example", "x@demoleclerc"]) assert.deepEqual(groupes({ email }), [], email);
     assert.deepEqual(groupes({ email: "x@Trouve.example" }, new Set(["trouve.example"])), ["google"]);
     assert.deepEqual(groupes({ email: "x@franchise.carrefour.com" }, new Set(["franchise.carrefour.com"])), ["carrefourfranchise", "google"]);
   });
   it("ordre et libellés de la page Magasins", () => {
-    assert.deepEqual(Object.keys(GROUPES), ["carrefourfranchise", "carrefour", "proxi", "franprix", "leclerc", "systemeu", "google", "annuaire"]);
-    assert.deepEqual([GROUPES.carrefourfranchise, GROUPES.carrefour, GROUPES.google], ["Carrefour franchisés", "Carrefour, autres adresses", "Adresses Google (Gmail, Système U, Leclerc)"]);
+    assert.deepEqual(Object.keys(GROUPES), ["carrefourfranchise", "carrefour", "proxi", "franprix", "leclerc", "leclercnoms", "systemeu", "google", "annuaire"]);
+    assert.deepEqual([GROUPES.carrefourfranchise, GROUPES.carrefour, GROUPES.leclerc, GROUPES.leclercnoms, GROUPES.google], ["Carrefour franchisés", "Carrefour, autres adresses", "Leclerc, accueils des magasins", "Leclerc, noms de personnes et autres", "Adresses Gmail et messageries Google"]);
   });
   it("magasin dans deux groupes : le plus strict décide", () => {
     const deux = groupes({ email: "x@gmail.com", magasin: "Proxi" });
@@ -98,7 +131,7 @@ const choix = { enseignes: ["A"], delai: 7, exclureDecembre: true, maximum: null
 const hasard = (n) => Math.floor(Math.random() * n);
 
 describe("choix des destinataires", () => {
-  const actifs = { ...TOUS_EN_PAUSE, proxi: "Petite dose", leclerc: "Actif" };
+  const actifs = { ...TOUS_EN_PAUSE, proxi: "Petite dose", leclercnoms: "Actif" };
   const tous = [
     ...Array.from({ length: 700 }, (_, i) => magasin(i)),
     ...Array.from({ length: 200 }, (_, i) => magasin(1000 + i, { magasin: "Proxi" })),
@@ -172,6 +205,42 @@ describe("choix des destinataires", () => {
         }
       }
     }
+  });
+  it("accueils Leclerc en petite dose, Google en pause : eux seuls partent, à la dose prévue", () => {
+    const base = [
+      ...Array.from({ length: 200 }, (_, i) => magasin(i, { enseigne: "E.Leclerc", email: `accueil@ville${i}.leclerc` })),
+      ...Array.from({ length: 50 }, (_, i) => magasin(i, { enseigne: "E.Leclerc", email: `prenom.nom@ville${i}.leclerc` })),
+      ...Array.from({ length: 50 }, (_, i) => magasin(i, { enseigne: "E.Leclerc", email: `accueil${i}@gmail.com` })),
+      ...Array.from({ length: 50 }, (_, i) => magasin(i, { enseigne: "Super U", email: `u${i}@systeme-u.fr` })),
+      ...Array.from({ length: 50 }, (_, i) => magasin(i, { enseigne: "Autre", email: `g${i}@gmail.com` })),
+    ];
+    const reglage = { ...TOUS_EN_PAUSE, leclerc: "Petite dose" };
+    const demande = { ...choix, enseignes: ["E.Leclerc", "Super U", "Autre"] };
+    const vu = bilan(compter(base, AUCUN), demande, reglage, "2027-01-04");
+    assert.deepEqual([vu.total, vu.jours, vu.ecartes.pause], [200, 3, 200]);
+    const retenus = choisir(base, demande, reglage, "2027-01-04", hasard, AUCUN);
+    assert.equal(retenus.length, 200);
+    assert.ok(retenus.every((r) => /^accueil@ville\d+\.leclerc$/.test(r.magasin.email)));
+    const attente = retenus.map(({ groupes }, i) => ({ ordre: i + 1, groupes }));
+    assert.deepEqual([choisirLot(attente, 500, reglage).length, choisirLot(attente, 50, reglage).length], [80, 8]);
+    assert.equal(choisirLot(attente, 500, TOUS_EN_PAUSE).length, 0);
+  });
+  it("les deux groupes Leclerc en petite dose se partagent les places", () => {
+    const attente = [...Array(100).fill("leclerc"), ...Array(100).fill("leclercnoms")].map((g, i) => ({ ordre: i + 1, groupes: [g] }));
+    const lot = choisirLot(attente, 500, { ...TOUS_EN_PAUSE, leclerc: "Petite dose", leclercnoms: "Petite dose" });
+    assert.deepEqual(["leclerc", "leclercnoms"].map((g) => lot.filter((m) => m.groupes[0] === g).length), [40, 40]);
+  });
+  it("liste des enseignes : « En pause » si tous ses magasins le sont, sinon leur nombre, même 0", () => {
+    const base = [
+      magasin(1, { enseigne: "Pause", magasin: "Franprix" }), magasin(2, { enseigne: "Pause", magasin: "Franprix", jourEnvoi: "J01" }),
+      magasin(3, { enseigne: "Décembre", jourEnvoi: "J01" }),
+      magasin(4, { enseigne: "Mixte zéro", magasin: "Franprix" }), magasin(5, { enseigne: "Mixte zéro", jourEnvoi: "J01" }),
+      magasin(6, { enseigne: "Mixte un", magasin: "Franprix" }), magasin(7, { enseigne: "Mixte un" }),
+    ];
+    const vu = (cases) => Object.fromEntries(parEnseigne(cases, choix, TOUS_EN_PAUSE, "2027-01-04").map((e) => [e.nom, [e.nombre, e.enPause]]));
+    const attendu = { Pause: [0, true], Décembre: [0, false], "Mixte zéro": [0, false], "Mixte un": [1, false] };
+    assert.deepEqual(vu(compter(base, AUCUN)), attendu);
+    assert.deepEqual(vu(compter([...base].reverse(), AUCUN)), attendu);
   });
   it("lot du jour : 80 « Petite dose » au plus, partagés entre les groupes ; un groupe mis en pause attend", () => {
     const attente = [

@@ -117,6 +117,23 @@ describe("envoi à 1 200 magasins sur 3 jours", () => {
 });
 
 describe("groupes du jour", () => {
+  it("Leclerc : seuls les accueils partent, en petite dose, avec Google en pause", async () => {
+    const adresse = (i) => [`accueil@demo-ville${i}.leclerc`, `prenom.nom@demo-ville${i}.leclerc`, `accueil${i}@gmail.com`][i % 3];
+    const monde = await pret({ nombre: 300, choix: { enseignes: ["DEMO E.Leclerc"] }, plus: (i) => ({ email: adresse(i), attributs: { ENSEIGNE: "DEMO E.Leclerc" } }) });
+    monde.regler({ leclerc: "Actif", systemeu: "Actif", google: "Pause" });
+    await magasins.oublierReglages();
+    assert.equal((await monde.valider()).erreur, "aucun_magasin");
+    monde.regler({ leclerc: "Petite dose", leclercnoms: "Pause", google: "Pause" });
+    await magasins.oublierReglages();
+    assert.equal((await monde.valider()).total, 100);
+    assert.ok(monde.ligne("Destinataires").every((d) => d.groupe === "leclerc"));
+    await journee(monde, JOURS[0]);
+    assert.equal(recus(monde).length, 80);
+    await journee(monde, JOURS[1]);
+    assert.equal(recus(monde).length, 100);
+    assert.ok(recus(monde).every((email) => /^accueil@demo-ville\d+\.leclerc$/.test(email)));
+    sansFaute(monde);
+  });
   it("adresses Google trouvées après la validation : le lot suivant en tient compte", async () => {
     const monde = await pret({ nombre: 100, choix: { parJour: 50 } });
     assert.equal((await monde.valider()).total, 100);
@@ -124,7 +141,7 @@ describe("groupes du jour", () => {
     assert.equal(recus(monde).length, 50);
     monde.dns.reponses["demo-magasins.example"] = ["aspmx.l.google.com"];
     await monde.synchroniser();
-    monde.regler({ google: "Petite dose" });
+    monde.regler({ leclercnoms: "Pause", google: "Petite dose" });
     assert.equal(await journee(monde, JOURS[1]), "programme");
     assert.equal(recus(monde).length, 58);
     monde.regler({ google: "Pause" });

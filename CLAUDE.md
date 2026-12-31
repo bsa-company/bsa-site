@@ -1251,6 +1251,20 @@ Envoi aux magasins par Brevo : pages Magasins et Envois, bloc Destinataires, tâ
   (pixels identiques). « jouets » / « toys » dans la meta de la page MDD. Captures : `docs/captures/session-15-bis/`.
   Documentation PDF **2.3**.
 
+## 10 tervicies. Deux groupes Leclerc (31 décembre 2026) — branche `groupe-leclerc`, PAS fusionnée
+
+- **`leclerc`** : enseigne Leclerc (colonne enseigne, pas le nom du magasin), domaine en `.leclerc` ET mot d'accueil seul, suivi ou non de
+  chiffres (`ACCUEIL`, `regles.ts`). **`leclercnoms`** : toute autre adresse Leclerc ou en `.leclerc`, au moindre doute. Jamais les deux.
+- **`google`** ne s'ajoute plus à `leclerc`, `leclercnoms` ni `systemeu` ; il s'ajoute toujours aux autres groupes.
+- **Réglages d'avant** (sans la clé `leclercnoms`) : `lireGroupes()` remet en pause `leclerc`, `leclercnoms`, `systemeu` et `google`
+  (`REDEFINIS`), sinon un ancien « Leclerc : Actif » ouvrirait ce que Google retenait. **Un test qui règle un de ces groupes doit donc écrire
+  aussi `leclercnoms`.** Prochain changement de sens d'un groupe : même précaution, et nouvelle version de `reglages:2` (cache).
+- **Destinataires déjà enregistrés** : `groupesEnregistres()` lit un ancien « leclerc » comme `leclercnoms`. Il ne sert que pour un magasin
+  absent de la base ; les autres sont reclassés à chaque lot. Script Google inchangé : il ne contrôle pas les noms des groupes.
+- **« En pause »** dans la liste des enseignes : `parEnseigne()`, seulement si TOUS ses magasins le sont ; sinon le nombre, même 0.
+- **Tests** : `messageries.test.mjs` compare les anciennes et les nouvelles règles pour les 6 561 anciens réglages possibles. Captures :
+  `docs/captures/groupe-leclerc/`. **Reste** : mise en ligne, `docs/offres-installation.md`, partie L.
+
 ## 11. Plan des prochaines sessions
 
 1. ~~Univers Entreprises~~ — fait en session 3 (configurateur en 2D sur photos, pas en 3D). Reste : logos officiels
